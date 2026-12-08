@@ -7,21 +7,23 @@
 
 ## 常用命令
 
-| 命令                  | 作用                             |
-| --------------------- | -------------------------------- |
-| `npm start`           | 本地开发服务器                   |
-| `npm test`            | 运行测试（vitest）               |
-| `npm run lint`        | 检查新代码，失败即阻断           |
-| `npm run lint:legacy` | 列出旧代码中可能的 bug（只报告） |
-| `npm run build`       | 构建到 `dist/`                   |
-| `npm run format`      | 格式化新代码与 `docs/`           |
+| 命令                    | 作用                                         |
+| ----------------------- | -------------------------------------------- |
+| `npm start`             | 本地开发服务器                               |
+| `npm test`              | 运行测试（vitest）                           |
+| `npm run lint`          | 检查新代码，失败即阻断                       |
+| `npm run lint:legacy`   | 列出旧代码中可能的 bug（只报告）             |
+| `npm run build`         | 构建到 `dist/`                               |
+| `npm run format`        | 格式化新代码与 `docs/`                       |
+| `npm run golden:update` | 重新生成金标准快照（仅在有意接受输出变化时） |
 
 增删依赖前先读 `docs/refactor-progress.md` 的"环境备忘"（lockfile 必须保持淘宝源）。
 
 ## 必须遵守
 
 - 不修改 `src/Cal` 的计算逻辑与运算顺序；任何改动都必须保证输出逐位一致。
-- 发现疑似 bug 只记录，不在重构改动中顺手修；领域类问题须人工核对。
+- 发现疑似 bug 记入 `docs/suspected-bugs.md`，不在重构改动中顺手修；领域类问题须人工核对。
+- `npm test` 中的金标准快照失败，说明输出变了。除非是有意的修复，否则是重构引入的回归，不要更新快照。
 - `package-lock.json` 中的 registry 地址保持 `https://registry.npmmirror.com/`，不要提交其他地址。
 - 每完成一步，在同一个提交里更新 `docs/refactor-progress.md`。
 - 未经用户明确要求，不要 commit 或 push。

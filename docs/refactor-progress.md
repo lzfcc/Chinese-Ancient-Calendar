@@ -8,7 +8,7 @@
 | 阶段                    | 状态   | 备注                     |
 | ----------------------- | ------ | ------------------------ |
 | 0 基线与卫生            | 完成   | 见下方"阶段 0 清单"      |
-| 1 金标准快照测试        | 未开始 |                          |
+| 1 金标准快照测试        | 完成   | 见下方"阶段 1 记录"      |
 | 2 引擎门面与差分测试    | 未开始 |                          |
 | 3 逐模块迁移 `src/core` | 未开始 |                          |
 | 4 大数据表外置          | 未开始 |                          |
@@ -17,7 +17,9 @@
 | 7 CI 与 Netlify         | 未开始 |                          |
 | 8 文档                  | 未开始 | `AGENTS.md` 已有最小入口 |
 
-**下一步**：阶段 1 金标准快照测试（见 `docs/refactor-plan.md`）。
+**下一步**：阶段 2 引擎门面。之后依次为 5a 懒加载、7 CI。
+
+疑似问题统一记录在 `docs/suspected-bugs.md`。
 
 ## 已确定的决策
 
@@ -62,6 +64,36 @@
 - [x] README"开发者说明"：WebPack → Vite；安装步骤改为当前命令
 - [x] `scripts/lockfile-registry.mjs`：非大陆网络下增删依赖的辅助脚本（见"环境备忘"）
 - [x] 验证：`npm run lint`、`npm test`、`npm run build`（13.9 s）均通过
+
+## 阶段 1 记录（2026-12-08）
+
+结构：
+
+| 文件                                  | 作用                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tests/golden/cases.js`               | 用例矩阵：函数名 + 参数，ID 自动生成                                                    |
+| `tests/golden/serialize.js`           | 无损编码（NaN、±Infinity、-0、undefined、数组空位、Decimal 等类实例）与"第一处差异"定位 |
+| `tests/golden/run.js`                 | 运行器：比对快照，或在 `GOLDEN_UPDATE=1` 时记录；抛错也作为行为记入快照                 |
+| `tests/golden/<group>.test.js`        | 每组一个文件，vitest 并行运行                                                           |
+| `tests/golden/__fixtures__/*.json.gz` | 快照，共 3.2 MB；gzip 输出确定，内容不变时重新生成不会产生 diff                         |
+| `scripts/golden-update.mjs`           | `npm run golden:update [-- 组名 …]`                                                     |
+| `src/engine/legacy.js`                | 界面与 worker 用到的全部旧实现入口（阶段 2 门面的 legacy 一侧，快照通过它调用）         |
+
+覆盖（647 个用例，约 12 s）：
+
+- `newm`：86 部曆法 × 适用年代首/次/中/末年；13 部代表曆连续 10 年；16 个年份的自动模式；多曆多年；`.md` 导出
+- `eph`：46 部曆書各一年；`.md` 导出
+- `modern`：DE 朔望、现代曆表、VSOP/ELP 位置
+- `astronomy`、`congruence`、`equation`、`time`、`hexagram`、`guqin`：各工具页默认输入，默认值缺失处补典型输入；筮法用固定种子替换 `Math.random`
+
+已验证：快照比对通过；重新生成快照文件字节不变（确定性）；篡改一个字符后测试失败并指出路径 `$[0][1]` 及两侧内容。
+
+规则：
+
+- 只在**有意接受**输出变化时运行 `npm run golden:update`（合入作者算法修复、修复 `suspected-bugs.md` 中的问题、新增用例），提交说明写明原因。
+- 用例参数取自界面实际传参方式（如 `split` 后的数组），而不是函数"应该"接收的形式。
+
+发现：本阶段新增 `docs/suspected-bugs.md` 第 1–7 条，其中 5 条用户可见（`Yukuo` 曆崩溃、`.md` 导出标题错误、白道参数错位、`MeasureSols` 默认输入报错、琴律部分调式报错）。
 
 ## 实测数据（2026-12-08，Node 26.13，Windows）
 
@@ -124,12 +156,6 @@ node scripts/lockfile-registry.mjs mirror $REG   # 还原；提交前必须执�
 - 跨盘移动目录不要用 PowerShell `Move-Item`，会静默丢文件；用 `robocopy /E`。
 - `npm` 11 会提示部分包的安装脚本未运行（如 `esbuild`），不影响使用。
 
-## 发现的问题（待转入 `docs/suspected-bugs.md`）
+## 发现的问题
 
-- 【工程】worker 消息处理没有 try/catch，计算抛错时前端 loading 永不结束。
-- 【工程】`src/Frontend/reportWebVitals.js` 使用 `getCLS` 等 web-vitals v1 API，而依赖是 v3（已改名为 `onCLS`）。目前调用时未传回调，所以不会报错，但该文件实际无效。
-- 【工程·已修】`package.json` 把 `node`、`npm` 列为运行时依赖，安装时会额外下载一份 Node 二进制。
-- 【工程·已修】旧 `npm run lint` 实际未检查任何源码（见"实测数据"）。
-- 【观察·低】79 处数字字面量超过双精度位数（如 `mans.mjs:454` 的 `17.833333333333333`），JS 解析时截断。
-  已确认没有直接传给 `big()`/Decimal 的情况，因此不影响高精度计算；只是写出的位数比实际生效的多。
-  若将来某处需要 Decimal 高精度常数，必须写成字符串。
+已全部迁入 `docs/suspected-bugs.md`。

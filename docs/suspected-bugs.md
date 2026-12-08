@@ -1,0 +1,96 @@
+# 疑似问题清单
+
+重构过程中发现的问题。**重构改动本身不修改输出**；这里的问题按下表分类处理：
+
+- **工程**：与历法运算无关，可直接修，单独提交，并同步更新金标准快照。
+- **领域**：涉及算法、常数、借表等历法判断，须作者或懂行的人核对后再改。
+- **观察**：暂不需要处理，记录备查。
+
+状态：待核 / 已确认 / 已驳回 / 已修复。
+
+每条请写清：位置、现象、复现输入、当前输出、推测原因、依据、能否被用户碰到。金标准快照中的对应用例 ID 可直接用来复现。
+
+## 汇总
+
+| #   | 类别 | 用户能否碰到 | 状态 | 摘要                                                           |
+| --- | ---- | ------------ | ---- | -------------------------------------------------------------- |
+| 1   | 领域 | 能           | 待核 | `Yukuo` 曆月离表借用自身，无限递归，整个适用年代都算不出朔閏表 |
+| 2   | 工程 | 能           | 待核 | 朔閏表"保存爲 .md 文件"中每年标题行为 `[object Object]`        |
+| 3   | 工程 | 能           | 待核 | `WhiteAccumList` 界面多传了一个 `this` 参数，入轉、朔望月错位  |
+| 4   | 待定 | 能           | 待核 | 招差页 `MeasureSols` 用界面默认输入即抛 `DecimalError`         |
+| 5   | 待定 | 能           | 待核 | 琴律"徽间音"选调式 15、16、17、19 时抛 TypeError               |
+| 6   | 工程 | 否           | 待核 | `outputFile` 模式 2（曆書打印）必然抛错                        |
+| 7   | 工程 | 否           | 待核 | 3 个已下线工具的组件文件仍在，2 个未被引用的方程组件           |
+| 8   | 工程 | 否           | 待核 | worker 无 try/catch，计算抛错时页面一直显示"计算中"            |
+| 9   | 工程 | 否           | 待核 | `reportWebVitals.js` 用 web-vitals v1 API，而依赖是 v3         |
+| 10  | 观察 | 否           | —    | 79 处数字字面量超过双精度位数，解析时被截断                    |
+
+## 详情
+
+### 1. `Yukuo` 曆月离表借用自身（领域）
+
+- 位置：`src/Cal/astronomy/acrv.mjs:962`
+- 现象：`AutoDifAccum` 中 `else if (Name === "Yukuo") { MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Yukuo").MoonDifAccum; }`，调用自身导致无限递归。
+- 复现：`outputNewmWeb(559, 559, false, ["Yukuo"])`，抛 `RangeError: Maximum call stack size exceeded`。适用年代内抽样的 559、560、562、565 年全部失败。
+- 连带影响：自动模式查 559 年（`outputNewmWeb(559, 559, true, [])`）也会崩，因为该年自动选中了 `Yukuo`。
+- 推测：同一段代码中其他曆法都借用另一部曆的表（如 `Kaihuang` 借 `Yuanjia`、`Xuanshi` 借 `Tsrengguang`），这里应是复制时漏改名字。**应借哪一部曆的月离表，需作者确定。**
+
+### 2. 朔閏表导出 `.md` 的标题行为 `[object Object]`（工程）
+
+- 位置：`src/workers/main.mjs:51`，`PrintNewm` 中 `let Print = YearInfo;`
+- 现象：`CalNewm` 返回的 `YearInfo` 已改为对象数组（如 `[{ CalName: "授時", OriginYear: "距曆元0年", LeapSur: "…" }]`），网页端 `Newm.jsx` 的 `renderYearInfo` 已相应更新，但导出路径仍按字符串拼接。
+- 复现：`outputFile(1, 1281, 1282, false, ["Shoushi", "Dayan"])`，每段开头为 `[object Object]`。
+- 修复方向：参照 `renderYearInfo` 把对象数组格式化成文本。会改变导出文件内容，修复时需同步更新快照。
+
+### 3. `WhiteAccumList` 界面参数错位（工程）
+
+- 位置：`src/Frontend/Astronomy/WhiteAccumList.jsx`
+- 现象：函数签名为 `bindWhiteAccumList(Name, Y, NodeAccum, AnoAccum, AvgNewmSd)`，界面调用为
+  `bindWhiteAccumList(calendars, Year, NodeAccum, this, AnoAccum, Sd)`，多出的 `this` 使 `AnoAccum` 收到组件对象（变成 NaN），用户填的"入轉"被当作朔望月日数，"朔望月"被丢弃。
+- 修复方向：删掉多余的 `this`。修复后界面结果会变化（变为正确值）。
+- 说明：金标准用例按函数签名传参，记录的是计算函数本身的行为，不受此界面问题影响。
+
+### 4. `MeasureSols` 默认输入报错（待定）
+
+- 位置：`src/Cal/equation/sn.mjs` 的 `MeasureSols`；界面 `src/Frontend/Equation/MeasureSols.jsx`
+- 现象：界面默认输入 `14.5,7.94855,21.5,7.9541,22.5,7.9455` 解析为数字数组后调用，抛 `[DecimalError] Invalid argument: undefined`。
+- 复现：`MeasureSols([14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455])`
+- 待查：是界面传参格式与函数期望不一致（工程），还是函数本身的问题（领域）。
+
+### 5. 琴律"徽间音"部分调式报错（待定）
+
+- 位置：`src/Cal/guqin/guqin.mjs` 的 `BetweenFret`；界面 `src/Frontend/Guqin/BetweenFret.jsx`（调式下拉框来自 `TuningOptions`）
+- 现象：调式 15（徽法日傳平調）、16（徽法側商）、17（徽法側羽）、19（徽法側楚）抛 `TypeError: Cannot read properties of undefined (reading '1')`；18（徽法側蜀）及 1–14 正常。
+- 复现：`BetweenFret("15", "5", 7, "0")`
+- 待查：是这几个调式尚未实现而下拉框不该提供（工程），还是数据缺失（领域）。
+
+### 6. `outputFile` 模式 2 必然抛错（工程）
+
+- 位置：`src/workers/main.mjs` 的 `PrintEph`
+- 现象：`outputFile(2, 1281, 1281, false, ["Shoushi"])` 抛 `TypeError: Cannot read properties of undefined (reading 'length')`，应是 `CalEph` 输出字段改名后打印函数未同步。
+- 影响：网页不使用模式 2，只有本地打印脚本 `src/workers/print.mjs` 会用到。
+
+### 7. 死代码组件（工程）
+
+- `src/Frontend/Astronomy/Deg2Mans.jsx`、`Mans2Deg.jsx`：作者在 `c6f85cc`（2024-04-24）"下線bindDeg2Mans" 时去掉了 `bindDeg2Mans`、`bindMans2Deg` 的 `export`，并在 `Astronomy/index.jsx` 中注释掉了组件，但组件文件仍 import 这两个已不存在的导出。
+- `src/Frontend/Equation/Polyfit.jsx`：`polyfit` 未导出，组件已在 `Equation/index.jsx` 中注释掉。
+- `src/Frontend/Equation/Sqrt1.jsx`、`Sqrt3.jsx`：未被任何地方引用（所用的 `SqrtA`、`SqrtC` 正常导出，已纳入金标准）。
+- 处理：确认不再需要后删除，或恢复导出并重新上线。
+
+### 8. worker 异常吞没（工程）
+
+- 位置：`src/workers/worker_ancient.mjs`、`worker_modern.mjs`
+- 现象：消息处理没有 try/catch，计算抛错（如第 1 条）时不会回传消息，页面的"计算中"状态不会结束。
+- 计划：阶段 5 统一 worker 协议时修复。
+
+### 9. `reportWebVitals.js` API 版本不符（工程）
+
+- 位置：`src/Frontend/reportWebVitals.js`
+- 现象：使用 `getCLS` 等 v1 API，而依赖为 web-vitals v3（已改名为 `onCLS`）。调用时未传回调，因此不报错，但该文件实际无效。
+- 处理：删除，或改用 v3 API。
+
+### 10. 数字字面量超出双精度（观察）
+
+- 79 处，62 处在 `src/Cal/parameter/calendars.mjs`（如 `src/Cal/astronomy/mans.mjs:454` 的 `17.833333333333333`）。
+- 已确认没有直接传给 `big()`/Decimal 的情况，不影响高精度计算。若将来需要 Decimal 高精度常数，必须写成字符串。
+- 复现：`npm run lint:legacy`，规则 `no-loss-of-precision`。
