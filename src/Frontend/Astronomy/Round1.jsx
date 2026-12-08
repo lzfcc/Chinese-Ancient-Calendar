@@ -1,5 +1,5 @@
 import React from "react";
-import { RoundL2HPrint } from "../../Cal/equation/geometry.mjs";
+import { RoundL2HPrint } from "engine/equation.js";
 export default class Equa extends React.Component {
   constructor(props) {
     super(props);

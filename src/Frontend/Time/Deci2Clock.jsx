@@ -1,5 +1,5 @@
 import React from "react"
-import { BindClock1 } from "../../Cal/time/decimal2clock.mjs"
+import { BindClock1 } from "engine/time.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

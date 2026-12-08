@@ -1,5 +1,5 @@
 import React from "react";
-import { SqrtC } from "Cal";
+import { SqrtC } from "engine/equation.js";
 
 export default class Equa extends React.Component {
   constructor(props) {

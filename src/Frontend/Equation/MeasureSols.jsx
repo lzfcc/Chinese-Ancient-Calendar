@@ -1,5 +1,5 @@
 import React from "react";
-import { MeasureSols } from "Cal";
+import { MeasureSols } from "engine/equation.js";
 
 export default class Equa extends React.Component {
   constructor(props) {

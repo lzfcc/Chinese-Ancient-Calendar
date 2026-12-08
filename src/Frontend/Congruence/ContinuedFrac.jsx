@@ -1,5 +1,5 @@
 import React from "react";
-import { ContinuedFrac } from "../../Cal/congruence/continued-frac.mjs";
+import { ContinuedFrac } from "engine/congruence.js";
 import MathJax from "../Mathjax";
 import { convertLatex } from "../utils";
 export default class a extends React.Component {

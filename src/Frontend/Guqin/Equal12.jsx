@@ -1,5 +1,5 @@
 import React from 'react'
-import { EqualTemp } from '../../Cal/guqin/guqin.mjs'
+import { EqualTemp } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

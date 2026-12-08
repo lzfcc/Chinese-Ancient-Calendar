@@ -1,5 +1,5 @@
 import React from "react"
-import { CongruenceModulo } from "../../Cal/congruence/qiuyi.mjs"
+import { CongruenceModulo } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

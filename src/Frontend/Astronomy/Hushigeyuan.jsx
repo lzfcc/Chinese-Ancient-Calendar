@@ -1,5 +1,5 @@
 import React from "react";
-import { Hushigeyuan_Ex_Print } from "../../Cal/equation/geometry.mjs";
+import { Hushigeyuan_Ex_Print } from "engine/equation.js";
 export default class Equa extends React.Component {
   constructor(props) {
     super(props);

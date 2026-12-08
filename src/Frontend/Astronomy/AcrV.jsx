@@ -1,5 +1,5 @@
 import React from 'react'
-import { bindTcorr } from 'Cal/astronomy/bind.mjs'
+import { bindTcorr } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

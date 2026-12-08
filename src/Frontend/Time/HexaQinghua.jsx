@@ -1,5 +1,5 @@
 import React from 'react'
-import { HexoQinghuaPrint } from '../../Cal/hexagram/print.mjs'
+import { HexoQinghuaPrint } from "engine/hexagram.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

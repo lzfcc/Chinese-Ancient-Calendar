@@ -1,5 +1,5 @@
 import React from 'react'
-import { bindSunEclipse } from '../../Cal/astronomy/bind.mjs'
+import { bindSunEclipse } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

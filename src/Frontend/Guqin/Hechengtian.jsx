@@ -1,5 +1,5 @@
 import React from 'react'
-import { Hechengtian } from '../../Cal/guqin/guqin.mjs'
+import { Hechengtian } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

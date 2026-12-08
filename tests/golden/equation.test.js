@@ -1,4 +1,4 @@
-import * as api from "../../src/engine/legacy.js";
+import * as api from "../../src/engine/index.js";
 import { runGolden } from "./run.js";
 
 runGolden("equation", api);

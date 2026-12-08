@@ -1,4 +1,4 @@
-import { outputNewmWeb, outputFile, outputEphWeb } from './main.mjs'
+import { outputNewmWeb, outputFile, outputEphWeb } from "../engine/calendar.js";
 
 export default addEventListener("message", (event) => {
   const { eventName, YearStart, YearEnd, isAuto, calendars } = event.data;

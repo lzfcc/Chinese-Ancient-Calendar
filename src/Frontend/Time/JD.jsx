@@ -1,6 +1,5 @@
 import React from "react"
-import { Jd2DatePrint } from '../../Cal/time/jd2date.mjs'
-import { eotPrint } from '../../Cal/time/sidereal_time.mjs'
+import { Jd2DatePrint, eotPrint } from "engine/time.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

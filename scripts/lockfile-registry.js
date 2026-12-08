@@ -1,8 +1,8 @@
 // 在无法访问淘宝源的网络中增删依赖时使用，保证提交的 lockfile 只含淘宝源地址和 sha512。
 //
-//   node scripts/lockfile-registry.mjs local  <本机 registry>   # 安装前：淘宝源 → 本机 registry
+//   node scripts/lockfile-registry.js local  <本机 registry>   # 安装前：淘宝源 → 本机 registry
 //   npm install ...                                             # 正常增删依赖
-//   node scripts/lockfile-registry.mjs mirror <本机 registry>   # 提交前：还原为淘宝源，并把 sha1 升级为 sha512
+//   node scripts/lockfile-registry.js mirror <本机 registry>   # 提交前：还原为淘宝源，并把 sha1 升级为 sha512
 //
 // 本机 registry 例：https://packagefeedproxy.microsoft.io/npm/（以 / 结尾）
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ const LOCKFILE = new URL("../package-lock.json", import.meta.url);
 const [mode, registry] = process.argv.slice(2);
 if (!["local", "mirror"].includes(mode) || !registry?.endsWith("/")) {
   console.error(
-    "用法: node scripts/lockfile-registry.mjs <local|mirror> <以 / 结尾的 registry>"
+    "用法: node scripts/lockfile-registry.js <local|mirror> <以 / 结尾的 registry>"
   );
   process.exit(1);
 }

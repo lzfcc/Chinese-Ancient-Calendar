@@ -2,6 +2,7 @@
   "name": "chinese_ancient_calendars_generator",
   "version": "2.20.261015",
   "private": true,
+  "type": "module",
   "homepage": "./",
   "license": "ISC",
   "engines": {
@@ -25,9 +26,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "golden:update": "node scripts/golden-update.mjs",
+    "golden:update": "node scripts/golden-update.js",
     "lint": "eslint --cache --no-error-on-unmatched-pattern src/core src/engine tests scripts \"*.config.{js,mjs}\"",
-    "lint:legacy": "eslint --cache --no-warn-ignored -c eslint.legacy.config.mjs src/Cal src/Frontend src/workers",
+    "lint:legacy": "eslint --cache --no-warn-ignored -c eslint.legacy.config.js src/Cal src/Frontend src/workers",
     "format": "prettier --write --no-error-on-unmatched-pattern src/core src/engine tests scripts docs \"*.config.{js,mjs}\"",
     "prepare": "husky"
   },

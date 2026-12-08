@@ -9,7 +9,7 @@
 | ----------------------- | ------ | ------------------------ |
 | 0 基线与卫生            | 完成   | 见下方"阶段 0 清单"      |
 | 1 金标准快照测试        | 完成   | 见下方"阶段 1 记录"      |
-| 2 引擎门面与差分测试    | 未开始 |                          |
+| 2 引擎门面与差分测试    | 完成   | 见下方"阶段 2 记录"      |
 | 3 逐模块迁移 `src/core` | 未开始 |                          |
 | 4 大数据表外置          | 未开始 |                          |
 | 5 Worker 与主线程减负   | 未开始 |                          |
@@ -17,31 +17,28 @@
 | 7 CI 与 Netlify         | 未开始 |                          |
 | 8 文档                  | 未开始 | `AGENTS.md` 已有最小入口 |
 
-**下一步**：阶段 2 引擎门面。之后依次为 5a 懒加载、7 CI。
+**下一步**：阶段 5a 按 tab 懒加载，之后阶段 7 CI。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
 
 ## 已确定的决策
 
-| 日期       | 决策                                                                            | 理由                                              |
-| ---------- | ------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 2026-12-08 | 基线为 `origin/kujihhoe`，在 `refactor` 分支上工作；`main`（2021 快照）弃用     | `kujihhoe` 领先 `main` 563 个提交，是线上实际代码 |
-| 2026-12-08 | 绞杀者模式：`src/Cal` 只读，新实现写在 `src/core`，通过 `src/engine` 切换       | 作者仍在持续修改 `src/Cal`，原地重构会不断冲突    |
-| 2026-12-08 | 逻辑不变以金标准快照 + 差分测试保证，新旧输出逐位一致                           | 浮点运算顺序敏感，只有测试能裁判                  |
-| 2026-12-08 | 不用 TypeScript；`src/core` 公共接口用 JSDoc + checkJs                          | 作者非专业开发者，TS 过重；但需要基本类型约束     |
-| 2026-12-08 | UI 后置：先只改 import 走门面，class→hooks 另立阶段                             | 降低风险，核心先有测试保护                        |
-| 2026-12-08 | 保留 Netlify，新增 GitHub Actions CI                                            | 现有托管可用，只缺自动检查                        |
-| 2026-12-08 | 疑似 bug 记入 `docs/suspected-bugs.md`；工程类可直接修，领域类须人工核对        | 维持输出不变，但不放过问题                        |
-| 2026-12-08 | lockfile 保持淘宝源 `registry.npmmirror.com`                                    | 作者在大陆网络环境，访问 npm 官方源不畅           |
-| 2026-12-08 | commit 钩子：husky + lint-staged（prettier + eslint --fix），暂只覆盖新代码目录 | 避免对旧文件整文件重排版、与上游冲突              |
-| 2026-12-08 | Worker：先做 tab 懒加载，再用通用 worker 迁移重计算（> 50 ms）                  | 见下方"实测数据"                                  |
-
-## 待定决策
-
-- **文件后缀统一为 `.js`**（建议在阶段 2 建 `src/core` 时执行）：根 `package.json` 加 `"type": "module"`；
-  `src/documents/build-markdown.js` 改为 `import` 写法（否则会报错）；新代码一律用 `.js`/`.jsx`；
-  ESLint 配置改回 `eslint.config.js`；`src/Cal` 旧文件不改名（避免与上游冲突，最终会被 `src/core` 取代）。
-  背景：`.mjs` 来自 `src/Cal` 早期作为独立 Node 包（`node print.mjs`）运行，而那个 `package.json` 未声明 `"type": "module"`。
+| 日期       | 决策                                                                                           | 理由                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 2026-12-08 | 基线为 `origin/kujihhoe`，在 `refactor` 分支上工作；`main`（2021 快照）弃用                    | `kujihhoe` 领先 `main` 563 个提交，是线上实际代码                      |
+| 2026-12-08 | 绞杀者模式：`src/Cal` 只读，新实现写在 `src/core`，通过 `src/engine` 切换                      | 作者仍在持续修改 `src/Cal`，原地重构会不断冲突                         |
+| 2026-12-08 | 逻辑不变以金标准快照 + 差分测试保证，新旧输出逐位一致                                          | 浮点运算顺序敏感，只有测试能裁判                                       |
+| 2026-12-08 | 不用 TypeScript；`src/core` 公共接口用 JSDoc + checkJs                                         | 作者非专业开发者，TS 过重；但需要基本类型约束                          |
+| 2026-12-08 | UI 后置：先只改 import 走门面，class→hooks 另立阶段                                            | 降低风险，核心先有测试保护                                             |
+| 2026-12-08 | 保留 Netlify，新增 GitHub Actions CI                                                           | 现有托管可用，只缺自动检查                                             |
+| 2026-12-08 | 疑似 bug 记入 `docs/suspected-bugs.md`；工程类可直接修，领域类须人工核对                       | 维持输出不变，但不放过问题                                             |
+| 2026-12-08 | lockfile 保持淘宝源 `registry.npmmirror.com`                                                   | 作者在大陆网络环境，访问 npm 官方源不畅                                |
+| 2026-12-08 | commit 钩子：husky + lint-staged（prettier + eslint --fix），暂只覆盖新代码目录                | 避免对旧文件整文件重排版、与上游冲突                                   |
+| 2026-12-08 | Worker：先做 tab 懒加载，再用通用 worker 迁移重计算（> 50 ms）                                 | 见下方"实测数据"                                                       |
+| 2026-12-08 | `package.json` 设 `"type": "module"`，新代码一律 `.js`/`.jsx`；`src/Cal` 旧文件不改名          | `.mjs` 源于 `src/Cal` 早期作为独立 Node 包运行；改名旧文件会与上游冲突 |
+| 2026-12-08 | 引擎门面按领域拆分（`engine/calendar.js` 等 8 个），界面按领域引入；`engine/index.js` 仅供测试 | 单一汇总入口会把无关模块拖进同一个包，妨碍按 tab 拆包                  |
+| 2026-12-08 | 门面保留旧函数名，不改成 `calcNewm` 等新名                                                     | 改名只增加改动面，且与"不改领域命名"一致                               |
+| 2026-12-08 | 新旧切换（registry、`VITE_ENGINE`）、差分测试、JSDoc 类型推迟到阶段 3 第一个模块迁移时加入     | 目前没有任何 core 实现，提前写只会是无人使用的代码                     |
 
 ## 阶段 0 清单
 
@@ -55,14 +52,14 @@
 - [x] `engines.node >= 22.22.1`（lint-staged 17 的要求）；`.nvmrc` = 24（LTS）
 - [x] `.gitignore`：删除 `package-lock.json` 一行（该文件实际已被跟踪）
 - [x] ESLint 9 flat config：
-  - `eslint.config.mjs`：新代码（`src/core`、`src/engine`、`tests`、`scripts`、根目录配置文件），`@eslint/js` recommended + react + react-hooks + `eslint-config-prettier`；`npm run lint`，失败即阻断
-  - `eslint.legacy.config.mjs`：旧代码（`src/Cal`、`src/Frontend`、`src/workers`），仅 recommended（bug 类）规则，忽略数据表与草稿文件；`npm run lint:legacy`，只报告
+  - `eslint.config.js`：新代码（`src/core`、`src/engine`、`tests`、`scripts`、根目录配置文件），`@eslint/js` recommended + react + react-hooks + `eslint-config-prettier`；`npm run lint`，失败即阻断
+  - `eslint.legacy.config.js`：旧代码（`src/Cal`、`src/Frontend`、`src/workers`），仅 recommended（bug 类）规则，忽略数据表与草稿文件；`npm run lint:legacy`，只报告
   - 风格完全交给 Prettier（沿用原 `.prettierrc`）；删除 `.eslintrc.json`
 - [x] husky 9 + lint-staged 17：`.husky/pre-commit` 对暂存的新代码文件执行 `eslint --cache --fix` 与 `prettier --write`，
       md/json 只跑 prettier。已验证：格式问题自动修正；`no-undef` 等错误阻止提交
 - [x] `npm run format`：手动格式化新代码目录与 `docs/`
 - [x] README"开发者说明"：WebPack → Vite；安装步骤改为当前命令
-- [x] `scripts/lockfile-registry.mjs`：非大陆网络下增删依赖的辅助脚本（见"环境备忘"）
+- [x] `scripts/lockfile-registry.js`：非大陆网络下增删依赖的辅助脚本（见"环境备忘"）
 - [x] 验证：`npm run lint`、`npm test`、`npm run build`（13.9 s）均通过
 
 ## 阶段 1 记录（2026-12-08）
@@ -76,7 +73,7 @@
 | `tests/golden/run.js`                 | 运行器：比对快照，或在 `GOLDEN_UPDATE=1` 时记录；抛错也作为行为记入快照                 |
 | `tests/golden/<group>.test.js`        | 每组一个文件，vitest 并行运行                                                           |
 | `tests/golden/__fixtures__/*.json.gz` | 快照，共 3.2 MB；gzip 输出确定，内容不变时重新生成不会产生 diff                         |
-| `scripts/golden-update.mjs`           | `npm run golden:update [-- 组名 …]`                                                     |
+| `scripts/golden-update.js`            | `npm run golden:update [-- 组名 …]`                                                     |
 | `src/engine/legacy.js`                | 界面与 worker 用到的全部旧实现入口（阶段 2 门面的 legacy 一侧，快照通过它调用）         |
 
 覆盖（647 个用例，约 12 s）：
@@ -94,6 +91,16 @@
 - 用例参数取自界面实际传参方式（如 `split` 后的数组），而不是函数"应该"接收的形式。
 
 发现：本阶段新增 `docs/suspected-bugs.md` 第 1–7 条，其中 5 条用户可见（`Yukuo` 曆崩溃、`.md` 导出标题错误、白道参数错位、`MeasureSols` 默认输入报错、琴律部分调式报错）。
+
+## 阶段 2 记录（2026-12-08）
+
+- `src/engine/`：`calendar`、`modern`、`astronomy`、`congruence`、`equation`、`time`、`hexagram`、`guqin` 8 个领域门面，目前全部直接转发旧实现；`index.js` 汇总供测试。
+- 76 个界面组件与 2 个 worker 入口改为从 `engine/<领域>.js` 引入（脚本机械改写，只动 import 行）。worker 入口用相对路径 `../engine/…`，因为 Vite 5 打包 worker 时不应用主配置的插件（路径别名无效）。
+- 未改动：`src/workers/main.mjs`（它本身是旧实现的输出层）、`src/workers/print.mjs`（本地打印脚本）、3 个已下线的死代码组件。
+- 金标准测试改为经由 `engine/index.js` 调用。
+- `tests/architecture.test.js`：界面与 worker 入口不得直接引用 `src/Cal` 或 `workers/main.mjs`（已验证违规时会失败）。
+- `"type": "module"`：`src/documents/build-markdown.js` 改为 `import` 写法（生成的 HTML 字节一致）；ESLint 配置与 `scripts/` 改为 `.js`。
+- 验证：金标准 647 例全部通过；两个 worker 包的内容哈希与改动前相同（逐字节一致）；主包 2748.95 KB（改动前 2749.00 KB）。
 
 ## 实测数据（2026-12-08，Node 26.13，Windows）
 
@@ -135,13 +142,13 @@ ESLint 基线：现有 `npm run lint`（ESLint 8，`eslint .`）**实际未检�
 
 ### 在无法访问淘宝源的网络中安装依赖（如公司网络）
 
-lockfile 中的地址必须保持 `https://registry.npmmirror.com/`，integrity 必须是 sha512。用 `scripts/lockfile-registry.mjs`：
+lockfile 中的地址必须保持 `https://registry.npmmirror.com/`，integrity 必须是 sha512。用 `scripts/lockfile-registry.js`：
 
 ```shell
 REG=https://packagefeedproxy.microsoft.io/npm/   # 本机可用的 registry，以 / 结尾
-node scripts/lockfile-registry.mjs local  $REG   # 淘宝源 → 本机 registry
+node scripts/lockfile-registry.js local  $REG   # 淘宝源 → 本机 registry
 npm ci                                           # 或 npm install <pkg> / npm uninstall <pkg>
-node scripts/lockfile-registry.mjs mirror $REG   # 还原；提交前必须执行
+node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 ```
 
 `mirror` 会处理两个坑（2026-12-08 实际遇到）：

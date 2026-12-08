@@ -1,5 +1,5 @@
 import React from "react"
-import { ExhauDenom } from "../../Cal/congruence/exhaustion.mjs"
+import { ExhauDenom } from "engine/congruence.js";
 export default class Exhau extends React.Component {
   constructor(props) {
     super(props)

@@ -1,5 +1,5 @@
 import React from 'react'
-import { OctaveCent } from '../../Cal/guqin/guqin.mjs'
+import { OctaveCent } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

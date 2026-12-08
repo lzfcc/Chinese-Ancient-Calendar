@@ -1,5 +1,5 @@
 import React from 'react'
-import { Regression } from '../../Cal/astronomy/astr_const.mjs'
+import { Regression } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

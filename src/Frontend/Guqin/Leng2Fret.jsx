@@ -1,5 +1,5 @@
 import React from 'react'
-import { Leng2Fret } from '../../Cal/guqin/guqin.mjs'
+import { Leng2Fret } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

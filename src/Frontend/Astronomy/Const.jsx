@@ -1,5 +1,5 @@
 import React from 'react'
-import { modernConsts } from '../../Cal/astronomy/astr_const.mjs'
+import { modernConsts } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

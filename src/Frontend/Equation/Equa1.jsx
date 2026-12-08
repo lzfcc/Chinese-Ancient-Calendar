@@ -1,5 +1,5 @@
 import React from "react";
-import { HighEqua1 } from "Cal";
+import { HighEqua1 } from "engine/equation.js";
 
 export default class Equa extends React.Component {
   constructor(props) {

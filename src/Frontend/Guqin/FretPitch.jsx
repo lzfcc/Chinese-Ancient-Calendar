@@ -1,7 +1,6 @@
 import React from 'react'
 import SingleSelectMenu from "../SingleSelectMenu";
-import { TuningOptions, GenList } from "Cal/parameter/constants.mjs";
-import { FretPitch } from '../../Cal/guqin/guqin.mjs'
+import { TuningOptions, GenList, FretPitch } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

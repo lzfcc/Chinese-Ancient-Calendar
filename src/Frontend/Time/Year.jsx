@@ -1,5 +1,5 @@
 import React from "react"
-import { EraConvert } from '../../Cal/time/era.mjs'
+import { EraConvert } from "engine/time.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

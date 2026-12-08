@@ -1,5 +1,5 @@
 import React from "react"
-import { date2Jd } from '../../Cal/time/jd2date.mjs'
+import { date2Jd } from "engine/time.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

@@ -1,5 +1,5 @@
 import React from "react"
-import { DecomposePrimeFactor } from "../../Cal/congruence/denom.mjs"
+import { DecomposePrimeFactor } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

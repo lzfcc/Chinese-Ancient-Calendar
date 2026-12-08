@@ -1,5 +1,5 @@
 import React from "react"
-import { FracLcm1 } from "../../Cal/congruence/gcdlcm.mjs"
+import { FracLcm1 } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

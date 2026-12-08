@@ -83,6 +83,8 @@ flowchart LR
 
 ### Phase 2 引擎门面与切换开关
 
+> 执行时的调整（2026-12-08）：门面按领域拆分并保留旧函数名；registry、差分测试、JSDoc 类型推迟到阶段 3 第一个模块迁移时加入。详见 `docs/refactor-progress.md`。
+
 - `src/engine/index.js`：稳定 API（`calcNewm`、`calcEph`、`calcNewmDE`、`calcEphModern`、各工具函数…），JSDoc 定义输入/输出类型（`src/engine/types.js` 用 `@typedef`）。
 - `src/engine/registry.js`：`{ newmoon: 'legacy' | 'core', ... }` 每模块一行；环境变量 `VITE_ENGINE=legacy` 强制全部回退旧实现。
 - `src/workers/*` 与 `src/Frontend/*` 的 79 处直接 import 改为走 engine（纯机械替换，金标准测试 + 冒烟验证）。

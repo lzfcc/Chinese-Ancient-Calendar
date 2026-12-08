@@ -1,5 +1,5 @@
 import React from 'react'
-import { bindEquaEclp } from '../../Cal/astronomy/bind.mjs'
+import { bindEquaEclp } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { bindPos_vsop_Print } from '../../Cal/modern/vsop_elp_bind.mjs'
+import { bindPos_vsop_Print } from "engine/modern.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

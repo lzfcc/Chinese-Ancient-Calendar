@@ -1,4 +1,4 @@
-// 重新生成金标准快照：node scripts/golden-update.mjs [group ...]
+// 重新生成金标准快照：node scripts/golden-update.js [group ...]
 // 只在"有意接受输出变化"时使用（如合入作者的算法修复、新增用例），并在提交说明中写明原因。
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";

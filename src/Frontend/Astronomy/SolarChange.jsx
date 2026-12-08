@@ -1,5 +1,5 @@
 import React from 'react'
-import { BindSolarChange } from '../../Cal/astronomy/astr_const.mjs'
+import { BindSolarChange } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

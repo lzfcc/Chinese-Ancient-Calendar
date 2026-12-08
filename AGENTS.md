@@ -22,6 +22,7 @@
 ## 必须遵守
 
 - 不修改 `src/Cal` 的计算逻辑与运算顺序；任何改动都必须保证输出逐位一致。
+- 界面（`src/Frontend`）和 worker 入口只能从 `src/engine/<领域>.js` 引入计算函数，不得直接引用 `src/Cal`（`tests/architecture.test.js` 会检查）。新增的界面功能如需新函数，先在对应领域门面中导出，并在 `tests/golden/cases.js` 中加用例。
 - 发现疑似 bug 记入 `docs/suspected-bugs.md`，不在重构改动中顺手修；领域类问题须人工核对。
 - `npm test` 中的金标准快照失败，说明输出变了。除非是有意的修复，否则是重构引入的回归，不要更新快照。
 - `package-lock.json` 中的 registry 地址保持 `https://registry.npmmirror.com/`，不要提交其他地址。

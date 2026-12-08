@@ -1,5 +1,5 @@
 import React from "react"
-import { Sunzi } from "../../Cal/congruence/origin.mjs"
+import { Sunzi } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

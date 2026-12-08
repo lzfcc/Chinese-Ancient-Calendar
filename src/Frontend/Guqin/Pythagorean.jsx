@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pythagorean } from '../../Cal/guqin/guqin.mjs'
+import { Pythagorean } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

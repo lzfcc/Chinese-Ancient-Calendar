@@ -1,5 +1,5 @@
 import React from "react";
-import { Interpolate3 } from "Cal";
+import { Interpolate3 } from "engine/equation.js";
 
 export default class Equa extends React.Component {
   constructor(props) {

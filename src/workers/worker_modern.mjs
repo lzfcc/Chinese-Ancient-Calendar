@@ -1,4 +1,4 @@
-import { outputEphModernWeb, outputNewmWeb_DE } from './main.mjs'
+import { outputEphModernWeb, outputNewmWeb_DE } from "../engine/modern.js";
 
 export default addEventListener("message", (event) => {
   const { eventName, YearStart, YearEnd, Longitude, Latitude, h, MansSystem } = event.data;

@@ -1,6 +1,6 @@
 import React from 'react'
-import { NameJiudaoList } from '../../Cal/parameter/constants.mjs'
-import { bindWhiteAccumList } from '../../Cal/astronomy/bind.mjs'
+import { NameJiudaoList } from "engine/calendar.js";
+import { bindWhiteAccumList } from "engine/astronomy.js";
 import SingleSelectMenu from '../SingleSelectMenu'
 
 export default class Converter extends React.Component {

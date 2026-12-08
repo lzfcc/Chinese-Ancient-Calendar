@@ -1,5 +1,5 @@
 import React from "react";
-import { Sn4 } from "Cal";
+import { Sn4 } from "engine/equation.js";
 
 export default class Equa extends React.Component {
   constructor(props) {

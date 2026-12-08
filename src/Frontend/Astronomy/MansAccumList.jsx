@@ -1,8 +1,7 @@
 import React from 'react'
-import { NameDayList } from '../../Cal/parameter/constants.mjs'
-import { bindMansAccumList } from '../../Cal/astronomy/bind.mjs'
+import { NameDayList, Para } from "engine/calendar.js";
+import { bindMansAccumList } from "engine/astronomy.js";
 import SingleSelectMenu from '../SingleSelectMenu'
-import Para from "Cal/parameter/calendars.mjs"
 
 export default class Converter extends React.Component {
   constructor(props) {

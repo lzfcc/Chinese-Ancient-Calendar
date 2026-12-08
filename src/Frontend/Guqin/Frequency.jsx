@@ -1,5 +1,5 @@
 import React from 'react'
-import { Frequency } from '../../Cal/guqin/guqin.mjs'
+import { Frequency } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

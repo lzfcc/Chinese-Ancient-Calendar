@@ -1,5 +1,5 @@
 import React from "react"
-import { IndetermEqua } from "../../Cal/congruence/origin.mjs"
+import { IndetermEqua } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

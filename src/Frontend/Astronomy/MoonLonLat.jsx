@@ -1,5 +1,5 @@
 import React from 'react'
-import { bindMoonLonLat } from '../../Cal/astronomy/bind.mjs'
+import { bindMoonLonLat } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
   constructor(props) {

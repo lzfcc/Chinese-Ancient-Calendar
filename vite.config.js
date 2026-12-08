@@ -1,13 +1,13 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tsconfigPaths from 'vite-tsconfig-paths'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tsconfigPaths from "vite-tsconfig-paths";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/',
+  base: "/",
   plugins: [react(), tsconfigPaths()],
   test: {
-    include: ['tests/**/*.test.{js,mjs}'],
-    testTimeout: 60000,
-  },
-})
+    include: ["tests/**/*.test.{js,mjs}"],
+    testTimeout: 60000
+  }
+});

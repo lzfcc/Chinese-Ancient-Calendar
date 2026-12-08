@@ -1,5 +1,5 @@
 import React from "react"
-import { Deci2Stage } from "../../Cal/time/decimal2clock.mjs"
+import { Deci2Stage } from "engine/time.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)

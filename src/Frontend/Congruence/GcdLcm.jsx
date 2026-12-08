@@ -1,5 +1,5 @@
 import React from "react"
-import { GcdLcmGroup } from "../../Cal/congruence/gcdlcm.mjs"
+import { GcdLcmGroup } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
     super(props)
