@@ -29,16 +29,18 @@ lastmod: 2026-10-15
 - 计算程序采用 JS 编写
 - 前端框架采用 React
 - 朔闰表、历书采用 Web Worker，实现 UI 线程与计算线程分离
-- 采用 WebPack 打包
+- 采用 Vite 构建打包
 - ~~朔闰表采用懒加载，大幅压缩渲染时间~~
 - 采用 [Decimal.js](https://mikemcl.github.io/decimal.js/)<span classname="decimal64">.64</span> 进行小数点后 64 位大数字运算，采用 [fraction.js](https://www.npmjs.com/package/fraction.js)<span classname="decimal64">n/d</span> 进行分数运算，采用 [nzh](https://blog.whyoop.com/nzh/docs) 进行阿拉伯数字、汉字转换。~~采用 [react-markdown](https://www.npmjs.com/package/react-markdown) 进行文档渲染。~~
 
 ### 安裝
 
-1. 安裝 `node.js`
-2. `npm install`
-3. 我移動了前端的目錄，所以要在 `node_modules/react-scripts/config/path.js` 中先把 `src/index/` 改成 `src/Frontend/index`
-4. `npm run build`
+1. 安裝 `node.js`（版本見 `.nvmrc`，至少 22.22.1）
+2. `npm install`（會自動安裝 commit 前的格式檢查鉤子）
+3. `npm start` 本地開發；`npm run build` 構建到 `dist/`
+4. `npm test` 運行測試；`npm run lint` 檢查新代碼；`npm run lint:legacy` 列出舊代碼中可能的 bug
+
+重構期間的計劃與進度見 `docs/refactor-plan.md`、`docs/refactor-progress.md`。
 
 ### 文件功能
 

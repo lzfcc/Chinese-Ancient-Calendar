@@ -1,0 +1,29 @@
+# AGENTS.md
+
+本仓库正在进行渐进式重构。开始任何工作前，先读：
+
+1. `docs/refactor-plan.md`：整体计划与重构红线（不变量）
+2. `docs/refactor-progress.md`：当前进度、已定决策、环境备忘、已发现的问题
+
+## 常用命令
+
+| 命令                  | 作用                             |
+| --------------------- | -------------------------------- |
+| `npm start`           | 本地开发服务器                   |
+| `npm test`            | 运行测试（vitest）               |
+| `npm run lint`        | 检查新代码，失败即阻断           |
+| `npm run lint:legacy` | 列出旧代码中可能的 bug（只报告） |
+| `npm run build`       | 构建到 `dist/`                   |
+| `npm run format`      | 格式化新代码与 `docs/`           |
+
+增删依赖前先读 `docs/refactor-progress.md` 的"环境备忘"（lockfile 必须保持淘宝源）。
+
+## 必须遵守
+
+- 不修改 `src/Cal` 的计算逻辑与运算顺序；任何改动都必须保证输出逐位一致。
+- 发现疑似 bug 只记录，不在重构改动中顺手修；领域类问题须人工核对。
+- `package-lock.json` 中的 registry 地址保持 `https://registry.npmmirror.com/`，不要提交其他地址。
+- 每完成一步，在同一个提交里更新 `docs/refactor-progress.md`。
+- 未经用户明确要求，不要 commit 或 push。
+
+完整的开发指南将在重构阶段 8 补全。

@@ -28,5 +28,4 @@ yarn-error.log*
 output1.md
 output.md
 
-package-lock.json
 public/generate_ARCHIVE.mjs

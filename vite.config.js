@@ -6,4 +6,8 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 export default defineConfig({
   base: '/',
   plugins: [react(), tsconfigPaths()],
+  test: {
+    include: ['tests/**/*.test.{js,mjs}'],
+    testTimeout: 60000,
+  },
 })
