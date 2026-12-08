@@ -1,6 +1,6 @@
 import React from 'react';
 import SingleSelectMenu from '../SingleSelectMenu';
-import { MansSystemList } from "engine/calendar.js";
+import { MansSystemList } from "engine/params.js";
 import { bindMansAccumModernList } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {

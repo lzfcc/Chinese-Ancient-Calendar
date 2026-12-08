@@ -24,6 +24,7 @@
 | 8   | 工程 | 否           | 待核 | worker 无 try/catch，计算抛错时页面一直显示"计算中"            |
 | 9   | 工程 | 否           | 待核 | `reportWebVitals.js` 用 web-vitals v1 API，而依赖是 v3         |
 | 10  | 观察 | 否           | —    | 79 处数字字面量超过双精度位数，解析时被截断                    |
+| 11  | 工程 | 能           | 待核 | 朔閏表只填一个年份时没有任何结果                               |
 
 ## 详情
 
@@ -94,3 +95,14 @@
 - 79 处，62 处在 `src/Cal/parameter/calendars.mjs`（如 `src/Cal/astronomy/mans.mjs:454` 的 `17.833333333333333`）。
 - 已确认没有直接传给 `big()`/Decimal 的情况，不影响高精度计算。若将来需要 Decimal 高精度常数，必须写成字符串。
 - 复现：`npm run lint:legacy`，规则 `no-loss-of-precision`。
+
+### 11. 朔閏表只填一个年份时没有结果（工程）
+
+- 位置：`src/Frontend/Newm.jsx` 的 `handleRetrieve`，`callWorker` 中
+  `postMessage({ eventName, YearStart, YearEnd, isAuto, isDetail, ...this.state })`。
+- 现象：`...this.state` 展开在最后，用 state 中的原始字符串覆盖了前面算好的 `YearStart`、`YearEnd`。只填起始年时，
+  state 的 `YearEnd` 仍是 `""`（前面的 `setState({ YearEnd })` 是异步的，尚未生效），worker 收到空字符串，
+  `Math.trunc("")` 为 0，循环从起始年到 0 一次也不执行，页面空白。只填终止年时同理。
+- 与页面说明"若僅需計算一年，在任意一框輸入年份卽可"不符。
+- 复现：浏览器中选"授時"，只在第一个框填 1281，点计算，无结果；两个框都填则正常。（2026-12-08 用 Edge 冒烟测试确认，阶段 2 提交的构建同样如此。）
+- 修复方向：把 `...this.state` 移到前面，或只传需要的字段。

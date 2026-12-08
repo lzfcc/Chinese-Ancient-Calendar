@@ -1,5 +1,5 @@
 import React from 'react'
-import { NameJiudaoList } from "engine/calendar.js";
+import { NameJiudaoList } from "engine/params.js";
 import { bindWhiteAccumList } from "engine/astronomy.js";
 import SingleSelectMenu from '../SingleSelectMenu'
 

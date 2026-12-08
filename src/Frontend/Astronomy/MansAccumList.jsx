@@ -1,5 +1,5 @@
 import React from 'react'
-import { NameDayList, Para } from "engine/calendar.js";
+import { NameDayList, Para } from "engine/params.js";
 import { bindMansAccumList } from "engine/astronomy.js";
 import SingleSelectMenu from '../SingleSelectMenu'
 
