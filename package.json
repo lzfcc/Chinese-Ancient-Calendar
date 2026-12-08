@@ -22,6 +22,7 @@
     "build:markdown": "node src/documents/build-markdown.js",
     "start": "vite",
     "build": "vite build",
+    "bundle:report": "node scripts/bundle-report.js",
     "serve": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

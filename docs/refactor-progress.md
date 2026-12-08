@@ -5,19 +5,23 @@
 
 ## 当前状态
 
-| 阶段                    | 状态    | 备注                               |
-| ----------------------- | ------- | ---------------------------------- |
-| 0 基线与卫生            | 完成    | 见下方"阶段 0 清单"                |
-| 1 金标准快照测试        | 完成    | 见下方"阶段 1 记录"                |
-| 2 引擎门面与差分测试    | 完成    | 见下方"阶段 2 记录"                |
-| 3 逐模块迁移 `src/core` | 未开始  |                                    |
-| 4 大数据表外置          | 未开始  |                                    |
-| 5 Worker 与主线程减负   | 5a 完成 | 见下方"阶段 5a 记录"；5b–5d 未开始 |
-| 6 UI 重构               | 未开始  |                                    |
-| 7 CI 与 Netlify         | 未开始  |                                    |
-| 8 文档                  | 未开始  | `AGENTS.md` 已有最小入口           |
+| 阶段                    | 状态                   | 备注                               |
+| ----------------------- | ---------------------- | ---------------------------------- |
+| 0 基线与卫生            | 完成                   | 见下方"阶段 0 清单"                |
+| 1 金标准快照测试        | 完成                   | 见下方"阶段 1 记录"                |
+| 2 引擎门面与差分测试    | 完成                   | 见下方"阶段 2 记录"                |
+| 3 逐模块迁移 `src/core` | 未开始                 |                                    |
+| 4 大数据表外置          | 未开始                 |                                    |
+| 5 Worker 与主线程减负   | 5a 完成                | 见下方"阶段 5a 记录"；5b–5d 未开始 |
+| 6 UI 重构               | 未开始                 |                                    |
+| 7 CI 与 Netlify         | 完成（待首次推送验证） | 见下方"阶段 7 记录"                |
+| 8 文档                  | 未开始                 | `AGENTS.md` 已有最小入口           |
 
-**下一步**：阶段 7 CI 与 Netlify。
+**下一步**：
+
+1. 推送 `refactor` 分支，确认 GitHub Actions 首次运行通过（见"阶段 7 记录"中的待确认项）。
+2. 请作者核对 `docs/suspected-bugs.md` 中的领域类问题（尤其第 1 条 `Yukuo`）。
+3. 之后可按需推进：阶段 5b–5d（通用 worker、重计算迁移）、阶段 3（逐模块迁移 `src/core`）、阶段 8（文档）。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
 
@@ -122,6 +126,28 @@
   改动前（阶段 2 提交）与改动后的构建行为一致：无 JS 错误；两处相同的弹窗报错来自计算函数本身（与懒加载无关）。
   冒烟中发现 `docs/suspected-bugs.md` 第 11 条。
 - 冒烟脚本目前未入库（依赖 Playwright 与本机 Edge）；阶段 6 引入 Playwright 时再正式纳入。
+
+## 阶段 7 记录（2026-12-08）
+
+- `.github/workflows/ci.yml`：push 到 `main`/`refactor`/`kujihhoe` 及所有 PR 时运行：
+  安装 → `npm run lint` → `npm test`（含金标准与架构测试）→ `npm run build` → 包体积报告与预算 → 旧代码报告（不阻断）。
+  - `actions/checkout@v7`、`actions/setup-node@v7`（2026-12 的最新主版本），Node 版本取自 `.nvmrc`。
+  - 安装前用 `scripts/lockfile-registry.js local https://registry.npmjs.org/` 把 lockfile 切到 npm 官方源，只改 CI 机器上的副本。
+  - `HUSKY=0`：CI 不安装 git 钩子。
+- `scripts/bundle-report.js`（`npm run bundle:report`）：列出各 JS 包大小与 gzip 大小，写入 Actions 作业摘要；首屏入口超过 300 KB 即失败。
+- `netlify.toml`：构建命令 `npm run build`、发布目录 `dist`、`HUSKY=0`；`/assets/*` 设一年不可变缓存（文件名带内容哈希）。Node 版本由 Netlify 自动读取 `.nvmrc`。
+- 本地验证：YAML/TOML 用解析器检查通过；lint、测试、构建、包体积脚本通过。
+
+待确认（本地无法验证）：
+
+- GitHub Actions 首次运行：需要推送后在 Actions 页面确认。
+- Netlify：线上站点目前的构建方式（是否从 git 自动构建、从哪个分支、后台设置的构建命令与发布目录）未知。`netlify.toml` 会覆盖后台的构建命令与发布目录设置；合入部署分支前请在 Netlify 后台核对，并按需开启 Deploy Preview。
+- Netlify 安装依赖时使用 lockfile 中的淘宝源地址。淘宝源可公开访问，但从海外构建机访问可能较慢；若构建失败，可在 Netlify 后台设置环境变量或调整安装命令。
+
+未做的事与原因：
+
+- **Dependabot**：它会用 npm 官方源地址改写 lockfile，违反"lockfile 保持淘宝源"的约定；依赖升级改为手动，用 `scripts/lockfile-registry.js` 处理。
+- **上游同步工作流**：`ci.yml` 只存在于 `refactor` 分支，作者向 `kujihhoe` 推送时不会触发；合入作者提交到 `refactor` 后 CI 会自动运行金标准测试，效果相同。
 
 ## 实测数据（2026-12-08，Node 26.13，Windows）
 

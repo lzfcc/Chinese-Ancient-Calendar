@@ -126,6 +126,8 @@ flowchart LR
 
 ### Phase 7 工程化与发布
 
+> 执行时的调整（2026-12-08）：不启用 Dependabot（会改写 lockfile 的淘宝源地址）；不单独做上游同步工作流。详见 `docs/refactor-progress.md`。
+
 - GitHub Actions `ci.yml`：install(cache) → lint → typecheck(core) → vitest(unit+golden+diff) → build → bundle 体积报告。
 - `upstream-sync.yml`（可选/手动触发）：合并作者新提交后跑 golden，失败即提示"需同步到 core"。
 - `netlify.toml`：build 命令、`publish = "dist"`、Node 版本、hashed 资源长缓存头；开启 PR Deploy Preview。

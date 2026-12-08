@@ -16,6 +16,9 @@
 | `npm run build`         | 构建到 `dist/`                               |
 | `npm run format`        | 格式化新代码与 `docs/`                       |
 | `npm run golden:update` | 重新生成金标准快照（仅在有意接受输出变化时） |
+| `npm run bundle:report` | 构建后查看包体积，首屏入口超过 300 KB 即失败 |
+
+CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试、构建和包体积检查。
 
 增删依赖前先读 `docs/refactor-progress.md` 的"环境备忘"（lockfile 必须保持淘宝源）。
 
