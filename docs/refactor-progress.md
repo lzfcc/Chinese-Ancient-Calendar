@@ -227,7 +227,7 @@
 - `worker_modern` 补上错误回传。
 - 新术语已并入 `docs/i18n-glossary.md`。无人引用的旧文件（Deg2Mans、Mans2Deg、Polyfit）列在 `eslint.config.js` 的 `DEAD_FRONTEND`，暂不改写。
 - 验证：严格 lint 0 错误，单元测试 661、e2e 75 全部通过。
-- 改写中发现的领域问题（待加入 `docs/author-review.md`）：IndetermEqua1 说明写 `ax - by = c` 实为 `ax + by = c`；`MeasureSols` 在 l1 = l3 时报错；日食、月食结果表头疑似照抄 AcrV（近地點入轉/遠地點入轉）；律制 15/16/17/19 与「新法密率」仍出错（R09、R10）；`Jd2DatePrint` 负儒略日显示「星期undefined」；`date2Jd` 把 1582 年 10 月 5–14 日按格里历处理；`GcdLcmGroup(["0","0"])` 得 NaN；DE 年份上限与说明不一致；曆書图例颜色重复。
+- 改写中发现的领域问题（已加入 `docs/author-review.md` R23–R31，或并入原有条目 R03、R09–R12、R15）：IndetermEqua1 说明写 `ax - by = c` 实为 `ax + by = c`；`MeasureSols` 在 l1 = l3 时报错；日食、月食结果表头疑似照抄 AcrV（近地點入轉/遠地點入轉）；律制 15/16/17/19 与「新法密率」仍出错（R09、R10）；`Jd2DatePrint` 负儒略日显示「星期undefined」；`date2Jd` 把 1582 年 10 月 5–14 日按格里历处理；`GcdLcmGroup(["0","0"])` 得 NaN；DE 年份上限与说明不一致；曆書图例颜色重复。
 
 ### 界面文字的翻译机制（2026-12-09）
 
