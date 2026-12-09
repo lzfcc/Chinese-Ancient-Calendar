@@ -265,7 +265,7 @@ test("切换到英文后标题与标签改为英文", async ({ page }) => {
     "Decimal is required."
   );
   await expect(panel.getByText("大衍求一術")).toHaveCount(0);
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(
     panel.getByRole("heading", { name: "調日法", exact: true })
   ).toBeVisible();

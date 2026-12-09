@@ -152,6 +152,6 @@ test("切换到英文后标题、标签与按钮改为英文", async ({ page }) 
   await expect(equa.getByRole("alert")).toHaveText(
     "Enter at least one number in Coefficients."
   );
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(panel.getByRole("heading", { name: "垛積" })).toBeVisible();
 });

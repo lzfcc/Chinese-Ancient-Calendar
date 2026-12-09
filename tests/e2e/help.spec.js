@@ -63,5 +63,5 @@ test("说明按钮可用键盘操作，切换语言后说明随之改变", async
   const sameToggle = panel.locator(`[aria-controls="${helpId}"]`);
   await expect(sameToggle).toHaveAccessibleName("About this tool");
   await expect(sameToggle).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
 });

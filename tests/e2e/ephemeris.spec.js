@@ -91,6 +91,6 @@ test("切换到英文后本页标签与说明改变", async ({ page }) => {
   await expect(panel.getByRole("alert")).toHaveText(
     "Please choose a calendar."
   );
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(computeButton(panel)).toBeVisible();
 });

@@ -142,7 +142,7 @@ test("切换到英文后本页标题与标签改变", async ({ page }) => {
   await expect(eph().getByLabel("Latitude")).toBeVisible();
   await position().getByRole("button", { name: "Compute" }).click();
   await expect(position().locator("thead")).toContainText("Apparent RA");
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(
     newm().getByRole("heading", { name: "DE440/1 朔閏表" })
   ).toBeVisible();

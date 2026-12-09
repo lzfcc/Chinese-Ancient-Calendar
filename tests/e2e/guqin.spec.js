@@ -168,5 +168,5 @@ test("切换到英文后标题与标签改为英文", async ({ page }) => {
   await expect(box.getByRole("alert")).toHaveText(
     "Huangzhong must be a positive number (integer, decimal or fraction)."
   );
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
 });

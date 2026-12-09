@@ -4,7 +4,8 @@
 //   defineMessages("time", { "zh-Hant": { title: "時間", items: "{count} 項" }, en: { … } })
 // 取值：translate("title")；插值：translate("calcError", { message })；复数：translate("items", { count: 3 })。
 // 复数形式按 Intl.PluralRules 的类别（zero/one/two/few/many/other）取，必须有 other。
-export const LANGUAGES = { "zh-Hant": "繁", en: "EN" };
+// 按钮上的语言名。网页未区分繁简（文字为繁体，作者用字自成一体），按钮只写「中」
+export const LANGUAGES = { "zh-Hant": "中", en: "EN" };
 export const DEFAULT_LANGUAGE = "zh-Hant";
 
 /**

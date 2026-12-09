@@ -156,6 +156,6 @@ test("切换到英文后标题、标签、按钮变为英文", async ({ page }) 
   await hushi.getByRole("button", { name: "Compute" }).click();
   await expect(hushi.locator(":scope > .ans")).toContainText("Equ. ⇒ ecl.");
 
-  await page.getByRole("button", { name: "繁" }).click();
+  await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(panel.getByRole("heading", { name: "日躔" })).toBeVisible();
 });

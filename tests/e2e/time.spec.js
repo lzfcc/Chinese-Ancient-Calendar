@@ -166,6 +166,6 @@ test("切換到英文後標題與標籤改變", async ({ page }) => {
   await expect(panel.getByText("日分 0.")).toHaveCount(0);
   await page
     .getByRole("group", { name: "Language / 語言" })
-    .getByRole("button", { name: "繁" })
+    .getByRole("button", { name: "中", exact: true })
     .click();
 });
