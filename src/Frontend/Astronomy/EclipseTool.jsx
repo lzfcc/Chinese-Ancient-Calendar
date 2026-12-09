@@ -3,7 +3,8 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 /** 日食、月食两个工具共用的表单与结果表 */
@@ -16,7 +17,7 @@ export default function EclipseTool({
   syzygyKey
 }) {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [nodeAccum, setNodeAccum] = useState(defaultNode);
   const [anoAccum, setAnoAccum] = useState("");
@@ -28,10 +29,10 @@ export default function EclipseTool({
     run(() => {
       check.number(nodeAccum, t(nodeKey));
       check.number(anoAccum, t("eclipseAno"));
-      check.digits(deci, t("eclipseDeci"));
+      const fraction = check.digits(deci, t("eclipseDeci"));
       check.number(sd, t("eclipseSd"));
-      check.digits(solsDeci, t("eclipseSolsDeci"));
-      return bind(nodeAccum, anoAccum, deci, sd, solsDeci);
+      const solsFraction = check.digits(solsDeci, t("eclipseSolsDeci"));
+      return bind(nodeAccum, anoAccum, fraction, sd, solsFraction);
     });
 
   const fields = [
@@ -72,9 +73,9 @@ export default function EclipseTool({
         <div className="ans table2 right">
           {/* 两张表的标题是否恰当待作者确认，见 docs/frontend-audit.md S5 */}
           <h3>{t("perigee")}</h3>
-          <RowTable headers={headers} rows={output.Print1} />
+          <ResultTable headers={["", ...headers]} rows={output.Print1} />
           <h3>{t("apogee")}</h3>
-          <RowTable headers={headers} rows={output.Print2} />
+          <ResultTable headers={["", ...headers]} rows={output.Print2} />
         </div>
       ) : null}
     </div>

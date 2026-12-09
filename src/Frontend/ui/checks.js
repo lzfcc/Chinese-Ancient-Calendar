@@ -1,0 +1,136 @@
+// 各工具共用的输入校验。不合法时抛出 InputError，由 useTool / useComputeTool 就地显示。
+// 只检查、不转换：返回原值（list 返回切分后的原文字项），传给计算函数的参数与改写前相同。
+//
+// 字段名约定：调用方传入已翻译的标签文字，如 check.number(a, t("julianDay"))。
+// 标签末尾的"0."、"29."等输入前缀与冒号、首尾空白会去掉（"冬至小分0." → "冬至小分"）；
+// 字段名在句首时首字母大写（"strong denominator is required." → "Strong denominator …"），
+// 单个字母的数学符号（n、p、f0）保持原样。
+import { useMemo } from "react";
+import { InputError } from "./hooks";
+import { useTranslation } from "./i18n";
+import commonMessages from "./common-messages";
+import { isBlank, isInteger, isNumber, LIST_SEPARATOR } from "./validate";
+
+/** 由输入框标签得到用于提示的字段名 */
+export const fieldName = (label) =>
+  String(label ?? "")
+    .trim()
+    .replace(/\s*\d+\.$/, "")
+    .replace(/[：:]$/, "");
+
+/** 句首字母大写；单个字母的符号（n、f0）不变 */
+export const capitalize = (text) =>
+  /^[a-z][a-z]/.test(text)
+    ? text.charAt(0).toUpperCase() + text.slice(1)
+    : text;
+
+/**
+ * 按 separator 切分列表文字，去掉首尾多余分隔符造成的空项。
+ * skipEmpty 为真时也去掉中间的空项，否则保留（由 list 报错）。
+ */
+export function splitItems(text, separator, skipEmpty = false) {
+  const items = String(text ?? "").split(separator);
+  while (items.length && items[0] === "") items.shift();
+  while (items.length && items[items.length - 1] === "") items.pop();
+  return skipEmpty ? items.filter(Boolean) : items;
+}
+
+/**
+ * @returns {{
+ *   fail: (message: string) => never,
+ *   required: (value: unknown, field: string) => unknown,
+ *   number: (value: unknown, field: string) => unknown,
+ *   positive: (value: unknown, field: string, options?: { parse?: (value: unknown) => number, allowFraction?: boolean }) => unknown,
+ *   nonNegative: (value: unknown, field: string) => unknown,
+ *   integer: (value: unknown, field: string, range?: { min: number, max: number }) => unknown,
+ *   nonNegativeInteger: (value: unknown, field: string) => unknown,
+ *   positiveInteger: (value: unknown, field: string) => unknown,
+ *   digits: (value: unknown, field: string) => unknown,
+ *   chosen: (value: unknown, message?: string) => unknown,
+ *   list: (text: unknown, field: string, options?: { separator?: RegExp, skipEmpty?: boolean, min?: number }) => string[]
+ * }}
+ */
+export function useChecks() {
+  const { t } = useTranslation(commonMessages);
+  return useMemo(() => {
+    const fail = (message) => {
+      throw new InputError(message);
+    };
+    const report = (key, field, vars) =>
+      fail(capitalize(t(key, { ...vars, field: fieldName(field) })));
+
+    const required = (value, field) => {
+      if (isBlank(value)) report("required", field);
+      return value;
+    };
+    const number = (value, field) => {
+      required(value, field);
+      if (!isNumber(value)) report("mustBeNumber", field);
+      return value;
+    };
+    const integer = (value, field, range) => {
+      required(value, field);
+      if (!isInteger(value)) report("mustBeInteger", field);
+      if (range && (+value < range.min || +value > range.max))
+        report("outOfRange", field, range);
+      return value;
+    };
+
+    return {
+      fail,
+      required,
+      number,
+      integer,
+      // parse 可换成能解析分数等写法的函数（不合法时返回 NaN）；allowFraction 时提示中说明可填分数
+      positive(value, field, { parse = Number, allowFraction = false } = {}) {
+        required(value, field);
+        if (!(parse(value) > 0))
+          report(
+            allowFraction ? "mustBePositiveOrFraction" : "mustBePositive",
+            field
+          );
+        return value;
+      },
+      nonNegative(value, field) {
+        number(value, field);
+        if (+value < 0) report("mustBeNonNegative", field);
+        return value;
+      },
+      nonNegativeInteger(value, field) {
+        integer(value, field);
+        if (+value < 0) report("mustBeNonNegativeInteger", field);
+        return value;
+      },
+      positiveInteger(value, field) {
+        integer(value, field);
+        if (+value < 1) report("mustBePositiveInteger", field);
+        return value;
+      },
+      // 只填小数点后的数字（输入框前已写好"0."）；返回去掉首尾空白的值
+      digits(value, field) {
+        required(value, field);
+        if (!/^\d+$/.test(String(value).trim())) report("digitsOnly", field);
+        return typeof value === "string" ? value.trim() : value;
+      },
+      // 下拉菜单须已选择
+      chosen(value, message = t("chooseCalendar")) {
+        if (!value) fail(message);
+        return value;
+      },
+      // 数字列表，返回原文字项。skipEmpty 为假时，中间的空项（如 "1,,2"）报错
+      list(
+        text,
+        field,
+        { separator = LIST_SEPARATOR, skipEmpty = false, min = 1 } = {}
+      ) {
+        if (isBlank(text)) report("listRequired", field);
+        const items = splitItems(text, separator, skipEmpty);
+        if (!items.length) report("itemNotNumber", field);
+        if (items.includes("")) report("emptyItem", field);
+        if (!items.every(isNumber)) report("itemNotNumber", field);
+        if (items.length < min) report("tooFewItems", field, { count: min });
+        return items;
+      }
+    };
+  }, [t]);
+}

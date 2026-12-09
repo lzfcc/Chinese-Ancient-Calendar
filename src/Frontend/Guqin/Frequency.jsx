@@ -1,23 +1,21 @@
 import { useState } from "react";
 import { Frequency as frequencyOf } from "engine/guqin.js";
 import { useTranslation } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
+import { useChecks } from "../ui/checks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { isNumber } from "../ui/validate";
-import commonMessages from "../ui/common-messages";
 import messages from "./messages";
 
 export default function Frequency() {
   const { t } = useTranslation(messages);
-  const { t: tc } = useTranslation(commonMessages);
+  const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("");
 
   const handle = () =>
     tool.run(() => {
-      if (!isNumber(a))
-        throw new InputError(tc("mustBeNumber", { field: t("cent") }));
+      check.number(a, t("cent"));
       return frequencyOf(a);
     });
 

@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, Tag, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function AcrV() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [a, setA] = useState(1);
   const [b, setB] = useState(1);
@@ -23,14 +24,14 @@ export default function AcrV() {
 
   const headersStart = [
     <>
-      <Tag>{t("sun")}</Tag>
+      <span className="bc">{t("sun")}</span>
       {t("eccentricity")}
     </>,
     t("acrvSunDif"),
     t("deltaPerMyriad"),
     t("acrvTimeCorr"),
     <>
-      <Tag>{t("moon")}</Tag>
+      <span className="bc">{t("moon")}</span>
       {t("eccentricity")}
     </>,
     t("acrvMoonDif"),
@@ -40,7 +41,7 @@ export default function AcrV() {
   ];
   const headersEnd = [
     <>
-      <Tag>{t("sunMoon")}</Tag>
+      <span className="bc">{t("sunMoon")}</span>
       {t("acrvCorr")}
     </>,
     t("acrvNodeCorr")
@@ -70,13 +71,13 @@ export default function AcrV() {
       {output ? (
         <div className="ans table2 right">
           <h3>{t("perigee")}</h3>
-          <RowTable
-            headers={[...headersStart, t("acrvTrueSpeed"), ...headersEnd]}
+          <ResultTable
+            headers={["", ...headersStart, t("acrvTrueSpeed"), ...headersEnd]}
             rows={output.Print1}
           />
           <h3>{t("apogee")}</h3>
-          <RowTable
-            headers={[...headersStart, ...headersEnd]}
+          <ResultTable
+            headers={["", ...headersStart, ...headersEnd]}
             rows={output.Print2}
           />
         </div>

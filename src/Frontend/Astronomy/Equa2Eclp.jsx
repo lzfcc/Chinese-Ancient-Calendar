@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, Tag, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Equa2Eclp() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [deg, setDeg] = useState(50);
 
@@ -37,17 +38,24 @@ export default function Equa2Eclp() {
       {output?.Print ? (
         <div className="ans table2 right">
           <p>{output.Range}</p>
-          <RowTable
+          <ResultTable
             headers={[
-              <Tag key="a">{t("equaToEclp")}</Tag>,
+              "",
+              <span key="a" className="bc">
+                {t("equaToEclp")}
+              </span>,
               t("eclpMinusEqua"),
               t("spherical"),
               t("deltaPerMyriad"),
-              <Tag key="b">{t("eclpToEqua")}</Tag>,
+              <span key="b" className="bc">
+                {t("eclpToEqua")}
+              </span>,
               t("equaMinusEclp"),
               t("spherical"),
               t("deltaPerMyriad"),
-              <Tag key="c">{t("eclpToDecl")}</Tag>,
+              <span key="c" className="bc">
+                {t("eclpToDecl")}
+              </span>,
               t("spherical"),
               t("delta")
             ]}

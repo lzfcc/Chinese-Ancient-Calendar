@@ -4,18 +4,21 @@ import { CongruenceModulo } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function Qiuyi() {
-  const { t, field, integer } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [aRaw, setARaw] = useState("49");
   const [bRaw, setBRaw] = useState("26");
 
   const handle = () =>
     tool.run(() => {
-      integer(aRaw, "fieldYanshu");
-      integer(bRaw, "fieldDingmu");
+      check.integer(aRaw, t("fieldYanshu"));
+      check.integer(bRaw, t("fieldDingmu"));
       return CongruenceModulo(aRaw, bRaw).Print;
     });
 
@@ -27,7 +30,7 @@ export default function Qiuyi() {
           label={
             <>
               {t("qiuyiLabelPre")}
-              <n>{t("qiuyiLabelSmall")}</n>
+              <span className="n">{t("qiuyiLabelSmall")}</span>
               {t("qiuyiLabelPost")}
             </>
           }
@@ -36,7 +39,7 @@ export default function Qiuyi() {
         />
         <span>{t("qiuyiMiddle")}</span>
         <Field
-          aria-label={field("fieldDingmu")}
+          aria-label={capitalize(t("fieldDingmu"))}
           value={bRaw}
           onChange={(e) => setBRaw(e.target.value)}
         />

@@ -1,6 +1,6 @@
 import { HexoZhuxiPrint } from "engine/hexagram.js";
 import { useTranslation } from "../ui/i18n";
-import { HexaTool } from "./shared";
+import { HexaTool } from "./HexaTool";
 import messages from "./messages";
 
 export default function HexaZhuxi() {

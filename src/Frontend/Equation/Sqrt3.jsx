@@ -4,7 +4,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 // 未被任何頁面引用，見 docs/author-review.md R14
@@ -16,7 +16,7 @@ export default function Sqrt3Tool() {
   const [mode, setMode] = useState(9);
 
   const handle = () =>
-    run(() => SqrtC(check.number(input, "radicand"), mode).Print);
+    run(() => SqrtC(check.number(input, t("radicand")), mode).Print);
 
   return (
     <div>

@@ -10,11 +10,14 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { checkString, ResultTable, ToggleBox } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { checkString, ToggleBox } from "./common";
 import messages from "./messages";
 
 export default function BetweenFret() {
   const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [mode, setMode] = useState("1");
   const [temp, setTemp] = useState("5");
@@ -23,7 +26,7 @@ export default function BetweenFret() {
 
   const handle = () =>
     tool.run(() => {
-      checkString(n, t("gongStringMustBeInteger"));
+      checkString(check, n, t("gongString"));
       // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
       return betweenFret(mode, temp, n === "" ? undefined : n, isSimple);
     });

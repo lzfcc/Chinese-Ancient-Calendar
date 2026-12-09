@@ -4,7 +4,8 @@ import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function NightClock() {
@@ -17,11 +18,11 @@ export default function NightClock() {
 
   const handle = () =>
     run(() => {
-      check.digits(deci, t("nightTimeName"));
-      check.digits(rise, t("sunriseName"));
+      const time = check.digits(deci, t("nightTime"));
+      const sunrise = check.digits(rise, t("sunrise"));
       check.number(twilight, t("twilight"));
       try {
-        return BindNightClock(deci.trim(), rise.trim(), twilight);
+        return BindNightClock(time, sunrise, twilight);
       } catch (e) {
         // 計算函數只在所求時刻不在夜中時拋錯（「請輸入夜中時刻」）
         throw new InputError(e.message);
@@ -55,7 +56,11 @@ export default function NightClock() {
         {t("nightClockButton")}
       </button>
       <Status error={error} />
-      {output ? <RowTable rows={output} /> : null}
+      {output ? (
+        <div className="ans table2">
+          <ResultTable rows={output} />
+        </div>
+      ) : null}
     </div>
   );
 }

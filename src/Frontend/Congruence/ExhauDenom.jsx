@@ -3,10 +3,13 @@ import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isInteger } from "../ui/validate";
 import { useComputeTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function ExhaustDenom() {
-  const { t, field, number, filled, fail } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useComputeTool();
   const [a, setA] = useState("0.5305949");
   const [b, setB] = useState("0.53059491");
@@ -14,17 +17,19 @@ export default function ExhaustDenom() {
 
   const handle = () =>
     tool.run(async (call) => {
-      number(a, "fieldDenomLower");
-      number(b, "fieldDenomUpper");
-      filled(c, "fieldEnd");
+      check.number(a, t("fieldDenomLower"));
+      check.number(b, t("fieldDenomUpper"));
+      check.required(c, t("fieldEnd"));
       if (!isInteger(c) || ![1, 10, 100, 1000].includes(Number(c)))
-        fail(t("endChoices"));
+        check.fail(t("endChoices"));
       if (Number(a) > Number(b))
-        fail(
-          t("lowerGreater", {
-            lower: t("fieldDenomLower"),
-            upper: t("fieldDenomUpper")
-          })
+        check.fail(
+          capitalize(
+            t("lowerGreater", {
+              lower: t("fieldDenomLower"),
+              upper: t("fieldDenomUpper")
+            })
+          )
         );
       // 无匹配时函数返回空字符串，原来结果区直接不显示，像是没点到
       return (await call("congruence.ExhauDenom", a, b, c)) || t("noDenom");
@@ -36,19 +41,19 @@ export default function ExhaustDenom() {
       <span className="year-select width3">
         <span>{t("exhauDenomRange")}</span>
         <Field
-          aria-label={field("fieldDenomLower")}
+          aria-label={capitalize(t("fieldDenomLower"))}
           value={a}
           onChange={(e) => setA(e.target.value)}
         />
         <span>{t("comma")}</span>
         <Field
-          aria-label={field("fieldDenomUpper")}
+          aria-label={capitalize(t("fieldDenomUpper"))}
           value={b}
           onChange={(e) => setB(e.target.value)}
         />
         <span>{t("exhauDenomEnd")}</span>
         <Field
-          aria-label={field("fieldEnd")}
+          aria-label={capitalize(t("fieldEnd"))}
           value={c}
           onChange={(e) => setC(e.target.value)}
         />

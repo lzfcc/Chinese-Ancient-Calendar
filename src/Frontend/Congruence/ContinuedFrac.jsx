@@ -4,20 +4,23 @@ import { ContinuedFrac } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import messages from "./messages";
 import Formula from "./Formula";
 
 export default function ContinuedFraction() {
-  const { t, number, fail } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [fracA, setFracA] = useState("399");
   const [fracB, setFracB] = useState("752");
 
   const handle = () =>
     tool.run(() => {
-      number(fracA, "fieldNumer");
-      number(fracB, "fieldDenomOfFrac");
-      if (Number(fracB) === 0) fail(t("denominatorZero"));
+      check.number(fracA, t("fieldNumer"));
+      check.number(fracB, t("fieldDenomOfFrac"));
+      if (Number(fracB) === 0) check.fail(t("denominatorZero"));
       const { z, zPrint, Result } = ContinuedFrac(fracA, fracB);
       return { z, zPrint, Result };
     });

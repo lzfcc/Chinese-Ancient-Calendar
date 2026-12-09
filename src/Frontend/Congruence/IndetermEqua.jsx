@@ -3,10 +3,13 @@ import { IndetermEqua } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function IndetermEquation() {
-  const { t, integer } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [aa1, setAa1] = useState("49");
   const [bb1, setBb1] = useState("17");
@@ -14,9 +17,9 @@ export default function IndetermEquation() {
 
   const handle = () =>
     tool.run(() => {
-      integer(aa1, "fieldBigDenom");
-      integer(bb1, "fieldSmallDenom");
-      integer(zz1, "fieldDenom");
+      check.integer(aa1, t("fieldBigDenom"));
+      check.integer(bb1, t("fieldSmallDenom"));
+      check.integer(zz1, t("fieldDenom"));
       const { xPrint, yPrint, Decompose } = IndetermEqua(aa1, bb1, zz1);
       return { xPrint, yPrint, Decompose };
     });

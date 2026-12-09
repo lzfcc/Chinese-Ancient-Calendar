@@ -5,8 +5,11 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
+import { PADDED_LIST_SEPARATOR } from "../ui/validate";
 import messages from "./messages";
+
+const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR, min: 2 };
 
 const FORMULA = (
   <>
@@ -29,12 +32,16 @@ export default function Interpolate1Tool() {
       () =>
         Interpolate1(
           check.number(n, "n"),
-          check.list(sequence, "sequence", 2),
+          check
+            .list(sequence, t("sequence"), LIST_OPTIONS)
+            .map((x) => Number(x)),
           true
         ).Print
     );
 
-  const [noteBefore, noteAfter] = t("interpolate1Note").split("{formula}");
+  const [noteBefore, noteAfter] = t("interpolate1Note", {
+    formula: "{formula}"
+  }).split("{formula}");
 
   return (
     <div>

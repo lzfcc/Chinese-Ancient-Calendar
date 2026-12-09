@@ -6,11 +6,14 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { checkString, requirePositive, ResultTable } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { checkString, parseRatio } from "./common";
 import messages from "./messages";
 
 export default function Tuning() {
   const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [mode, setMode] = useState("1");
   const [freq, setFreq] = useState("432");
@@ -18,32 +21,45 @@ export default function Tuning() {
 
   const handle = () =>
     tool.run(() => {
-      requirePositive(freq, t("mustBePositive", { field: t("baseFrequency") }));
-      checkString(n, t("gongStringMustBeInteger"));
+      check.positive(freq, t("baseFrequency"), {
+        parse: parseRatio,
+        allowFraction: true
+      });
+      checkString(check, n, t("gongString"));
       // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
       return tuning(mode, freq, n === "" ? undefined : n);
     });
 
   const headers = [
     "",
-    <bc key="zhun">{t("zhunfa")}</bc>,
+    <span key="zhun" className="bc">
+      {t("zhunfa")}
+    </span>,
     t("pitchName"),
     t("solfegeName"),
     t("frequency"),
     t("adjacentCent"),
-    <bc key="hui1">{t("huifa1")}</bc>,
+    <span key="hui1" className="bc">
+      {t("huifa1")}
+    </span>,
     t("pitchName"),
     t("solfegeName"),
     t("frequency"),
     t("adjacentCent"),
-    <bc key="hui2">{t("huifa2")}</bc>,
+    <span key="hui2" className="bc">
+      {t("huifa2")}
+    </span>,
     t("solfegeName"),
-    <bc key="hui3">{t("huifa3")}</bc>,
+    <span key="hui3" className="bc">
+      {t("huifa3")}
+    </span>,
     t("solfegeName"),
-    <bc key="hui4">{t("huifa4")}</bc>,
+    <span key="hui4" className="bc">
+      {t("huifa4")}
+    </span>,
     t("solfegeName"),
     <>
-      <bc>{t("xinfaMilu")}</bc>
+      <span className="bc">{t("xinfaMilu")}</span>
       {t("frequency")}
     </>
   ];

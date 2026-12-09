@@ -8,13 +8,6 @@ export default defineMessages("equation", {
     interpolationHeading: "內插",
     equationHeading: "方程",
 
-    quoted: "「{name}」",
-    mustBeNonNegativeInteger: "{field}須爲非負整數。",
-    mustBePositiveInteger: "{field}須爲正整數。",
-    emptyItem: "{field}中有空項，請檢查分隔符。",
-    itemNotNumber: "{field}中的每一項都須爲數字。",
-    tooFewItems: "{field}至少要有 {count} 個數。",
-
     sn1Title: "隙積術　芻童垛",
     topWidth: "頂層寬",
     topLength: "頂層長",
@@ -73,16 +66,6 @@ export default defineMessages("equation", {
     pileHeading: "Pile sums (duoji)",
     interpolationHeading: "Interpolation",
     equationHeading: "Equations",
-
-    quoted: "“{name}”",
-    mustBeNonNegativeInteger: "{field} must be a non-negative integer.",
-    mustBePositiveInteger: "{field} must be a positive integer.",
-    emptyItem: "{field} contains an empty item; check the separators.",
-    itemNotNumber: "Every item in {field} must be a number.",
-    tooFewItems: {
-      one: "{field} needs at least {count} number.",
-      other: "{field} needs at least {count} numbers."
-    },
 
     sn1Title:
       "Gap-volume method (xijishu): truncated rectangular pyramid pile (chutong duo)",

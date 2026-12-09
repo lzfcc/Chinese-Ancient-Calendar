@@ -92,18 +92,18 @@ test("初始为空的输入：填写后计算", async () => {
 test("空输入与非法输入就地提示，不弹窗、不显示结果", async ({ problems }) => {
   const hushi = tool(panel, "郭守敬");
   await hushi.getByRole("button", { name: "郭守敬" }).click();
-  await expect(hushi.getByRole("alert")).toHaveText("請輸入「度數」。");
+  await expect(hushi.getByRole("alert")).toHaveText("請輸入度數。");
   await expect(result(hushi)).toHaveCount(0);
 
   const sun = tool(panel, "日月累璧");
   await sun.getByRole("button", { name: "日月累璧" }).click();
-  await expect(sun.getByRole("alert")).toHaveText("請輸入「入轉」。");
+  await expect(sun.getByRole("alert")).toHaveText("請輸入入轉。");
   await sun.getByLabel("入轉").fill("10");
   await sun.getByLabel("小餘0.").fill("0.5");
   await sun.getByLabel("距冬至日").fill("100");
   await sun.getByRole("button", { name: "日月累璧" }).click();
   await expect(sun.getByRole("alert")).toHaveText(
-    "「小餘」只填小數點後的數字（如 0.5 填 5）。"
+    "小餘只填小數點後的數字，如 0.25 填 25。"
   );
 
   const mans = tool(panel, "黃赤宿鈐");
@@ -117,7 +117,7 @@ test("空输入与非法输入就地提示，不弹窗、不显示结果", async
   const acrv = tool(panel, "日月之行", 0);
   await acrv.getByLabel("入轉日").fill("abc");
   await acrv.getByRole("button", { name: "日月之行" }).click();
-  await expect(acrv.getByRole("alert")).toHaveText("「入轉日」須爲數字。");
+  await expect(acrv.getByRole("alert")).toHaveText("入轉日須爲數字。");
 
   expect(problems.dialogs).toEqual([]);
 });
@@ -151,7 +151,7 @@ test("切换到英文后标题、标签、按钮变为英文", async ({ page }) 
     .getByRole("heading", { name: "Arc–sagitta method" })
     .locator("xpath=..");
   await hushi.getByRole("button", { name: "Compute" }).click();
-  await expect(hushi.getByRole("alert")).toHaveText("Please enter “Degrees”.");
+  await expect(hushi.getByRole("alert")).toHaveText("Degrees is required.");
   await hushi.getByLabel("Degrees").fill("30");
   await hushi.getByRole("button", { name: "Compute" }).click();
   await expect(hushi.locator(":scope > .ans")).toContainText("Equ. ⇒ ecl.");

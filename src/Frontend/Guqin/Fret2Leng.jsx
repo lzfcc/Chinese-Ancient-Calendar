@@ -2,26 +2,24 @@ import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Fret2LengPrint } from "engine/guqin.js";
 import { useTranslation } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { isBlank } from "../ui/validate";
-import commonMessages from "../ui/common-messages";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Fret2Leng() {
   const { t } = useTranslation(messages);
-  const { t: tc } = useTranslation(commonMessages);
+  const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("");
 
   const handle = () =>
     tool.run(() => {
-      if (isBlank(a))
-        throw new InputError(tc("required", { field: t("huiPosition") }));
+      check.required(a, t("huiPosition"));
       const leng = Fret2LengPrint(a);
       // 整数徽位直接查表，超出表的范围时得 undefined
-      if (leng === undefined) throw new InputError(t("huiOutOfRange"));
+      if (leng === undefined) check.fail(t("huiOutOfRange"));
       return leng;
     });
 

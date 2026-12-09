@@ -5,7 +5,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Sn3Tool() {
@@ -16,7 +16,9 @@ export default function Sn3Tool() {
   const [p, setP] = useState(2);
 
   const handle = () =>
-    run(() => Sn3(check.number(n, "n"), check.integer(p, "p", 0)).Print);
+    run(
+      () => Sn3(check.number(n, "n"), check.nonNegativeInteger(p, "p")).Print
+    );
 
   return (
     <div>

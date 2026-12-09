@@ -3,17 +3,20 @@ import { ContinuedFrac1 } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import messages from "./messages";
 import Formula from "./Formula";
 
 export default function ContinuedFraction1() {
-  const { t, number } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [deci, setDeci] = useState("");
 
   const handle = () =>
     tool.run(() => {
-      number(deci, "fieldDeci");
+      check.number(deci, t("fieldDeci"));
       const { ans, step, ansPrint } = ContinuedFrac1(deci);
       return { ans, step, ansPrint };
     });

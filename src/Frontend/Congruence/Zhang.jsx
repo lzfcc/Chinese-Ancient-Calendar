@@ -4,10 +4,13 @@ import { ZhangModulo } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function Zhang() {
-  const { t, field, number } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [solarFrac, setSolarFrac] = useState("9589");
   const [solarDenom, setSolarDenom] = useState("39491");
@@ -16,10 +19,10 @@ export default function Zhang() {
 
   const handle = () =>
     tool.run(() => {
-      number(solarFrac, "fieldSolarFrac");
-      number(solarDenom, "fieldSolarDenom");
-      number(lunarFrac, "fieldLunarFrac");
-      number(denom, "fieldDenom");
+      check.number(solarFrac, t("fieldSolarFrac"));
+      check.number(solarDenom, t("fieldSolarDenom"));
+      check.number(lunarFrac, t("fieldLunarFrac"));
+      check.number(denom, t("fieldDenom"));
       return ZhangModulo(solarFrac, solarDenom, lunarFrac, denom).Print;
     });
 
@@ -29,25 +32,25 @@ export default function Zhang() {
       <span className="year-select width3">
         <span>{t("year365")}</span>
         <Field
-          aria-label={field("fieldSolarFrac")}
+          aria-label={capitalize(t("fieldSolarFrac"))}
           value={solarFrac}
           onChange={(e) => setSolarFrac(e.target.value)}
         />
         <span>{t("slash")}</span>
         <Field
-          aria-label={field("fieldSolarDenom")}
+          aria-label={capitalize(t("fieldSolarDenom"))}
           value={solarDenom}
           onChange={(e) => setSolarDenom(e.target.value)}
         />
         <span>{t("month29")}</span>
         <Field
-          aria-label={field("fieldLunarFrac")}
+          aria-label={capitalize(t("fieldLunarFrac"))}
           value={lunarFrac}
           onChange={(e) => setLunarFrac(e.target.value)}
         />
         <span>{t("slash")}</span>
         <Field
-          aria-label={field("fieldDenom")}
+          aria-label={capitalize(t("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />

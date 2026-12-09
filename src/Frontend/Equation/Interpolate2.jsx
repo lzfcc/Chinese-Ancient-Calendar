@@ -5,8 +5,11 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
+import { PADDED_LIST_SEPARATOR } from "../ui/validate";
 import messages from "./messages";
+
+const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR };
 
 export default function Interpolate2Tool() {
   const { t } = useTranslation(messages);
@@ -22,7 +25,9 @@ export default function Interpolate2Tool() {
         Interpolate2(
           check.number(n, "n"),
           check.number(f0, "f0"),
-          check.list(differences, "differences"),
+          check
+            .list(differences, t("differences"), LIST_OPTIONS)
+            .map((x) => Number(x)),
           true
         ).yPrint
     );

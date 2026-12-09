@@ -1,12 +1,12 @@
 // 琴律页各工具共用的部件与校验。
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
-import { useTranslation } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
+import { useChecks } from "../ui/checks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { isBlank, isInteger } from "../ui/validate";
-import messages from "./messages";
+import { ResultTable } from "../ui/tables";
+import { isBlank } from "../ui/validate";
 
 // 正数，可写作整数、小数、分数（3/2）或带分数（13 1/9）；返回数值，不合法时返回 NaN
 const RATIO =
@@ -19,49 +19,10 @@ export const parseRatio = (value) => {
   return Number(m[4]) + Number(m[5]) / Number(m[6]);
 };
 
-// 校验正数（可为分数）；不合法时抛 InputError
-export const requirePositive = (value, message) => {
-  if (!(parseRatio(value) > 0)) throw new InputError(message);
+/** 宮弦、徵弦：可留空（用默认值），否则须为 1 至 7 的整数 */
+export const checkString = (check, value, field) => {
+  if (!isBlank(value)) check.integer(value, field, { min: 1, max: 7 });
 };
-
-// 宮弦、徵弦：可留空（用默认值），否则须为 1 至 7 的整数
-export const checkString = (value, message) => {
-  if (isBlank(value)) return;
-  if (!isInteger(value) || +value < 1 || +value > 7)
-    throw new InputError(message);
-};
-
-// 计算结果表格。rows 为 [{ title, data }]；html 为真时单元格内容按 HTML 渲染（来自计算函数）
-export function ResultTable({ headers, rows, html = false, showTitle = true }) {
-  return (
-    <table>
-      {headers ? (
-        <thead>
-          <tr>
-            {headers.map((header, index) => (
-              <th key={index}>{header}</th>
-            ))}
-          </tr>
-        </thead>
-      ) : null}
-      <tbody>
-        {(rows || []).map((row, rowIndex) => (
-          <tr key={rowIndex}>
-            {showTitle ? <td className="RowTitle">{row.title}</td> : null}
-            {row.data.map((cell, index) =>
-              html ? (
-                <td key={index} dangerouslySetInnerHTML={{ __html: cell }}></td>
-              ) : (
-                <td key={index}>{cell}</td>
-              )
-            )}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
 // 带样式的复选框（簡潔、嚴格），沿用原有的 checkbox-label 结构；值为 "1"/"0"
 export function ToggleBox({ label, value, onChange }) {
   return (
@@ -94,13 +55,16 @@ export function GenerationTool({
   html = false,
   compute
 }) {
-  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [value, setValue] = useState(initial);
 
   const handle = () =>
     tool.run(() => {
-      requirePositive(value, t("mustBePositive", { field: label }));
+      check.positive(value, label, {
+        parse: parseRatio,
+        allowFraction: true
+      });
       return compute(value);
     });
 

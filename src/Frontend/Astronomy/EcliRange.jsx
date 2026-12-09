@@ -5,20 +5,20 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useCheck } from "./common";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function EcliRange() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [cycle, setCycle] = useState("404/465");
   const [lunar, setLunar] = useState("659/1242");
 
   const compute = () =>
     run(() => {
-      check.filled(cycle, t("cycleCycle"));
-      check.filled(lunar, t("lunar"));
+      check.required(cycle, t("cycleCycle"));
+      check.required(lunar, t("lunar"));
       return Cycle2Node(cycle, lunar);
     });
 

@@ -4,7 +4,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 const Gan = "甲乙丙丁戊己庚辛壬癸";
@@ -27,7 +27,7 @@ export default function SC() {
         !Zhi.includes(Sc[1]) ||
         Gan.indexOf(Sc[0]) % 2 !== Zhi.indexOf(Sc[1]) % 2
       )
-        check.fail("invalidSc");
+        check.fail(t("invalidSc"));
       return YearScConvert(Sc);
     });
 

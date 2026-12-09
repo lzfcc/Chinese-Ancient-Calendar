@@ -5,8 +5,11 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
+import { PADDED_LIST_SEPARATOR } from "../ui/validate";
 import messages from "./messages";
+
+const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR };
 
 export default function MeasureSolsTool() {
   const { t } = useTranslation(messages);
@@ -18,7 +21,9 @@ export default function MeasureSolsTool() {
 
   const handle = () =>
     run(() => {
-      const list = check.list(initial, "daysAndShadows");
+      const list = check
+        .list(initial, t("daysAndShadows"), LIST_OPTIONS)
+        .map((x) => Number(x));
       if (list.length !== 6) check.fail(t("sixNumbers"));
       return MeasureSols(list).Print;
     });

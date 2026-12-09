@@ -90,13 +90,16 @@ test("品弦法、徽位音、律內音、減字譜", async () => {
 test("空输入与不支持的组合就地提示，不弹窗", async ({ problems }) => {
   const cent = tool(panel, "frq2cent");
   await compute(cent, "frq2cent");
+  await expect(cent.getByRole("alert")).toHaveText("請輸入頻率。");
+  await cent.getByLabel("頻率").fill("0");
+  await compute(cent, "frq2cent");
   await expect(cent.getByRole("alert")).toHaveText(
-    "頻率須爲正數，可寫作整數、小數或分數。"
+    "頻率須爲正數（整數、小數或分數）。"
   );
 
   const frequency = tool(panel, "cent2frq");
   await compute(frequency, "cent2frq");
-  await expect(frequency.getByRole("alert")).toHaveText("音分須爲數字。");
+  await expect(frequency.getByRole("alert")).toHaveText("請輸入音分。");
 
   const fret = tool(panel, "fret2leng");
   await compute(fret, "fret2leng");
@@ -111,20 +114,18 @@ test("空输入与不支持的组合就地提示，不弹窗", async ({ problems
   await expect(leng.getByRole("alert")).toHaveText("請輸入弦長。");
 
   const pythagorean = tool(panel, "三分損益");
-  await pythagorean.getByLabel("黃鐘").fill("");
+  await pythagorean.getByLabel("黃鐘").fill("-81");
   await compute(pythagorean, "三分損益");
   await expect(pythagorean.getByRole("alert")).toContainText("黃鐘須爲正數");
 
   const tuning = tool(panel, "算");
-  await tuning.getByLabel("基準頻率").fill("");
+  await tuning.getByLabel("基準頻率").fill("0");
   await compute(tuning, "算");
   await expect(tuning.getByRole("alert")).toContainText("基準頻率須爲正數");
   await tuning.getByLabel("基準頻率").fill("432");
   await tuning.getByLabel("宮弦").fill("9");
   await compute(tuning, "算");
-  await expect(tuning.getByRole("alert")).toHaveText(
-    "宮弦須爲 1 至 7 的整數。"
-  );
+  await expect(tuning.getByRole("alert")).toHaveText("宮弦須在 1 至 7 之間。");
 
   const fretPitch = tool(panel, "算算算", 0);
   await fretPitch.locator(".select-menu .dropdown-button").first().click();
@@ -161,8 +162,11 @@ test("切换到英文后标题与标签改为英文", async ({ page }) => {
   await expect(box.locator(".ans thead")).toContainText("Huangzhong C");
   await box.getByLabel("Huangzhong").fill("");
   await compute(box, "Compute");
+  await expect(box.getByRole("alert")).toHaveText("Huangzhong is required.");
+  await box.getByLabel("Huangzhong").fill("0");
+  await compute(box, "Compute");
   await expect(box.getByRole("alert")).toHaveText(
-    "Huangzhong must be a positive integer, decimal or fraction."
+    "Huangzhong must be a positive number (integer, decimal or fraction)."
   );
   await page.getByRole("button", { name: "繁" }).click();
 });

@@ -260,7 +260,7 @@ test("切换到英文后标题与标签改为英文", async ({ page }) => {
   ).toBeVisible();
   await tool("contFrac1").getByRole("button", { name: "Compute" }).click();
   await expect(tool("contFrac1").getByRole("alert")).toHaveText(
-    "Please enter decimal."
+    "Decimal is required."
   );
   await expect(panel.getByText("大衍求一術")).toHaveCount(0);
   await page.getByRole("button", { name: "繁" }).click();

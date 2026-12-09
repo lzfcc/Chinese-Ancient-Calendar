@@ -3,10 +3,13 @@ import { OriginModulo2 } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function Origin2() {
-  const { t, field, number, filled } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [solarFrac, setSolarFrac] = useState("1");
   const [solarDenom, setSolarDenom] = useState("4");
@@ -17,12 +20,12 @@ export default function Origin2() {
 
   const handle = () =>
     tool.run(() => {
-      number(solarFrac, "fieldSolarFrac");
-      number(solarDenom, "fieldSolarDenom");
-      number(lunarFrac, "fieldLunarFrac");
-      number(denom, "fieldDenom");
-      filled(originConst, "fieldSolstice");
-      filled(firstConst, "fieldFirst");
+      check.number(solarFrac, t("fieldSolarFrac"));
+      check.number(solarDenom, t("fieldSolarDenom"));
+      check.number(lunarFrac, t("fieldLunarFrac"));
+      check.number(denom, t("fieldDenom"));
+      check.required(originConst, t("fieldSolstice"));
+      check.required(firstConst, t("fieldFirst"));
       return OriginModulo2(
         solarFrac,
         solarDenom,
@@ -39,25 +42,25 @@ export default function Origin2() {
       <span className="year-select width2">
         <span>{t("year365")}</span>
         <Field
-          aria-label={field("fieldSolarFrac")}
+          aria-label={capitalize(t("fieldSolarFrac"))}
           value={solarFrac}
           onChange={(e) => setSolarFrac(e.target.value)}
         />
         <span>{t("slash")}</span>
         <Field
-          aria-label={field("fieldSolarDenom")}
+          aria-label={capitalize(t("fieldSolarDenom"))}
           value={solarDenom}
           onChange={(e) => setSolarDenom(e.target.value)}
         />
         <span>{t("month29Short")}</span>
         <Field
-          aria-label={field("fieldLunarFrac")}
+          aria-label={capitalize(t("fieldLunarFrac"))}
           value={lunarFrac}
           onChange={(e) => setLunarFrac(e.target.value)}
         />
         <span>{t("slash")}</span>
         <Field
-          aria-label={field("fieldDenom")}
+          aria-label={capitalize(t("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />

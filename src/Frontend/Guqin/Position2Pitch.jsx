@@ -8,17 +8,18 @@ import {
   Position2Pitch as position2Pitch
 } from "engine/guqin.js";
 import { useTranslation } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
+import { useChecks } from "../ui/checks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { isBlank } from "../ui/validate";
-import { checkString, requirePositive, ToggleBox } from "./common";
+import { checkString, parseRatio, ToggleBox } from "./common";
 import messages from "./messages";
 
 const EXAMPLE = `9.46,3;9,4;s,2;9.46,3;l,10.8;zh;s,4;14,1;s,2;10.8,3;l,9;l,10.8;l,9;l,7.9;s,7;10,2;l,14;s,4;10.8,3;9,4;5;6;6;10,5;l,9;l,10;l,9;l,7.6;7.9,7;l,9;s,4;9,6;9,5;l,7.6;l,9;4;10,2;10.8,3;9,4;l,7.9;l,7;9,4;l,10.8;14,4;3;4;3;10.8,3;l,9;4;3;l,7.9;l,9;2;s,4;2;14,1;10.8,1;l,9;2;l,7.9;l,9;10,2;s,7;10,2;l,14;s,4;9.46,3;10,4;s,7;9,4;s,7;9,4;10,4;10,3;4;3;3;l,9;l,10;l,9;s,7;2;9,4;s,7;8.6,5;9,6;6;8.6,7;7;2;7;l,7.6;l,7;7;7;2;7;l,6.2;l,5.6;7;7;l,4.8;l,5.6;l,6.2;6.4,6;7,6;l,7.4;l,7;7;s,6;9,4;l,7.6;9,7;7.9,6;l,7;7.6,5;l,8.6;9,4;l,7.6;7;l,9;s,7;4;9,6;10,3;l,9;l,7.9;l,9;9,3;l,7.9;s,3;4;2;12.1,2;l,10;l,9;s,5;7.6,2;l,7;s,7;2;4;9,6`;
 
 export default function Position2Pitch() {
   const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [input, setInput] = useState(EXAMPLE);
   const [mode, setMode] = useState("1");
@@ -32,10 +33,13 @@ export default function Position2Pitch() {
 
   const handle = () =>
     tool.run(() => {
-      if (isBlank(input)) throw new InputError(t("tablatureRequired"));
-      checkString(gongString, t("gongStringMustBeInteger"));
-      checkString(zhiString, t("zhiStringMustBeInteger"));
-      requirePositive(freq, t("mustBePositive", { field: t("baseFrequency") }));
+      check.required(input, t("tablatureInput"));
+      checkString(check, gongString, t("gongString"));
+      checkString(check, zhiString, t("zhiString"));
+      check.positive(freq, t("baseFrequency"), {
+        parse: parseRatio,
+        allowFraction: true
+      });
       return position2Pitch(
         input,
         mode,

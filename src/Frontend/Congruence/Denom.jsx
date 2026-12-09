@@ -3,10 +3,13 @@ import { DecomposePrimeFactor } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function Denom() {
-  const { t, integer, number } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("399");
   const [b, setB] = useState("752");
@@ -15,10 +18,10 @@ export default function Denom() {
 
   const handle = () =>
     tool.run(() => {
-      integer(bigNumer, "fieldBigNumer");
-      integer(bigDenom, "fieldBigDenom");
-      number(b, "fieldDenom");
-      number(a, "fieldLunarFrac");
+      check.integer(bigNumer, t("fieldBigNumer"));
+      check.integer(bigDenom, t("fieldBigDenom"));
+      check.number(b, t("fieldDenom"));
+      check.number(a, t("fieldLunarFrac"));
       const { SmallPrint, Result, Foot } = DecomposePrimeFactor(
         a,
         b,

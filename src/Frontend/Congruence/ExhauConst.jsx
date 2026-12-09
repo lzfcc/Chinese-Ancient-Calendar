@@ -2,10 +2,13 @@ import { useState } from "react";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useComputeTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function ExhaustConst() {
-  const { t, field, number, integer, fail } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useComputeTool();
   const [solarNumer, setSolarNumer] = useState("1714");
   const [denom, setDenom] = useState("7060");
@@ -18,16 +21,16 @@ export default function ExhaustConst() {
 
   const handle = () =>
     tool.run(async (call) => {
-      number(solarNumer, "fieldSolarFrac");
-      integer(denom, "fieldDenom");
-      integer(year, "fieldAccumYears");
-      number(xx, "fieldReference");
+      check.number(solarNumer, t("fieldSolarFrac"));
+      check.integer(denom, t("fieldDenom"));
+      check.integer(year, t("fieldAccumYears"));
+      check.number(xx, t("fieldReference"));
       // 计算函数按小数点拆分整数与小数部分，没有小数部分会得 NaN（frontend-audit C7）
-      if (!/^\s*\d+\.\d+\s*$/.test(xx)) fail(t("referenceNeedsDecimal"));
-      number(range, "fieldRange");
-      number(lower, "fieldAccumLower");
-      number(upper, "fieldAccumUpper");
-      number(step, "fieldStep");
+      if (!/^\s*\d+\.\d+\s*$/.test(xx)) check.fail(t("referenceNeedsDecimal"));
+      check.number(range, t("fieldRange"));
+      check.number(lower, t("fieldAccumLower"));
+      check.number(upper, t("fieldAccumUpper"));
+      check.number(step, t("fieldStep"));
       return call(
         "congruence.ExhauConst",
         solarNumer,
@@ -47,13 +50,13 @@ export default function ExhaustConst() {
       <span className="year-select width3">
         <span>{t("year365")}</span>
         <Field
-          aria-label={field("fieldSolarFrac")}
+          aria-label={capitalize(t("fieldSolarFrac"))}
           value={solarNumer}
           onChange={(e) => setSolarNumer(e.target.value)}
         />
         <span>{t("slash")}</span>
         <Field
-          aria-label={field("fieldDenom")}
+          aria-label={capitalize(t("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />
@@ -70,19 +73,19 @@ export default function ExhaustConst() {
         />
         <span>{t("plusMinus")}</span>
         <Field
-          aria-label={field("fieldRange")}
+          aria-label={capitalize(t("fieldRange"))}
           value={range}
           onChange={(e) => setRange(e.target.value)}
         />
         <span>{t("accumRange")}</span>
         <Field
-          aria-label={field("fieldAccumLower")}
+          aria-label={capitalize(t("fieldAccumLower"))}
           value={lower}
           onChange={(e) => setLower(e.target.value)}
         />
         <span>{t("comma")}</span>
         <Field
-          aria-label={field("fieldAccumUpper")}
+          aria-label={capitalize(t("fieldAccumUpper"))}
           value={upper}
           onChange={(e) => setUpper(e.target.value)}
         />

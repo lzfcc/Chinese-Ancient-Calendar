@@ -4,7 +4,8 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Deci2Stage() {
@@ -15,8 +16,7 @@ export default function Deci2Stage() {
 
   const handle = () =>
     run(() => {
-      check.number(deci, t("decimal"));
-      if (+deci < 0) check.fail("notNegative", { field: t("decimal") });
+      check.nonNegative(deci, t("decimal"));
       return deci2Stage(deci);
     });
 
@@ -35,7 +35,11 @@ export default function Deci2Stage() {
         {t("deci2StageButton")}
       </button>
       <Status error={error} />
-      {output ? <RowTable rows={output} /> : null}
+      {output ? (
+        <div className="ans table2">
+          <ResultTable rows={output} />
+        </div>
+      ) : null}
     </div>
   );
 }

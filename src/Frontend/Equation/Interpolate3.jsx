@@ -6,7 +6,7 @@ import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isNumber } from "../ui/validate";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Interpolate3Tool() {
@@ -21,7 +21,7 @@ export default function Interpolate3Tool() {
   const handle = () =>
     run(() => {
       check.number(n, "n");
-      check.required(initial, "sequence");
+      check.required(initial, t("sequence"));
       // 接受全角分号、逗号：原来全角"；"会把两个点粘成一个，悄悄得到错误结果
       const parts = initial
         .split(/;|；/)

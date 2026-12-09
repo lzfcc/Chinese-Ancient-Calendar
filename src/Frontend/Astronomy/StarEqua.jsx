@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function StarEqua() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [sobliq, setSobliq] = useState(23.5);
   const [lon, setLon] = useState(10);
@@ -24,6 +25,7 @@ export default function StarEqua() {
     });
 
   const headers = (lonKey, latKey) => [
+    "",
     t("longitudeDeg"),
     t(lonKey),
     t("latitudeDeg"),
@@ -59,18 +61,18 @@ export default function StarEqua() {
       <Status error={error} />
       {output?.Print ? (
         <div className="ans table2">
-          <RowTable
+          <ResultTable
             headers={headers("starDEclpLon", "starDEclpLat")}
             rows={output.Print}
             titleAs="th"
           />
           <p>{output.DifMax}</p>
-          <RowTable
+          <ResultTable
             headers={headers("starDEquaLon", "starDEquaLat")}
             rows={output.Print2}
             titleAs="th"
           />
-          <RowTable
+          <ResultTable
             headers={headers("starDCecLon", "starDCecLat")}
             rows={output.Print3}
             titleAs="th"

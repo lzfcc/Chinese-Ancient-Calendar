@@ -144,3 +144,24 @@ button:disabled {
 .home-intro h2 {
   font-size: 1.4em;
 }
+
+/* 原作者的自定义标签（<bc>、<n>、<v>）在 React 中改用 <span class="…">，样式照抄 base.css 中的标签规则 */
+.v {
+  border-bottom: .15em dashed var(--shallowgray);
+  margin: 0 .2em
+}
+
+.bc {
+  background: var(--gray);
+  padding: .1em .2em;
+  margin: 0 .2em;
+  color: var(--bg);
+  font-weight: bold;
+  border-radius: .2em;
+}
+
+.n {
+  font-size: .85em;
+  padding: 0 .25em;
+  color: var(--gray);
+}

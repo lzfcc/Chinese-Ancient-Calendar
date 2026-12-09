@@ -4,7 +4,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 // 未被任何頁面引用，見 docs/author-review.md R14
@@ -16,7 +16,7 @@ export default function Sqrt1Tool() {
   const [mode, setMode] = useState(3);
 
   const handle = () =>
-    run(() => SqrtA(check.number(input, "radicand"), mode).Print);
+    run(() => SqrtA(check.number(input, t("radicand")), mode).Print);
 
   return (
     <div>
@@ -24,7 +24,7 @@ export default function Sqrt1Tool() {
       <h4>{t("sqrt1Subtitle")}</h4>
       <span className="year-select">
         <p className="note">
-          <v>{t("sqrt1NoteBook")}</v>
+          <span className="v">{t("sqrt1NoteBook")}</span>
           {t("sqrt1Note")}
         </p>
         <Field

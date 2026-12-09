@@ -4,7 +4,8 @@ import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Clock2Deci() {
@@ -37,7 +38,11 @@ export default function Clock2Deci() {
         {t("clock2DeciButton")}
       </button>
       <Status error={error} />
-      {output ? <RowTable rows={output} /> : null}
+      {output ? (
+        <div className="ans table2">
+          <ResultTable rows={output} />
+        </div>
+      ) : null}
     </div>
   );
 }

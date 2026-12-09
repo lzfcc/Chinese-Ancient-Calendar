@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, Tag, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Lon2Lat() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [sd, setSd] = useState(10);
   const [solsDeci, setSolsDeci] = useState(5);
@@ -17,8 +18,7 @@ export default function Lon2Lat() {
   const compute = () =>
     run(() => {
       check.number(sd, t("lon2latSd"));
-      check.digits(solsDeci, t("lon2latSolsDeci"));
-      return bindLon2Lat(sd, solsDeci);
+      return bindLon2Lat(sd, check.digits(solsDeci, t("lon2latSolsDeci")));
     });
 
   return (
@@ -46,22 +46,23 @@ export default function Lon2Lat() {
       {output ? (
         <div className="ans table2 right" style={{ whiteSpace: "pre-wrap" }}>
           <p>{t("lon2latNote")}</p>
-          <RowTable
+          <ResultTable
             headers={[
+              "",
               <>
-                <Tag>{t("declination")}</Tag>
+                <span className="bc">{t("declination")}</span>
                 {t("unitDu")}
               </>,
               t("delta"),
               t("epsilonDu"),
               <>
-                <Tag>{t("sunrise")}</Tag>
+                <span className="bc">{t("sunrise")}</span>
                 {t("unitKe")}
               </>,
               t("deltaCorr"),
               t("deltaUncorr"),
               <>
-                <Tag>{t("shadow")}</Tag>
+                <span className="bc">{t("shadow")}</span>
                 {t("unitChi")}
               </>,
               t("deltaCorrPerMyriad"),

@@ -4,19 +4,27 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { requirePositive } from "./common";
+import { useChecks } from "../ui/checks";
+import { parseRatio } from "./common";
 import messages from "./messages";
 
 export default function Cent() {
   const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("");
   const [b, setB] = useState("");
 
   const handle = () =>
     tool.run(() => {
-      requirePositive(a, t("mustBePositive", { field: t("frequency") }));
-      requirePositive(b, t("mustBePositive", { field: t("denominator") }));
+      check.positive(a, t("frequency"), {
+        parse: parseRatio,
+        allowFraction: true
+      });
+      check.positive(b, t("denominator"), {
+        parse: parseRatio,
+        allowFraction: true
+      });
       return OctaveCent(a, b).Print;
     });
 

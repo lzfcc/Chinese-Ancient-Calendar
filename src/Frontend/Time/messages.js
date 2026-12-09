@@ -3,33 +3,24 @@ import { defineMessages } from "../ui/translate";
 
 export default defineMessages("time", {
   "zh-Hant": {
-    required: "請輸入{field}。",
-    mustBeNumber: "{field}須爲數字。",
-    mustBeInteger: "{field}須爲整數。",
-    outOfRange: "{field}須在 {min} 至 {max} 之間。",
     timeHeading: "時間",
     divinationHeading: "筮占",
 
     deci2ClockTitle: "時刻 ⇌ 辰刻加時",
     dayFraction: "日分 0.",
-    dayFractionName: "日分",
     deci2ClockButton: "decimal2clock",
     clockTime: "加時",
     clock2DeciButton: "clock2decimal",
-    digitsOnly: "{field}只填小數點後的數字，如 25 表示 0.25 日。",
 
     nightClockTitle: "時刻 ⇒ 夜籌更點",
     nightTime: "所求時刻 0.",
-    nightTimeName: "所求時刻",
     sunrise: "日出 0.",
-    sunriseName: "日出",
     twilight: "昏明刻",
     nightClockButton: "NightClock",
 
     deci2StageTitle: "小數 ⇒ 弱半彊",
     decimal: "小數",
     deci2StageButton: "decimal2stage",
-    notNegative: "{field}不能爲負數。",
 
     jdTitle: "儒略日 ⇌ 日期、恆星時、太陽時",
     jdUt: "UT1+0儒略日",
@@ -85,34 +76,24 @@ export default defineMessages("time", {
     castCount: "第 {count} 次起卦"
   },
   en: {
-    required: "{field} is required.",
-    mustBeNumber: "{field} must be a number.",
-    mustBeInteger: "{field} must be an integer.",
-    outOfRange: "{field} must be between {min} and {max}.",
     timeHeading: "Time",
     divinationHeading: "Divination",
 
     deci2ClockTitle: "Time of day ⇌ double hours and ke",
     dayFraction: "Day fraction 0.",
-    dayFractionName: "Day fraction",
     deci2ClockButton: "Convert",
     clockTime: "Time in double hours and ke",
     clock2DeciButton: "Convert",
-    digitsOnly:
-      "{field}: enter only the digits after the decimal point, e.g. 25 for 0.25 day.",
 
     nightClockTitle: "Time of day ⇒ night watches (geng–dian)",
     nightTime: "Time 0.",
-    nightTimeName: "Time",
     sunrise: "Sunrise 0.",
-    sunriseName: "Sunrise",
     twilight: "Twilight (ke)",
     nightClockButton: "Convert",
 
     deci2StageTitle: "Decimal ⇒ ruo, ban, qiang (weak, half, strong)",
     decimal: "Decimal",
     deci2StageButton: "Convert",
-    notNegative: "{field} must not be negative.",
 
     jdTitle: "Julian Day ⇌ date, sidereal time, solar time",
     jdUt: "Julian Day (UT1, UTC+0)",

@@ -57,34 +57,34 @@ test("各工具用默认或示例输入算出已知结果", async ({ problems })
 test("空输入就地提示，不弹窗", async ({ problems }) => {
   await compute(panel, "沈括");
   await expect(tool(panel, "沈括").getByRole("alert")).toHaveText(
-    "請輸入「頂層寬」。"
+    "請輸入頂層寬。"
   );
 
   const sn3 = tool(panel, "解", 0);
   await sn3.getByLabel("p", { exact: true }).fill("");
   await compute(panel, "解", 0);
-  await expect(sn3.getByRole("alert")).toHaveText("請輸入「p」。");
+  await expect(sn3.getByRole("alert")).toHaveText("請輸入p。");
 
   const interpolate1 = tool(panel, "朱世傑", 0);
   await interpolate1.getByLabel("數列").fill("");
   await compute(panel, "朱世傑", 0);
-  await expect(interpolate1.getByRole("alert")).toHaveText("請輸入「數列」。");
+  await expect(interpolate1.getByRole("alert")).toHaveText("請輸入數列。");
   await expect(interpolate1.locator(".ans")).toHaveCount(0);
 
   const lagrange = tool(panel, "Lagrange");
   await lagrange.getByLabel("n", { exact: true }).fill("");
   await compute(panel, "Lagrange");
-  await expect(lagrange.getByRole("alert")).toHaveText("請輸入「n」。");
+  await expect(lagrange.getByRole("alert")).toHaveText("請輸入n。");
 
   const measure = tool(panel, "不是線性插值");
   await measure.getByLabel("日數,影長").fill("");
   await compute(panel, "不是線性插值");
-  await expect(measure.getByRole("alert")).toHaveText("請輸入「日數,影長」。");
+  await expect(measure.getByRole("alert")).toHaveText("請輸入日數,影長。");
 
   const equa = tool(panel, "解", 2);
   await equa.getByLabel("估根").fill("");
   await compute(panel, "解", 2);
-  await expect(equa.getByRole("alert")).toHaveText("請輸入「估根」。");
+  await expect(equa.getByRole("alert")).toHaveText("請輸入估根。");
 
   expect(problems.dialogs).toEqual([]);
 });
@@ -96,7 +96,7 @@ test("非法输入就地提示，旧结果清除", async ({ problems }) => {
   await equa.getByLabel("系數").fill("-2,,3,1");
   await compute(panel, "解", 2);
   await expect(equa.getByRole("alert")).toHaveText(
-    "「系數」中有空項，請檢查分隔符。"
+    "系數中有空項，請檢查分隔符。"
   );
   await expect(equa.locator(".ans")).toHaveCount(0);
 
@@ -120,7 +120,7 @@ test("非法输入就地提示，旧结果清除", async ({ problems }) => {
   const sn4 = tool(panel, "解", 1);
   await sn4.getByLabel("n", { exact: true }).fill("4.5");
   await compute(panel, "解", 1);
-  await expect(sn4.getByRole("alert")).toHaveText("「n」須爲整數。");
+  await expect(sn4.getByRole("alert")).toHaveText("n須爲整數。");
 
   expect(problems.dialogs).toEqual([]);
 });
@@ -150,7 +150,7 @@ test("切换到英文后标题、标签与按钮改为英文", async ({ page }) 
   await equa.getByLabel("Coefficients").fill("");
   await equa.getByRole("button", { name: "Solve" }).click();
   await expect(equa.getByRole("alert")).toHaveText(
-    "Please enter “Coefficients”."
+    "Enter at least one number in Coefficients."
   );
   await page.getByRole("button", { name: "繁" }).click();
   await expect(panel.getByRole("heading", { name: "垛積" })).toBeVisible();

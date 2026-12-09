@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function MoonLonLat() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [nodeAccum, setNodeAccum] = useState(4);
   const [anoAccum, setAnoAccum] = useState(4);
@@ -62,8 +63,9 @@ export default function MoonLonLat() {
       <Status error={error} />
       {output ? (
         <div className="ans table2 right">
-          <RowTable
+          <ResultTable
             headers={[
+              "",
               t("moonWhiteLon"),
               t("moonCecLon"),
               t("moonCecLat"),

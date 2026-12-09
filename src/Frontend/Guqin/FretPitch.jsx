@@ -7,10 +7,12 @@ import {
   FretPitch as fretPitch
 } from "engine/guqin.js";
 import { useTranslation } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { checkString, ResultTable } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { checkString } from "./common";
 import messages from "./messages";
 
 const FRETS = ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"];
@@ -18,6 +20,7 @@ const FRETS_TAIL = ["2", "1", "卜"];
 
 export default function FretPitch() {
   const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [mode, setMode] = useState("1");
   const [temp, setTemp] = useState("5");
@@ -25,14 +28,12 @@ export default function FretPitch() {
 
   const handle = () =>
     tool.run(() => {
-      checkString(n, t("gongStringMustBeInteger"));
+      checkString(check, n, t("gongString"));
       // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
       const result = fretPitch(mode, temp, n === "" ? undefined : n);
       // 不支持的组合返回提示文字（"無此律制"）
       if (typeof result === "string")
-        throw new InputError(
-          t("noSuchTemperament", { temperament: GenList[temp] })
-        );
+        check.fail(t("noSuchTemperament", { temperament: GenList[temp] }));
       return result;
     });
 

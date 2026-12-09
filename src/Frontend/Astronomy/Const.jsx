@@ -4,12 +4,12 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useCheck } from "./common";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Const() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [jd, setJd] = useState(2176525);
 

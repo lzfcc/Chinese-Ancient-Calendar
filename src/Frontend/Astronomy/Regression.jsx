@@ -5,12 +5,12 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useCheck } from "./common";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Regression() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [sidereal, setSidereal] = useState("1875.2125/7290");
   const [node, setNode] = useState("1547.0880/7290");
@@ -18,9 +18,9 @@ export default function Regression() {
 
   const compute = () =>
     run(() => {
-      check.filled(sidereal, t("regressionSidereal"));
-      check.filled(node, t("regressionNode"));
-      check.filled(lunar, t("regressionLunar"));
+      check.required(sidereal, t("regressionSidereal"));
+      check.required(node, t("regressionNode"));
+      check.required(lunar, t("regressionLunar"));
       return regression(sidereal, node, lunar);
     });
 

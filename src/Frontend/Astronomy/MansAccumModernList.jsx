@@ -6,19 +6,20 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { GridTable, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { GridTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function MansAccumModernList() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [system, setSystem] = useState("");
   const [jd, setJd] = useState(2188944);
 
   const compute = () =>
     run(() => {
-      check.chosen(system, "chooseMansSystem");
+      check.chosen(system, t("chooseMansSystem"));
       check.number(jd, t("julianDay"));
       return bindMansAccumModernList(system, jd);
     });

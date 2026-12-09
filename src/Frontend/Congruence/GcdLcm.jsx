@@ -4,21 +4,23 @@ import { GcdLcmGroup } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { isNumber } from "../ui/validate";
-import { LIST_SEPARATOR, useCongruenceText } from "./shared";
+import { SPACE_LIST_SEPARATOR } from "../ui/validate";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
+
+const LIST_OPTIONS = { separator: SPACE_LIST_SEPARATOR, skipEmpty: true };
 
 export default function GcdLcm() {
-  const { t, tc, field, filled, fail } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [gcdLcmIn, setGcdLcmIn] = useState("4,6,8,18");
 
   const handle = () =>
     tool.run(() => {
-      filled(gcdLcmIn, "fieldGcd");
       // 以字符串传入：先转 Number 会让超过 2^53 的整数失去精度，结果出错
-      const arr = gcdLcmIn.split(LIST_SEPARATOR).filter(Boolean);
-      if (!arr.every(isNumber))
-        fail(tc("mustBeNumber", { field: t("fieldGcd") }));
+      const arr = check.list(gcdLcmIn, t("fieldGcd"), LIST_OPTIONS);
       return GcdLcmGroup(arr).Print;
     });
 
@@ -27,7 +29,7 @@ export default function GcdLcm() {
       <h3>{t("gcdTitle")}</h3>
       <span className="year-select width5">
         <Field
-          aria-label={field("fieldGcd")}
+          aria-label={capitalize(t("fieldGcd"))}
           value={gcdLcmIn}
           onChange={(e) => setGcdLcmIn(e.target.value)}
         />

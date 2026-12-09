@@ -4,7 +4,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function JD() {

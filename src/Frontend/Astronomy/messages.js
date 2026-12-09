@@ -14,11 +14,6 @@ export default defineMessages("astronomy", {
     groupConst: "天文常數",
 
     // 通用
-    required: "請輸入「{field}」。",
-    mustBeNumber: "「{field}」須爲數字。",
-    mustBeInteger: "「{field}」須爲整數。",
-    digitsOnly: "「{field}」只填小數點後的數字（如 0.5 填 5）。",
-    chooseCalendar: "請選擇曆法。",
     chooseMansSystem: "請選擇宿度體系。",
     choose: "請選擇",
     chooseMansSystemPlaceholder: "請選擇",
@@ -204,12 +199,6 @@ export default defineMessages("astronomy", {
     groupEclipse: "Eclipses",
     groupConst: "Astronomical constants",
 
-    required: "Please enter “{field}”.",
-    mustBeNumber: "“{field}” must be a number.",
-    mustBeInteger: "“{field}” must be an integer.",
-    digitsOnly:
-      "“{field}”: enter only the digits after the decimal point (for 0.5, enter 5).",
-    chooseCalendar: "Please choose a calendar.",
     chooseMansSystem: "Please choose a lodge-degree system.",
     choose: "Choose a calendar",
     chooseMansSystemPlaceholder: "Choose a lodge-degree system",

@@ -5,20 +5,20 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useCheck } from "./common";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function NodeCycle() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [node, setNode] = useState(212222176);
   const [lunar, setLunar] = useState(5305958132);
 
   const compute = () =>
     run(() => {
-      check.filled(node, t("nodeNode"));
-      check.filled(lunar, t("lunar"));
+      check.required(node, t("nodeNode"));
+      check.required(lunar, t("lunar"));
       return Node2Cycle(node, lunar);
     });
 

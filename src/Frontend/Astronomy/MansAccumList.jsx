@@ -6,19 +6,20 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { GridTable, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { GridTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function MansAccumList() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [calendar, setCalendar] = useState("");
   const [year, setYear] = useState(1281);
 
   const compute = () =>
     run(() => {
-      check.chosen(calendar, "chooseCalendar");
+      check.chosen(calendar);
       check.integer(year, t("year"));
       // 标题用结果所属的曆法，而不是当前选中的曆法
       return {

@@ -3,10 +3,13 @@ import { OriginModulo } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function Origin() {
-  const { t, number, filled } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [denom, setDenom] = useState("16900");
   const [solarFrac, setSolarFrac] = useState("4108");
@@ -15,10 +18,10 @@ export default function Origin() {
 
   const handle = () =>
     tool.run(() => {
-      number(solarFrac, "fieldSolarFrac");
-      number(denom, "fieldDenom");
-      filled(originConst, "fieldSolsticeNumer");
-      filled(firstConst, "fieldFirstNumer");
+      check.number(solarFrac, t("fieldSolarFrac"));
+      check.number(denom, t("fieldDenom"));
+      check.required(originConst, t("fieldSolsticeNumer"));
+      check.required(firstConst, t("fieldFirstNumer"));
       return OriginModulo(denom, solarFrac, originConst, firstConst)
         .OriginPrint;
     });

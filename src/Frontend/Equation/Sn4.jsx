@@ -4,7 +4,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Sn4Tool() {
@@ -16,7 +16,9 @@ export default function Sn4Tool() {
 
   // Sn4 內部用 parseInt 取整，原來輸入 4.5 會被悄悄當作 4，改爲提示
   const handle = () =>
-    run(() => Sn4(check.integer(n, "n", 1), check.integer(p, "p", 0)));
+    run(() =>
+      Sn4(check.positiveInteger(n, "n"), check.nonNegativeInteger(p, "p"))
+    );
 
   return (
     <div>

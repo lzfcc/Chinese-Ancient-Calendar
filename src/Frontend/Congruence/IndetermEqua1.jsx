@@ -3,10 +3,13 @@ import { IndetermEqua1 } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useCongruenceText } from "./shared";
+import { useTranslation } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import messages from "./messages";
 
 export default function IndetermEquation1() {
-  const { t, field, integer } = useCongruenceText();
+  const { t } = useTranslation(messages);
+  const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("3");
   const [b, setB] = useState("4");
@@ -14,9 +17,9 @@ export default function IndetermEquation1() {
 
   const handle = () =>
     tool.run(() => {
-      integer(a, "fieldA");
-      integer(b, "fieldB");
-      integer(z, "fieldC");
+      check.integer(a, t("fieldA"));
+      check.integer(b, t("fieldB"));
+      check.integer(z, t("fieldC"));
       const { xPrint, yPrint } = IndetermEqua1(a, b, z);
       return { xPrint, yPrint };
     });
@@ -27,19 +30,19 @@ export default function IndetermEquation1() {
       <span className="year-select width3">
         <p className="note"></p>
         <Field
-          aria-label={field("fieldA")}
+          aria-label={capitalize(t("fieldA"))}
           value={a}
           onChange={(e) => setA(e.target.value)}
         />
         <span>x + </span>
         <Field
-          aria-label={field("fieldB")}
+          aria-label={capitalize(t("fieldB"))}
           value={b}
           onChange={(e) => setB(e.target.value)}
         />
         <span>y = </span>
         <Field
-          aria-label={field("fieldC")}
+          aria-label={capitalize(t("fieldC"))}
           value={z}
           onChange={(e) => setZ(e.target.value)}
         />

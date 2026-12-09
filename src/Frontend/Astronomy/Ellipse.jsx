@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Ellipse() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [orb, setOrb] = useState(30);
   const [cRaw, setCRaw] = useState(0);
@@ -45,8 +46,9 @@ export default function Ellipse() {
       <Status error={error} />
       {output ? (
         <div className="ans table2 right" style={{ whiteSpace: "pre-wrap" }}>
-          <RowTable
+          <ResultTable
             headers={[
+              "",
               t("ellipseEquation"),
               t("ellipseNewton"),
               t("deltaPerMyriad")

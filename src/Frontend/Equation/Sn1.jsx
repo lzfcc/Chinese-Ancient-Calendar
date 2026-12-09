@@ -5,7 +5,7 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useChecks } from "./inputs";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 export default function Sn1Tool() {
@@ -19,9 +19,9 @@ export default function Sn1Tool() {
   const handle = () =>
     run(() =>
       Sn1(
-        check.number(a, "topWidth"),
-        check.number(b, "topLength"),
-        check.number(n, "layers")
+        check.number(a, t("topWidth")),
+        check.number(b, t("topLength")),
+        check.number(n, t("layers"))
       )
     );
 

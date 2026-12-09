@@ -1,5 +1,5 @@
 // 同餘页的界面文字。计算结果来自 src/Cal，保持中文。
-// 字段名（field*）用于无障碍标签与校验提示；英文用小写，出现在句首时由 shared.js 自动大写。
+// 字段名（field*）用于无障碍标签与校验提示；英文用小写，出现在句首时由 ui/checks.js 的 capitalize 自动大写。
 import { defineMessages } from "../ui/translate";
 
 export default defineMessages("congruence", {

@@ -5,7 +5,7 @@ import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isBlank } from "../ui/validate";
-import { useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
 import messages from "./messages";
 
 // [state 鍵, 輸入框後的單位, 讀屏用字段名, class, 下限, 上限]。計算函數把空的月日時分秒當作默認值。
@@ -50,14 +50,14 @@ export default function DateToJd() {
       check.integer(values.yy, t("yearName"));
       for (const [key, , name, , min, max] of FIELDS.slice(1))
         if (!isBlank(values[key]))
-          check.integer(values[key], t(name), min, max);
+          check.integer(values[key], t(name), { min, max });
       const year = +values.yy;
       const month = isBlank(values.mm) ? 1 : +values.mm;
       const day = isBlank(values.dd) ? 1 : +values.dd;
       if (day > daysInMonth(year, month))
-        check.fail("noSuchDay", { year, month, day });
+        check.fail(t("noSuchDay", { year, month, day }));
       if (year === 1582 && month === 10 && day >= 5 && day <= 14)
-        check.fail("gregorianGap");
+        check.fail(t("gregorianGap"));
       const { yy, mm, dd, h, m, s, ms } = values;
       return date2Jd(yy, mm, dd, h, m, s, ms);
     });

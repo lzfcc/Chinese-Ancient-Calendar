@@ -4,7 +4,8 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, useChecks } from "./shared";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Deci2Clock() {
@@ -15,8 +16,7 @@ export default function Deci2Clock() {
 
   const handle = () =>
     run(() => {
-      check.digits(deci, t("dayFractionName"));
-      return BindClock1(deci.trim());
+      return BindClock1(check.digits(deci, t("dayFraction")));
     });
 
   return (
@@ -34,7 +34,11 @@ export default function Deci2Clock() {
         {t("deci2ClockButton")}
       </button>
       <Status error={error} />
-      {output ? <RowTable rows={output} /> : null}
+      {output ? (
+        <div className="ans table2">
+          <ResultTable rows={output} />
+        </div>
+      ) : null}
     </div>
   );
 }

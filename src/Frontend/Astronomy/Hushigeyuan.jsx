@@ -4,12 +4,13 @@ import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { RowTable, Tag, useCheck } from "./common";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
 import messages from "./messages";
 
 export default function Hushigeyuan() {
   const { t } = useTranslation(messages);
-  const check = useCheck();
+  const check = useChecks();
   const { output, error, run } = useTool();
   const [deg, setDeg] = useState("");
   const [obliq, setObliq] = useState(24);
@@ -44,15 +45,22 @@ export default function Hushigeyuan() {
       <Status error={error} />
       {output ? (
         <div className="ans table2">
-          <RowTable
+          <ResultTable
             headers={[
-              <Tag key="a">{t("equaToEclp")}</Tag>,
+              "",
+              <span key="a" className="bc">
+                {t("equaToEclp")}
+              </span>,
               t("eclpMinusEqua"),
               t("deltaPerMyriad"),
-              <Tag key="b">{t("eclpToEqua")}</Tag>,
+              <span key="b" className="bc">
+                {t("eclpToEqua")}
+              </span>,
               t("equaMinusEclp"),
               t("deltaPerMyriad"),
-              <Tag key="c">{t("declination")}</Tag>,
+              <span key="c" className="bc">
+                {t("declination")}
+              </span>,
               t("deltaPerMyriad")
             ]}
             rows={output}

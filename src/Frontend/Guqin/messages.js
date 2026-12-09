@@ -27,10 +27,7 @@ export default defineMessages("guqin", {
     strict: "嚴格",
     huiUnit: "{n} 徽",
     tablatureInput: "減字譜",
-    gongStringMustBeInteger: "宮弦須爲 1 至 7 的整數。",
-    zhiStringMustBeInteger: "徵弦須爲 1 至 7 的整數。",
     noSuchTemperament: "此弦法沒有「{temperament}」的資料。",
-    mustBePositive: "{field}須爲正數，可寫作整數、小數或分數。",
     lengthOutOfRange: "弦長須爲 0 至 1 之間的小數或分數。",
     listSep: "、",
 
@@ -133,8 +130,7 @@ export default defineMessages("guqin", {
     helpUnderline: "下劃線",
     helpOverlineMeaning: " 高一、兩個普通音差，",
     helpUnderlineMeaning:
-      " 低一、兩個普通音差。普通音差＝ 大全音 ﹣ 小全音 ＝ 81/80 = 21.5 音分。",
-    tablatureRequired: "請輸入減字譜。"
+      " 低一、兩個普通音差。普通音差＝ 大全音 ﹣ 小全音 ＝ 81/80 = 21.5 音分。"
   },
   en: {
     basics: "Basics",
@@ -158,11 +154,8 @@ export default defineMessages("guqin", {
     strict: "Strict",
     huiUnit: "hui {n}",
     tablatureInput: "Jianzi tablature",
-    gongStringMustBeInteger: "The gong string must be an integer from 1 to 7.",
-    zhiStringMustBeInteger: "The zhi string must be an integer from 1 to 7.",
     noSuchTemperament:
       "No data for “{temperament}” is available for this tuning.",
-    mustBePositive: "{field} must be a positive integer, decimal or fraction.",
     lengthOutOfRange:
       "The string length must be a decimal or fraction between 0 and 1.",
     listSep: ", ",
@@ -261,7 +254,6 @@ export default defineMessages("guqin", {
     helpUnderline: "underline",
     helpOverlineMeaning: ": one or two syntonic commas higher; ",
     helpUnderlineMeaning:
-      ": one or two syntonic commas lower. Syntonic comma = major whole tone − minor whole tone = 81/80 = 21.5 cents.",
-    tablatureRequired: "Please enter the jianzi tablature."
+      ": one or two syntonic commas lower. Syntonic comma = major whole tone − minor whole tone = 81/80 = 21.5 cents."
   }
 });
