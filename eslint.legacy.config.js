@@ -3,7 +3,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 import react from "eslint-plugin-react";
-import { DEAD_FRONTEND, MODERNIZED } from "./eslint.config.js";
+import { DEAD_FRONTEND, MODERNIZED } from "./lint-scope.js";
 
 export default [
   {

@@ -46,6 +46,6 @@ CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试�
 - 耗时超过约 50 ms 的计算放进 worker：组件中用 `useComputeTool`（或 `useCompute`），`call("领域.函数名", ...参数)`，函数须从 `src/engine/<领域>.js` 导出，参数与结果须可结构化克隆（`tests/workers/compute.test.js` 会检查）。轻量计算保持同步（`useTool`）。
 - 界面文字（含表头、行名）放在同目录的 `messages.js`，用 `defineMessages("命名空间", { "zh-Hant": {…}, en: {…} })` 声明，组件中 `const { t } = useTranslation(messages)` 取用；英文复数写成 `{ one, other }`，传 `count`。英文译法遵循 `docs/i18n-glossary.md`；只有计算结果保持中文。`tests/frontend/i18n.test.js` 会检查两种语言的键与占位符一致、用到的键都存在、没有多余的键。
 - 不改样式：保留原有 class 名，样式按模块分在 `src/styles/`（`src/index.css` 按原顺序引入，顺序即层叠顺序），新增样式只追加到 `src/styles/components.css`。
-- 改写完成的文件加入 `eslint.config.js` 的 `MODERNIZED`，从此按严格规则检查与格式化；并在 `tests/e2e/` 写对应流程测试。
+- 改写完成的文件加入 `lint-scope.js` 的 `MODERNIZED`，从此按严格规则检查（`npm run lint`）并在提交时自动格式化（提交钩子只格式化、从不阻止提交，作者不是程序员，不要把钩子改成会阻止提交的检查）；并在 `tests/e2e/` 写对应流程测试。
 
 完整的开发指南将在重构阶段 8 补全。

@@ -36,8 +36,8 @@ lastmod: 2026-10-15
 ### 安裝
 
 1. 安裝 `node.js`（版本見 `.nvmrc`，至少 22.22.1）
-2. `npm install`（會自動安裝 commit 前的格式檢查鉤子）
-3. `npm start` 本地開發；`npm run build` 構建到 `dist/`
+2. `npm install`（會自動安裝 commit 前的格式化鉤子：只自動整理新代碼的格式，不檢查錯誤，也不會阻止提交）
+3. `npm start` 本地開發；`npm run build` 構建到 `dist/`，`npm run serve` 本地預覽構建結果（與原來相同）
 4. `npm test` 運行測試；`npm run lint` 檢查新代碼；`npm run lint:legacy` 列出舊代碼中可能的 bug
 
 重構期間的計劃與進度見 `docs/refactor-plan.md`、`docs/refactor-progress.md`。
@@ -101,7 +101,6 @@ lastmod: 2026-10-15
   - `delta-t` DeltaT
   - `sidereal_time` 恆星時
 - `modern` 現代天文學
-
   - `elp2000-82b_list` ELP 曆表的週期項
   - `elp2000` ELP 曆表
   - `vsop87a_list` VSOP 曆表的週期項
@@ -617,7 +616,7 @@ a = [0, ...a]
 - 優化：避免使用`eval()`。
 - 修復：古曆曆書十二月的JD、日躔錯誤（以前是從新的冬至起算），給相關函數補 `fmod(…, solar)`
 - 修復：十月首顓頊曆蔀首負數。接著刪掉為了解決顓頊曆15、16年，建子雨夏30、31年的極特殊情況的判斷邏輯，否則每蔀75、76年銜接有問題。
-- 調整：古六曆名字、目錄。(擬) –>  *
+- 調整：古六曆名字、目錄。(擬) –> \*
 
 4-13 `2.18`
 

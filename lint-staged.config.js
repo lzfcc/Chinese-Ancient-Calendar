@@ -1,6 +1,6 @@
-// 提交前对暂存文件执行 eslint --fix 与 prettier。
-// 只处理新代码与已改写的前端文件，避免对旧文件整文件重排版（与作者的提交冲突）。
-import { DEAD_FRONTEND, MODERNIZED } from "./eslint.config.js";
+// 提交前用 Prettier 自动格式化暂存的新代码与文档（只改格式，不检查错误，也不会阻止提交；见 .husky/pre-commit）。
+// 只处理新代码与已改写的前端文件，避免对旧文件整文件重排版（与作者的提交冲突）。代码检查由 npm run lint 与 CI 负责。
+import { DEAD_FRONTEND, MODERNIZED } from "./lint-scope.js";
 
 const CODE = [
   "src/core/**",
@@ -42,14 +42,6 @@ export default (stagedFiles) => {
   const relative = stagedFiles.map((f) =>
     f.replace(/\\/g, "/").replace(root, "")
   );
-  const code = relative.filter(isCode);
-  const docs = relative.filter(isDoc);
-  const commands = [];
-  if (code.length)
-    commands.push(
-      `eslint --cache --fix ${quote(code)}`,
-      `prettier --write ${quote(code)}`
-    );
-  if (docs.length) commands.push(`prettier --write ${quote(docs)}`);
-  return commands;
+  const files = relative.filter((f) => isCode(f) || isDoc(f));
+  return files.length ? [`prettier --write ${quote(files)}`] : [];
 };
