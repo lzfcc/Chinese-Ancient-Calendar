@@ -4,6 +4,7 @@
 
 1. `docs/refactor-plan.md`：整体计划与重构红线（不变量）
 2. `docs/refactor-progress.md`：当前进度、已定决策、环境备忘、已发现的问题
+3. 改 `src/Cal` 前：`docs/cal-refactor-guide.md`（计算代码的重构方向、风险分级与规则）
 
 ## 常用命令
 

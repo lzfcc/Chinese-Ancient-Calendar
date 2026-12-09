@@ -21,11 +21,13 @@
 
 1. 用户用个人账号推送 `refactor` 分支：确认 GitHub Actions 首次运行通过（见"阶段 7 记录"），并让作者在网页上填写 `docs/author-review.md`。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变）。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. 作者回复后按 `npm run review:summary` 的汇总逐条处理。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
+
+审查后补充待办：进入后续阶段前，先处理 `docs/suspected-bugs.md` 第 23–26 条已确认的工程问题（P2），无需等待作者作领域判断。当前仅记录，尚未修复。
 
 ## 已确定的决策
 
@@ -249,6 +251,8 @@
 
 ### 阶段 6 之后的遗留项
 
+- 2026-12-09 收尾代码审查：对比 `origin/kujihhoe`（`b0d15b8`）与 `refactor`（`8ce78f8`），确认 4 项 P2 工程问题：worker 同步失败后加载状态不结束、新 worker 被 lint 忽略、琴律拒绝原有合法小数、已计算表头不随语言切换更新。已写入 `docs/suspected-bugs.md` 第 23–26 条，附复现、影响、原因、修复建议与验收条件；尚未修改源码或加入对应自动化用例。
+- 审查验证：738 项单元／金标准测试、75 项 Edge 端到端测试、构建及包体积检查通过；lint 命令通过，但存在第 24 条的覆盖盲区。补充检查通过 ESLint API、worker 故障模拟与 Edge 生产构建复现了上述问题。
 - 依赖作者结论的项：`docs/author-review.md` 中 R01–R31，作者回复后用 `npm run review:summary` 汇总再改
 
 注意：开发服务器（`npm start`）的文件监听在本机偶尔漏掉连续写入，导致浏览器运行旧代码。验证改动时以 `npm run build` + `npm run serve` 为准。
