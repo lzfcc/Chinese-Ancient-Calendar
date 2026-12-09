@@ -1,4 +1,5 @@
 import React from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Interpolate1 } from "engine/equation.js";
 
 export default class Equa extends React.Component {
@@ -68,7 +69,7 @@ export default class Equa extends React.Component {
         <button onClick={this.handle} className="button4-5">
           朱世傑
         </button>
-        <span className="Deci64">.64</span>
+        <PrecisionBadge kind=".64" />
         {this.result()}
       </div>
     );

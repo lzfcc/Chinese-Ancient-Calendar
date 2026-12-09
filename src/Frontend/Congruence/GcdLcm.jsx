@@ -1,4 +1,5 @@
 import React from "react"
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { GcdLcmGroup } from "engine/congruence.js";
 export default class a extends React.Component {
   constructor(props) {
@@ -54,7 +55,7 @@ export default class a extends React.Component {
         {this.input()}
         <button onClick={this.handle} className="button4-6">
           try
-        </button><span className="Deci64">.64</span>
+        </button><PrecisionBadge kind=".64" />
         {this.result()}
       </div>
     );

@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Regression } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
@@ -65,7 +66,7 @@ export default class Converter extends React.Component {
       <div>
         <h3>交點退行、交率交數</h3>
         {this.input()}
-        <button onClick={this.handle} className='button4-7'>regression</button><span className="Deci64">n/d</span>
+        <button onClick={this.handle} className='button4-7'>regression</button><PrecisionBadge kind="n/d" />
         {this.result()}
       </div>
     )

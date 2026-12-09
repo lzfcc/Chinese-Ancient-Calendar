@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Justoni } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
@@ -76,7 +77,7 @@ export default class Converter extends React.Component {
       <div>
         <h4>五限純律</h4>
         {this.input()}
-        <button onClick={this.handle} className='button4-3'>幽蘭</button><span className='Deci64'>n/d</span>
+        <button onClick={this.handle} className='button4-3'>幽蘭</button><PrecisionBadge kind="n/d" />
         {this.result()}
       </div>
     )

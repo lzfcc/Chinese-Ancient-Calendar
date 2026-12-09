@@ -916,6 +916,7 @@ hr {
   color: var(--darkyellow);
   font-family: va(--codesans);
   font-size: .8em;
+  cursor: help;
 }
 
 /* 日書 */

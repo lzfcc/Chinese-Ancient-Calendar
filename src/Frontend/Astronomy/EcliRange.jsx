@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Cycle2Node } from "engine/astronomy.js";
 
 export default class Converter extends React.Component {
@@ -58,7 +59,7 @@ export default class Converter extends React.Component {
       <div>
         <h3>交點月 ⇌ 交食週期</h3>
         {this.input()}
-        <button onClick={this.handle} className='button4-7'>cycle2node</button><span className="Deci64">n/d</span><span className="Deci64">.64</span>
+        <button onClick={this.handle} className='button4-7'>cycle2node</button><PrecisionBadge kind="n/d" /><PrecisionBadge kind=".64" />
         {this.result()}
       </div>
     )

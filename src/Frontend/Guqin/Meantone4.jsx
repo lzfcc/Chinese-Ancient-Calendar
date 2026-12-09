@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Meantone } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
@@ -100,7 +101,7 @@ export default class Converter extends React.Component {
       <div>
         <h4>四分音差折中律</h4>
         {this.input()}
-        <button onClick={this.handle} className='button4-3'>1/4</button><span className='Deci64'>n/d</span><span className='Deci64'>.64</span>
+        <button onClick={this.handle} className='button4-3'>1/4</button><PrecisionBadge kind="n/d" /><PrecisionBadge kind=".64" />
         {this.result()}
       </div>
     )

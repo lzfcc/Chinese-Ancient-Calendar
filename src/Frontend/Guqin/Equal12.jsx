@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { EqualTemp } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
@@ -76,7 +77,7 @@ export default class Converter extends React.Component {
       <div>
         <h4>十二等程律　新法密率</h4>
         {this.input()}
-        <button onClick={this.handle} className='button4-3'>朱載堉</button><span className='Deci64'>.64</span>
+        <button onClick={this.handle} className='button4-3'>朱載堉</button><PrecisionBadge kind=".64" />
         {this.result()}
       </div>
     )

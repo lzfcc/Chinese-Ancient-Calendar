@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Fret2LengPrint } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
@@ -49,7 +50,7 @@ export default class Converter extends React.Component {
         <h3>徽位 ⇌ 弦長</h3>
         <p className='note'>支持 13.111，13 1/9，118/9 等格式</p>
         {this.input()}
-        <button onClick={this.handle} className='button4-1'>fret2leng</button><span className='Deci64'>n/d</span>
+        <button onClick={this.handle} className='button4-1'>fret2leng</button><PrecisionBadge kind="n/d" />
         {this.result()}
       </div>
     )

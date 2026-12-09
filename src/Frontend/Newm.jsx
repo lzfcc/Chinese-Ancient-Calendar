@@ -141,13 +141,11 @@ export default class Newm extends React.Component {
     let YearStart = parseInt(this.state.YearStart);
     let YearEnd = parseInt(this.state.YearEnd);
     if (this.state.YearStart.length === 0 && this.state.YearEnd.length === 0) {
-      const date = new Date();
-      const year = date.getFullYear();
+      // 两框都空：按今年计算
+      const year = new Date().getFullYear();
       YearStart = year;
       YearEnd = year;
-      this.setState({ YearStart });
-      this.setState({ YearEnd });
-      return;
+      this.setState({ YearStart: String(year), YearEnd: String(year) });
     }
     if (isAuto) {
       if (
@@ -178,7 +176,7 @@ export default class Newm extends React.Component {
     if (Number.isNaN(YearEnd)) {
       if (this.state.YearEnd.length === 0) {
         YearEnd = YearStart;
-        this.setState({ YearEnd });
+        this.setState({ YearEnd: String(YearEnd) });
       } else {
         alert("illegal end year!");
         return;
@@ -186,7 +184,7 @@ export default class Newm extends React.Component {
     } else if (Number.isNaN(YearStart)) {
       if (this.state.YearStart.length === 0) {
         YearStart = YearEnd;
-        this.setState({ YearStart });
+        this.setState({ YearStart: String(YearStart) });
       } else {
         alert("illegal start year!");
         return;
@@ -194,18 +192,18 @@ export default class Newm extends React.Component {
     }
     if (YearStart > YearEnd) {
       [YearStart, YearEnd] = [YearEnd, YearStart];
-      this.setState({ YearStart });
-      this.setState({ YearEnd });
+      this.setState({ YearStart: String(YearStart), YearEnd: String(YearEnd) });
     }
     const callWorker = (eventName) => {
       this.setState({ loading: true });
+      // 只发送 worker 需要的字段。setState 是异步的，不能依赖 this.state 中的年份
       this.worker.postMessage({
         eventName,
         YearStart,
         YearEnd,
         isAuto,
         isDetail,
-        ...this.state,
+        calendars: this.state.calendars,
       });
     };
     if (this.downloadRef && this.downloadRef.checked) {

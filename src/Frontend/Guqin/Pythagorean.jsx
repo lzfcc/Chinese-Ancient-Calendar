@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Pythagorean } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
@@ -74,7 +75,7 @@ export default class Converter extends React.Component {
       <div>
         <h4>五度相生律</h4>
         {this.input()}
-        <button onClick={this.handle} className='button4-3'>三分損益</button><span className='Deci64'>n/d</span>
+        <button onClick={this.handle} className='button4-3'>三分損益</button><PrecisionBadge kind="n/d" />
         {this.result()}
       </div>
     )

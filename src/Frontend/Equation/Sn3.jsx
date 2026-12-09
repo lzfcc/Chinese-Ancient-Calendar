@@ -1,4 +1,5 @@
 import React from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Sn3 } from "engine/equation.js";
 
 export default class Equa extends React.Component {
@@ -62,7 +63,7 @@ export default class Equa extends React.Component {
         <button onClick={this.handle} className="button4-3">
           解
         </button>
-        <span className="Deci64">.64</span>
+        <PrecisionBadge kind=".64" />
         {this.result()}
       </div>
     );

@@ -240,10 +240,9 @@ export default class Day extends React.Component {
   handleRetrieve() {
     let YearStart = parseInt(this.state.YearStart);
     if (this.state.YearStart.length === 0) {
-      const date = new Date();
-      YearStart = date.getFullYear();
-      this.setState({ YearStart });
-      return;
+      // 未填年份：按今年计算
+      YearStart = new Date().getFullYear();
+      this.setState({ YearStart: String(YearStart) });
     }
     if (YearStart < -2000 || YearStart > 2500) {
       alert("year range: -2000 to 2500");
@@ -317,8 +316,9 @@ export default class Day extends React.Component {
       <span>
         <SingleSelectMenu
           Calendars={Calendars}
+          selected={this.state.MansSystem}
           onSelect={(selected) => {
-            this.setState({ calendars: selected });
+            this.setState({ MansSystem: selected });
           }}
         />
       </span>

@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from "react";
 import Newm from "./Newm";
+import TabErrorBoundary from "./TabErrorBoundary";
 
 // 首屏的朔閏表直接加载；其余 tab 首次点开时才下载，避免首屏加载全部计算模块与数据表
 const Modern = lazy(() => import("./Modern"));
@@ -67,9 +68,11 @@ export default class App extends React.Component {
           style={{ display: activeTab === index ? "block" : "none" }}
           key={title}
         >
-          <Suspense fallback={<p>載入中……</p>}>
-            <Component />
-          </Suspense>
+          <TabErrorBoundary>
+            <Suspense fallback={<p>載入中……</p>}>
+              <Component />
+            </Suspense>
+          </TabErrorBoundary>
         </div>
       ) : null
     );

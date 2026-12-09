@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
 import { TuningOptions, GenList, OutList, Position2Pitch } from "engine/guqin.js";
 
@@ -125,7 +126,7 @@ export default class Converter extends React.Component {
       <div>
         <h3>減字譜 ⇒ 唱名、頻率比、頻率</h3>
         {this.input()}
-        <button onClick={this.handle} className='button4-5'>哇</button><span className='Deci64'>n/d</span>
+        <button onClick={this.handle} className='button4-5'>哇</button><PrecisionBadge kind="n/d" />
         {this.result()}
       </div>
     )

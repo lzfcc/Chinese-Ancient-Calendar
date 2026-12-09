@@ -1,4 +1,5 @@
 import React from 'react'
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Leng2Fret } from "engine/guqin.js";
 
 export default class Converter extends React.Component {
@@ -48,7 +49,7 @@ export default class Converter extends React.Component {
       <div>
         <p className='note'>輸入 0—1 之間的小數或分數</p>
         {this.input()}
-        <button onClick={this.handle} className='button4-1'>leng2fret</button><span className='Deci64'>n/d</span>
+        <button onClick={this.handle} className='button4-1'>leng2fret</button><PrecisionBadge kind="n/d" />
         {this.result()}
       </div>
     )

@@ -99,13 +99,11 @@ export default class Newm extends React.Component {
     let YearEnd = parseInt(this.state.YearEnd);
     const Longitude = parseFloat(this.state.Longitude);
     if (this.state.YearStart.length === 0 && this.state.YearEnd.length === 0) {
-      const date = new Date();
-      const year = date.getFullYear();
+      // 两框都空：按今年计算
+      const year = new Date().getFullYear();
       YearStart = year;
       YearEnd = year;
-      this.setState({ YearStart });
-      this.setState({ YearEnd });
-      return;
+      this.setState({ YearStart: String(year), YearEnd: String(year) });
     }
     if (
       YearStart < -2498 ||
@@ -123,7 +121,7 @@ export default class Newm extends React.Component {
     if (Number.isNaN(YearEnd)) {
       if (this.state.YearEnd.length === 0) {
         YearEnd = YearStart;
-        this.setState({ YearEnd });
+        this.setState({ YearEnd: String(YearEnd) });
       } else {
         alert("illegal end year!");
         return;
@@ -131,7 +129,7 @@ export default class Newm extends React.Component {
     } else if (Number.isNaN(YearStart)) {
       if (this.state.YearStart.length === 0) {
         YearStart = YearEnd;
-        this.setState({ YearStart });
+        this.setState({ YearStart: String(YearStart) });
       } else {
         alert("illegal start year!");
         return;
@@ -139,8 +137,7 @@ export default class Newm extends React.Component {
     }
     if (YearStart > YearEnd) {
       [YearStart, YearEnd] = [YearEnd, YearStart];
-      this.setState({ YearStart });
-      this.setState({ YearEnd });
+      this.setState({ YearStart: String(YearStart), YearEnd: String(YearEnd) });
     }
     if (YearEnd - YearStart > 200) {
       alert("內容過多，爲避免瀏覽器展示性能問題，請減少年數");
@@ -148,12 +145,12 @@ export default class Newm extends React.Component {
     }
     const callWorker = (eventName) => {
       this.setState({ loading: true });
+      // 只发送 worker 需要的字段。setState 是异步的，不能依赖 this.state 中的年份
       this.worker.postMessage({
         eventName,
         YearStart,
         YearEnd,
         Longitude,
-        ...this.state,
       });
     };
     callWorker("Newm");
