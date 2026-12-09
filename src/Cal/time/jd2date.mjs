@@ -56,7 +56,8 @@ export const Jd2DatePrint = (Jd, Longitude) => {
     yy = Math.abs(year) + 1;
     yy = "前 " + yy;
   }
-  const Week = Math.round(Jd) % 7;
+  // 负儒略日取余为负数，须转为 0–6，否则星期为 undefined
+  const Week = ((Math.round(Jd) % 7) + 7) % 7;
   const WeekName = WeekList1[Week];
   const Sc = ScList[ScOrder] + "(" + ScOrder + ")";
   return (

@@ -169,6 +169,9 @@ export const groups = {
     call("Interpolate2", "2.3", 289943, [18588, 4458, 2840, 1160, 180], true), // 曾出现浮点误差
     call("Sn4", 4, 2),
     call("MeasureSols", [14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455]),
+    // 两端晷长相等、日数与晷长数值相同：曾因按数值查位置而报错或取错区间
+    call("MeasureSols", [14.5, 7.95, 21.5, 7.96, 22.5, 7.95]),
+    call("MeasureSols", [8, 8, 15, 9, 22, 7]),
     call(
       "Interpolate1",
       2.12345678,
@@ -203,6 +206,8 @@ export const groups = {
     call("BindClock1", 2345),
     call("Deci2Stage", 2.88),
     call("Jd2DatePrint", 2421321.8, 116.428),
+    // 负儒略日：星期曾为 undefined
+    call("Jd2DatePrint", -1000.3, 0),
     call("eotPrint", 2421321.8, 116.428),
     call("BindNightClock", 8, 25, 2.5),
     call("YearScConvert", "辛丑"),
