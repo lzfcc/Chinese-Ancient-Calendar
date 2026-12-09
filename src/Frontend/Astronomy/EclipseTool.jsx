@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 /** 日食、月食两个工具共用的表单与结果表 */
 export default function EclipseTool({
@@ -14,9 +14,10 @@ export default function EclipseTool({
   titleKey,
   nodeKey,
   buttonKey,
-  syzygyKey
+  syzygyKey,
+  help
 }) {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [nodeAccum, setNodeAccum] = useState(defaultNode);
@@ -27,11 +28,14 @@ export default function EclipseTool({
 
   const compute = () =>
     run(() => {
-      check.number(nodeAccum, t(nodeKey));
-      check.number(anoAccum, t("eclipseAno"));
-      const fraction = check.digits(deci, t("eclipseDeci"));
-      check.number(sd, t("eclipseSd"));
-      const solsFraction = check.digits(solsDeci, t("eclipseSolsDeci"));
+      check.number(nodeAccum, i18n.translate(nodeKey));
+      check.number(anoAccum, i18n.translate("eclipseAno"));
+      const fraction = check.digits(deci, i18n.translate("eclipseDeci"));
+      check.number(sd, i18n.translate("eclipseSd"));
+      const solsFraction = check.digits(
+        solsDeci,
+        i18n.translate("eclipseSolsDeci")
+      );
       return bind(nodeAccum, anoAccum, fraction, sd, solsFraction);
     });
 
@@ -43,22 +47,22 @@ export default function EclipseTool({
     ["eclipseSolsDeci", solsDeci, setSolsDeci, "numeric"]
   ];
   const headers = [
-    t("eclipseType"),
-    t("eclipseMagnitude"),
-    t("eclipseFirstKe"),
-    t(syzygyKey),
-    t("eclipseMax"),
-    t("eclipseLast")
+    i18n.translate("eclipseType"),
+    i18n.translate("eclipseMagnitude"),
+    i18n.translate("eclipseFirstKe"),
+    i18n.translate(syzygyKey),
+    i18n.translate("eclipseMax"),
+    i18n.translate("eclipseLast")
   ];
 
   return (
     <div>
-      <h3>{t(titleKey)}</h3>
+      <ToolHeading title={i18n.translate(titleKey)} help={help} />
       <span className="year-select width3">
         {fields.map(([key, value, setValue, inputMode]) => (
           <Field
             key={key}
-            label={t(key)}
+            label={i18n.translate(key)}
             inputMode={inputMode}
             value={value}
             onChange={(e) => setValue(e.currentTarget.value)}
@@ -66,15 +70,15 @@ export default function EclipseTool({
         ))}
       </span>
       <button onClick={compute} className="button4-7">
-        {t(buttonKey)}
+        {i18n.translate(buttonKey)}
       </button>
       <Status error={error} />
       {output?.Print1 ? (
         <div className="ans table2 right">
           {/* 两张表的标题是否恰当待作者确认，见 docs/frontend-audit.md S5 */}
-          <h3>{t("perigee")}</h3>
+          <h3>{i18n.translate("perigee")}</h3>
           <ResultTable headers={["", ...headers]} rows={output.Print1} />
-          <h3>{t("apogee")}</h3>
+          <h3>{i18n.translate("apogee")}</h3>
           <ResultTable headers={["", ...headers]} rows={output.Print2} />
         </div>
       ) : null}

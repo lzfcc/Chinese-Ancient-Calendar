@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Hushigeyuan_Ex_Print } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Hushigeyuan() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [deg, setDeg] = useState("");
@@ -17,30 +17,30 @@ export default function Hushigeyuan() {
 
   const compute = () =>
     run(() => {
-      check.number(deg, t("hushiDeg"));
-      check.number(obliq, t("obliquity"));
+      check.number(deg, i18n.translate("hushiDeg"));
+      check.number(obliq, i18n.translate("obliquity"));
       return Hushigeyuan_Ex_Print(deg, obliq);
     });
 
   return (
     <div>
-      <h3>{t("hushiTitle")}</h3>
+      <ToolHeading title={i18n.translate("hushiTitle")} help="hushi" />
       <span className="year-select">
         <Field
-          label={t("hushiDeg")}
+          label={i18n.translate("hushiDeg")}
           className="width3"
           value={deg}
           onChange={(e) => setDeg(e.currentTarget.value)}
         />
         <Field
-          label={t("obliquity")}
+          label={i18n.translate("obliquity")}
           className="width3"
           value={obliq}
           onChange={(e) => setObliq(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-8">
-        {t("hushiButton")}
+        {i18n.translate("hushiButton")}
       </button>
       <Status error={error} />
       {output ? (
@@ -49,19 +49,19 @@ export default function Hushigeyuan() {
             headers={[
               "",
               <span key="a" className="bc">
-                {t("equaToEclp")}
+                {i18n.translate("equaToEclp")}
               </span>,
-              t("eclpMinusEqua"),
-              t("deltaPerMyriad"),
+              i18n.translate("eclpMinusEqua"),
+              i18n.translate("deltaPerMyriad"),
               <span key="b" className="bc">
-                {t("eclpToEqua")}
+                {i18n.translate("eclpToEqua")}
               </span>,
-              t("equaMinusEclp"),
-              t("deltaPerMyriad"),
+              i18n.translate("equaMinusEclp"),
+              i18n.translate("deltaPerMyriad"),
               <span key="c" className="bc">
-                {t("declination")}
+                {i18n.translate("declination")}
               </span>,
-              t("deltaPerMyriad")
+              i18n.translate("deltaPerMyriad")
             ]}
             rows={output}
           />

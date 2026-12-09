@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { bindMoonLonLat } from "engine/astronomy.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function MoonLonLat() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [nodeAccum, setNodeAccum] = useState(4);
@@ -19,46 +19,46 @@ export default function MoonLonLat() {
 
   const compute = () =>
     run(() => {
-      check.number(nodeAccum, t("moonNode"));
-      check.number(anoAccum, t("moonAno"));
-      check.number(sd, t("moonSd"));
-      check.number(dif, t("moonDif"));
+      check.number(nodeAccum, i18n.translate("moonNode"));
+      check.number(anoAccum, i18n.translate("moonAno"));
+      check.number(sd, i18n.translate("moonSd"));
+      check.number(dif, i18n.translate("moonDif"));
       return bindMoonLonLat(nodeAccum, anoAccum, sd, dif);
     });
 
   return (
     <div>
-      <h3>{t("moonTitle")}</h3>
+      <ToolHeading title={i18n.translate("moonTitle")} help="moonLonLat" />
       <span className="year-select">
         <div>
           <Field
-            label={t("moonNode")}
+            label={i18n.translate("moonNode")}
             className="width3"
             value={nodeAccum}
             onChange={(e) => setNodeAccum(e.currentTarget.value)}
           />
           <Field
-            label={t("moonAno")}
+            label={i18n.translate("moonAno")}
             className="width3"
             value={anoAccum}
             onChange={(e) => setAnoAccum(e.currentTarget.value)}
           />
           <Field
-            label={t("moonSd")}
+            label={i18n.translate("moonSd")}
             className="width3"
             value={sd}
             onChange={(e) => setSd(e.currentTarget.value)}
           />
         </div>
         <Field
-          label={t("moonDif")}
+          label={i18n.translate("moonDif")}
           className="width3"
           value={dif}
           onChange={(e) => setDif(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-2">
-        {t("moonButton")}
+        {i18n.translate("moonButton")}
       </button>
       <Status error={error} />
       {output ? (
@@ -66,13 +66,13 @@ export default function MoonLonLat() {
           <ResultTable
             headers={[
               "",
-              t("moonWhiteLon"),
-              t("moonCecLon"),
-              t("moonCecLat"),
-              t("rightAscension"),
-              t("declination"),
-              t("moonNodeLon"),
-              t("moonWhiteEquaNode")
+              i18n.translate("moonWhiteLon"),
+              i18n.translate("moonCecLon"),
+              i18n.translate("moonCecLat"),
+              i18n.translate("rightAscension"),
+              i18n.translate("declination"),
+              i18n.translate("moonNodeLon"),
+              i18n.translate("moonWhiteEquaNode")
             ]}
             rows={output}
             rowStyle={{ whiteSpace: "pre-wrap" }}

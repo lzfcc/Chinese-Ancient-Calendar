@@ -1,15 +1,15 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Sn1 } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Sn1Tool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [a, setA] = useState("");
@@ -19,37 +19,37 @@ export default function Sn1Tool() {
   const handle = () =>
     run(() =>
       Sn1(
-        check.number(a, t("topWidth")),
-        check.number(b, t("topLength")),
-        check.number(n, t("layers"))
+        check.number(a, i18n.translate("topWidth")),
+        check.number(b, i18n.translate("topLength")),
+        check.number(n, i18n.translate("layers"))
       )
     );
 
   return (
     <div>
-      <h3>{t("sn1Title")}</h3>
+      <ToolHeading title={i18n.translate("sn1Title")} help="sn1" />
       <span className="year-select">
         <Field
-          label={t("topWidth")}
+          label={i18n.translate("topWidth")}
           className="width3"
           value={a}
           onChange={(e) => setA(e.currentTarget.value)}
         />{" "}
         <Field
-          label={t("topLength")}
+          label={i18n.translate("topLength")}
           className="width3"
           value={b}
           onChange={(e) => setB(e.currentTarget.value)}
         />{" "}
         <Field
-          label={t("layers")}
+          label={i18n.translate("layers")}
           className="width3"
           value={n}
           onChange={(e) => setN(e.currentTarget.value)}
         />
       </span>
       <button onClick={handle} className="button4-3">
-        {t("sn1Button")}
+        {i18n.translate("sn1Button")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={error} />

@@ -1,7 +1,6 @@
 import { Meantone } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { GenerationTool } from "./common";
-import messages from "./messages";
 
 const HEADERS = [
   "",
@@ -28,13 +27,14 @@ const HEADERS = [
 ];
 
 export default function Meantone3() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <GenerationTool
-      title={t("meantone3Title")}
-      label={t("startingPitch")}
+      title={i18n.translate("meantone3Title")}
+      help="meantone3"
+      label={i18n.translate("startingPitch")}
       initial="1"
-      buttonText={t("btnMeantone3")}
+      buttonText={i18n.translate("btnMeantone3")}
       badges={["n/d", ".64"]}
       compute={(a) => [{ headers: HEADERS, rows: Meantone(a, 3).Print2 }]}
     />

@@ -9,6 +9,7 @@ export default function MoonEclipse() {
       titleKey="moonEclipseTitle"
       nodeKey="moonEclipseNode"
       buttonKey="moonEclipseButton"
+      help="moonEclipse"
       syzygyKey="eclipseAcrSyzygy"
     />
   );

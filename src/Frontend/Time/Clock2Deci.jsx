@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { Clock2Deci as clock2Deci } from "engine/time.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
 
 export default function Clock2Deci() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [clock, setClock] = useState("子正四刻");
 
   const handle = () =>
     run(() => {
-      check.required(clock, t("clockTime"));
+      check.required(clock, i18n.translate("clockTime"));
       try {
         return clock2Deci(clock);
       } catch (e) {
@@ -29,13 +28,13 @@ export default function Clock2Deci() {
     <div>
       <span className="year-select width3">
         <Field
-          label={t("clockTime")}
+          label={i18n.translate("clockTime")}
           value={clock}
           onChange={(e) => setClock(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-1">
-        {t("clock2DeciButton")}
+        {i18n.translate("clock2DeciButton")}
       </button>
       <Status error={error} />
       {output ? (

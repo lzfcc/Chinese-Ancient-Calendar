@@ -1,4 +1,4 @@
-import { useTranslation } from "../ui/i18n";
+import { TabText, useI18n } from "../ui/i18n";
 import Cent from "./Cent";
 import Frequency from "./Frequency";
 import Justoni from "./Justoni";
@@ -15,38 +15,46 @@ import Tuning from "./Tuning";
 import FretPitch from "./FretPitch";
 import BetweenFret from "./BetweenFret";
 import Position2Pitch from "./Position2Pitch";
-import messages from "./messages";
 
-export default function Guqin() {
-  const { t } = useTranslation(messages);
+function GuqinTools() {
+  const i18n = useI18n();
   return (
     <section className="modulo">
-      <h2>{t("basics")}</h2>
+      <h2>{i18n.translate("basics")}</h2>
       <Cent />
       <br />
       <Frequency />
       <Fret2Leng />
       <br />
       <Leng2Fret />
-      <h2>{t("pitchGeneration")}</h2>
-      <h3>{t("justTuning")}</h3>
+      <h2>{i18n.translate("pitchGeneration")}</h2>
+      <h3>{i18n.translate("justTuning")}</h3>
       <Pythagorean />
       <Pythagorean60 />
       <Justoni />
-      <h3>{t("temperedTuning")}</h3>
+      <h3>{i18n.translate("temperedTuning")}</h3>
       <Hechengtian />
       <Meantone4 />
       <Meantone3 />
-      <h3>{t("equalTemperament")}</h3>
+      <h3>{i18n.translate("equalTemperament")}</h3>
       <Equal12 />
       <Equal19 />
-      <h2>{t("tuningMethod")}</h2>
+      <h2>{i18n.translate("tuningMethod")}</h2>
       <Tuning />
-      <h2>{t("huiPositions")}</h2>
+      <h2>{i18n.translate("huiPositions")}</h2>
       <FretPitch />
       <BetweenFret />
-      <h2>{t("transcription")}</h2>
+      <h2>{i18n.translate("transcription")}</h2>
       <Position2Pitch />
     </section>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/guqin.yaml
+export default function Guqin() {
+  return (
+    <TabText namespace="guqin">
+      <GuqinTools />
+    </TabText>
   );
 }

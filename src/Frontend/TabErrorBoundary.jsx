@@ -1,14 +1,13 @@
 import React from "react";
-import { useTranslation } from "./ui/i18n";
-import commonMessages from "./ui/common-messages";
+import { useI18n } from "./ui/i18n";
 
 function LoadFailed() {
-  const { t } = useTranslation(commonMessages);
+  const i18n = useI18n();
   return (
     <div role="alert">
-      <p>{t("loadFailed")}</p>
+      <p>{i18n.translate("loadFailed")}</p>
       <button className="button1" onClick={() => window.location.reload()}>
-        {t("reload")}
+        {i18n.translate("reload")}
       </button>
     </div>
   );

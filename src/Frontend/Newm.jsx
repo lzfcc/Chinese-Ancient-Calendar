@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { NameList } from "engine/params.js";
 import MultiSelectMenu from "./MultiSelectMenu";
-import { useTranslation } from "./ui/i18n";
+import { TabText, useI18n } from "./ui/i18n";
 import { useCompute } from "./ui/hooks";
 import { Checkbox, Field } from "./ui/Field";
 import { Status } from "./ui/Status";
 import { isBlank, isInteger } from "./ui/validate";
-import messages from "./Newm.messages";
+import { useHelp } from "./ui/Help";
 
 // 曆表各行的行名（messages 中的键）；空白行名表示与上一行同属一组
 const TableRowNameMap = {
@@ -81,18 +81,18 @@ function YearInfo({ items }) {
 }
 
 function MonthInfo({ rows }) {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <table style={{ border: "none", textAlign: "right" }}>
       <thead>
         <tr>
           <td></td>
-          <td>{t("colMeanNewMoonFromSolstice")}</td>
-          <td>{t("colAnomaly")}</td>
-          <td>{t("colDraconic")}</td>
-          <td>{t("colMeanFullMoonFromSolstice")}</td>
-          <td>{t("colAnomaly")}</td>
-          <td>{t("colDraconic")}</td>
+          <td>{i18n.translate("colMeanNewMoonFromSolstice")}</td>
+          <td>{i18n.translate("colAnomaly")}</td>
+          <td>{i18n.translate("colDraconic")}</td>
+          <td>{i18n.translate("colMeanFullMoonFromSolstice")}</td>
+          <td>{i18n.translate("colAnomaly")}</td>
+          <td>{i18n.translate("colDraconic")}</td>
         </tr>
       </thead>
       <tbody>
@@ -109,23 +109,23 @@ function MonthInfo({ rows }) {
 }
 
 function EclipseInfo({ rows }) {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   if (!(rows || []).length) return null;
   return (
     <table style={{ border: "none", textAlign: "right" }}>
       <thead>
         <tr>
           <td></td>
-          <td>{t("colMagnitude")}</td>
-          <td>{t("colSunriseSunset")}</td>
-          <td>{t("colFirstContact")}</td>
-          <td>{t("colMaximum")}</td>
-          <td>{t("colLastContact")}</td>
-          <td>{t("colSunriseSunset")}</td>
-          <td>{t("colLongitudeAtMaximum")}</td>
-          <td>{t("colEclipticLatitude")}</td>
-          <td>{t("colRightAscension")}</td>
-          <td>{t("colDeclination")}</td>
+          <td>{i18n.translate("colMagnitude")}</td>
+          <td>{i18n.translate("colSunriseSunset")}</td>
+          <td>{i18n.translate("colFirstContact")}</td>
+          <td>{i18n.translate("colMaximum")}</td>
+          <td>{i18n.translate("colLastContact")}</td>
+          <td>{i18n.translate("colSunriseSunset")}</td>
+          <td>{i18n.translate("colLongitudeAtMaximum")}</td>
+          <td>{i18n.translate("colEclipticLatitude")}</td>
+          <td>{i18n.translate("colRightAscension")}</td>
+          <td>{i18n.translate("colDeclination")}</td>
         </tr>
       </thead>
       <tbody>
@@ -142,14 +142,18 @@ function EclipseInfo({ rows }) {
 }
 
 function CalendarTable({ info }) {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <table>
       <tbody>
         {Object.entries(info).map(([key, value]) =>
           Array.isArray(value) && value.length > 0 && key in TableRowNameMap ? (
             <tr key={key} className={key}>
-              <th>{TableRowNameMap[key] ? t(TableRowNameMap[key]) : " "}</th>
+              <th>
+                {TableRowNameMap[key]
+                  ? i18n.translate(TableRowNameMap[key])
+                  : " "}
+              </th>
               {value.map((cell, index) => (
                 <td key={index}>{wrapSymbols(cell)}</td>
               ))}
@@ -182,8 +186,9 @@ const download = (blob, fileName) => {
   URL.revokeObjectURL(link.href);
 };
 
-export default function Newm() {
-  const { t } = useTranslation(messages);
+function NewmTool() {
+  const i18n = useI18n();
+  const helpToggle = useHelp("newm", i18n.translate("tabNewm"));
   const worker = useCompute();
   const [calendars, setCalendars] = useState([]);
   const [yearStart, setYearStart] = useState("");
@@ -201,9 +206,9 @@ export default function Newm() {
       return { years: [year, year] };
     }
     if (!isBlank(yearStart) && !isInteger(yearStart))
-      return { error: t("startMustBeInteger") };
+      return { error: i18n.translate("startMustBeInteger") };
     if (!isBlank(yearEnd) && !isInteger(yearEnd))
-      return { error: t("endMustBeInteger") };
+      return { error: i18n.translate("endMustBeInteger") };
     // 只填一个年份时只算这一年；起止颠倒时自动交换
     const start = parseInt(isBlank(yearStart) ? yearEnd : yearStart, 10);
     const end = parseInt(isBlank(yearEnd) ? yearStart : yearEnd, 10);
@@ -213,19 +218,20 @@ export default function Newm() {
   const compute = async () => {
     setError("");
     if (calendars.length === 0 && !isAuto)
-      return setError(t("chooseCalendarOrAuto"));
+      return setError(i18n.translate("chooseCalendarOrAuto"));
     const { years, error: yearError } = resolveYears();
     if (yearError) return setError(yearError);
     const [start, end] = years;
     const [min, max] = isAuto ? [-721, 1913] : [-3807, 9999]; // -3808 爲景初曆上元
     if (start < min || end > max)
-      return setError(t(isAuto ? "autoRange" : "yearRange"));
+      return setError(i18n.translate(isAuto ? "autoRange" : "yearRange"));
     setYearStart(String(start));
     setYearEnd(String(end));
 
     // 自动模式下每年至少一部曆法，也要计入，否则全范围查询会一次渲染数千张表
     const units = (calendars.length + (isAuto ? 1 : 0)) * (end - start);
-    if (!saveFile && units > MAX_DISPLAY_UNITS) return setError(t("tooMany"));
+    if (!saveFile && units > MAX_DISPLAY_UNITS)
+      return setError(i18n.translate("tooMany"));
 
     try {
       const data = saveFile
@@ -266,19 +272,19 @@ export default function Newm() {
           <span>
             <MultiSelectMenu
               Calendars={NameList}
-              placeholder={t("calendarPlaceholder")}
+              placeholder={i18n.translate("calendarPlaceholder")}
               onSelect={setCalendars}
             />
           </span>
           <Checkbox
-            label={t("autoCalendar")}
+            label={i18n.translate("autoCalendar")}
             name="isAuto"
             checked={isAuto}
             onChange={(e) => setIsAuto(e.target.checked)}
           />
           <span style={{ marginLeft: "10px" }}>
             <Checkbox
-              label={t("detail")}
+              label={i18n.translate("detail")}
               name="isDetail"
               checked={isDetail}
               onChange={(e) => setIsDetail(e.target.checked)}
@@ -288,7 +294,7 @@ export default function Newm() {
         <div>
           <span className="year-select">
             <Field
-              aria-label={t("startYear")}
+              aria-label={i18n.translate("startYear")}
               value={yearStart}
               inputMode="numeric"
               onChange={(e) => setYearStart(e.target.value)}
@@ -296,12 +302,14 @@ export default function Newm() {
             <span className="year-end">
               <span>—</span>
               <Field
-                aria-label={t("endYear")}
+                aria-label={i18n.translate("endYear")}
                 value={yearEnd}
                 inputMode="numeric"
                 onChange={(e) => setYearEnd(e.target.value)}
               />
-              {t("yearUnit") ? <span>{t("yearUnit")}</span> : null}
+              {i18n.translate("yearUnit") ? (
+                <span>{i18n.translate("yearUnit")}</span>
+              ) : null}
             </span>
           </span>
           <button
@@ -309,14 +317,15 @@ export default function Newm() {
             className="button1"
             disabled={worker.loading}
           >
-            {t("compute")}
+            {i18n.translate("compute")}
           </button>
           <Checkbox
-            label={t("saveMarkdown")}
+            label={i18n.translate("saveMarkdown")}
             name="download-file"
             checked={saveFile}
             onChange={(e) => setSaveFile(e.target.checked)}
           />
+          {helpToggle.button}
         </div>
         <Status
           loading={worker.loading}
@@ -324,6 +333,7 @@ export default function Newm() {
           onCancel={worker.cancel}
         />
       </div>
+      {helpToggle.panel}
       {output ? (
         <section className="main-render">
           {output.map((yearData, index) =>
@@ -342,5 +352,14 @@ export default function Newm() {
         </section>
       ) : null}
     </>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/newm.yaml
+export default function Newm() {
+  return (
+    <TabText namespace="newm">
+      <NewmTool />
+    </TabText>
   );
 }

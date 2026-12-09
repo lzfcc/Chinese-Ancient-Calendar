@@ -3,12 +3,12 @@ import { IndetermEqua } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function IndetermEquation() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [aa1, setAa1] = useState("49");
@@ -17,35 +17,35 @@ export default function IndetermEquation() {
 
   const handle = () =>
     tool.run(() => {
-      check.integer(aa1, t("fieldBigDenom"));
-      check.integer(bb1, t("fieldSmallDenom"));
-      check.integer(zz1, t("fieldDenom"));
+      check.integer(aa1, i18n.translate("fieldBigDenom"));
+      check.integer(bb1, i18n.translate("fieldSmallDenom"));
+      check.integer(zz1, i18n.translate("fieldDenom"));
       const { xPrint, yPrint, Decompose } = IndetermEqua(aa1, bb1, zz1);
       return { xPrint, yPrint, Decompose };
     });
 
   return (
     <div>
-      <h3>{t("indetermTitle")}</h3>
+      <ToolHeading title={i18n.translate("indetermTitle")} help="indeterm" />
       <span className="year-select width3">
         <Field
-          label={t("bigDenom")}
+          label={i18n.translate("bigDenom")}
           value={aa1}
           onChange={(e) => setAa1(e.target.value)}
         />
         <Field
-          label={t("smallDenomLabel")}
+          label={i18n.translate("smallDenomLabel")}
           value={bb1}
           onChange={(e) => setBb1(e.target.value)}
         />
         <Field
-          label={t("denomLabel")}
+          label={i18n.translate("denomLabel")}
           value={zz1}
           onChange={(e) => setZz1(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-8">
-        {t("indetermButton")}
+        {i18n.translate("indetermButton")}
       </button>
       <Status error={tool.error} />
       {tool.output?.xPrint ? (

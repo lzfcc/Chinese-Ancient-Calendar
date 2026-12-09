@@ -1,29 +1,20 @@
-// 界面文字的翻译逻辑（不依赖 React，便于测试）。React 组件中用 i18n.jsx 的 useTranslation。
+// 界面文字的翻译逻辑（不依赖 React，便于测试）。React 组件中用 i18n.jsx 的 useI18n()。
 //
-// 文案文件写法（每个 tab 一个命名空间）：
-//   export default defineMessages("time", {
-//     "zh-Hant": { title: "時間", items: "{count} 項" },
-//     en: { title: "Time", items: { one: "{count} item", other: "{count} items" } }
-//   });
-// 取值：t("title")；插值：t("calcError", { message })；复数：t("items", { count: 3 })。
+// 文字在 src/locales/<语言>/<命名空间>.yaml 的 text 段（写法见 src/locales/README.md），由 i18n.jsx 包装成命名空间：
+//   defineMessages("time", { "zh-Hant": { title: "時間", items: "{count} 項" }, en: { … } })
+// 取值：translate("title")；插值：translate("calcError", { message })；复数：translate("items", { count: 3 })。
 // 复数形式按 Intl.PluralRules 的类别（zero/one/two/few/many/other）取，必须有 other。
-// tests/frontend/i18n.test.js 检查：两种语言的键一一对应、占位符一致、代码中用到的键都存在、没有多余的键。
-
 export const LANGUAGES = { "zh-Hant": "繁", en: "EN" };
 export const DEFAULT_LANGUAGE = "zh-Hant";
 
-const BUNDLE = Symbol("messages");
-
 /**
- * 声明一个命名空间的文案。
+ * 把一个命名空间各语言的文字包装起来，供 createTranslator 查找。
  * @param {string} namespace 命名空间名，用于报错与测试
- * @param {Record<string, Record<string, string | Record<string, string>>>} messages 各语言的文案
+ * @param {Record<string, Record<string, string | Record<string, string>>>} messages 各语言的文字（JSON 文件的内容）
  */
 export function defineMessages(namespace, messages) {
-  return Object.freeze({ [BUNDLE]: true, namespace, messages });
+  return Object.freeze({ namespace, messages });
 }
-
-export const isMessageBundle = (value) => Boolean(value?.[BUNDLE]);
 
 const pluralRules = new Map();
 const pluralCategory = (lang, count) => {

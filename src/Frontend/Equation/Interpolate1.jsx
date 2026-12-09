@@ -1,13 +1,13 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Interpolate1 } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { PADDED_LIST_SEPARATOR } from "../ui/validate";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR, min: 2 };
 
@@ -19,7 +19,7 @@ const FORMULA = (
 );
 
 export default function Interpolate1Tool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [n, setN] = useState(2.12345678);
@@ -33,20 +33,25 @@ export default function Interpolate1Tool() {
         Interpolate1(
           check.number(n, "n"),
           check
-            .list(sequence, t("sequence"), LIST_OPTIONS)
+            .list(sequence, i18n.translate("sequence"), LIST_OPTIONS)
             .map((x) => Number(x)),
           true
         ).Print
     );
 
-  const [noteBefore, noteAfter] = t("interpolate1Note", {
-    formula: "{formula}"
-  }).split("{formula}");
+  const [noteBefore, noteAfter] = i18n
+    .translate("interpolate1Note", {
+      formula: "{formula}"
+    })
+    .split("{formula}");
 
   return (
     <div>
-      <h3>{t("interpolate1Title")}</h3>
-      <h4>{t("interpolate1Subtitle")}</h4>
+      <ToolHeading
+        title={i18n.translate("interpolate1Title")}
+        help="interpolate1"
+      />
+      <h4>{i18n.translate("interpolate1Subtitle")}</h4>
       <span className="year-select">
         <Field
           label="n"
@@ -56,14 +61,14 @@ export default function Interpolate1Tool() {
         />
         <p></p>{" "}
         <Field
-          label={t("sequence")}
+          label={i18n.translate("sequence")}
           className="width5"
           value={sequence}
           onChange={(e) => setSequence(e.currentTarget.value)}
         />
       </span>
       <button onClick={handle} className="button4-5">
-        {t("zhuShijie")}
+        {i18n.translate("zhuShijie")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={error} />

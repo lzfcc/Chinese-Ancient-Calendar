@@ -7,6 +7,7 @@ import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { ResultTable } from "../ui/tables";
 import { isBlank } from "../ui/validate";
+import { ToolHeading } from "../ui/Help";
 
 // 正数，可写作整数、小数、分数（3/2）或带分数（13 1/9）；返回数值，不合法时返回 NaN
 const RATIO =
@@ -46,6 +47,7 @@ export function ToggleBox({ label, value, onChange }) {
  */
 export function GenerationTool({
   title,
+  help,
   label,
   initial,
   inputClass = "width2",
@@ -70,7 +72,7 @@ export function GenerationTool({
 
   return (
     <div>
-      <h4>{title}</h4>
+      <ToolHeading as="h4" title={title} help={help} />
       <span className="year-select">
         <Field
           label={label}
@@ -106,7 +108,11 @@ export function GenerationTool({
 }
 
 // 律名表头：律名 + 音名，如「黃鐘C」
-export const pitchHeaders = (t, list) =>
+export const pitchHeaders = (i18n, list) =>
   list.map(([key, note]) =>
-    key ? t("pitchHeader", { name: t(key), note }).trim() : note
+    key
+      ? i18n
+          .translate("pitchHeader", { name: i18n.translate(key), note })
+          .trim()
+      : note
   );

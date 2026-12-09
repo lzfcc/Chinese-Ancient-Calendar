@@ -2,16 +2,18 @@ import { useState } from "react";
 import { NameJiudaoList } from "engine/params.js";
 import { bindWhiteAccumList } from "engine/astronomy.js";
 import SingleSelectMenu from "../SingleSelectMenu";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { GridTable } from "../ui/tables";
-import messages from "./messages";
+import { useHelp } from "../ui/Help";
 
 export default function WhiteAccumList() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
+  // 本工具沒有自己的標題，說明按鈕放在計算按鈕後
+  const { button: helpButton, panel: helpPanel } = useHelp("whiteAccum");
   const check = useChecks();
   const { output, error, run } = useTool();
   const [calendar, setCalendar] = useState("");
@@ -23,10 +25,10 @@ export default function WhiteAccumList() {
   const compute = () =>
     run(() => {
       check.chosen(calendar);
-      check.integer(year, t("year"));
-      check.number(nodeAccum, t("whiteNode"));
-      check.number(anoAccum, t("whiteAno"));
-      check.number(sd, t("whiteSd"));
+      check.integer(year, i18n.translate("year"));
+      check.number(nodeAccum, i18n.translate("whiteNode"));
+      check.number(anoAccum, i18n.translate("whiteAno"));
+      check.number(sd, i18n.translate("whiteSd"));
       return bindWhiteAccumList(calendar, year, nodeAccum, anoAccum, sd);
     });
 
@@ -35,45 +37,47 @@ export default function WhiteAccumList() {
       <span>
         <SingleSelectMenu
           Calendars={NameJiudaoList}
-          placeholder={t("choose")}
+          placeholder={i18n.translate("choose")}
           onSelect={setCalendar}
         />
       </span>
       <span className="year-select">
         <Field
-          aria-label={t("year")}
-          suffix={t("yearUnit")}
+          aria-label={i18n.translate("year")}
+          suffix={i18n.translate("yearUnit")}
           value={year}
           onChange={(e) => setYear(e.currentTarget.value)}
         />
         <Field
-          label={t("whiteNode")}
+          label={i18n.translate("whiteNode")}
           className="width3"
           value={nodeAccum}
           onChange={(e) => setNodeAccum(e.currentTarget.value)}
         />
         <Field
-          label={t("whiteAno")}
+          label={i18n.translate("whiteAno")}
           className="width3"
           value={anoAccum}
           onChange={(e) => setAnoAccum(e.currentTarget.value)}
         />
         <Field
-          label={t("whiteSd")}
+          label={i18n.translate("whiteSd")}
           className="width3"
           value={sd}
           onChange={(e) => setSd(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-6">
-        {t("whiteButton")}
+        {i18n.translate("whiteButton")}
       </button>
+      {helpButton}
+      {helpPanel}
       <Status error={error} />
       {output?.WhiteAccumPrint ? (
         <div className="ans table2">
-          <h3>{t("tableWhite")}</h3>
+          <h3>{i18n.translate("tableWhite")}</h3>
           <p>
-            {t("whiteMoon")} {output.WhiteDegMans}
+            {i18n.translate("whiteMoon")} {output.WhiteDegMans}
           </p>
           <GridTable rows={output.WhiteAccumPrint} />
         </div>

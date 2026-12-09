@@ -3,12 +3,12 @@ import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isInteger } from "../ui/validate";
 import { useComputeTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function ExhaustDenom() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useComputeTool();
   const [a, setA] = useState("0.5305949");
@@ -17,49 +17,55 @@ export default function ExhaustDenom() {
 
   const handle = () =>
     tool.run(async (call) => {
-      check.number(a, t("fieldDenomLower"));
-      check.number(b, t("fieldDenomUpper"));
-      check.required(c, t("fieldEnd"));
+      check.number(a, i18n.translate("fieldDenomLower"));
+      check.number(b, i18n.translate("fieldDenomUpper"));
+      check.required(c, i18n.translate("fieldEnd"));
       if (!isInteger(c) || ![1, 10, 100, 1000].includes(Number(c)))
-        check.fail(t("endChoices"));
+        check.fail(i18n.translate("endChoices"));
       if (Number(a) > Number(b))
         check.fail(
           capitalize(
-            t("lowerGreater", {
-              lower: t("fieldDenomLower"),
-              upper: t("fieldDenomUpper")
+            i18n.translate("lowerGreater", {
+              lower: i18n.translate("fieldDenomLower"),
+              upper: i18n.translate("fieldDenomUpper")
             })
           )
         );
       // 无匹配时函数返回空字符串，原来结果区直接不显示，像是没点到
-      return (await call("congruence.ExhauDenom", a, b, c)) || t("noDenom");
+      return (
+        (await call("congruence.ExhauDenom", a, b, c)) ||
+        i18n.translate("noDenom")
+      );
     });
 
   return (
     <div>
-      <h3>{t("exhauDenomTitle")}</h3>
+      <ToolHeading
+        title={i18n.translate("exhauDenomTitle")}
+        help="exhauDenom"
+      />
       <span className="year-select width3">
-        <span>{t("exhauDenomRange")}</span>
+        <span>{i18n.translate("exhauDenomRange")}</span>
         <Field
-          aria-label={capitalize(t("fieldDenomLower"))}
+          aria-label={capitalize(i18n.translate("fieldDenomLower"))}
           value={a}
           onChange={(e) => setA(e.target.value)}
         />
-        <span>{t("comma")}</span>
+        <span>{i18n.translate("comma")}</span>
         <Field
-          aria-label={capitalize(t("fieldDenomUpper"))}
+          aria-label={capitalize(i18n.translate("fieldDenomUpper"))}
           value={b}
           onChange={(e) => setB(e.target.value)}
         />
-        <span>{t("exhauDenomEnd")}</span>
+        <span>{i18n.translate("exhauDenomEnd")}</span>
         <Field
-          aria-label={capitalize(t("fieldEnd"))}
+          aria-label={capitalize(i18n.translate("fieldEnd"))}
           value={c}
           onChange={(e) => setC(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
-        {t("exhauButton")}
+        {i18n.translate("exhauButton")}
       </button>
       <Status
         loading={tool.loading}

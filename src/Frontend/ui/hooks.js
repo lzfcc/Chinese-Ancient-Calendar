@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "./i18n";
-import commonMessages from "./common-messages";
+import { useI18n } from "./i18n";
 import { CancelledError, createComputeClient } from "../../workers/client";
 
 // 输入不合法时抛出，消息直接显示给用户（不加"計算出錯"前缀）
@@ -12,7 +11,7 @@ export class InputError extends Error {}
  * 出错时清空旧结果，避免旧答案看起来像新输入的结果。
  */
 export function useTool() {
-  const { t } = useTranslation(commonMessages);
+  const i18n = useI18n();
   const [state, setState] = useState({ output: null, error: "" });
 
   const run = useCallback(
@@ -25,12 +24,14 @@ export function useTool() {
         const message =
           error instanceof InputError
             ? error.message
-            : t("calcError", { message: error?.message ?? String(error) });
+            : i18n.translate("calcError", {
+                message: error?.message ?? String(error)
+              });
         setState({ output: null, error: message });
         return undefined;
       }
     },
-    [t]
+    [i18n]
   );
 
   const fail = useCallback(
@@ -47,7 +48,7 @@ export function useTool() {
  * 用法：const data = await compute.call("congruence.ExhauDenom", ...args)
  */
 export function useCompute() {
-  const { t } = useTranslation(commonMessages);
+  const i18n = useI18n();
   const clientRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
@@ -73,8 +74,10 @@ export function useCompute() {
     (error) =>
       error instanceof CancelledError
         ? ""
-        : t("calcError", { message: error?.message ?? String(error) }),
-    [t]
+        : i18n.translate("calcError", {
+            message: error?.message ?? String(error)
+          }),
+    [i18n]
   );
 
   return { call, cancel, loading, describeError };

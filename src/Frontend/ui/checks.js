@@ -1,14 +1,13 @@
 // 各工具共用的输入校验。不合法时抛出 InputError，由 useTool / useComputeTool 就地显示。
 // 只检查、不转换：返回原值（list 返回切分后的原文字项），传给计算函数的参数与改写前相同。
 //
-// 字段名约定：调用方传入已翻译的标签文字，如 check.number(a, t("julianDay"))。
+// 字段名约定：调用方传入已翻译的标签文字，如 check.number(a, i18n.translate("julianDay"))。
 // 标签末尾的"0."、"29."等输入前缀与冒号、首尾空白会去掉（"冬至小分0." → "冬至小分"）；
 // 字段名在句首时首字母大写（"strong denominator is required." → "Strong denominator …"），
 // 单个字母的数学符号（n、p、f0）保持原样。
 import { useMemo } from "react";
 import { InputError } from "./hooks";
-import { useTranslation } from "./i18n";
-import commonMessages from "./common-messages";
+import { useI18n } from "./i18n";
 import { isBlank, isInteger, isNumber, LIST_SEPARATOR } from "./validate";
 
 /** 由输入框标签得到用于提示的字段名 */
@@ -51,13 +50,15 @@ export function splitItems(text, separator, skipEmpty = false) {
  * }}
  */
 export function useChecks() {
-  const { t } = useTranslation(commonMessages);
+  const i18n = useI18n();
   return useMemo(() => {
     const fail = (message) => {
       throw new InputError(message);
     };
     const report = (key, field, vars) =>
-      fail(capitalize(t(key, { ...vars, field: fieldName(field) })));
+      fail(
+        capitalize(i18n.translate(key, { ...vars, field: fieldName(field) }))
+      );
 
     const required = (value, field) => {
       if (isBlank(value)) report("required", field);
@@ -113,7 +114,7 @@ export function useChecks() {
         return typeof value === "string" ? value.trim() : value;
       },
       // 下拉菜单须已选择
-      chosen(value, message = t("chooseCalendar")) {
+      chosen(value, message = i18n.translate("chooseCalendar")) {
         if (!value) fail(message);
         return value;
       },
@@ -132,5 +133,5 @@ export function useChecks() {
         return items;
       }
     };
-  }, [t]);
+  }, [i18n]);
 }

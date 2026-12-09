@@ -41,10 +41,11 @@ CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试�
 
 以 `src/Frontend/Newm.jsx` 为样板改写其余 tab：
 
-- 函数组件 + hooks；共用部件在 `src/Frontend/ui/`：`Field`/`Checkbox`（带 label 的输入框）、`Status`（行内"計算中"与错误提示）、`useCompute`/`useComputeTool`（worker 调用、取消、错误回传）、`useTool`（同步计算）、`checks.js`（`useChecks()`：输入校验，传入已翻译的字段标签，不合法时抛 `InputError`，提示文字在 `common-messages.js`）、`tables.jsx`（`ResultTable`/`GridTable` 结果表）、`validate.js`（判断函数与列表分隔符）、`i18n.jsx`。原作者的自定义标签（`<bc>`、`<n>`、`<v>`）在 JSX 中写成 `<span className="bc">` 等。
+- 函数组件 + hooks；共用部件在 `src/Frontend/ui/`：`Field`/`Checkbox`（带 label 的输入框）、`Status`（行内"計算中"与错误提示）、`useCompute`/`useComputeTool`（worker 调用、取消、错误回传）、`useTool`（同步计算）、`checks.js`（`useChecks()`：输入校验，传入已翻译的字段标签，不合法时抛 `InputError`，提示文字在 `src/locales/<语言>/common.yaml`）、`tables.jsx`（`ResultTable`/`GridTable` 结果表）、`validate.js`（判断函数与列表分隔符）、`i18n.jsx`。原作者的自定义标签（`<bc>`、`<n>`、`<v>`）在 JSX 中写成 `<span className="bc">` 等。
 - 不用 `alert()`；错误就地显示（`Status`）。
 - 耗时超过约 50 ms 的计算放进 worker：组件中用 `useComputeTool`（或 `useCompute`），`call("领域.函数名", ...参数)`，函数须从 `src/engine/<领域>.js` 导出，参数与结果须可结构化克隆（`tests/workers/compute.test.js` 会检查）。轻量计算保持同步（`useTool`）。
-- 界面文字（含表头、行名）放在同目录的 `messages.js`，用 `defineMessages("命名空间", { "zh-Hant": {…}, en: {…} })` 声明，组件中 `const { t } = useTranslation(messages)` 取用；英文复数写成 `{ one, other }`，传 `count`。英文译法遵循 `docs/i18n-glossary.md`；只有计算结果保持中文。`tests/frontend/i18n.test.js` 会检查两种语言的键与占位符一致、用到的键都存在、没有多余的键。
+- 界面文字（含表头、行名）放在 `src/locales/<语言>/<命名空间>.yaml` 的 `text` 段（写法见 `src/locales/README.md`；首尾有空格的值须加引号，以 `{` 等符号开头的值须加引号）。一个 tab 一个命名空间：tab 入口（如 `Equation/index.jsx`）用 `<TabText namespace="equation">` 声明一次；组件中写 `const i18n = useI18n();`，取文字用 `i18n.translate("键名", 插值)`，按「本 tab → `common`」查找。不要用单字母的 `t` 之类简写，不在组件中 import 文案文件。不在任何 tab 内的部分（`ui/` 共用部件在 tab 外时、App）只用 `common`。英文复数写成带 `one`、`other` 的子项，传 `count`。英文译法遵循 `docs/i18n-glossary.md`；只有计算结果保持中文。`tests/frontend/i18n.test.js` 检查两种语言的键与占位符一致、用到的键都在本 tab 或共用文案中、没有多余的键、tab 文案不与共用文案重名、说明键存在、首尾有空白的值加了引号。
+- 工具说明：工具标题用 `ui/Help.jsx` 的 `<ToolHeading title={i18n.translate("…Title")} help="键名" />`（标题后「?」按钮，点击展开说明）；没有标题的页面用 `useHelp("键名", 工具名)`。说明在同一 YAML 文件的 `help` 段，每个工具一个键，值用 `|` 文字块：空行分段，「- 」开头的行为列表。内容含用途、输入、方法/公式、例、出处：公式取自计算代码，例子须实际运行验证，出处须可查；每条说明的依据记入 `docs/help-sources.md`，不确定处写入 `docs/author-review.md`。`tests/frontend/help.test.js` 检查工具标题都带说明。
 - 不改样式：保留原有 class 名，样式按模块分在 `src/styles/`（`src/index.css` 按原顺序引入，顺序即层叠顺序），新增样式只追加到 `src/styles/components.css`。
 - 改写完成的文件加入 `lint-scope.js` 的 `MODERNIZED`，从此按严格规则检查（`npm run lint`）并在提交时自动格式化（提交钩子只格式化、从不阻止提交，作者不是程序员，不要把钩子改成会阻止提交的检查）；并在 `tests/e2e/` 写对应流程测试。
 

@@ -1,0 +1,12 @@
+# 首页简介。完整说明在 docs.html（只有中文）。
+
+text:
+  title: About
+  what: Computes new moons, leap months, solar terms, eclipses and almanacs fully automatically from the original texts of more than 60 historical Chinese calendar systems, with no manual adjustment. Also includes mathematical tools for congruences, interpolation, astronomy, time and qin tuning.
+  audience: Intended for researchers of ancient Chinese astronomy and calendars. Historical calendars were not always computed strictly by the rules, so use this alongside printed new-moon tables. For general historical date lookup, try Academia Sinica's 2000-year calendar converter first.
+  readFirst: Before use, please read the known issues and the reliability checks for each part.
+  docs: Documentation (Chinese)
+  knownIssues: Known issues
+  links: Related sites
+  source: Source code
+  privacy: All calculations run locally in your browser. This site uses Google Analytics for traffic statistics; comments are provided by Hyvor Talk.

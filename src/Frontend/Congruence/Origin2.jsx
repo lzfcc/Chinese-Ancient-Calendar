@@ -3,12 +3,12 @@ import { OriginModulo2 } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Origin2() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [solarFrac, setSolarFrac] = useState("1");
@@ -20,12 +20,12 @@ export default function Origin2() {
 
   const handle = () =>
     tool.run(() => {
-      check.number(solarFrac, t("fieldSolarFrac"));
-      check.number(solarDenom, t("fieldSolarDenom"));
-      check.number(lunarFrac, t("fieldLunarFrac"));
-      check.number(denom, t("fieldDenom"));
-      check.required(originConst, t("fieldSolstice"));
-      check.required(firstConst, t("fieldFirst"));
+      check.number(solarFrac, i18n.translate("fieldSolarFrac"));
+      check.number(solarDenom, i18n.translate("fieldSolarDenom"));
+      check.number(lunarFrac, i18n.translate("fieldLunarFrac"));
+      check.number(denom, i18n.translate("fieldDenom"));
+      check.required(originConst, i18n.translate("fieldSolstice"));
+      check.required(firstConst, i18n.translate("fieldFirst"));
       return OriginModulo2(
         solarFrac,
         solarDenom,
@@ -38,47 +38,47 @@ export default function Origin2() {
 
   return (
     <div>
-      <h3>{t("origin2Title")}</h3>
+      <ToolHeading title={i18n.translate("origin2Title")} help="origin2" />
       <span className="year-select width2">
-        <span>{t("year365")}</span>
+        <span>{i18n.translate("year365")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolarFrac"))}
+          aria-label={capitalize(i18n.translate("fieldSolarFrac"))}
           value={solarFrac}
           onChange={(e) => setSolarFrac(e.target.value)}
         />
-        <span>{t("slash")}</span>
+        <span>{i18n.translate("slash")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolarDenom"))}
+          aria-label={capitalize(i18n.translate("fieldSolarDenom"))}
           value={solarDenom}
           onChange={(e) => setSolarDenom(e.target.value)}
         />
-        <span>{t("month29Short")}</span>
+        <span>{i18n.translate("month29Short")}</span>
         <Field
-          aria-label={capitalize(t("fieldLunarFrac"))}
+          aria-label={capitalize(i18n.translate("fieldLunarFrac"))}
           value={lunarFrac}
           onChange={(e) => setLunarFrac(e.target.value)}
         />
-        <span>{t("slash")}</span>
+        <span>{i18n.translate("slash")}</span>
         <Field
-          aria-label={capitalize(t("fieldDenom"))}
+          aria-label={capitalize(i18n.translate("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />
         <Field
-          label={t("solsticeLabel")}
+          label={i18n.translate("solsticeLabel")}
           className="width3"
           value={originConst}
           onChange={(e) => setOriginConst(e.target.value)}
         />
         <Field
-          label={t("firstLabel")}
+          label={i18n.translate("firstLabel")}
           className="width3"
           value={firstConst}
           onChange={(e) => setFirstConst(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-5">
-        {t("origin2Button")}
+        {i18n.translate("origin2Button")}
       </button>
       <Status error={tool.error} />
       {tool.output ? (

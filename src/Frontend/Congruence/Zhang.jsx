@@ -4,12 +4,12 @@ import { ZhangModulo } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Zhang() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [solarFrac, setSolarFrac] = useState("9589");
@@ -19,50 +19,50 @@ export default function Zhang() {
 
   const handle = () =>
     tool.run(() => {
-      check.number(solarFrac, t("fieldSolarFrac"));
-      check.number(solarDenom, t("fieldSolarDenom"));
-      check.number(lunarFrac, t("fieldLunarFrac"));
-      check.number(denom, t("fieldDenom"));
+      check.number(solarFrac, i18n.translate("fieldSolarFrac"));
+      check.number(solarDenom, i18n.translate("fieldSolarDenom"));
+      check.number(lunarFrac, i18n.translate("fieldLunarFrac"));
+      check.number(denom, i18n.translate("fieldDenom"));
       return ZhangModulo(solarFrac, solarDenom, lunarFrac, denom).Print;
     });
 
   return (
     <div>
-      <h3>{t("zhangTitle")}</h3>
+      <ToolHeading title={i18n.translate("zhangTitle")} help="zhang" />
       <span className="year-select width3">
-        <span>{t("year365")}</span>
+        <span>{i18n.translate("year365")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolarFrac"))}
+          aria-label={capitalize(i18n.translate("fieldSolarFrac"))}
           value={solarFrac}
           onChange={(e) => setSolarFrac(e.target.value)}
         />
-        <span>{t("slash")}</span>
+        <span>{i18n.translate("slash")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolarDenom"))}
+          aria-label={capitalize(i18n.translate("fieldSolarDenom"))}
           value={solarDenom}
           onChange={(e) => setSolarDenom(e.target.value)}
         />
-        <span>{t("month29")}</span>
+        <span>{i18n.translate("month29")}</span>
         <Field
-          aria-label={capitalize(t("fieldLunarFrac"))}
+          aria-label={capitalize(i18n.translate("fieldLunarFrac"))}
           value={lunarFrac}
           onChange={(e) => setLunarFrac(e.target.value)}
         />
-        <span>{t("slash")}</span>
+        <span>{i18n.translate("slash")}</span>
         <Field
-          aria-label={capitalize(t("fieldDenom"))}
+          aria-label={capitalize(i18n.translate("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-6">
-        {t("zhangButton")}
+        {i18n.translate("zhangButton")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-          <p>{t("zhangNote")}</p>
+          <p>{i18n.translate("zhangNote")}</p>
           <p>{tool.output}</p>
         </div>
       ) : null}

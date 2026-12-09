@@ -2,16 +2,18 @@ import { useState } from "react";
 import { NameDayList, Para } from "engine/params.js";
 import { bindMansAccumList } from "engine/astronomy.js";
 import SingleSelectMenu from "../SingleSelectMenu";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { GridTable } from "../ui/tables";
-import messages from "./messages";
+import { useHelp } from "../ui/Help";
 
 export default function MansAccumList() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
+  // 本工具沒有自己的標題，說明按鈕放在計算按鈕後
+  const { button: helpButton, panel: helpPanel } = useHelp("mansAccum");
   const check = useChecks();
   const { output, error, run } = useTool();
   const [calendar, setCalendar] = useState("");
@@ -20,7 +22,7 @@ export default function MansAccumList() {
   const compute = () =>
     run(() => {
       check.chosen(calendar);
-      check.integer(year, t("year"));
+      check.integer(year, i18n.translate("year"));
       // 标题用结果所属的曆法，而不是当前选中的曆法
       return {
         ...bindMansAccumList(calendar, year),
@@ -33,32 +35,35 @@ export default function MansAccumList() {
       <span>
         <SingleSelectMenu
           Calendars={NameDayList}
-          placeholder={t("choose")}
+          placeholder={i18n.translate("choose")}
           onSelect={setCalendar}
         />
       </span>
       <span className="year-select">
         <Field
-          aria-label={t("year")}
-          suffix={t("yearUnit")}
+          aria-label={i18n.translate("year")}
+          suffix={i18n.translate("yearUnit")}
           value={year}
           onChange={(e) => setYear(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-6">
-        {t("mansButton")}
+        {i18n.translate("mansButton")}
       </button>
+      {helpButton}
+      {helpPanel}
       <Status error={error} />
       {output?.EclpAccumPrint ? (
         <div className="ans table2">
-          <h3>{t(output.isQing ? "tableEclp" : "tableCec")}</h3>
+          <h3>{i18n.translate(output.isQing ? "tableEclp" : "tableCec")}</h3>
           <p>
-            {t(output.isQing ? "solsEclp" : "solsCec")} {output.SolsEclpPrint}
+            {i18n.translate(output.isQing ? "solsEclp" : "solsCec")}{" "}
+            {output.SolsEclpPrint}
           </p>
           <GridTable rows={output.EclpAccumPrint} />
-          <h3>{t("tableEqua")}</h3>
+          <h3>{i18n.translate("tableEqua")}</h3>
           <p>
-            {t("solsEqua")} {output.SolsEquaPrint}
+            {i18n.translate("solsEqua")} {output.SolsEquaPrint}
           </p>
           <GridTable rows={output.EquaAccumPrint} />
         </div>

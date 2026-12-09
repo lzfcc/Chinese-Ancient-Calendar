@@ -3,12 +3,12 @@ import { DecomposePrimeFactor } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Denom() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("399");
@@ -18,10 +18,10 @@ export default function Denom() {
 
   const handle = () =>
     tool.run(() => {
-      check.integer(bigNumer, t("fieldBigNumer"));
-      check.integer(bigDenom, t("fieldBigDenom"));
-      check.number(b, t("fieldDenom"));
-      check.number(a, t("fieldLunarFrac"));
+      check.integer(bigNumer, i18n.translate("fieldBigNumer"));
+      check.integer(bigDenom, i18n.translate("fieldBigDenom"));
+      check.number(b, i18n.translate("fieldDenom"));
+      check.number(a, i18n.translate("fieldLunarFrac"));
       const { SmallPrint, Result, Foot } = DecomposePrimeFactor(
         a,
         b,
@@ -34,33 +34,33 @@ export default function Denom() {
   const output = tool.output;
   return (
     <div>
-      <h3>{t("denomTitle")}</h3>
-      <h4>{t("denomSubtitle")}</h4>
+      <ToolHeading title={i18n.translate("denomTitle")} help="denom" />
+      <h4>{i18n.translate("denomSubtitle")}</h4>
       <span className="year-select width3">
-        <p className="note">{t("denomNote")}</p>
+        <p className="note">{i18n.translate("denomNote")}</p>
         <Field
-          label={t("bigNumerLabel")}
+          label={i18n.translate("bigNumerLabel")}
           value={bigNumer}
           onChange={(e) => setBigNumer(e.target.value)}
         />
         <Field
-          label={t("bigDenomLabel")}
+          label={i18n.translate("bigDenomLabel")}
           value={bigDenom}
           onChange={(e) => setBigDenom(e.target.value)}
         />
         <Field
-          label={t("denomLabel")}
+          label={i18n.translate("denomLabel")}
           value={b}
           onChange={(e) => setB(e.target.value)}
         />
         <Field
-          label={t("lunarFracLabel")}
+          label={i18n.translate("lunarFracLabel")}
           value={a}
           onChange={(e) => setA(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-1">
-        {t("denomButton")}
+        {i18n.translate("denomButton")}
       </button>
       <Status error={tool.error} />
       {output?.Result ? (
@@ -70,9 +70,9 @@ export default function Denom() {
             <thead>
               <tr>
                 <th></th>
-                <th>{t("headLunarFrac")}</th>
-                <th>{t("headDenom")}</th>
-                <th>{t("headReduced")}</th>
+                <th>{i18n.translate("headLunarFrac")}</th>
+                <th>{i18n.translate("headDenom")}</th>
+                <th>{i18n.translate("headReduced")}</th>
               </tr>
             </thead>
             <tbody>

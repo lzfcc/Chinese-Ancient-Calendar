@@ -4,15 +4,15 @@ import { Sunzi } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 // 与计算函数相同的切分方式：数字、小数点、正负号以外的字符都是分隔符
 const LIST_OPTIONS = { separator: /[^0-9.+-]/, skipEmpty: true };
 
 export default function SunziTool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [sunziIn, setSunziIn] = useState(
@@ -21,24 +21,28 @@ export default function SunziTool() {
 
   const handle = () =>
     tool.run(() => {
-      const items = check.list(sunziIn, t("fieldSunzi"), LIST_OPTIONS);
-      if (items.length % 2 !== 0) check.fail(t("pairsRequired"));
+      const items = check.list(
+        sunziIn,
+        i18n.translate("fieldSunzi"),
+        LIST_OPTIONS
+      );
+      if (items.length % 2 !== 0) check.fail(i18n.translate("pairsRequired"));
       const { Print, DingPrint } = Sunzi(sunziIn);
       return { Print, DingPrint };
     });
 
   return (
     <div>
-      <h3>{t("sunziTitle")}</h3>
+      <ToolHeading title={i18n.translate("sunziTitle")} help="sunzi" />
       <span className="year-select width5">
         <Field
-          aria-label={capitalize(t("fieldSunzi"))}
+          aria-label={capitalize(i18n.translate("fieldSunzi"))}
           value={sunziIn}
           onChange={(e) => setSunziIn(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-7">
-        {t("sunziButton")}
+        {i18n.translate("sunziButton")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={tool.error} />

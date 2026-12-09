@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useComputeTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function ExhaustOrigin() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useComputeTool();
   const [solar, setSolar] = useState("2427762");
@@ -20,15 +20,16 @@ export default function ExhaustOrigin() {
 
   const handle = () =>
     tool.run(async (call) => {
-      check.required(solar, t("fieldSolarDigits"));
+      check.required(solar, i18n.translate("fieldSolarDigits"));
       // 计算函数在前面补"."，只能填小数点后的数字（frontend-audit C7）
-      if (!/^\s*\d+\s*$/.test(solar)) check.fail(t("solarDigitsOnly"));
-      check.number(lunarNumer, t("fieldLunarFrac"));
-      check.number(denom, t("fieldDenom"));
-      check.number(originLower, t("fieldSolsticeLower"));
-      check.number(originUpper, t("fieldSolsticeUpper"));
-      check.number(firstLower, t("fieldFirstLower"));
-      check.number(firstUpper, t("fieldFirstUpper"));
+      if (!/^\s*\d+\s*$/.test(solar))
+        check.fail(i18n.translate("solarDigitsOnly"));
+      check.number(lunarNumer, i18n.translate("fieldLunarFrac"));
+      check.number(denom, i18n.translate("fieldDenom"));
+      check.number(originLower, i18n.translate("fieldSolsticeLower"));
+      check.number(originUpper, i18n.translate("fieldSolsticeUpper"));
+      check.number(firstLower, i18n.translate("fieldFirstLower"));
+      check.number(firstUpper, i18n.translate("fieldFirstUpper"));
       return call(
         "congruence.ExhauOrigin",
         solar,
@@ -43,55 +44,58 @@ export default function ExhaustOrigin() {
 
   return (
     <div>
-      <h3>{t("exhauOriginTitle")}</h3>
+      <ToolHeading
+        title={i18n.translate("exhauOriginTitle")}
+        help="exhauOrigin"
+      />
       <span className="year-select width3">
-        <span>{t("year365Dot")}</span>
+        <span>{i18n.translate("year365Dot")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolarDigits"))}
+          aria-label={capitalize(i18n.translate("fieldSolarDigits"))}
           value={solar}
           onChange={(e) => setSolar(e.target.value)}
         />
-        <span>{t("month29")}</span>
+        <span>{i18n.translate("month29")}</span>
         <Field
-          aria-label={capitalize(t("fieldLunarFrac"))}
+          aria-label={capitalize(i18n.translate("fieldLunarFrac"))}
           value={lunarNumer}
           onChange={(e) => setLunarNumer(e.target.value)}
         />
-        <span>{t("slash")}</span>
+        <span>{i18n.translate("slash")}</span>
         <Field
-          aria-label={capitalize(t("fieldDenom"))}
+          aria-label={capitalize(i18n.translate("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />
         <p></p>
-        <span>{t("solsticeRange")}</span>
+        <span>{i18n.translate("solsticeRange")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolsticeLower"))}
+          aria-label={capitalize(i18n.translate("fieldSolsticeLower"))}
           value={originLower}
           onChange={(e) => setOriginLower(e.target.value)}
         />
-        <span>{t("comma")}</span>
+        <span>{i18n.translate("comma")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolsticeUpper"))}
+          aria-label={capitalize(i18n.translate("fieldSolsticeUpper"))}
           value={originUpper}
           onChange={(e) => setOriginUpper(e.target.value)}
         />
-        <span>{t("firstRange")}</span>
+        <span>{i18n.translate("firstRange")}</span>
         <Field
-          aria-label={capitalize(t("fieldFirstLower"))}
+          aria-label={capitalize(i18n.translate("fieldFirstLower"))}
           value={firstLower}
           onChange={(e) => setFirstLower(e.target.value)}
         />
-        <span>{t("comma")}</span>
+        <span>{i18n.translate("comma")}</span>
         <Field
-          aria-label={capitalize(t("fieldFirstUpper"))}
+          aria-label={capitalize(i18n.translate("fieldFirstUpper"))}
           value={firstUpper}
           onChange={(e) => setFirstUpper(e.target.value)}
         />
-        <span>{t("closeParen")}</span>
+        <span>{i18n.translate("closeParen")}</span>
       </span>
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
-        {t("exhauButton")}
+        {i18n.translate("exhauButton")}
       </button>
       <Status
         loading={tool.loading}

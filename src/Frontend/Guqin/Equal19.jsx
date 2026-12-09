@@ -1,7 +1,6 @@
 import { EqualTemp } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { GenerationTool } from "./common";
-import messages from "./messages";
 
 const HEADERS = [
   "",
@@ -28,13 +27,14 @@ const HEADERS = [
 ];
 
 export default function Equal19() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <GenerationTool
-      title={t("equal19Title")}
-      label={t("startingPitch")}
+      title={i18n.translate("equal19Title")}
+      help="equal19"
+      label={i18n.translate("startingPitch")}
       initial={1}
-      buttonText={t("btnEqual19")}
+      buttonText={i18n.translate("btnEqual19")}
       badges={[".64"]}
       vertical
       compute={(a) => [{ headers: HEADERS, rows: EqualTemp(a, 19).Print }]}

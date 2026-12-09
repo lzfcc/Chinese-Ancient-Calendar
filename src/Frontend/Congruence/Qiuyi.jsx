@@ -4,12 +4,12 @@ import { CongruenceModulo } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Qiuyi() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [aRaw, setARaw] = useState("49");
@@ -17,36 +17,36 @@ export default function Qiuyi() {
 
   const handle = () =>
     tool.run(() => {
-      check.integer(aRaw, t("fieldYanshu"));
-      check.integer(bRaw, t("fieldDingmu"));
+      check.integer(aRaw, i18n.translate("fieldYanshu"));
+      check.integer(bRaw, i18n.translate("fieldDingmu"));
       return CongruenceModulo(aRaw, bRaw).Print;
     });
 
   return (
     <div>
-      <h3>{t("qiuyiTitle")}</h3>
+      <ToolHeading title={i18n.translate("qiuyiTitle")} help="qiuyi" />
       <span className="year-select width4">
         <Field
           label={
             <>
-              {t("qiuyiLabelPre")}
-              <span className="n">{t("qiuyiLabelSmall")}</span>
-              {t("qiuyiLabelPost")}
+              {i18n.translate("qiuyiLabelPre")}
+              <span className="n">{i18n.translate("qiuyiLabelSmall")}</span>
+              {i18n.translate("qiuyiLabelPost")}
             </>
           }
           value={aRaw}
           onChange={(e) => setARaw(e.target.value)}
         />
-        <span>{t("qiuyiMiddle")}</span>
+        <span>{i18n.translate("qiuyiMiddle")}</span>
         <Field
-          aria-label={capitalize(t("fieldDingmu"))}
+          aria-label={capitalize(i18n.translate("fieldDingmu"))}
           value={bRaw}
           onChange={(e) => setBRaw(e.target.value)}
         />
         <span>)</span>
       </span>
       <button onClick={handle} className="button4-2">
-        {t("qiuyiButton")}
+        {i18n.translate("qiuyiButton")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={tool.error} />

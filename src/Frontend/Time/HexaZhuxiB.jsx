@@ -1,16 +1,20 @@
 import { HexoZhuxiBPrint } from "engine/hexagram.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { HexaTool } from "./HexaTool";
-import messages from "./messages";
 
 export default function HexaZhuxiB() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <HexaTool
-      title={t("zhuxiBTitle")}
-      button={t("zhuxiBButton")}
-      note={t("zhuxiBNote")}
-      headers={[t("line"), t("primaryHexagram"), t("resultingHexagram")]}
+      title={i18n.translate("zhuxiBTitle")}
+      help="zhuxiB"
+      button={i18n.translate("zhuxiBButton")}
+      note={i18n.translate("zhuxiBNote")}
+      headers={[
+        i18n.translate("line"),
+        i18n.translate("primaryHexagram"),
+        i18n.translate("resultingHexagram")
+      ]}
       cast={HexoZhuxiBPrint}
       withRowTitle
     />

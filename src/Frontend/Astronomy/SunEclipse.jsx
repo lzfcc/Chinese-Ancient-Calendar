@@ -9,6 +9,7 @@ export default function SunEclipse() {
       titleKey="sunEclipseTitle"
       nodeKey="sunEclipseNode"
       buttonKey="sunEclipseButton"
+      help="sunEclipse"
       syzygyKey="eclipseAcrNewm"
     />
   );

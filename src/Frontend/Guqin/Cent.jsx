@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { OctaveCent } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { parseRatio } from "./common";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Cent() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("");
@@ -17,11 +17,11 @@ export default function Cent() {
 
   const handle = () =>
     tool.run(() => {
-      check.positive(a, t("frequency"), {
+      check.positive(a, i18n.translate("frequency"), {
         parse: parseRatio,
         allowFraction: true
       });
-      check.positive(b, t("denominator"), {
+      check.positive(b, i18n.translate("denominator"), {
         parse: parseRatio,
         allowFraction: true
       });
@@ -30,23 +30,23 @@ export default function Cent() {
 
   return (
     <div>
-      <h3>{t("centTitle")}</h3>
-      <p className="note">{t("centNote")}</p>
+      <ToolHeading title={i18n.translate("centTitle")} help="cent" />
+      <p className="note">{i18n.translate("centNote")}</p>
       <span className="year-select width3">
         <Field
-          label={t("frequency")}
+          label={i18n.translate("frequency")}
           value={a}
           onChange={(e) => setA(e.target.value)}
         />
         <span>/</span>
         <Field
-          aria-label={t("denominator")}
+          aria-label={i18n.translate("denominator")}
           value={b}
           onChange={(e) => setB(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-1">
-        {t("btnCent")}
+        {i18n.translate("btnCent")}
       </button>
       <Status error={tool.error} />
       {tool.output ? (

@@ -6,17 +6,17 @@ import {
   GenList,
   BetweenFret as betweenFret
 } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
 import { checkString, ToggleBox } from "./common";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function BetweenFret() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [mode, setMode] = useState("1");
@@ -26,17 +26,20 @@ export default function BetweenFret() {
 
   const handle = () =>
     tool.run(() => {
-      checkString(check, n, t("gongString"));
+      checkString(check, n, i18n.translate("gongString"));
       // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
       return betweenFret(mode, temp, n === "" ? undefined : n, isSimple);
     });
 
   return (
     <div>
-      <h3>{t("betweenFretTitle")}</h3>
+      <ToolHeading
+        title={i18n.translate("betweenFretTitle")}
+        help="betweenFret"
+      />
       <span className="year-select">
         <span>
-          {t("tuningMode")}
+          {i18n.translate("tuningMode")}
           <SingleSelectMenu
             Calendars={TuningOptions}
             onSelect={setMode}
@@ -44,7 +47,7 @@ export default function BetweenFret() {
           />
         </span>
         <span>
-          {t("temperament")}
+          {i18n.translate("temperament")}
           <SingleSelectMenu
             Calendars={GenList}
             onSelect={setTemp}
@@ -52,19 +55,19 @@ export default function BetweenFret() {
           />
         </span>
         <Field
-          label={` ${t("gongString")}`}
+          label={` ${i18n.translate("gongString")}`}
           className="width1"
           value={n}
           onChange={(e) => setN(e.target.value)}
         />
         <ToggleBox
-          label={t("simple")}
+          label={i18n.translate("simple")}
           value={isSimple}
           onChange={setIsSimple}
         />
       </span>
       <button onClick={handle} className="button4-1">
-        {t("btnBetweenFret")}
+        {i18n.translate("btnBetweenFret")}
       </button>
       <PrecisionBadge kind="n/d" />
       <Status error={tool.error} />

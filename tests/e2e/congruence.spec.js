@@ -22,7 +22,9 @@ const TOOL_INDEX = {
 let panel;
 const tool = (name) =>
   panel.locator("section.modulo > div").nth(TOOL_INDEX[name]);
-const compute = (name) => tool(name).getByRole("button").first().click();
+// 跳过标题后的说明按钮
+const compute = (name) =>
+  tool(name).locator("button:not(.help-toggle)").first().click();
 const answer = (name) => tool(name).locator(".ans");
 
 test.beforeEach(async ({ page }) => {

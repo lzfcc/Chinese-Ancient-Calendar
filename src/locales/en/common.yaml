@@ -1,0 +1,50 @@
+# 全站共用的界面文字。各 tab 自己的文字在同目錄的 <命名空間>.yaml 中。
+
+text:
+  siteTitle: Licang
+  coverTitle: Licang 曆藏
+  siteSubtitle: Chinese Ancient Calendar Generator
+  computing: Computing…
+  cancel: Cancel
+  calcError: "Calculation error: {message}"
+  required: "{field} is required."
+  mustBeNumber: "{field} must be a number."
+  mustBeInteger: "{field} must be an integer."
+  outOfRange: "{field} must be between {min} and {max}."
+  mustBePositive: "{field} must be a positive number."
+  mustBePositiveOrFraction: "{field} must be a positive number (integer, decimal or fraction)."
+  mustBeNonNegative: "{field} must not be negative."
+  mustBeNonNegativeInteger: "{field} must be a non-negative integer."
+  mustBePositiveInteger: "{field} must be a positive integer."
+  digitsOnly: "{field}: enter only the digits after the decimal point, e.g. 25 for 0.25."
+  listRequired: Enter at least one number in {field}.
+  emptyItem: There is an empty item in {field}; check the separators.
+  itemNotNumber: Every item in {field} must be a number.
+  tooFewItems:
+    one: "{field} needs at least {count} number."
+    other: "{field} needs at least {count} numbers."
+  chooseCalendar: Please choose a calendar.
+  loadFailed: This page failed to load. Check your connection, or the site may have just been updated.
+  reload: Reload
+  loading: Loading…
+  tabs: Sections
+  tabNewm: New Moons
+  tabNewmFull: New Moons & Leap Months
+  tabEphemeris: Almanac
+  tabEphemerisFull: Almanac
+  tabModern: Modern
+  tabModernFull: Modern Ephemeris
+  tabAstronomy: Astronomy
+  tabAstronomyFull: Astronomy
+  tabCongruence: Congruences
+  tabCongruenceFull: Congruences
+  tabEquation: Interpolation
+  tabEquationFull: Interpolation
+  tabTime: Time
+  tabTimeFull: Time
+  tabGuqin: Qin
+  tabGuqinFull: Qin Tuning
+  badgeDecimal: "High precision: computed with Decimal.js to 64 significant digits"
+  badgeFraction: "Exact fractions: computed with fraction.js, no rounding error"
+  helpFor: About {title}
+  helpGeneric: About this tool

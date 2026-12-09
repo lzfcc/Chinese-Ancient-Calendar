@@ -18,41 +18,49 @@ import Round1 from "./Round1";
 import Round2 from "./Round2";
 import Hushigeyuan from "./Hushigeyuan";
 import SolarChange from "./SolarChange";
-import { useTranslation } from "../ui/i18n";
-import messages from "./messages";
+import { TabText, useI18n } from "../ui/i18n";
 
 // Deg2Mans.jsx、Mans2Deg.jsx 已下线（docs/suspected-bugs.md 第 7 条），不在此引用
-export default function Astronomy() {
-  const { t } = useTranslation(messages);
+function AstronomyTools() {
+  const i18n = useI18n();
   return (
     <section className="modulo">
-      <h2>{t("groupTcorr")}</h2>
+      <h2>{i18n.translate("groupTcorr")}</h2>
       <BindTcorr />
       <BindCorrEllipse />
-      <h2>{t("groupSun")}</h2>
-      <h3>{t("groupMansTables")}</h3>
+      <h2>{i18n.translate("groupSun")}</h2>
+      <h3>{i18n.translate("groupMansTables")}</h3>
       <MansAccumList />
       <MansAccumModernList />
       <WhiteAccumList />
       <BindEquaEclp />
       <StarEqua />
-      <h2>{t("groupShadow")}</h2>
+      <h2>{i18n.translate("groupShadow")}</h2>
       <BindLon2Lat />
       <Round />
       <Round2 />
       <Round1 />
       <Hushigeyuan />
-      <h2>{t("groupMoon")}</h2>
+      <h2>{i18n.translate("groupMoon")}</h2>
       <MoonLonLat />
-      <h2>{t("groupEclipse")}</h2>
+      <h2>{i18n.translate("groupEclipse")}</h2>
       <SunEclipse />
       <MoonEclipse />
       <Cycle2Node />
       <Node2Cycle />
       <Regression />
-      <h2>{t("groupConst")}</h2>
+      <h2>{i18n.translate("groupConst")}</h2>
       <SolarChange />
       <Const />
     </section>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/astronomy.yaml
+export default function Astronomy() {
+  return (
+    <TabText namespace="astronomy">
+      <AstronomyTools />
+    </TabText>
   );
 }

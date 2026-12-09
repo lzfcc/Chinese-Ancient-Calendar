@@ -1,22 +1,21 @@
 import { useState } from "react";
 import { RoundL2HPrint } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
 
 export default function Round1() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [arc, setArc] = useState(68.500769);
 
   const compute = () =>
     run(() => {
-      check.number(arc, t("round1Arc"));
+      check.number(arc, i18n.translate("round1Arc"));
       return RoundL2HPrint(arc);
     });
 
@@ -25,20 +24,26 @@ export default function Round1() {
       <span className="year-select">
         <p className="note"></p>
         <Field
-          label={t("round1Arc")}
+          label={i18n.translate("round1Arc")}
           className="width3"
           value={arc}
           onChange={(e) => setArc(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-8">
-        {t("round1Button")}
+        {i18n.translate("round1Button")}
       </button>
       <Status error={error} />
       {output ? (
         <div className="ans table2">
           <ResultTable
-            headers={["", t("sagitta"), t("delta"), t("chord"), t("delta")]}
+            headers={[
+              "",
+              i18n.translate("sagitta"),
+              i18n.translate("delta"),
+              i18n.translate("chord"),
+              i18n.translate("delta")
+            ]}
             rows={output}
           />
         </div>

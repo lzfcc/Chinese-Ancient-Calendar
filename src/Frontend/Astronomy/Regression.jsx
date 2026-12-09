@@ -1,15 +1,15 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Regression as regression } from "engine/astronomy.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Regression() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [sidereal, setSidereal] = useState("1875.2125/7290");
@@ -18,37 +18,40 @@ export default function Regression() {
 
   const compute = () =>
     run(() => {
-      check.required(sidereal, t("regressionSidereal"));
-      check.required(node, t("regressionNode"));
-      check.required(lunar, t("regressionLunar"));
+      check.required(sidereal, i18n.translate("regressionSidereal"));
+      check.required(node, i18n.translate("regressionNode"));
+      check.required(lunar, i18n.translate("regressionLunar"));
       return regression(sidereal, node, lunar);
     });
 
   return (
     <div>
-      <h3>{t("regressionTitle")}</h3>
+      <ToolHeading
+        title={i18n.translate("regressionTitle")}
+        help="regression"
+      />
       <span className="year-select">
         <Field
-          label={t("regressionSidereal")}
+          label={i18n.translate("regressionSidereal")}
           className="width4"
           value={sidereal}
           onChange={(e) => setSidereal(e.currentTarget.value)}
         />
         <Field
-          label={t("regressionNode")}
+          label={i18n.translate("regressionNode")}
           className="width4"
           value={node}
           onChange={(e) => setNode(e.currentTarget.value)}
         />
         <Field
-          label={t("regressionLunar")}
+          label={i18n.translate("regressionLunar")}
           className="width3"
           value={lunar}
           onChange={(e) => setLunar(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-7">
-        {t("regressionButton")}
+        {i18n.translate("regressionButton")}
       </button>
       <PrecisionBadge kind="n/d" />
       <Status error={error} />

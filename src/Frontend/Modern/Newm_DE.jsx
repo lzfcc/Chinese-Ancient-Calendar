@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useCompute } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import commonMessages from "../ui/common-messages";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 // 结果字段 → 行名（messages 中的键）；" " 为不显示行名的行
 const TableRowNameMap = {
@@ -57,7 +56,7 @@ function YearInfo({ items }) {
 }
 
 function CalendarTable({ info }) {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <table>
       <tbody>
@@ -65,7 +64,9 @@ function CalendarTable({ info }) {
           Array.isArray(value) && value.length > 0 && TableRowNameMap[key] ? (
             <tr key={key} className={key}>
               <th>
-                {TableRowNameMap[key] === " " ? " " : t(TableRowNameMap[key])}
+                {TableRowNameMap[key] === " "
+                  ? " "
+                  : i18n.translate(TableRowNameMap[key])}
               </th>
               {value.map((cell, index) => (
                 <td key={index}>{cell}</td>
@@ -79,8 +80,7 @@ function CalendarTable({ info }) {
 }
 
 export default function Newm_DE() {
-  const { t } = useTranslation(messages);
-  const { t: tc } = useTranslation(commonMessages);
+  const i18n = useI18n();
   const worker = useCompute();
   const [yearStart, setYearStart] = useState("");
   const [yearEnd, setYearEnd] = useState("");
@@ -95,9 +95,9 @@ export default function Newm_DE() {
       return { years: [year, year] };
     }
     if (!isBlank(yearStart) && !isInteger(yearStart))
-      return { error: t("startMustBeInteger") };
+      return { error: i18n.translate("startMustBeInteger") };
     if (!isBlank(yearEnd) && !isInteger(yearEnd))
-      return { error: t("endMustBeInteger") };
+      return { error: i18n.translate("endMustBeInteger") };
     const start = parseInt(isBlank(yearStart) ? yearEnd : yearStart, 10);
     const end = parseInt(isBlank(yearEnd) ? yearStart : yearEnd, 10);
     return { years: [Math.min(start, end), Math.max(start, end)] };
@@ -109,12 +109,17 @@ export default function Newm_DE() {
     if (yearError) return setError(yearError);
     const [YearStart, YearEnd] = years;
     if (YearStart < MIN_YEAR || YearEnd > MAX_YEAR)
-      return setError(t("newmYearRange"));
+      return setError(i18n.translate("newmYearRange"));
     setYearStart(String(YearStart));
     setYearEnd(String(YearEnd));
-    if (YearEnd - YearStart > MAX_YEARS) return setError(t("newmTooMany"));
+    if (YearEnd - YearStart > MAX_YEARS)
+      return setError(i18n.translate("newmTooMany"));
     if (!isNumber(longitude))
-      return setError(tc("mustBeNumber", { field: t("longitudeName") }));
+      return setError(
+        i18n.translate("mustBeNumber", {
+          field: i18n.translate("longitudeName")
+        })
+      );
     const Longitude = parseFloat(longitude);
     try {
       const data = await worker.call(
@@ -132,10 +137,10 @@ export default function Newm_DE() {
 
   return (
     <>
-      <h2>{t("newmTitle")}</h2>
+      <ToolHeading as="h2" title={i18n.translate("newmTitle")} help="newmDE" />
       <span className="year-select">
         <Field
-          aria-label={t("startYear")}
+          aria-label={i18n.translate("startYear")}
           value={yearStart}
           inputMode="numeric"
           onChange={(e) => setYearStart(e.target.value)}
@@ -143,15 +148,15 @@ export default function Newm_DE() {
         <span className="year-end">
           <span>—</span>
           <Field
-            aria-label={t("endYear")}
+            aria-label={i18n.translate("endYear")}
             value={yearEnd}
             inputMode="numeric"
             onChange={(e) => setYearEnd(e.target.value)}
           />
-          <span>{t("yearUnit")}</span>
+          <span>{i18n.translate("yearUnit")}</span>
         </span>
         <Field
-          label={t("longitude")}
+          label={i18n.translate("longitude")}
           className="width3"
           value={longitude}
           inputMode="decimal"
@@ -159,12 +164,12 @@ export default function Newm_DE() {
         />
       </span>
       <button onClick={compute} className="button1" disabled={worker.loading}>
-        {t("newmCompute")}
+        {i18n.translate("newmCompute")}
       </button>
       <Status loading={worker.loading} error={error} onCancel={worker.cancel} />
       {output ? (
         <section className="main-render">
-          <p>{t("newmNote")}</p>
+          <p>{i18n.translate("newmNote")}</p>
           {output.map((yearData, index) =>
             yearData.map((info, index2) => (
               <div key={`cal-${index}-${index2}`} className="single-cal">

@@ -1,15 +1,18 @@
 import { HexoQinghuaPrint } from "engine/hexagram.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { HexaTool } from "./HexaTool";
-import messages from "./messages";
 
 export default function HexaQinghua() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <HexaTool
-      title={t("qinghuaTitle")}
-      button={t("qinghuaButton")}
-      headers={[t("leftHexagram"), t("rightHexagram")]}
+      title={i18n.translate("qinghuaTitle")}
+      help="qinghua"
+      button={i18n.translate("qinghuaButton")}
+      headers={[
+        i18n.translate("leftHexagram"),
+        i18n.translate("rightHexagram")
+      ]}
       cast={HexoQinghuaPrint}
     />
   );

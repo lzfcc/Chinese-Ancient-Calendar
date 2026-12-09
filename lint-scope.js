@@ -13,10 +13,9 @@ export const MODERNIZED = [
   "src/Frontend/Congruence/**",
   "src/Frontend/Equation/**",
   "src/Frontend/Astronomy/**",
-  "src/Frontend/*.messages.js",
-  "src/Frontend/**/messages.js",
   "src/Frontend/TabErrorBoundary.jsx",
   "src/Frontend/PrecisionBadge.jsx",
+  "src/locales/**",
   "src/workers/compute.js",
   "src/workers/compute.worker.js",
   "src/workers/client.js"

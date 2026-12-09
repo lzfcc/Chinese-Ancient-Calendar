@@ -1,7 +1,6 @@
 import { Pythagorean60 as pythagorean60 } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { GenerationTool, pitchHeaders } from "./common";
-import messages from "./messages";
 
 // 前 12 律沿用十二律名
 const TWELVE = [
@@ -20,26 +19,28 @@ const TWELVE = [
 ];
 
 // 京房六十律及其算出之法 www.360doc.com/document/13/0210/22/11311924_265092390.shtml
-const headers = (t) => [
+const headers = (i18n) => [
   "",
-  ...pitchHeaders(t, TWELVE).map((name, i) =>
-    t("numbered", { n: i + 1, name })
+  ...pitchHeaders(i18n, TWELVE).map((name, i) =>
+    i18n.translate("numbered", { n: i + 1, name })
   ),
-  ...t("jingfangNames")
+  ...i18n
+    .translate("jingfangNames")
     .split(",")
-    .map((name, i) => t("numbered", { n: i + 13, name }))
+    .map((name, i) => i18n.translate("numbered", { n: i + 13, name }))
 ];
 
 export default function Pythagorean60() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <GenerationTool
-      title={t("jingfangTitle")}
-      label={t("huangzhongInput")}
+      title={i18n.translate("jingfangTitle")}
+      help="jingfang"
+      label={i18n.translate("huangzhongInput")}
       initial={81}
-      buttonText={t("btnJingfang")}
+      buttonText={i18n.translate("btnJingfang")}
       badges={["n/d", ".64"]}
-      compute={(a) => [{ headers: headers(t), rows: pythagorean60(a) }]}
+      compute={(a) => [{ headers: headers(i18n), rows: pythagorean60(a) }]}
     />
   );
 }

@@ -1,16 +1,16 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Interpolate3 } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isNumber } from "../ui/validate";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Interpolate3Tool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [n, setN] = useState(11.36116);
@@ -21,7 +21,7 @@ export default function Interpolate3Tool() {
   const handle = () =>
     run(() => {
       check.number(n, "n");
-      check.required(initial, t("sequence"));
+      check.required(initial, i18n.translate("sequence"));
       // 接受全角分号、逗号：原来全角"；"会把两个点粘成一个，悄悄得到错误结果
       const parts = initial
         .split(/;|；/)
@@ -29,11 +29,11 @@ export default function Interpolate3Tool() {
         .map((s) => s.split(/,|，/));
       // 逐项检查原始文字：Number("") 为 0，空的 y 原来会被当作 0
       if (parts.some((p) => p.length !== 2 || !p.every(isNumber)))
-        check.fail(t("pointFormat"));
-      if (parts.length < 2) check.fail(t("tooFewPoints"));
+        check.fail(i18n.translate("pointFormat"));
+      if (parts.length < 2) check.fail(i18n.translate("tooFewPoints"));
       const points = parts.map((p) => p.map((x) => Number(x)));
       if (new Set(points.map((p) => p[0])).size !== points.length)
-        check.fail(t("duplicateX"));
+        check.fail(i18n.translate("duplicateX"));
       // TODO: Strictly speaking, Number(x) will lose precision, if you intend to calculate with high precision,
       // you should keep string and pass into Interpolate3, it will handle the conversion.
       return Interpolate3(n, points, true).Print;
@@ -41,8 +41,11 @@ export default function Interpolate3Tool() {
 
   return (
     <div>
-      <h3>{t("interpolate3Title")}</h3>
-      <h4>{t("interpolate3Subtitle")}</h4>
+      <ToolHeading
+        title={i18n.translate("interpolate3Title")}
+        help="interpolate3"
+      />
+      <h4>{i18n.translate("interpolate3Subtitle")}</h4>
       <span className="year-select">
         <Field
           label="n"
@@ -52,20 +55,20 @@ export default function Interpolate3Tool() {
         />
         <p></p>{" "}
         <Field
-          label={t("sequence")}
+          label={i18n.translate("sequence")}
           className="width5"
           value={initial}
           onChange={(e) => setInitial(e.currentTarget.value)}
         />
       </span>
       <button onClick={handle} className="button4-6">
-        {t("lagrange")}
+        {i18n.translate("lagrange")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-          <p>{t("interpolate3Note")}</p>
+          <p>{i18n.translate("interpolate3Note")}</p>
           <p>{output}</p>
         </div>
       ) : null}

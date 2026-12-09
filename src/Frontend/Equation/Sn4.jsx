@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Sn4 } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Sn4Tool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [n, setN] = useState(4);
@@ -22,7 +22,7 @@ export default function Sn4Tool() {
 
   return (
     <div>
-      <h3>{t("sn4Title")}</h3>
+      <ToolHeading title={i18n.translate("sn4Title")} help="sn4" />
       <span className="year-select">
         <Field
           label="n"
@@ -38,7 +38,7 @@ export default function Sn4Tool() {
         />
       </span>
       <button onClick={handle} className="button4-3">
-        {t("solve")}
+        {i18n.translate("solve")}
       </button>
       <Status error={error} />
       {output ? (

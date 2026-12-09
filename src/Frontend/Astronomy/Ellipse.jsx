@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { bindCorrEllipse } from "engine/astronomy.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Ellipse() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [orb, setOrb] = useState(30);
@@ -17,31 +17,31 @@ export default function Ellipse() {
 
   const compute = () =>
     run(() => {
-      check.number(orb, t("ellipseOrb"));
-      check.number(cRaw, t("ellipseEcc"));
+      check.number(orb, i18n.translate("ellipseOrb"));
+      check.number(cRaw, i18n.translate("ellipseEcc"));
       return bindCorrEllipse(orb, cRaw);
     });
 
   return (
     <div>
-      <h3>{t("ellipseTitle")}</h3>
-      <p className="note">{t("ellipseNote")}</p>
+      <ToolHeading title={i18n.translate("ellipseTitle")} help="ellipse" />
+      <p className="note">{i18n.translate("ellipseNote")}</p>
       <span className="year-select">
         <Field
-          label={t("ellipseOrb")}
+          label={i18n.translate("ellipseOrb")}
           className="width3"
           value={orb}
           onChange={(e) => setOrb(e.currentTarget.value)}
         />
         <Field
-          label={t("ellipseEcc")}
+          label={i18n.translate("ellipseEcc")}
           className="width3"
           value={cRaw}
           onChange={(e) => setCRaw(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-3">
-        {t("ellipseButton")}
+        {i18n.translate("ellipseButton")}
       </button>
       <Status error={error} />
       {output ? (
@@ -49,9 +49,9 @@ export default function Ellipse() {
           <ResultTable
             headers={[
               "",
-              t("ellipseEquation"),
-              t("ellipseNewton"),
-              t("deltaPerMyriad")
+              i18n.translate("ellipseEquation"),
+              i18n.translate("ellipseNewton"),
+              i18n.translate("deltaPerMyriad")
             ]}
             rows={output}
           />

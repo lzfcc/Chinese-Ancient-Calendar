@@ -1,15 +1,15 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Cycle2Node } from "engine/astronomy.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function EcliRange() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [cycle, setCycle] = useState("404/465");
@@ -17,32 +17,32 @@ export default function EcliRange() {
 
   const compute = () =>
     run(() => {
-      check.required(cycle, t("cycleCycle"));
-      check.required(lunar, t("lunar"));
+      check.required(cycle, i18n.translate("cycleCycle"));
+      check.required(lunar, i18n.translate("lunar"));
       return Cycle2Node(cycle, lunar);
     });
 
   return (
     <div>
-      <h3>{t("cycleTitle")}</h3>
+      <ToolHeading title={i18n.translate("cycleTitle")} help="cycle" />
       <span className="year-select">
         <Field
-          label={t("cycleCycle")}
-          suffix={t("cycleMonthUnit")}
+          label={i18n.translate("cycleCycle")}
+          suffix={i18n.translate("cycleMonthUnit")}
           className="width3"
           value={cycle}
           onChange={(e) => setCycle(e.currentTarget.value)}
         />
         <Field
-          label={t("lunar")}
-          suffix={t("dayUnit")}
+          label={i18n.translate("lunar")}
+          suffix={i18n.translate("dayUnit")}
           className="width3"
           value={lunar}
           onChange={(e) => setLunar(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-7">
-        {t("cycleButton")}
+        {i18n.translate("cycleButton")}
       </button>
       <PrecisionBadge kind="n/d" />
       <PrecisionBadge kind=".64" />

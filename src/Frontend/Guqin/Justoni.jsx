@@ -1,7 +1,6 @@
 import { Justoni as justoni } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { GenerationTool, pitchHeaders } from "./common";
-import messages from "./messages";
 
 const HEADERS = [
   ["", ""],
@@ -21,16 +20,19 @@ const HEADERS = [
 ];
 
 export default function Justoni() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <GenerationTool
-      title={t("justTitle")}
-      label={t("huangzhongInput")}
+      title={i18n.translate("justTitle")}
+      help="just"
+      label={i18n.translate("huangzhongInput")}
       initial={1}
-      buttonText={t("btnJust")}
+      buttonText={i18n.translate("btnJust")}
       badges={["n/d"]}
       vertical
-      compute={(a) => [{ headers: pitchHeaders(t, HEADERS), rows: justoni(a) }]}
+      compute={(a) => [
+        { headers: pitchHeaders(i18n, HEADERS), rows: justoni(a) }
+      ]}
     />
   );
 }

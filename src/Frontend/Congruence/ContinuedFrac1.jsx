@@ -3,20 +3,19 @@ import { ContinuedFrac1 } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
 import Formula from "./Formula";
 
 export default function ContinuedFraction1() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [deci, setDeci] = useState("");
 
   const handle = () =>
     tool.run(() => {
-      check.number(deci, t("fieldDeci"));
+      check.number(deci, i18n.translate("fieldDeci"));
       const { ans, step, ansPrint } = ContinuedFrac1(deci);
       return { ans, step, ansPrint };
     });
@@ -26,13 +25,13 @@ export default function ContinuedFraction1() {
     <div className="one-row">
       <span className="year-select width4">
         <Field
-          label={t("deciLabel")}
+          label={i18n.translate("deciLabel")}
           value={deci}
           onChange={(e) => setDeci(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-3">
-        {t("contFrac1Button")}
+        {i18n.translate("contFrac1Button")}
       </button>
       <Status error={tool.error} />
       {output?.ans ? (

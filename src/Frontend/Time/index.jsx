@@ -1,4 +1,4 @@
-import { useTranslation } from "../ui/i18n";
+import { TabText, useI18n } from "../ui/i18n";
 import Deci2Clock from "./Deci2Clock";
 import Clock2Deci from "./Clock2Deci";
 import NightClock from "./NightClock";
@@ -10,13 +10,12 @@ import Year from "./Year";
 import HexaZhuxi from "./HexaZhuxi";
 import HexaZhuxiB from "./HexaZhuxiB";
 import HexaQinghua from "./HexaQinghua";
-import messages from "./messages";
 
-export default function Time() {
-  const { t } = useTranslation(messages);
+function TimeTools() {
+  const i18n = useI18n();
   return (
     <section className="modulo">
-      <h2>{t("timeHeading")}</h2>
+      <h2>{i18n.translate("timeHeading")}</h2>
       <Deci2Clock />
       <br />
       <Clock2Deci />
@@ -28,10 +27,19 @@ export default function Time() {
       <Year />
       <br />
       <SC />
-      <h2>{t("divinationHeading")}</h2>
+      <h2>{i18n.translate("divinationHeading")}</h2>
       <HexaZhuxi />
       <HexaZhuxiB />
       <HexaQinghua />
     </section>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/time.yaml
+export default function Time() {
+  return (
+    <TabText namespace="time">
+      <TimeTools />
+    </TabText>
   );
 }

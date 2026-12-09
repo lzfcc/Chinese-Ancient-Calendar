@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { bindPos_vsop_Print } from "engine/modern.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import commonMessages from "../ui/common-messages";
 import { isNumber } from "../ui/validate";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 const COLUMNS = [
   "colEquaLon",
@@ -20,8 +19,7 @@ const COLUMNS = [
 ];
 
 export default function Position() {
-  const { t } = useTranslation(messages);
-  const { t: tc } = useTranslation(commonMessages);
+  const i18n = useI18n();
   const tool = useTool();
   const [jd, setJd] = useState("2421333");
   const [longitude, setLongitude] = useState("116.428");
@@ -37,47 +35,49 @@ export default function Position() {
         [height, "heightName"]
       ]) {
         if (!isNumber(value))
-          throw new InputError(tc("mustBeNumber", { field: t(name) }));
+          throw new InputError(
+            i18n.translate("mustBeNumber", { field: i18n.translate(name) })
+          );
       }
       return bindPos_vsop_Print(jd, longitude, latitude, height);
     });
 
   return (
     <div>
-      <h3>{t("posTitle")}</h3>
+      <ToolHeading title={i18n.translate("posTitle")} help="position" />
       <span className="year-select">
         <Field
-          label={t("jd")}
+          label={i18n.translate("jd")}
           className="width4"
           value={jd}
           inputMode="decimal"
           onChange={(e) => setJd(e.target.value)}
         />
         <Field
-          label={t("longitude")}
+          label={i18n.translate("longitude")}
           className="width3"
           value={longitude}
           inputMode="decimal"
           onChange={(e) => setLongitude(e.target.value)}
         />
         <Field
-          label={t("latitude")}
+          label={i18n.translate("latitude")}
           className="width3"
           value={latitude}
           inputMode="decimal"
           onChange={(e) => setLatitude(e.target.value)}
         />
         <Field
-          label={t("height")}
+          label={i18n.translate("height")}
           className="width3"
           value={height}
           inputMode="decimal"
           onChange={(e) => setHeight(e.target.value)}
-          suffix={t("km")}
+          suffix={i18n.translate("km")}
         />
       </span>
       <button onClick={compute} className="button1">
-        {t("posCompute")}
+        {i18n.translate("posCompute")}
       </button>
       <Status error={tool.error} />
       {tool.output ? (
@@ -87,7 +87,7 @@ export default function Position() {
               <tr>
                 <th></th>
                 {COLUMNS.map((key) => (
-                  <th key={key}>{t(key)}</th>
+                  <th key={key}>{i18n.translate(key)}</th>
                 ))}
               </tr>
             </thead>

@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { bindLon2Lat } from "engine/astronomy.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Lon2Lat() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [sd, setSd] = useState(10);
@@ -17,22 +17,25 @@ export default function Lon2Lat() {
 
   const compute = () =>
     run(() => {
-      check.number(sd, t("lon2latSd"));
-      return bindLon2Lat(sd, check.digits(solsDeci, t("lon2latSolsDeci")));
+      check.number(sd, i18n.translate("lon2latSd"));
+      return bindLon2Lat(
+        sd,
+        check.digits(solsDeci, i18n.translate("lon2latSolsDeci"))
+      );
     });
 
   return (
     <div>
-      <h3>{t("lon2latTitle")}</h3>
+      <ToolHeading title={i18n.translate("lon2latTitle")} help="lon2lat" />
       <span className="year-select">
         <Field
-          label={t("lon2latSd")}
+          label={i18n.translate("lon2latSd")}
           className="width3"
           value={sd}
           onChange={(e) => setSd(e.currentTarget.value)}
         />
         <Field
-          label={t("lon2latSolsDeci")}
+          label={i18n.translate("lon2latSolsDeci")}
           className="width2"
           inputMode="numeric"
           value={solsDeci}
@@ -40,34 +43,34 @@ export default function Lon2Lat() {
         />
       </span>
       <button onClick={compute} className="button4-2">
-        {t("lon2latButton")}
+        {i18n.translate("lon2latButton")}
       </button>
       <Status error={error} />
       {output ? (
         <div className="ans table2 right" style={{ whiteSpace: "pre-wrap" }}>
-          <p>{t("lon2latNote")}</p>
+          <p>{i18n.translate("lon2latNote")}</p>
           <ResultTable
             headers={[
               "",
               <>
-                <span className="bc">{t("declination")}</span>
-                {t("unitDu")}
+                <span className="bc">{i18n.translate("declination")}</span>
+                {i18n.translate("unitDu")}
               </>,
-              t("delta"),
-              t("epsilonDu"),
+              i18n.translate("delta"),
+              i18n.translate("epsilonDu"),
               <>
-                <span className="bc">{t("sunrise")}</span>
-                {t("unitKe")}
+                <span className="bc">{i18n.translate("sunrise")}</span>
+                {i18n.translate("unitKe")}
               </>,
-              t("deltaCorr"),
-              t("deltaUncorr"),
+              i18n.translate("deltaCorr"),
+              i18n.translate("deltaUncorr"),
               <>
-                <span className="bc">{t("shadow")}</span>
-                {t("unitChi")}
+                <span className="bc">{i18n.translate("shadow")}</span>
+                {i18n.translate("unitChi")}
               </>,
-              t("deltaCorrPerMyriad"),
-              t("deltaUncorrPerMyriad"),
-              t("latitudeDeg")
+              i18n.translate("deltaCorrPerMyriad"),
+              i18n.translate("deltaUncorrPerMyriad"),
+              i18n.translate("latitudeDeg")
             ]}
             rows={output}
           />

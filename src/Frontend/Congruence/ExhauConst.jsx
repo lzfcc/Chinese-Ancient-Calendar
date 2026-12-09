@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useComputeTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function ExhaustConst() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useComputeTool();
   const [solarNumer, setSolarNumer] = useState("1714");
@@ -21,16 +21,17 @@ export default function ExhaustConst() {
 
   const handle = () =>
     tool.run(async (call) => {
-      check.number(solarNumer, t("fieldSolarFrac"));
-      check.integer(denom, t("fieldDenom"));
-      check.integer(year, t("fieldAccumYears"));
-      check.number(xx, t("fieldReference"));
+      check.number(solarNumer, i18n.translate("fieldSolarFrac"));
+      check.integer(denom, i18n.translate("fieldDenom"));
+      check.integer(year, i18n.translate("fieldAccumYears"));
+      check.number(xx, i18n.translate("fieldReference"));
       // 计算函数按小数点拆分整数与小数部分，没有小数部分会得 NaN（frontend-audit C7）
-      if (!/^\s*\d+\.\d+\s*$/.test(xx)) check.fail(t("referenceNeedsDecimal"));
-      check.number(range, t("fieldRange"));
-      check.number(lower, t("fieldAccumLower"));
-      check.number(upper, t("fieldAccumUpper"));
-      check.number(step, t("fieldStep"));
+      if (!/^\s*\d+\.\d+\s*$/.test(xx))
+        check.fail(i18n.translate("referenceNeedsDecimal"));
+      check.number(range, i18n.translate("fieldRange"));
+      check.number(lower, i18n.translate("fieldAccumLower"));
+      check.number(upper, i18n.translate("fieldAccumUpper"));
+      check.number(step, i18n.translate("fieldStep"));
       return call(
         "congruence.ExhauConst",
         solarNumer,
@@ -46,58 +47,61 @@ export default function ExhaustConst() {
 
   return (
     <div>
-      <h3>{t("exhauConstTitle")}</h3>
+      <ToolHeading
+        title={i18n.translate("exhauConstTitle")}
+        help="exhauConst"
+      />
       <span className="year-select width3">
-        <span>{t("year365")}</span>
+        <span>{i18n.translate("year365")}</span>
         <Field
-          aria-label={capitalize(t("fieldSolarFrac"))}
+          aria-label={capitalize(i18n.translate("fieldSolarFrac"))}
           value={solarNumer}
           onChange={(e) => setSolarNumer(e.target.value)}
         />
-        <span>{t("slash")}</span>
+        <span>{i18n.translate("slash")}</span>
         <Field
-          aria-label={capitalize(t("fieldDenom"))}
+          aria-label={capitalize(i18n.translate("fieldDenom"))}
           value={denom}
           onChange={(e) => setDenom(e.target.value)}
         />
         <Field
-          label={t("accumYearsLabel")}
+          label={i18n.translate("accumYearsLabel")}
           value={year}
           onChange={(e) => setYear(e.target.value)}
         />
         <p></p>
         <Field
-          label={t("referenceLabel")}
+          label={i18n.translate("referenceLabel")}
           value={xx}
           onChange={(e) => setXx(e.target.value)}
         />
-        <span>{t("plusMinus")}</span>
+        <span>{i18n.translate("plusMinus")}</span>
         <Field
-          aria-label={capitalize(t("fieldRange"))}
+          aria-label={capitalize(i18n.translate("fieldRange"))}
           value={range}
           onChange={(e) => setRange(e.target.value)}
         />
-        <span>{t("accumRange")}</span>
+        <span>{i18n.translate("accumRange")}</span>
         <Field
-          aria-label={capitalize(t("fieldAccumLower"))}
+          aria-label={capitalize(i18n.translate("fieldAccumLower"))}
           value={lower}
           onChange={(e) => setLower(e.target.value)}
         />
-        <span>{t("comma")}</span>
+        <span>{i18n.translate("comma")}</span>
         <Field
-          aria-label={capitalize(t("fieldAccumUpper"))}
+          aria-label={capitalize(i18n.translate("fieldAccumUpper"))}
           value={upper}
           onChange={(e) => setUpper(e.target.value)}
         />
-        <span>{t("closeParen")}</span>
+        <span>{i18n.translate("closeParen")}</span>
         <Field
-          label={t("stepLabel")}
+          label={i18n.translate("stepLabel")}
           value={step}
           onChange={(e) => setStep(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
-        {t("exhauButton")}
+        {i18n.translate("exhauButton")}
       </button>
       <Status
         loading={tool.loading}

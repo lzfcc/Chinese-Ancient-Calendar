@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { BindNightClock } from "engine/time.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function NightClock() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [deci, setDeci] = useState("8");
@@ -18,9 +18,9 @@ export default function NightClock() {
 
   const handle = () =>
     run(() => {
-      const time = check.digits(deci, t("nightTime"));
-      const sunrise = check.digits(rise, t("sunrise"));
-      check.number(twilight, t("twilight"));
+      const time = check.digits(deci, i18n.translate("nightTime"));
+      const sunrise = check.digits(rise, i18n.translate("sunrise"));
+      check.number(twilight, i18n.translate("twilight"));
       try {
         return BindNightClock(time, sunrise, twilight);
       } catch (e) {
@@ -31,29 +31,32 @@ export default function NightClock() {
 
   return (
     <div>
-      <h3>{t("nightClockTitle")}</h3>
+      <ToolHeading
+        title={i18n.translate("nightClockTitle")}
+        help="nightClock"
+      />
       <span className="year-select width3">
         <Field
-          label={t("nightTime")}
+          label={i18n.translate("nightTime")}
           value={deci}
           inputMode="numeric"
           onChange={(e) => setDeci(e.target.value)}
         />
         <Field
-          label={t("sunrise")}
+          label={i18n.translate("sunrise")}
           value={rise}
           inputMode="numeric"
           onChange={(e) => setRise(e.target.value)}
         />
         <Field
-          label={t("twilight")}
+          label={i18n.translate("twilight")}
           value={twilight}
           inputMode="decimal"
           onChange={(e) => setTwilight(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-1">
-        {t("nightClockButton")}
+        {i18n.translate("nightClockButton")}
       </button>
       <Status error={error} />
       {output ? (

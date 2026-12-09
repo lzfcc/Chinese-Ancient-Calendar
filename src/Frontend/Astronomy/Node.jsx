@@ -1,15 +1,14 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Node2Cycle } from "engine/astronomy.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
 
 export default function NodeCycle() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [node, setNode] = useState(212222176);
@@ -17,8 +16,8 @@ export default function NodeCycle() {
 
   const compute = () =>
     run(() => {
-      check.required(node, t("nodeNode"));
-      check.required(lunar, t("lunar"));
+      check.required(node, i18n.translate("nodeNode"));
+      check.required(lunar, i18n.translate("lunar"));
       return Node2Cycle(node, lunar);
     });
 
@@ -27,22 +26,22 @@ export default function NodeCycle() {
       <p className="note"></p>
       <span className="year-select">
         <Field
-          label={t("nodeNode")}
-          suffix={t("dayUnitGap")}
+          label={i18n.translate("nodeNode")}
+          suffix={i18n.translate("dayUnitGap")}
           className="width3"
           value={node}
           onChange={(e) => setNode(e.currentTarget.value)}
         />
         <Field
-          label={t("lunar")}
-          suffix={t("dayUnit")}
+          label={i18n.translate("lunar")}
+          suffix={i18n.translate("dayUnit")}
           className="width3"
           value={lunar}
           onChange={(e) => setLunar(e.currentTarget.value)}
         />
       </span>
       <button onClick={compute} className="button4-7">
-        {t("nodeButton")}
+        {i18n.translate("nodeButton")}
       </button>
       <PrecisionBadge kind="n/d" />
       <PrecisionBadge kind=".64" />

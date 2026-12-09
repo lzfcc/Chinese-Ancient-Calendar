@@ -1,7 +1,6 @@
 import { Pythagorean as pythagorean } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { GenerationTool, pitchHeaders } from "./common";
-import messages from "./messages";
 
 const HEADERS = [
   ["", ""],
@@ -21,17 +20,18 @@ const HEADERS = [
 ];
 
 export default function Pythagorean() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <GenerationTool
-      title={t("pythagoreanTitle")}
-      label={t("huangzhongInput")}
+      title={i18n.translate("pythagoreanTitle")}
+      help="pythagorean"
+      label={i18n.translate("huangzhongInput")}
       initial={81}
-      buttonText={t("btnPythagorean")}
+      buttonText={i18n.translate("btnPythagorean")}
       badges={["n/d"]}
       html
       compute={(a) => [
-        { headers: pitchHeaders(t, HEADERS), rows: pythagorean(a) }
+        { headers: pitchHeaders(i18n, HEADERS), rows: pythagorean(a) }
       ]}
     />
   );

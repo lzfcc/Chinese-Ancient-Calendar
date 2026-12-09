@@ -1,13 +1,12 @@
 import { Fragment, useState } from "react";
 import { NameDayList, Para } from "engine/params.js";
 import SingleSelectMenu from "./SingleSelectMenu";
-import { useTranslation } from "./ui/i18n";
+import { TabText, useI18n } from "./ui/i18n";
 import { useCompute } from "./ui/hooks";
 import { Field } from "./ui/Field";
 import { Status } from "./ui/Status";
-import commonMessages from "./ui/common-messages";
 import { isBlank, isInteger } from "./ui/validate";
-import messages from "./Ephemeris.messages";
+import { useHelp } from "./ui/Help";
 
 const ORB_NAMES = ["黃", "靑", "白", "黑", "朱"];
 const ORB_CLASSES = [
@@ -103,12 +102,12 @@ function ColorTable({ rows }) {
 }
 
 function SideColumn({ rows }) {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <td style={{ minWidth: "1.5em" }}>
       {rows.map((key, index) => (
         <p key={index} className={index === 0 ? "Sc" : undefined}>
-          {key ? t(key) : "\u00a0"}
+          {key ? i18n.translate(key) : "\u00a0"}
         </p>
       ))}
     </td>
@@ -244,9 +243,9 @@ function DayTableList({ data, calendar }) {
   );
 }
 
-export default function Ephemeris() {
-  const { t } = useTranslation(messages);
-  const { t: tc } = useTranslation(commonMessages);
+function EphemerisTool() {
+  const i18n = useI18n();
+  const helpToggle = useHelp("ephemeris", i18n.translate("tabEphemeris"));
   const worker = useCompute();
   const [calendar, setCalendar] = useState("");
   const [year, setYear] = useState("");
@@ -255,11 +254,12 @@ export default function Ephemeris() {
 
   const compute = async () => {
     setError("");
-    if (!calendar) return setError(tc("chooseCalendar"));
-    if (isBlank(year)) return setError(t("yearRequired"));
-    if (!isInteger(year)) return setError(t("yearMustBeInteger"));
+    if (!calendar) return setError(i18n.translate("chooseCalendar"));
+    if (isBlank(year)) return setError(i18n.translate("yearRequired"));
+    if (!isInteger(year)) return setError(i18n.translate("yearMustBeInteger"));
     const YearStart = parseInt(year, 10);
-    if (YearStart < -3807 || YearStart > 9999) return setError(t("yearRange"));
+    if (YearStart < -3807 || YearStart > 9999)
+      return setError(i18n.translate("yearRange"));
     try {
       const data = await worker.call(
         "calendar.outputEphWeb",
@@ -279,33 +279,35 @@ export default function Ephemeris() {
         <span>
           <SingleSelectMenu
             Calendars={NameDayList}
-            placeholder={t("calendarPlaceholder")}
+            placeholder={i18n.translate("calendarPlaceholder")}
             onSelect={setCalendar}
           />
         </span>
         <span className="year-select">
           <Field
-            aria-label={t("year")}
+            aria-label={i18n.translate("year")}
             value={year}
             inputMode="numeric"
             onChange={(e) => setYear(e.target.value)}
-            suffix={t("yearUnit")}
+            suffix={i18n.translate("yearUnit")}
           />
         </span>
         <button onClick={compute} className="button2" disabled={worker.loading}>
-          {t("compute")}
+          {i18n.translate("compute")}
         </button>
+        {helpToggle.button}
         <Status
           loading={worker.loading}
           error={error}
           onCancel={worker.cancel}
         />
       </div>
+      {helpToggle.panel}
       <article>
         <ul>
           {LEGEND.map(([className, key]) => (
             <li key={key}>
-              <span className={className}>{t(key)}</span>
+              <span className={className}>{i18n.translate(key)}</span>
             </li>
           ))}
         </ul>
@@ -314,5 +316,14 @@ export default function Ephemeris() {
         <DayTableList data={output.data} calendar={output.calendar} />
       ) : null}
     </>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/ephemeris.yaml
+export default function Ephemeris() {
+  return (
+    <TabText namespace="ephemeris">
+      <EphemerisTool />
+    </TabText>
   );
 }

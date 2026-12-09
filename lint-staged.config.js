@@ -33,7 +33,7 @@ const isCode = (file) =>
   matches(file, CODE) &&
   !matches(file, DEAD_FRONTEND);
 const isDoc = (file) =>
-  /\.(md|json)$/.test(file) && matches(file, ["docs/**", ...CODE]);
+  /\.(md|json|ya?ml)$/.test(file) && matches(file, ["docs/**", ...CODE]);
 
 const quote = (files) => files.map((f) => JSON.stringify(f)).join(" ");
 

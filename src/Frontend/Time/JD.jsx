@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Jd2DatePrint, eotPrint } from "engine/time.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function JD() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [jd, setJd] = useState("2421321.8");
@@ -16,8 +16,8 @@ export default function JD() {
 
   const handle = () =>
     run(() => {
-      check.number(jd, t("jdUt"));
-      check.number(longitude, t("longitude"));
+      check.number(jd, i18n.translate("jdUt"));
+      check.number(longitude, i18n.translate("longitude"));
       return {
         date: Jd2DatePrint(jd, longitude),
         ...eotPrint(jd, longitude)
@@ -26,17 +26,17 @@ export default function JD() {
 
   return (
     <div>
-      <h3>{t("jdTitle")}</h3>
+      <ToolHeading title={i18n.translate("jdTitle")} help="jd" />
       <span className="year-select">
         <Field
-          label={t("jdUt")}
+          label={i18n.translate("jdUt")}
           className="width4"
           value={jd}
           inputMode="decimal"
           onChange={(e) => setJd(e.target.value)}
         />
         <Field
-          label={t("longitude")}
+          label={i18n.translate("longitude")}
           className="width3"
           value={longitude}
           inputMode="decimal"
@@ -44,23 +44,25 @@ export default function JD() {
         />
       </span>
       <button onClick={handle} className="button4-8">
-        {t("jdButton")}
+        {i18n.translate("jdButton")}
       </button>
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-          <p>{t("dayScFormula")}</p>
+          <p>{i18n.translate("dayScFormula")}</p>
           <p>{output.date}</p>
           <p>
-            {t("meanSolarTime")} {output.LMSolarPrint} {t("apparentSolarTime")}{" "}
-            {output.LASolarPrint} {t("equationOfTime")} {output.EOTPrint}
+            {i18n.translate("meanSolarTime")} {output.LMSolarPrint}{" "}
+            {i18n.translate("apparentSolarTime")} {output.LASolarPrint}{" "}
+            {i18n.translate("equationOfTime")} {output.EOTPrint}
           </p>
           <p>
-            ΔT = {output.DeltaT} ± {output.DeltaTErr}s, {t("ttJd")} {output.Jd}{" "}
-            {output.TThms}
+            ΔT = {output.DeltaT} ± {output.DeltaTErr}s, {i18n.translate("ttJd")}{" "}
+            {output.Jd} {output.TThms}
           </p>
           <p>
-            {t("apparentSiderealTime")} {output.LASTPrint} = {output.LASTPrint1}
+            {i18n.translate("apparentSiderealTime")} {output.LASTPrint} ={" "}
+            {output.LASTPrint1}
           </p>
         </div>
       ) : null}

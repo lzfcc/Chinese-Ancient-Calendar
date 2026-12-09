@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { date2Jd } from "engine/time.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isBlank } from "../ui/validate";
 import { useChecks } from "../ui/checks";
-import messages from "./messages";
 
 // [state 鍵, 輸入框後的單位, 讀屏用字段名, class, 下限, 上限]。計算函數把空的月日時分秒當作默認值。
 const FIELDS = [
@@ -32,7 +31,7 @@ const daysInMonth = (year, month) => {
 };
 
 export default function DateToJd() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [values, setValues] = useState({
@@ -47,17 +46,17 @@ export default function DateToJd() {
 
   const handle = () =>
     run(() => {
-      check.integer(values.yy, t("yearName"));
+      check.integer(values.yy, i18n.translate("yearName"));
       for (const [key, , name, , min, max] of FIELDS.slice(1))
         if (!isBlank(values[key]))
-          check.integer(values[key], t(name), { min, max });
+          check.integer(values[key], i18n.translate(name), { min, max });
       const year = +values.yy;
       const month = isBlank(values.mm) ? 1 : +values.mm;
       const day = isBlank(values.dd) ? 1 : +values.dd;
       if (day > daysInMonth(year, month))
-        check.fail(t("noSuchDay", { year, month, day }));
+        check.fail(i18n.translate("noSuchDay", { year, month, day }));
       if (year === 1582 && month === 10 && day >= 5 && day <= 14)
-        check.fail(t("gregorianGap"));
+        check.fail(i18n.translate("gregorianGap"));
       const { yy, mm, dd, h, m, s, ms } = values;
       return date2Jd(yy, mm, dd, h, m, s, ms);
     });
@@ -68,8 +67,8 @@ export default function DateToJd() {
         {FIELDS.map(([key, unit, name, className]) => (
           <Field
             key={key}
-            aria-label={t(name)}
-            suffix={t(unit)}
+            aria-label={i18n.translate(name)}
+            suffix={i18n.translate(unit)}
             className={className}
             value={values[key]}
             inputMode="numeric"
@@ -78,13 +77,13 @@ export default function DateToJd() {
         ))}
       </span>
       <button onClick={handle} className="button4-8">
-        {t("date2JdButton")}
+        {i18n.translate("date2JdButton")}
       </button>
       <Status error={error} />
       {output !== null ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
           <p>
-            {t("julianDay")} {output}
+            {i18n.translate("julianDay")} {output}
           </p>
         </div>
       ) : null}

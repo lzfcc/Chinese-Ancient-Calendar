@@ -1,8 +1,9 @@
 import Newm_DE from "./Newm_DE";
 import Eph from "./Eph";
 import Position from "./Position";
+import { TabText } from "../ui/i18n";
 
-export default function Modern() {
+function ModernTools() {
   return (
     <>
       <section>
@@ -15,5 +16,14 @@ export default function Modern() {
         <Eph />
       </section>
     </>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/modern.yaml
+export default function Modern() {
+  return (
+    <TabText namespace="modern">
+      <ModernTools />
+    </TabText>
   );
 }

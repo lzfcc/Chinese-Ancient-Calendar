@@ -1,18 +1,18 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { MeasureSols } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { PADDED_LIST_SEPARATOR } from "../ui/validate";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR };
 
 export default function MeasureSolsTool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [initial, setInitial] = useState(
@@ -22,27 +22,30 @@ export default function MeasureSolsTool() {
   const handle = () =>
     run(() => {
       const list = check
-        .list(initial, t("daysAndShadows"), LIST_OPTIONS)
+        .list(initial, i18n.translate("daysAndShadows"), LIST_OPTIONS)
         .map((x) => Number(x));
-      if (list.length !== 6) check.fail(t("sixNumbers"));
+      if (list.length !== 6) check.fail(i18n.translate("sixNumbers"));
       return MeasureSols(list).Print;
     });
 
   return (
     <div>
-      <h3>{t("measureSolsTitle")}</h3>
-      <h4>{t("measureSolsSubtitle")}</h4>
+      <ToolHeading
+        title={i18n.translate("measureSolsTitle")}
+        help="measureSols"
+      />
+      <h4>{i18n.translate("measureSolsSubtitle")}</h4>
       <span className="year-select">
         {" "}
         <Field
-          label={t("daysAndShadows")}
+          label={i18n.translate("daysAndShadows")}
           className="width5"
           value={initial}
           onChange={(e) => setInitial(e.currentTarget.value)}
         />
       </span>
       <button onClick={handle} className="button4-6">
-        {t("measureSolsButton")}
+        {i18n.translate("measureSolsButton")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={error} />

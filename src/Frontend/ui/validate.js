@@ -1,4 +1,4 @@
-// 输入校验的小工具。消息由调用方用 t() 生成，这里只判断。
+// 输入校验的小工具。消息由调用方用 i18n.translate() 生成，这里只判断。
 
 export const isBlank = (value) =>
   value === undefined || value === null || String(value).trim() === "";

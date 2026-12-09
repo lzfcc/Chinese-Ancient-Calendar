@@ -1,18 +1,17 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Interpolate2 } from "engine/equation.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { PADDED_LIST_SEPARATOR } from "../ui/validate";
-import messages from "./messages";
 
 const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR };
 
 export default function Interpolate2Tool() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const { output, error, run } = useTool();
   const [n, setN] = useState(1.12345678);
@@ -26,7 +25,7 @@ export default function Interpolate2Tool() {
           check.number(n, "n"),
           check.number(f0, "f0"),
           check
-            .list(differences, t("differences"), LIST_OPTIONS)
+            .list(differences, i18n.translate("differences"), LIST_OPTIONS)
             .map((x) => Number(x)),
           true
         ).yPrint
@@ -53,20 +52,20 @@ export default function Interpolate2Tool() {
         />
         <p></p>{" "}
         <Field
-          label={t("differences")}
+          label={i18n.translate("differences")}
           className="width5"
           value={differences}
           onChange={(e) => setDifferences(e.currentTarget.value)}
         />
       </span>
       <button onClick={handle} className="button4-5">
-        {t("zhuShijie")}
+        {i18n.translate("zhuShijie")}
       </button>
       <PrecisionBadge kind=".64" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-          <p>{t("interpolate2Note")}</p>
+          <p>{i18n.translate("interpolate2Note")}</p>
           <p>{output}</p>
         </div>
       ) : null}

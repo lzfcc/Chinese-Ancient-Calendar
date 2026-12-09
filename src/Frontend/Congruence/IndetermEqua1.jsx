@@ -3,12 +3,12 @@ import { IndetermEqua1 } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function IndetermEquation1() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [a, setA] = useState("3");
@@ -17,43 +17,43 @@ export default function IndetermEquation1() {
 
   const handle = () =>
     tool.run(() => {
-      check.integer(a, t("fieldA"));
-      check.integer(b, t("fieldB"));
-      check.integer(z, t("fieldC"));
+      check.integer(a, i18n.translate("fieldA"));
+      check.integer(b, i18n.translate("fieldB"));
+      check.integer(z, i18n.translate("fieldC"));
       const { xPrint, yPrint } = IndetermEqua1(a, b, z);
       return { xPrint, yPrint };
     });
 
   return (
     <div>
-      <h3>{t("indeterm1Title")}</h3>
+      <ToolHeading title={i18n.translate("indeterm1Title")} help="indeterm1" />
       <span className="year-select width3">
         <p className="note"></p>
         <Field
-          aria-label={capitalize(t("fieldA"))}
+          aria-label={capitalize(i18n.translate("fieldA"))}
           value={a}
           onChange={(e) => setA(e.target.value)}
         />
         <span>x + </span>
         <Field
-          aria-label={capitalize(t("fieldB"))}
+          aria-label={capitalize(i18n.translate("fieldB"))}
           value={b}
           onChange={(e) => setB(e.target.value)}
         />
         <span>y = </span>
         <Field
-          aria-label={capitalize(t("fieldC"))}
+          aria-label={capitalize(i18n.translate("fieldC"))}
           value={z}
           onChange={(e) => setZ(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-8">
-        {t("indeterm1Button")}
+        {i18n.translate("indeterm1Button")}
       </button>
       <Status error={tool.error} />
       {tool.output?.xPrint ? (
         <div className="ans">
-          <p>{t("indeterm1Note")}</p>
+          <p>{i18n.translate("indeterm1Note")}</p>
           <div>{tool.output.xPrint}</div>
           <div>{tool.output.yPrint}</div>
         </div>

@@ -23,7 +23,8 @@ button:disabled {
 }
 
 .section-select:focus-visible,
-.Deci64:focus-visible {
+.Deci64:focus-visible,
+.help-toggle:focus-visible {
   outline: 2px solid var(--letterblue);
   outline-offset: 2px;
 }
@@ -186,4 +187,56 @@ button:disabled {
 html[lang="en"] .cover h1 {
   text-transform: uppercase;
   letter-spacing: .15em;
+}
+/* 工具说明：标题后的「?」按钮与展开的说明 */
+button.help-toggle {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0 0 0 .5em;
+  padding: 0;
+  border: 1px solid var(--shallowgray);
+  border-radius: 50%;
+  background: none;
+  color: var(--gray);
+  font-family: var(--sans);
+  font-size: .55em;
+  font-weight: normal;
+  line-height: 1.4em;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+button.help-toggle:hover,
+button.help-toggle.active {
+  border-color: var(--gray);
+  background: var(--bgpink);
+  color: var(--black);
+}
+
+.tool-help {
+  box-sizing: border-box;
+  max-width: min(40em, calc(100% - 1.5em));
+  margin: -.2em auto 1em;
+  padding: .2em 1.2em;
+  border-radius: .6em;
+  background: var(--bgpink);
+  font-size: .9em;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.tool-help p,
+.tool-help ul {
+  margin: .6em 0;
+}
+
+.tool-help ul {
+  padding-left: 1.4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.help-toggle {
+    transition: none;
+  }
 }

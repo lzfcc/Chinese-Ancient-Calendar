@@ -1,6 +1,17 @@
-// 界面语言（繁體中文默认、英文）的 React 部分：语言状态、切换按钮、useTranslation。
-// 翻译规则与文案文件写法见 translate.js。
-import { createTranslator, DEFAULT_LANGUAGE, LANGUAGES } from "./translate";
+// 界面语言（繁體中文默认、英文）的 React 部分：语言状态、切换按钮、取文字的 hook。
+// 文字与说明放在 src/locales/<语言>/<命名空间>.yaml（写法见 src/locales/README.md），翻译规则见 translate.js。
+//
+// 一个 tab 一个命名空间：tab 入口写 <TabText namespace="equation">，tab 内的组件
+//   const i18n = useI18n();
+//   i18n.translate("sn1Title")
+// 按「本 tab → 全站共用（common）」查找；不在任何 tab 内时只查共用文字。工具说明由 ToolHeading 按键名自取。
+import {
+  createTranslator,
+  defineMessages,
+  DEFAULT_LANGUAGE,
+  LANGUAGES
+} from "./translate";
+import { COMMON, loadNamespace } from "../../locales";
 import {
   createContext,
   useCallback,
@@ -60,6 +71,8 @@ const reportMissing = import.meta.env?.DEV
   ? (problem) => console.error(`[i18n] ${problem}`)
   : () => {};
 
+const commonBundle = defineMessages("common", COMMON);
+
 // 同一组命名空间、同一语言的翻译函数只生成一次，引用稳定，可放心用作 hooks 依赖
 const translators = new Map();
 const getTranslator = (bundles, lang) => {
@@ -69,16 +82,6 @@ const getTranslator = (bundles, lang) => {
   }
   return translators.get(id);
 };
-
-/**
- * 取当前语言的翻译函数。可传多个文案包，按顺序查找，如 useTranslation(messages, commonMessages)。
- * @param {...ReturnType<typeof import("./translate").defineMessages>} bundles
- * @returns {{ t: (key: string, vars?: Record<string, unknown>) => string, lang: string }}
- */
-export function useTranslation(...bundles) {
-  const { lang } = useLanguage();
-  return { t: getTranslator(bundles, lang), lang };
-}
 export function LanguageSwitch() {
   const { lang, setLang } = useLanguage();
   return (
@@ -95,5 +98,71 @@ export function LanguageSwitch() {
         </button>
       ))}
     </span>
+  );
+}
+
+// 各命名空间的文字与说明只加载一次。未加载完时抛出 Promise，由外层 <Suspense> 显示「載入中」；
+// 加载失败时抛出错误，由 TabErrorBoundary 显示「重新載入」。
+const namespaces = new Map();
+const readNamespace = (namespace) => {
+  if (!namespaces.has(namespace)) {
+    const entry = { status: "pending" };
+    entry.promise = loadNamespace(namespace, Object.keys(LANGUAGES)).then(
+      ({ text, help }) => {
+        entry.status = "done";
+        entry.value = { bundle: defineMessages(namespace, text), help };
+      },
+      (error) => {
+        entry.status = "error";
+        entry.error = error;
+        namespaces.delete(namespace); // 下次重新载入时重试
+      }
+    );
+    namespaces.set(namespace, entry);
+  }
+  const entry = namespaces.get(namespace);
+  if (entry.status === "pending") throw entry.promise;
+  if (entry.status === "error") throw entry.error;
+  return entry.value;
+};
+
+const TabTextContext = createContext({ bundle: null, help: null });
+
+/**
+ * 声明一个 tab 的命名空间，子组件用 useI18n()、ToolHeading 取用本 tab 的文字与说明。
+ * @param {object} props
+ * @param {string} props.namespace 对应 src/locales/<语言>/<namespace>.yaml
+ */
+export function TabText({ namespace, children }) {
+  const value = readNamespace(namespace);
+  return (
+    <TabTextContext.Provider value={value}>{children}</TabTextContext.Provider>
+  );
+}
+
+/**
+ * 当前语言与翻译函数。translate(键名, 插值) 先查本 tab 文字，再查共用文字。
+ * @returns {{ translate: (key: string, vars?: Record<string, unknown>) => string, lang: string }}
+ */
+export function useI18n() {
+  const { lang } = useLanguage();
+  const { bundle } = useContext(TabTextContext);
+  const translate = getTranslator(
+    bundle ? [bundle, commonBundle] : [commonBundle],
+    lang
+  );
+  return useMemo(() => ({ translate, lang }), [translate, lang]);
+}
+
+/**
+ * 当前 tab 的工具说明：helpText(键名) 返回当前语言的说明，缺失时回退繁体中文；没有该键时返回空串。
+ * @returns {(key: string) => string}
+ */
+export function useHelpText() {
+  const { lang } = useLanguage();
+  const { help } = useContext(TabTextContext);
+  return useCallback(
+    (key) => help?.[lang]?.[key] ?? help?.[DEFAULT_LANGUAGE]?.[key] ?? "",
+    [help, lang]
   );
 }

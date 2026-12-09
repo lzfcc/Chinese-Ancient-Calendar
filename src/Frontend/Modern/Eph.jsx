@@ -1,13 +1,12 @@
 import { Fragment, useState } from "react";
 import { MansSystemList } from "engine/params.js";
 import SingleSelectMenu from "../SingleSelectMenu";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useCompute } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import commonMessages from "../ui/common-messages";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 const MIN_YEAR = -2000;
 const MAX_YEAR = 2500;
@@ -68,12 +67,12 @@ function ColorTable({ rows }) {
 }
 
 function SideColumn() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <td style={{ minWidth: "1.5em" }}>
       {SIDE_ROWS.map((key, index) => (
         <p key={index} className={index === 0 ? "Sc" : undefined}>
-          {key ? t(key) : "\u00a0"}
+          {key ? i18n.translate(key) : "\u00a0"}
         </p>
       ))}
     </td>
@@ -195,8 +194,7 @@ function DayTableList({ data }) {
 }
 
 export default function Eph() {
-  const { t } = useTranslation(messages);
-  const { t: tc } = useTranslation(commonMessages);
+  const i18n = useI18n();
   const worker = useCompute();
   const [year, setYear] = useState("");
   const [longitude, setLongitude] = useState("116.428");
@@ -207,16 +205,22 @@ export default function Eph() {
   const [error, setError] = useState("");
 
   const validate = () => {
-    if (!isBlank(year) && !isInteger(year)) return t("yearMustBeInteger");
+    if (!isBlank(year) && !isInteger(year))
+      return i18n.translate("yearMustBeInteger");
     for (const [value, name] of [
       [longitude, "longitudeName"],
       [latitude, "latitudeName"],
       [height, "heightName"]
     ]) {
-      if (!isNumber(value)) return tc("mustBeNumber", { field: t(name) });
+      if (!isNumber(value))
+        return i18n.translate("mustBeNumber", { field: i18n.translate(name) });
     }
     if (Math.abs(Number(latitude)) > 90)
-      return tc("outOfRange", { field: t("latitudeName"), min: -90, max: 90 });
+      return i18n.translate("outOfRange", {
+        field: i18n.translate("latitudeName"),
+        min: -90,
+        max: 90
+      });
     return "";
   };
 
@@ -230,7 +234,7 @@ export default function Eph() {
       : parseInt(year, 10);
     setYear(String(YearStart));
     if (YearStart < MIN_YEAR || YearStart > MAX_YEAR)
-      return setError(t("ephYearRange"));
+      return setError(i18n.translate("ephYearRange"));
     try {
       const data = await worker.call(
         "modern.outputEphModernWeb",
@@ -249,36 +253,36 @@ export default function Eph() {
 
   return (
     <>
-      <h2>{t("ephTitle")}</h2>
+      <ToolHeading as="h2" title={i18n.translate("ephTitle")} help="eph" />
       <span className="year-select">
         <Field
-          aria-label={t("year")}
+          aria-label={i18n.translate("year")}
           value={year}
           inputMode="numeric"
           onChange={(e) => setYear(e.target.value)}
-          suffix={t("ephYearUnit")}
+          suffix={i18n.translate("ephYearUnit")}
         />
         <Field
-          label={t("ephLongitude")}
+          label={i18n.translate("ephLongitude")}
           className="width3"
           value={longitude}
           inputMode="decimal"
           onChange={(e) => setLongitude(e.target.value)}
         />
         <Field
-          label={t("latitude")}
+          label={i18n.translate("latitude")}
           className="width3"
           value={latitude}
           inputMode="decimal"
           onChange={(e) => setLatitude(e.target.value)}
         />
         <Field
-          label={t("height")}
+          label={i18n.translate("height")}
           className="width2"
           value={height}
           inputMode="decimal"
           onChange={(e) => setHeight(e.target.value)}
-          suffix={t("kmMansSystem")}
+          suffix={i18n.translate("kmMansSystem")}
         />
       </span>
       <span>
@@ -289,21 +293,21 @@ export default function Eph() {
         />
       </span>
       <button onClick={compute} className="button2" disabled={worker.loading}>
-        {t("ephCompute")}
+        {i18n.translate("ephCompute")}
       </button>
       <Status loading={worker.loading} error={error} onCancel={worker.cancel} />
       <p>
         {LEGEND.map(([className, key], index) => (
           <Fragment key={key}>
             {index > 0 ? "\u00a0" : null}
-            <span className={className}>{t(key)}</span>
+            <span className={className}>{i18n.translate(key)}</span>
           </Fragment>
         ))}
       </p>
       <article>
         <ul>
           {SITES.map((key) => (
-            <li key={key}>{t(key)}</li>
+            <li key={key}>{i18n.translate(key)}</li>
           ))}
         </ul>
       </article>

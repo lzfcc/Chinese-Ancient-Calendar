@@ -1,7 +1,6 @@
 import { Hechengtian as hechengtian } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { GenerationTool, pitchHeaders } from "./common";
-import messages from "./messages";
 
 const HEADERS = [
   ["", ""],
@@ -21,18 +20,19 @@ const HEADERS = [
 ];
 
 export default function Hechengtian() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   return (
     <GenerationTool
-      title={t("hechengtianTitle")}
-      label={t("huangzhongInput")}
+      title={i18n.translate("hechengtianTitle")}
+      help="hechengtian"
+      label={i18n.translate("huangzhongInput")}
       initial={177147}
       inputClass="width3"
-      buttonText={t("btnHechengtian")}
+      buttonText={i18n.translate("btnHechengtian")}
       badges={["n/d"]}
       html
       compute={(a) => [
-        { headers: pitchHeaders(t, HEADERS), rows: hechengtian(a) }
+        { headers: pitchHeaders(i18n, HEADERS), rows: hechengtian(a) }
       ]}
     />
   );

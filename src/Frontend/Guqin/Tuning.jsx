@@ -2,17 +2,17 @@ import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
 import { TuningOptions, Tuning as tuning } from "engine/guqin.js";
-import { useTranslation } from "../ui/i18n";
+import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
 import { checkString, parseRatio } from "./common";
-import messages from "./messages";
+import { ToolHeading } from "../ui/Help";
 
 export default function Tuning() {
-  const { t } = useTranslation(messages);
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [mode, setMode] = useState("1");
@@ -21,11 +21,11 @@ export default function Tuning() {
 
   const handle = () =>
     tool.run(() => {
-      check.positive(freq, t("baseFrequency"), {
+      check.positive(freq, i18n.translate("baseFrequency"), {
         parse: parseRatio,
         allowFraction: true
       });
-      checkString(check, n, t("gongString"));
+      checkString(check, n, i18n.translate("gongString"));
       // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
       return tuning(mode, freq, n === "" ? undefined : n);
     });
@@ -33,43 +33,43 @@ export default function Tuning() {
   const headers = [
     "",
     <span key="zhun" className="bc">
-      {t("zhunfa")}
+      {i18n.translate("zhunfa")}
     </span>,
-    t("pitchName"),
-    t("solfegeName"),
-    t("frequency"),
-    t("adjacentCent"),
+    i18n.translate("pitchName"),
+    i18n.translate("solfegeName"),
+    i18n.translate("frequency"),
+    i18n.translate("adjacentCent"),
     <span key="hui1" className="bc">
-      {t("huifa1")}
+      {i18n.translate("huifa1")}
     </span>,
-    t("pitchName"),
-    t("solfegeName"),
-    t("frequency"),
-    t("adjacentCent"),
+    i18n.translate("pitchName"),
+    i18n.translate("solfegeName"),
+    i18n.translate("frequency"),
+    i18n.translate("adjacentCent"),
     <span key="hui2" className="bc">
-      {t("huifa2")}
+      {i18n.translate("huifa2")}
     </span>,
-    t("solfegeName"),
+    i18n.translate("solfegeName"),
     <span key="hui3" className="bc">
-      {t("huifa3")}
+      {i18n.translate("huifa3")}
     </span>,
-    t("solfegeName"),
+    i18n.translate("solfegeName"),
     <span key="hui4" className="bc">
-      {t("huifa4")}
+      {i18n.translate("huifa4")}
     </span>,
-    t("solfegeName"),
+    i18n.translate("solfegeName"),
     <>
-      <span className="bc">{t("xinfaMilu")}</span>
-      {t("frequency")}
+      <span className="bc">{i18n.translate("xinfaMilu")}</span>
+      {i18n.translate("frequency")}
     </>
   ];
 
   return (
     <div>
-      <h3>{t("tuningTitle")}</h3>
+      <ToolHeading title={i18n.translate("tuningTitle")} help="tuning" />
       <span className="year-select">
         <span>
-          {t("tuningMode")}
+          {i18n.translate("tuningMode")}
           <SingleSelectMenu
             Calendars={TuningOptions}
             onSelect={setMode}
@@ -77,20 +77,20 @@ export default function Tuning() {
           />
         </span>
         <Field
-          label={` ${t("baseFrequency")}`}
+          label={` ${i18n.translate("baseFrequency")}`}
           className="width2"
           value={freq}
           onChange={(e) => setFreq(e.target.value)}
         />
         <Field
-          label={` ${t("gongString")}`}
+          label={` ${i18n.translate("gongString")}`}
           className="width1"
           value={n}
           onChange={(e) => setN(e.target.value)}
         />
       </span>
       <button onClick={handle} className="button4-1">
-        {t("btnTuning")}
+        {i18n.translate("btnTuning")}
       </button>
       <PrecisionBadge kind="n/d" />
       <Status error={tool.error} />

@@ -3,8 +3,7 @@ import { createPortal } from "react-dom";
 import Newm from "./Newm";
 import Intro from "./Intro";
 import TabErrorBoundary from "./TabErrorBoundary";
-import { LanguageSwitch, useTranslation } from "./ui/i18n";
-import commonMessages from "./ui/common-messages";
+import { LanguageSwitch, useI18n } from "./ui/i18n";
 
 // 首屏的朔閏表直接加载；其余 tab 首次点开时才下载，避免首屏加载全部计算模块与数据表
 const Modern = lazy(() => import("./Modern"));
@@ -57,7 +56,7 @@ const TABS = [
 ];
 
 export default function App() {
-  const { t } = useTranslation(commonMessages);
+  const i18n = useI18n();
   const [activeTab, setActiveTab] = useState(0);
   // 访问过的 tab 保持挂载，切换 tab 不丢失已填写的内容与结果
   const [visitedTabs, setVisitedTabs] = useState([0]);
@@ -69,10 +68,10 @@ export default function App() {
       const el = document.querySelector(selector);
       if (el) el.textContent = text;
     };
-    set(".cover h1", t("coverTitle"));
-    set(".cover h2", t("siteSubtitle"));
-    document.title = t("siteTitle");
-  }, [t]);
+    set(".cover h1", i18n.translate("coverTitle"));
+    set(".cover h2", i18n.translate("siteSubtitle"));
+    document.title = i18n.translate("siteTitle");
+  }, [i18n]);
 
   const select = (index, focus = false) => {
     setActiveTab(index);
@@ -103,14 +102,14 @@ export default function App() {
   return (
     <div className="App">
       <span className="section-select-container">
-        <span role="tablist" aria-label={t("tabs")}>
+        <span role="tablist" aria-label={i18n.translate("tabs")}>
           {TABS.map(({ id, titleKey, fullKey }, index) => (
             <span
               key={id}
               ref={(el) => (tabRefs.current[index] = el)}
               id={`tab-${id}`}
               role="tab"
-              title={t(fullKey)}
+              title={i18n.translate(fullKey)}
               tabIndex={activeTab === index ? 0 : -1}
               aria-selected={activeTab === index}
               aria-controls={`panel-${id}`}
@@ -120,7 +119,7 @@ export default function App() {
               onClick={() => select(index)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
-              {t(titleKey)}
+              {i18n.translate(titleKey)}
             </span>
           ))}
         </span>
@@ -139,7 +138,7 @@ export default function App() {
               style={{ display: activeTab === index ? "block" : "none" }}
             >
               <TabErrorBoundary>
-                <Suspense fallback={<p>{t("loading")}</p>}>
+                <Suspense fallback={<p>{i18n.translate("loading")}</p>}>
                   <Component />
                 </Suspense>
               </TabErrorBoundary>
