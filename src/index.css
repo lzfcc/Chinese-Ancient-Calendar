@@ -1262,7 +1262,13 @@ button:disabled {
 }
 
 .language-switch {
-  margin-left: .5em;
+  position: absolute;
+  top: 1em;
+  right: 1.5em;
+  z-index: 10;
+  padding: .2em .3em;
+  border-radius: .4em;
+  background: var(--bg);
   white-space: nowrap;
 }
 
@@ -1344,4 +1350,30 @@ button:disabled {
 .dropdown-list li:hover,
 .dropdown-list li.selected {
   background-color: var(--bgpink);
+}
+/* 说明文档页 */
+.docs-back {
+  margin: 4em auto 0;
+  width: 850px;
+}
+
+.docs-toc {
+  margin: 1em auto 0;
+  width: 850px;
+}
+
+.docs-toc ol ol {
+  font-size: .9em;
+}
+
+/* 首页简介 */
+.home-intro {
+  margin: 3em auto 0;
+  width: 850px;
+  max-width: 92vw;
+  text-align: justify;
+}
+
+.home-intro h2 {
+  font-size: 1.4em;
 }

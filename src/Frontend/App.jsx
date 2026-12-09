@@ -1,5 +1,7 @@
 import { Suspense, lazy, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Newm from "./Newm";
+import Intro from "./Intro";
 import TabErrorBoundary from "./TabErrorBoundary";
 import { LanguageSwitch, useT } from "./ui/i18n";
 import commonMessages from "./ui/common-messages";
@@ -80,8 +82,9 @@ export default function App() {
             </span>
           ))}
         </span>
-        <LanguageSwitch />
       </span>
+      {/* 语言切换放在页面右上角，不与功能 tab 混在一起 */}
+      {createPortal(<LanguageSwitch />, document.body)}
       <div>
         {TABS.map(({ id, Component }, index) =>
           visitedTabs.includes(index) ? (
@@ -102,6 +105,7 @@ export default function App() {
           ) : null
         )}
       </div>
+      <Intro />
     </div>
   );
 }

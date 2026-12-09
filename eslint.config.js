@@ -11,6 +11,7 @@ export const MODERNIZED_FRONTEND = [
   "src/Frontend/ui/**",
   "src/Frontend/App.jsx",
   "src/Frontend/Newm.jsx",
+  "src/Frontend/Intro.jsx",
   "src/Frontend/*.messages.js",
   "src/Frontend/**/messages.js",
   "src/Frontend/TabErrorBoundary.jsx",
