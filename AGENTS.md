@@ -7,16 +7,19 @@
 
 ## 常用命令
 
-| 命令                    | 作用                                         |
-| ----------------------- | -------------------------------------------- |
-| `npm start`             | 本地开发服务器                               |
-| `npm test`              | 运行测试（vitest）                           |
-| `npm run lint`          | 检查新代码，失败即阻断                       |
-| `npm run lint:legacy`   | 列出旧代码中可能的 bug（只报告）             |
-| `npm run build`         | 构建到 `dist/`                               |
-| `npm run format`        | 格式化新代码与 `docs/`                       |
-| `npm run golden:update` | 重新生成金标准快照（仅在有意接受输出变化时） |
-| `npm run bundle:report` | 构建后查看包体积，首屏入口超过 300 KB 即失败 |
+| 命令                     | 作用                                         |
+| ------------------------ | -------------------------------------------- |
+| `npm start`              | 本地开发服务器                               |
+| `npm test`               | 运行测试（vitest）                           |
+| `npm run lint`           | 检查新代码，失败即阻断                       |
+| `npm run lint:legacy`    | 列出旧代码中可能的 bug（只报告）             |
+| `npm run build`          | 构建到 `dist/`                               |
+| `npm run format`         | 格式化新代码与 `docs/`                       |
+| `npm run golden:update`  | 重新生成金标准快照（仅在有意接受输出变化时） |
+| `npm run bundle:report`  | 构建后查看包体积，首屏入口超过 300 KB 即失败 |
+| `npm run review:summary` | 汇总作者在 `docs/author-review.md` 中的回复  |
+
+需要作者（kujihhoe）判断的问题写进 `docs/author-review.md`（繁体中文，每条附选项与"回覆："），作者在 GitHub 网页上打勾、回复后提交；用 `npm run review:summary` 汇总，再按结论修改，并把结论同步到 `docs/suspected-bugs.md`。
 
 CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试、构建和包体积检查。
 
