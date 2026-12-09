@@ -1,6 +1,8 @@
 // 天文页的界面文字。计算结果（行名、数值）来自 src/Cal，保持中文。
 // 带前导空格的标签沿用原界面的排版（与前一个输入框之间的空隙）。
-export default {
+import { defineMessages } from "../ui/translate";
+
+export default defineMessages("astronomy", {
   "zh-Hant": {
     // 分组标题
     groupTcorr: "朓朒",
@@ -374,4 +376,4 @@ export default {
     constTitle: "Modern astronomy",
     constButton: "Compute"
   }
-};
+});

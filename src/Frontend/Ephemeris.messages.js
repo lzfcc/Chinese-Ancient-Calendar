@@ -1,8 +1,9 @@
 // 曆書页的界面文字。计算结果（干支、宿名、神煞等）来自 src/Cal，保持中文。
-export default {
+import { defineMessages } from "./ui/translate";
+
+export default defineMessages("ephemeris", {
   "zh-Hant": {
     calendarPlaceholder: "請選擇",
-    calendar: "曆法",
     year: "年份",
     yearUnit: "年",
     compute: "㤂〻如勑令",
@@ -30,7 +31,6 @@ export default {
   },
   en: {
     calendarPlaceholder: "Choose a calendar",
-    calendar: "Calendar",
     year: "Year",
     yearUnit: "",
     compute: "Compute",
@@ -61,4 +61,4 @@ export default {
       "Grey: body spirit (renshen), xuezhi and xueji days, wandering day spirit (riyoushen)",
     legendLuck: "Red: various day spirits"
   }
-};
+});

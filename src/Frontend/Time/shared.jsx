@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Status } from "../ui/Status";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
@@ -7,7 +7,7 @@ import messages from "./messages";
 
 // 本頁各工具共用的輸入檢查。不合法時拋出 InputError，由 useTool 就地顯示。
 export function useChecks() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const fail = (key, vars) => {
     throw new InputError(t(key, vars));
   };
@@ -55,7 +55,7 @@ export function RowTable({ rows }) {
 
 // 起卦工具：無輸入，每次點擊重新起卦。顯示起卦次數，結果相同時也看得出已重新計算。
 export function HexaTool({ title, button, note, headers, cast, withRowTitle }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const { output, error, run } = useTool();
   const [count, setCount] = useState(0);
   const handle = () => {

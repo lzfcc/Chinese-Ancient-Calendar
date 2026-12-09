@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Fret2LengPrint } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -10,8 +10,8 @@ import commonMessages from "../ui/common-messages";
 import messages from "./messages";
 
 export default function Fret2Leng() {
-  const t = useT(messages);
-  const tc = useT(commonMessages);
+  const { t } = useTranslation(messages);
+  const { t: tc } = useTranslation(commonMessages);
   const tool = useTool();
   const [a, setA] = useState("");
 

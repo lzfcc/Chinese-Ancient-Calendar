@@ -2,7 +2,7 @@ import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
 import { TuningOptions, Tuning as tuning } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -10,7 +10,7 @@ import { checkString, requirePositive, ResultTable } from "./common";
 import messages from "./messages";
 
 export default function Tuning() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const tool = useTool();
   const [mode, setMode] = useState("1");
   const [freq, setFreq] = useState("432");

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock2Deci as clock2Deci } from "engine/time.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -8,7 +8,7 @@ import { RowTable, useChecks } from "./shared";
 import messages from "./messages";
 
 export default function Clock2Deci() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [clock, setClock] = useState("子正四刻");

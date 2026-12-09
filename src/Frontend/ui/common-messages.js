@@ -1,5 +1,7 @@
 // 全站共用的界面文字。各 tab 自己的文字放在各自目录的 messages.js 中。
-export default {
+import { defineMessages } from "./translate";
+
+export default defineMessages("common", {
   "zh-Hant": {
     siteTitle: "曆藏",
     siteSubtitle: "中國古曆編製器",
@@ -11,7 +13,6 @@ export default {
     mustBeInteger: "{field}須爲整數。",
     outOfRange: "{field}須在 {min} 至 {max} 之間。",
     chooseCalendar: "請選擇曆法。",
-    noResult: "沒有符合條件的結果。",
     loadFailed: "此頁面載入失敗，可能是網絡問題或網站剛剛更新。",
     reload: "重新載入",
     loading: "載入中……",
@@ -38,7 +39,6 @@ export default {
     mustBeInteger: "{field} must be an integer.",
     outOfRange: "{field} must be between {min} and {max}.",
     chooseCalendar: "Please choose a calendar.",
-    noResult: "No results match the conditions.",
     loadFailed:
       "This page failed to load. Check your connection, or the site may have just been updated.",
     reload: "Reload",
@@ -57,4 +57,4 @@ export default {
     badgeFraction:
       "Exact fractions: computed with fraction.js, no rounding error"
   }
-};
+});

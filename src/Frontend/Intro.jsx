@@ -1,11 +1,11 @@
-import { useT } from "./ui/i18n";
+import { useTranslation } from "./ui/i18n";
 import messages from "./Intro.messages";
 
 const SINOCAL = "https://sinocal.sinica.edu.tw/";
 const REPOSITORY = "https://github.com/lzfcc/Chinese-Ancient-Calendar";
 
 export default function Intro() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <section className="home-intro">
       <h2>{t("title")}</h2>

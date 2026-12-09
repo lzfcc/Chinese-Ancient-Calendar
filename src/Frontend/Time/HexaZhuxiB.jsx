@@ -1,10 +1,10 @@
 import { HexoZhuxiBPrint } from "engine/hexagram.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { HexaTool } from "./shared";
 import messages from "./messages";
 
 export default function HexaZhuxiB() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <HexaTool
       title={t("zhuxiBTitle")}

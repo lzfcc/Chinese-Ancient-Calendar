@@ -13,11 +13,11 @@ import Origin2 from "./Origin2";
 import ExhauDenom from "./ExhauDenom";
 import ExhauOrigin from "./ExhauOrigin";
 import ExhauConst from "./ExhauConst";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import messages from "./messages";
 
 export default function Congruence() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <section className="modulo">
       <h2>{t("groupDayan")}</h2>

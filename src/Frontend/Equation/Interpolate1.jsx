@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Interpolate1 } from "engine/equation.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -16,7 +16,7 @@ const FORMULA = (
 );
 
 export default function Interpolate1Tool() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [n, setN] = useState(2.12345678);

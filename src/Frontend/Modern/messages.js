@@ -1,5 +1,7 @@
 // 現代曆表页的界面文字。计算结果（干支、宿名、天体名等）来自 src/Cal，保持中文。
-export default {
+import { defineMessages } from "../ui/translate";
+
+export default defineMessages("modern", {
   "zh-Hant": {
     // DE440/1 朔閏表
     newmTitle: "DE440/1 朔閏表",
@@ -150,4 +152,4 @@ export default {
     heightName: "Elevation",
     jdName: "Julian Day"
   }
-};
+});

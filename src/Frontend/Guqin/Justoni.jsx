@@ -1,5 +1,5 @@
 import { Justoni as justoni } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { GenerationTool, pitchHeaders } from "./common";
 import messages from "./messages";
 
@@ -21,7 +21,7 @@ const HEADERS = [
 ];
 
 export default function Justoni() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <GenerationTool
       title={t("justTitle")}

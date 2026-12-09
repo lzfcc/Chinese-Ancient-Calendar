@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Regression as regression } from "engine/astronomy.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -9,7 +9,7 @@ import { useCheck } from "./common";
 import messages from "./messages";
 
 export default function Regression() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useCheck();
   const { output, error, run } = useTool();
   const [sidereal, setSidereal] = useState("1875.2125/7290");

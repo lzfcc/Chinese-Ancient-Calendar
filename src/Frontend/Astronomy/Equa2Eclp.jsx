@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { bindEquaEclp } from "engine/astronomy.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -8,7 +8,7 @@ import { RowTable, Tag, useCheck } from "./common";
 import messages from "./messages";
 
 export default function Equa2Eclp() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useCheck();
   const { output, error, run } = useTool();
   const [deg, setDeg] = useState(50);

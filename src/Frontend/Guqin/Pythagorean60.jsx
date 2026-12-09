@@ -1,5 +1,5 @@
 import { Pythagorean60 as pythagorean60 } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { GenerationTool, pitchHeaders } from "./common";
 import messages from "./messages";
 
@@ -31,7 +31,7 @@ const headers = (t) => [
 ];
 
 export default function Pythagorean60() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <GenerationTool
       title={t("jingfangTitle")}

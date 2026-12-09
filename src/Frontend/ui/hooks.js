@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useT } from "./i18n";
+import { useTranslation } from "./i18n";
 import commonMessages from "./common-messages";
 
 // 输入不合法时抛出，消息直接显示给用户（不加"計算出錯"前缀）
@@ -11,7 +11,7 @@ export class InputError extends Error {}
  * 出错时清空旧结果，避免旧答案看起来像新输入的结果。
  */
 export function useTool() {
-  const t = useT(commonMessages);
+  const { t } = useTranslation(commonMessages);
   const [state, setState] = useState({ output: null, error: "" });
 
   const run = useCallback(
@@ -45,7 +45,7 @@ export function useTool() {
  * @param {() => Worker} createWorker
  */
 export function useWorker(createWorker) {
-  const t = useT(commonMessages);
+  const { t } = useTranslation(commonMessages);
   const workerRef = useRef(null);
   const pendingRef = useRef(null);
   const createRef = useRef(createWorker);

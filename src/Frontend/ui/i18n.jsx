@@ -1,6 +1,6 @@
-// 界面语言：繁體中文（默认）与英文。只翻译界面外壳；计算结果来自 src/Cal，保持中文。
-// 用法：const t = useT(messages); t("key", { name: "…" })
-// messages 形如 { "zh-Hant": { key: "…" }, en: { key: "…" } }；英文缺失时回退到中文。
+// 界面语言（繁體中文默认、英文）的 React 部分：语言状态、切换按钮、useTranslation。
+// 翻译规则与文案文件写法见 translate.js。
+import { createTranslator, DEFAULT_LANGUAGE, LANGUAGES } from "./translate";
 import {
   createContext,
   useCallback,
@@ -10,8 +10,6 @@ import {
   useState
 } from "react";
 
-export const LANGUAGES = { "zh-Hant": "繁", en: "EN" };
-const DEFAULT_LANGUAGE = "zh-Hant";
 const STORAGE_KEY = "lang";
 
 const LanguageContext = createContext({
@@ -58,25 +56,29 @@ export function LanguageProvider({ children }) {
 
 export const useLanguage = () => useContext(LanguageContext);
 
-const interpolate = (text, vars) =>
-  vars
-    ? text.replace(/\{(\w+)\}/g, (match, name) =>
-        name in vars ? String(vars[name]) : match
-      )
-    : text;
+const reportMissing = import.meta.env?.DEV
+  ? (problem) => console.error(`[i18n] ${problem}`)
+  : () => {};
 
-export function useT(messages) {
+// 同一组命名空间、同一语言的翻译函数只生成一次，引用稳定，可放心用作 hooks 依赖
+const translators = new Map();
+const getTranslator = (bundles, lang) => {
+  const id = `${lang}:${bundles.map((bundle) => bundle.namespace).join("+")}`;
+  if (!translators.has(id)) {
+    translators.set(id, createTranslator(bundles, lang, reportMissing));
+  }
+  return translators.get(id);
+};
+
+/**
+ * 取当前语言的翻译函数。可传多个文案包，按顺序查找，如 useTranslation(messages, commonMessages)。
+ * @param {...ReturnType<typeof import("./translate").defineMessages>} bundles
+ * @returns {{ t: (key: string, vars?: Record<string, unknown>) => string, lang: string }}
+ */
+export function useTranslation(...bundles) {
   const { lang } = useLanguage();
-  return useCallback(
-    (key, vars) => {
-      const text =
-        messages[lang]?.[key] ?? messages[DEFAULT_LANGUAGE]?.[key] ?? key;
-      return interpolate(text, vars);
-    },
-    [messages, lang]
-  );
+  return { t: getTranslator(bundles, lang), lang };
 }
-
 export function LanguageSwitch() {
   const { lang, setLang } = useLanguage();
   return (

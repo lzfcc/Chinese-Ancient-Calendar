@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Sn4 } from "engine/equation.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -8,7 +8,7 @@ import { useChecks } from "./inputs";
 import messages from "./messages";
 
 export default function Sn4Tool() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [n, setN] = useState(4);

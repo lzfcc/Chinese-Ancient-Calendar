@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NameList } from "engine/params.js";
 import MultiSelectMenu from "./MultiSelectMenu";
 import MyWorker from "workers/worker_ancient.mjs?worker";
-import { useT } from "./ui/i18n";
+import { useTranslation } from "./ui/i18n";
 import { useWorker } from "./ui/hooks";
 import { Checkbox, Field } from "./ui/Field";
 import { Status } from "./ui/Status";
@@ -82,7 +82,7 @@ function YearInfo({ items }) {
 }
 
 function MonthInfo({ rows }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <table style={{ border: "none", textAlign: "right" }}>
       <thead>
@@ -110,7 +110,7 @@ function MonthInfo({ rows }) {
 }
 
 function EclipseInfo({ rows }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   if (!(rows || []).length) return null;
   return (
     <table style={{ border: "none", textAlign: "right" }}>
@@ -143,7 +143,7 @@ function EclipseInfo({ rows }) {
 }
 
 function CalendarTable({ info }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <table>
       <tbody>
@@ -184,7 +184,7 @@ const download = (blob, fileName) => {
 };
 
 export default function Newm() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const worker = useWorker(() => new MyWorker());
   const [calendars, setCalendars] = useState([]);
   const [yearStart, setYearStart] = useState("");

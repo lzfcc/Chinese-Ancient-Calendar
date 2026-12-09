@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { EraConvert } from "engine/time.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -8,7 +8,7 @@ import { useChecks } from "./shared";
 import messages from "./messages";
 
 export default function Year() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [year, setYear] = useState("");

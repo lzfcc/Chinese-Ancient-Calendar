@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { NameDayList, Para } from "engine/params.js";
 import SingleSelectMenu from "./SingleSelectMenu";
 import MyWorker from "workers/worker_ancient.mjs?worker";
-import { useT } from "./ui/i18n";
+import { useTranslation } from "./ui/i18n";
 import { useWorker } from "./ui/hooks";
 import { Field } from "./ui/Field";
 import { Status } from "./ui/Status";
@@ -104,7 +104,7 @@ function ColorTable({ rows }) {
 }
 
 function SideColumn({ rows }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <td style={{ minWidth: "1.5em" }}>
       {rows.map((key, index) => (
@@ -246,8 +246,8 @@ function DayTableList({ data, calendar }) {
 }
 
 export default function Ephemeris() {
-  const t = useT(messages);
-  const tc = useT(commonMessages);
+  const { t } = useTranslation(messages);
+  const { t: tc } = useTranslation(commonMessages);
   const worker = useWorker(() => new MyWorker());
   const [calendar, setCalendar] = useState("");
   const [year, setYear] = useState("");

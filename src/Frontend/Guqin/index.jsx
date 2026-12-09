@@ -1,4 +1,4 @@
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import Cent from "./Cent";
 import Frequency from "./Frequency";
 import Justoni from "./Justoni";
@@ -18,7 +18,7 @@ import Position2Pitch from "./Position2Pitch";
 import messages from "./messages";
 
 export default function Guqin() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <section className="modulo">
       <h2>{t("basics")}</h2>

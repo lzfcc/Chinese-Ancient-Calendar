@@ -2,7 +2,7 @@
 // 通過校驗的值原樣返回，傳給計算函數的參數與改寫前相同。
 import { useMemo } from "react";
 import { InputError } from "../ui/hooks";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
 import commonMessages from "../ui/common-messages";
 import messages from "./messages";
@@ -11,8 +11,8 @@ import messages from "./messages";
 const SEPARATOR = /\s*[;,，。；｜|]\s*|\s+/;
 
 export function useChecks() {
-  const tc = useT(commonMessages);
-  const t = useT(messages);
+  const { t: tc } = useTranslation(commonMessages);
+  const { t } = useTranslation(messages);
   return useMemo(() => {
     const fail = (text) => {
       throw new InputError(text);
@@ -52,7 +52,7 @@ export function useChecks() {
       if (items.includes("")) fail(t("emptyItem", field(key)));
       if (!items.every(isNumber)) fail(t("itemNotNumber", field(key)));
       if (items.length < minCount)
-        fail(t("tooFewItems", { ...field(key), min: minCount }));
+        fail(t("tooFewItems", { ...field(key), count: minCount }));
       return items.map((x) => Number(x));
     };
 

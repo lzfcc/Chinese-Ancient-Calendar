@@ -6,7 +6,7 @@ import {
   GenList,
   BetweenFret as betweenFret
 } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -14,7 +14,7 @@ import { checkString, ResultTable, ToggleBox } from "./common";
 import messages from "./messages";
 
 export default function BetweenFret() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const tool = useTool();
   const [mode, setMode] = useState("1");
   const [temp, setTemp] = useState("5");

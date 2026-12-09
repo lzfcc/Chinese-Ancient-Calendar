@@ -6,7 +6,7 @@ import {
   GenList,
   FretPitch as fretPitch
 } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -17,7 +17,7 @@ const FRETS = ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"];
 const FRETS_TAIL = ["2", "1", "卜"];
 
 export default function FretPitch() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const tool = useTool();
   const [mode, setMode] = useState("1");
   const [temp, setTemp] = useState("5");

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { bindPos_vsop_Print } from "engine/modern.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -20,8 +20,8 @@ const COLUMNS = [
 ];
 
 export default function Position() {
-  const t = useT(messages);
-  const tc = useT(commonMessages);
+  const { t } = useTranslation(messages);
+  const { t: tc } = useTranslation(commonMessages);
   const tool = useTool();
   const [jd, setJd] = useState("2421333");
   const [longitude, setLongitude] = useState("116.428");

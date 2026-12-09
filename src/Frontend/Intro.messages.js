@@ -1,5 +1,7 @@
 // 首页简介。完整说明在 docs.html（只有中文）。
-export default {
+import { defineMessages } from "./ui/translate";
+
+export default defineMessages("intro", {
   "zh-Hant": {
     title: "簡介",
     what: "依 60 餘部中國古代曆法的原術文全自動推算朔閏、節氣、交食與曆書，無手動干預；另附同餘、招差、天文、時間、琴律等數學工具。",
@@ -27,4 +29,4 @@ export default {
     privacy:
       "All calculations run locally in your browser. This site uses Google Analytics for traffic statistics; comments are provided by Hyvor Talk."
   }
-};
+});

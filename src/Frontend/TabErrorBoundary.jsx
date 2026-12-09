@@ -1,9 +1,9 @@
 import React from "react";
-import { useT } from "./ui/i18n";
+import { useTranslation } from "./ui/i18n";
 import commonMessages from "./ui/common-messages";
 
 function LoadFailed() {
-  const t = useT(commonMessages);
+  const { t } = useTranslation(commonMessages);
   return (
     <div role="alert">
       <p>{t("loadFailed")}</p>

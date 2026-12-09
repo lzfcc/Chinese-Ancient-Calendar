@@ -1,4 +1,4 @@
-import { useT } from "./ui/i18n";
+import { useTranslation } from "./ui/i18n";
 import commonMessages from "./ui/common-messages";
 
 // 工具按钮旁的计算方式标记，悬停（或键盘聚焦）时显示说明。
@@ -6,7 +6,7 @@ import commonMessages from "./ui/common-messages";
 const DESCRIPTION_KEYS = { ".64": "badgeDecimal", "n/d": "badgeFraction" };
 
 export default function PrecisionBadge({ kind }) {
-  const t = useT(commonMessages);
+  const { t } = useTranslation(commonMessages);
   const description = t(DESCRIPTION_KEYS[kind]);
   return (
     <span

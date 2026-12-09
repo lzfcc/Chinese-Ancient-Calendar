@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import Newm from "./Newm";
 import Intro from "./Intro";
 import TabErrorBoundary from "./TabErrorBoundary";
-import { LanguageSwitch, useT } from "./ui/i18n";
+import { LanguageSwitch, useTranslation } from "./ui/i18n";
 import commonMessages from "./ui/common-messages";
 
 // 首屏的朔閏表直接加载；其余 tab 首次点开时才下载，避免首屏加载全部计算模块与数据表
@@ -27,7 +27,7 @@ const TABS = [
 ];
 
 export default function App() {
-  const t = useT(commonMessages);
+  const { t } = useTranslation(commonMessages);
   const [activeTab, setActiveTab] = useState(0);
   // 访问过的 tab 保持挂载，切换 tab 不丢失已填写的内容与结果
   const [visitedTabs, setVisitedTabs] = useState([0]);

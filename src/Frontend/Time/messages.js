@@ -1,5 +1,7 @@
 // 時間頁的界面文字。計算結果（行名、干支、時刻等）來自 src/Cal，保持中文。
-export default {
+import { defineMessages } from "../ui/translate";
+
+export default defineMessages("time", {
   "zh-Hant": {
     required: "請輸入{field}。",
     mustBeNumber: "{field}須爲數字。",
@@ -168,4 +170,4 @@ export default {
     rightHexagram: "Right hexagram",
     castCount: "Cast #{count}"
   }
-};
+});

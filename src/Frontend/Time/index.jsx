@@ -1,4 +1,4 @@
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import Deci2Clock from "./Deci2Clock";
 import Clock2Deci from "./Clock2Deci";
 import NightClock from "./NightClock";
@@ -13,7 +13,7 @@ import HexaQinghua from "./HexaQinghua";
 import messages from "./messages";
 
 export default function Time() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <section className="modulo">
       <h2>{t("timeHeading")}</h2>

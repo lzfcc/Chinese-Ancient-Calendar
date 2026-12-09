@@ -1,6 +1,8 @@
 // 招差頁的界面文字。計算結果來自 src/Cal，保持中文。
 // 說明中的 {formula} 由組件換成帶上下標的公式。
-export default {
+import { defineMessages } from "../ui/translate";
+
+export default defineMessages("equation", {
   "zh-Hant": {
     pileHeading: "垛積",
     interpolationHeading: "內插",
@@ -11,7 +13,7 @@ export default {
     mustBePositiveInteger: "{field}須爲正整數。",
     emptyItem: "{field}中有空項，請檢查分隔符。",
     itemNotNumber: "{field}中的每一項都須爲數字。",
-    tooFewItems: "{field}至少要有 {min} 個數。",
+    tooFewItems: "{field}至少要有 {count} 個數。",
 
     sn1Title: "隙積術　芻童垛",
     topWidth: "頂層寬",
@@ -77,7 +79,10 @@ export default {
     mustBePositiveInteger: "{field} must be a positive integer.",
     emptyItem: "{field} contains an empty item; check the separators.",
     itemNotNumber: "Every item in {field} must be a number.",
-    tooFewItems: "{field} needs at least {min} numbers.",
+    tooFewItems: {
+      one: "{field} needs at least {count} number.",
+      other: "{field} needs at least {count} numbers."
+    },
 
     sn1Title:
       "Gap-volume method (xijishu): truncated rectangular pyramid pile (chutong duo)",
@@ -138,4 +143,4 @@ export default {
       "Root extraction by finite differences · by series · chanlian method",
     sqrt3Note: "Available degrees: 2, 3, 5, 7, 9"
   }
-};
+});

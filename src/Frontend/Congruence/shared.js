@@ -1,6 +1,6 @@
 // 同餘页各工具共用的小工具：输入校验、延后执行的同步计算。
 import { useCallback, useMemo, useState } from "react";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
 import commonMessages from "../ui/common-messages";
@@ -15,8 +15,8 @@ export const capitalize = (text) =>
 
 /** 同餘页的文字 t、字段名 field(key)（首字母大写，用作 aria-label）与校验函数 */
 export function useCongruenceText() {
-  const t = useT(messages);
-  const tc = useT(commonMessages);
+  const { t } = useTranslation(messages);
+  const { t: tc } = useTranslation(commonMessages);
   return useMemo(() => {
     const field = (key) => capitalize(t(key));
     const fail = (message) => {

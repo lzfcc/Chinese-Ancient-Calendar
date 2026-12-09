@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { date2Jd } from "engine/time.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -32,7 +32,7 @@ const daysInMonth = (year, month) => {
 };
 
 export default function DateToJd() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [values, setValues] = useState({

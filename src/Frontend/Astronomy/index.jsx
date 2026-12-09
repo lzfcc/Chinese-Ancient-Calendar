@@ -18,12 +18,12 @@ import Round1 from "./Round1";
 import Round2 from "./Round2";
 import Hushigeyuan from "./Hushigeyuan";
 import SolarChange from "./SolarChange";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import messages from "./messages";
 
 // Deg2Mans.jsx、Mans2Deg.jsx 已下线（docs/suspected-bugs.md 第 7 条），不在此引用
 export default function Astronomy() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <section className="modulo">
       <h2>{t("groupTcorr")}</h2>

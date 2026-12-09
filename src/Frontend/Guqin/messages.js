@@ -1,6 +1,8 @@
 // 琴律页的界面文字。计算结果（行名、音名、唱名等）来自 src/Cal，保持中文。
 // 律名表头用 pitchHeader 组合：律名 + 西洋音名。
-export default {
+import { defineMessages } from "../ui/translate";
+
+export default defineMessages("guqin", {
   "zh-Hant": {
     // 分组标题
     basics: "基礎",
@@ -262,4 +264,4 @@ export default {
       ": one or two syntonic commas lower. Syntonic comma = major whole tone − minor whole tone = 81/80 = 21.5 cents.",
     tablatureRequired: "Please enter the jianzi tablature."
   }
-};
+});

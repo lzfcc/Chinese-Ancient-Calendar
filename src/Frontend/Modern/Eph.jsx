@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { MansSystemList } from "engine/params.js";
 import SingleSelectMenu from "../SingleSelectMenu";
 import MyWorker from "workers/worker_modern.mjs?worker";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useWorker } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -69,7 +69,7 @@ function ColorTable({ rows }) {
 }
 
 function SideColumn() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <td style={{ minWidth: "1.5em" }}>
       {SIDE_ROWS.map((key, index) => (
@@ -196,8 +196,8 @@ function DayTableList({ data }) {
 }
 
 export default function Eph() {
-  const t = useT(messages);
-  const tc = useT(commonMessages);
+  const { t } = useTranslation(messages);
+  const { t: tc } = useTranslation(commonMessages);
   const worker = useWorker(() => new MyWorker());
   const [year, setYear] = useState("");
   const [longitude, setLongitude] = useState("116.428");

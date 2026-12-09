@@ -1,7 +1,7 @@
 // 琴律页各工具共用的部件与校验。
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError, useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -94,7 +94,7 @@ export function GenerationTool({
   html = false,
   compute
 }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const tool = useTool();
   const [value, setValue] = useState(initial);
 

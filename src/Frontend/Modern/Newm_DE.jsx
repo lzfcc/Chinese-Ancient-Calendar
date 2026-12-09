@@ -1,6 +1,6 @@
 import { useState } from "react";
 import MyWorker from "workers/worker_modern.mjs?worker";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useWorker } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -58,7 +58,7 @@ function YearInfo({ items }) {
 }
 
 function CalendarTable({ info }) {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <table>
       <tbody>
@@ -80,8 +80,8 @@ function CalendarTable({ info }) {
 }
 
 export default function Newm_DE() {
-  const t = useT(messages);
-  const tc = useT(commonMessages);
+  const { t } = useTranslation(messages);
+  const { t: tc } = useTranslation(commonMessages);
   const worker = useWorker(() => new MyWorker());
   const [yearStart, setYearStart] = useState("");
   const [yearEnd, setYearEnd] = useState("");

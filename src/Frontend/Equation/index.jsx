@@ -1,4 +1,4 @@
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import Equa1 from "./Equa1";
 import Sn1 from "./Sn1";
 import Sn4 from "./Sn4";
@@ -11,7 +11,7 @@ import messages from "./messages";
 
 // 擬合（Polyfit）與開方（Sqrt1、Sqrt3）已下線，是否刪除待作者決定，見 docs/author-review.md R14
 export default function Equation() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <section className="modulo">
       <h2>{t("pileHeading")}</h2>

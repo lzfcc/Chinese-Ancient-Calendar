@@ -1,6 +1,6 @@
 // 天文页各工具共用的校验与表格部件
 import { useMemo } from "react";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { InputError } from "../ui/hooks";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
 import messages from "./messages";
@@ -17,7 +17,7 @@ const fieldName = (label) =>
  * 只检查，不转换：计算函数收到的仍是原来的值。
  */
 export function useCheck() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return useMemo(() => {
     const fail = (key, label) => {
       throw new InputError(t(key, { field: fieldName(label) }));

@@ -219,6 +219,14 @@
 - 验证：严格 lint 0 错误，单元测试 661、e2e 75 全部通过。
 - 改写中发现的领域问题（待加入 `docs/author-review.md`）：IndetermEqua1 说明写 `ax - by = c` 实为 `ax + by = c`；`MeasureSols` 在 l1 = l3 时报错；日食、月食结果表头疑似照抄 AcrV（近地點入轉/遠地點入轉）；律制 15/16/17/19 与「新法密率」仍出错（R09、R10）；`Jd2DatePrint` 负儒略日显示「星期undefined」；`date2Jd` 把 1582 年 10 月 5–14 日按格里历处理；`GcdLcmGroup(["0","0"])` 得 NaN；DE 年份上限与说明不一致；曆書图例颜色重复。
 
+### 界面文字的翻译机制（2026-12-09）
+
+原先的 `useT(messages)` 过于简陋：拼错键时页面直接显示键名、英文漏翻时悄悄回退中文、无复数、命名含糊。用户在"引入 i18next"与"保留自写实现但补扎实"之间选了后者（只有两种语言、文案全是静态，且文案文件已随 tab 懒加载）：
+
+- `ui/translate.js`（不依赖 React）：`defineMessages(命名空间, 文案)`；`createTranslator` 按顺序查多个文案包，当前语言缺失时回退繁体中文，复数按 `Intl.PluralRules` 取 `{ one, other … }`，缺键或缺插值变量时报告。
+- `ui/i18n.jsx`：`useTranslation(...文案包)` 返回 `{ t, lang }`，翻译函数按"语言 + 命名空间"缓存，引用稳定；开发环境缺键时控制台报错。
+- `tests/frontend/i18n.test.js`：两种语言键一一对应、占位符一致、代码中用到的键都存在、没有用不到的键；另有翻译函数的单元测试。首次运行就查出 3 个无用键，已删除。
+
 ### 阶段 6 剩余工作
 
 - 穷举类工具移入 worker（阶段 5b–5d）

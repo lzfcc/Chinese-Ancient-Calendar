@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { bindStarEclp2Equa } from "engine/astronomy.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -8,7 +8,7 @@ import { RowTable, useCheck } from "./common";
 import messages from "./messages";
 
 export default function StarEqua() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useCheck();
   const { output, error, run } = useTool();
   const [sobliq, setSobliq] = useState(23.5);

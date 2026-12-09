@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { YearScConvert } from "engine/time.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -11,7 +11,7 @@ const Gan = "甲乙丙丁戊己庚辛壬癸";
 const Zhi = "子丑寅卯辰巳午未申酉戌亥";
 
 export default function SC() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [sc, setSc] = useState("辛丑");

@@ -1,5 +1,5 @@
 import { Meantone } from "engine/guqin.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { GenerationTool } from "./common";
 import messages from "./messages";
 
@@ -37,7 +37,7 @@ const HEADERS_DOWN = [
 ];
 
 export default function Meantone4() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   return (
     <GenerationTool
       title={t("meantone4Title")}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { SqrtA } from "engine/equation.js";
-import { useT } from "../ui/i18n";
+import { useTranslation } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -9,7 +9,7 @@ import messages from "./messages";
 
 // 未被任何頁面引用，見 docs/author-review.md R14
 export default function Sqrt1Tool() {
-  const t = useT(messages);
+  const { t } = useTranslation(messages);
   const check = useChecks();
   const { output, error, run } = useTool();
   const [input, setInput] = useState(27);
