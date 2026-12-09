@@ -1237,6 +1237,24 @@ hr {
   margin-top: 3em;
 }
 
+.form-status,
+.form-error {
+  margin: .5em 0 0;
+}
+
+.form-status {
+  color: var(--gray);
+}
+
+.form-error {
+  color: var(--letterred);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
 .tl {
   text-align: left;
 }

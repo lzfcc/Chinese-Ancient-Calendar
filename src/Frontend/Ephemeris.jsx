@@ -22,6 +22,11 @@ export default class Day extends React.Component {
   componentDidMount() {
     this.worker = new MyWorker();
     this.worker.addEventListener("message", ({ data }) => {
+      if (data && data.error) {
+        this.setState({ loading: false });
+        alert(`計算出錯：${data.error}`);
+        return;
+      }
       this.setState({ output: data, loading: false });
     });
   }

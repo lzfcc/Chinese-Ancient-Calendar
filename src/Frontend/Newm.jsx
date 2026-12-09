@@ -46,12 +46,24 @@ export default class Newm extends React.Component {
       YearEnd: "",
       output: "",
       showTableList: false,
+      loading: false,
+      error: "",
     };
+  }
+
+  // 提示显示在页面上而不是 alert()：内嵌浏览器、部分手机浏览器会屏蔽弹窗
+  showError(error) {
+    this.setState({ error, loading: false });
   }
 
   componentDidMount() {
     this.worker = new MyWorker();
     this.worker.addEventListener("message", ({ data }) => {
+      if (data && data.error) {
+        this.setState({ output: [] });
+        this.showError(`計算出錯：${data.error}`);
+        return;
+      }
       if (data instanceof Blob) {
         // 约定：存为文件时 web worker 发送 Blob 对象
         this.setState({ output: [] });
@@ -134,12 +146,15 @@ export default class Newm extends React.Component {
   handleRetrieve() {
     const isAuto = (this.isAuto && this.isAuto.checked) || false;
     const isDetail = (this.isDetail && this.isDetail.checked) || false;
+    this.setState({ error: "" });
     if (this.state.calendars.length === 0 && isAuto === false) {
-      alert("Please choose a calendar");
-      return;
+      return this.showError("請選擇曆法，或勾選「自動選擇當年曆法」。");
     }
-    let YearStart = parseInt(this.state.YearStart);
-    let YearEnd = parseInt(this.state.YearEnd);
+    // 只接受整数年份；parseInt 会把 "1281x" 当作 1281
+    const parseYear = (text) =>
+      /^\s*-?\d+\s*$/.test(text) ? parseInt(text, 10) : NaN;
+    let YearStart = parseYear(this.state.YearStart);
+    let YearEnd = parseYear(this.state.YearEnd);
     if (this.state.YearStart.length === 0 && this.state.YearEnd.length === 0) {
       // 两框都空：按今年计算
       const year = new Date().getFullYear();
@@ -154,8 +169,7 @@ export default class Newm extends React.Component {
         YearEnd < -721 ||
         YearEnd > 1913
       ) {
-        alert("Year range of AutoChoose mode: -721 to 1913");
-        return;
+        return this.showError("自動選擇曆法時，年份範圍爲 -721 至 1913。");
       }
     } else {
       if (
@@ -165,29 +179,25 @@ export default class Newm extends React.Component {
         YearEnd > 9999
       ) {
         // -3808爲景初曆上元
-        alert("Year range: -3807 to 9999");
-        return;
+        return this.showError("年份範圍爲 -3807 至 9999。");
       }
     }
     if (Number.isNaN(YearStart) && Number.isNaN(YearEnd)) {
-      alert("illegal input!");
-      return;
+      return this.showError("年份須爲整數，公元前用負數表示（0 爲公元前 1 年）。");
     }
     if (Number.isNaN(YearEnd)) {
       if (this.state.YearEnd.length === 0) {
         YearEnd = YearStart;
         this.setState({ YearEnd: String(YearEnd) });
       } else {
-        alert("illegal end year!");
-        return;
+        return this.showError("終止年須爲整數。");
       }
     } else if (Number.isNaN(YearStart)) {
       if (this.state.YearStart.length === 0) {
         YearStart = YearEnd;
         this.setState({ YearStart: String(YearStart) });
       } else {
-        alert("illegal start year!");
-        return;
+        return this.showError("起始年須爲整數。");
       }
     }
     if (YearStart > YearEnd) {
@@ -211,8 +221,9 @@ export default class Newm extends React.Component {
       return;
     }
     if (this.state.calendars.length * (YearEnd - YearStart) > 200) {
-      alert("內容過多，爲避免瀏覽器展示性能問題，請下載.md文件到本地");
-      return;
+      return this.showError(
+        "內容過多，爲避免瀏覽器卡頓，請勾選「保存爲.md文件」後再計算。"
+      );
     }
     callWorker("Newm");
     this.setState({
@@ -234,11 +245,12 @@ export default class Newm extends React.Component {
         <input
           type="checkbox"
           name="download-file"
+          id="newm-download"
           ref={(ref) => {
             this.downloadRef = ref;
           }}
         />
-        <label>保存爲.md文件</label>
+        <label htmlFor="newm-download">保存爲.md文件</label>
       </span>
     );
   }
@@ -249,11 +261,12 @@ export default class Newm extends React.Component {
         <input
           type="checkbox"
           name="isAuto"
+          id="newm-auto"
           ref={(ref) => {
             this.isAuto = ref;
           }}
         />
-        <label>自動選擇當年曆法</label>
+        <label htmlFor="newm-auto">自動選擇當年曆法</label>
       </span>
     );
   }
@@ -263,11 +276,12 @@ export default class Newm extends React.Component {
         <input
           type="checkbox"
           name="isDetail"
+          id="newm-detail"
           ref={(ref) => {
             this.isDetail = ref;
           }}
         />
-        <label>詳細信息</label>
+        <label htmlFor="newm-detail">詳細信息</label>
       </span>
     );
   }
@@ -429,11 +443,21 @@ export default class Newm extends React.Component {
           </div>
           <div>
             {this.renderInput()}
-            <button onClick={this.handleRetrieve} className="button1">
+            <button
+              onClick={this.handleRetrieve}
+              className="button1"
+              disabled={this.state.loading}
+            >
               天霝〻地霝〻
             </button>
             {this.renderDownload()}
           </div>
+          {this.state.loading ? <p className="form-status">計算中……</p> : null}
+          {this.state.error ? (
+            <p className="form-error" role="alert">
+              {this.state.error}
+            </p>
+          ) : null}
         </div>
         {this.renderTableList()}
       </>
