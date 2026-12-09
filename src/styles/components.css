@@ -165,3 +165,25 @@ button:disabled {
   padding: 0 .25em;
   color: var(--gray);
 }
+/* tab 栏：标签较长（英文）或屏幕较窄时整体换行，而不是在文字中间折断、边框断开 */
+.section-select-container {
+  display: inline-block;
+  max-width: calc(100% - 2em);
+  box-sizing: border-box;
+}
+
+.section-select-container > [role="tablist"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.section-select {
+  white-space: nowrap;
+}
+
+/* 英文界面的封面标题（Licang 曆藏）中的拼音以大写字母显示 */
+html[lang="en"] .cover h1 {
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}

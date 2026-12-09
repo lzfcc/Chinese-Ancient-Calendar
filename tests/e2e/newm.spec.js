@@ -105,8 +105,8 @@ test("切换到英文后界面文字改变，并在刷新后保持", async ({ pa
     panel(page).getByRole("button", { name: "Compute" })
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator(".cover h1")).toHaveText("LiCang");
-  await expect(page).toHaveTitle("LiCang");
+  await expect(page.locator(".cover h1")).toHaveText("Licang 曆藏");
+  await expect(page).toHaveTitle("Licang");
   await page.reload({ waitUntil: "load" });
   await expect(
     panel(page).getByRole("button", { name: "Compute" })

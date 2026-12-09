@@ -16,14 +16,44 @@ const Time = lazy(() => import("./Time"));
 const Guqin = lazy(() => import("./Guqin"));
 
 const TABS = [
-  { id: "newm", titleKey: "tabNewm", Component: Newm },
-  { id: "ephemeris", titleKey: "tabEphemeris", Component: Ephemeris },
-  { id: "modern", titleKey: "tabModern", Component: Modern },
-  { id: "astronomy", titleKey: "tabAstronomy", Component: Astronomy },
-  { id: "congruence", titleKey: "tabCongruence", Component: Congruence },
-  { id: "equation", titleKey: "tabEquation", Component: Equation },
-  { id: "time", titleKey: "tabTime", Component: Time },
-  { id: "guqin", titleKey: "tabGuqin", Component: Guqin }
+  { id: "newm", titleKey: "tabNewm", fullKey: "tabNewmFull", Component: Newm },
+  {
+    id: "ephemeris",
+    titleKey: "tabEphemeris",
+    fullKey: "tabEphemerisFull",
+    Component: Ephemeris
+  },
+  {
+    id: "modern",
+    titleKey: "tabModern",
+    fullKey: "tabModernFull",
+    Component: Modern
+  },
+  {
+    id: "astronomy",
+    titleKey: "tabAstronomy",
+    fullKey: "tabAstronomyFull",
+    Component: Astronomy
+  },
+  {
+    id: "congruence",
+    titleKey: "tabCongruence",
+    fullKey: "tabCongruenceFull",
+    Component: Congruence
+  },
+  {
+    id: "equation",
+    titleKey: "tabEquation",
+    fullKey: "tabEquationFull",
+    Component: Equation
+  },
+  { id: "time", titleKey: "tabTime", fullKey: "tabTimeFull", Component: Time },
+  {
+    id: "guqin",
+    titleKey: "tabGuqin",
+    fullKey: "tabGuqinFull",
+    Component: Guqin
+  }
 ];
 
 export default function App() {
@@ -39,7 +69,7 @@ export default function App() {
       const el = document.querySelector(selector);
       if (el) el.textContent = text;
     };
-    set(".cover h1", t("siteTitle"));
+    set(".cover h1", t("coverTitle"));
     set(".cover h2", t("siteSubtitle"));
     document.title = t("siteTitle");
   }, [t]);
@@ -74,12 +104,13 @@ export default function App() {
     <div className="App">
       <span className="section-select-container">
         <span role="tablist" aria-label={t("tabs")}>
-          {TABS.map(({ id, titleKey }, index) => (
+          {TABS.map(({ id, titleKey, fullKey }, index) => (
             <span
               key={id}
               ref={(el) => (tabRefs.current[index] = el)}
               id={`tab-${id}`}
               role="tab"
+              title={t(fullKey)}
               tabIndex={activeTab === index ? 0 : -1}
               aria-selected={activeTab === index}
               aria-controls={`panel-${id}`}
