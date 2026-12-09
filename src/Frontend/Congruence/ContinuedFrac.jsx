@@ -1,76 +1,55 @@
-import React from "react";
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { ContinuedFrac } from "engine/congruence.js";
-import MathJax from "../Mathjax";
-import { convertLatex } from "../utils";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { fracA: 399, fracB: 752 };
-    this.handle = this.handle.bind(this);
-  }
-  input() {
-    return (
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
+import Formula from "./Formula";
+
+export default function ContinuedFraction() {
+  const { t, number, fail } = useCongruenceText();
+  const tool = useTool();
+  const [fracA, setFracA] = useState("399");
+  const [fracB, setFracB] = useState("752");
+
+  const handle = () =>
+    tool.run(() => {
+      number(fracA, "fieldNumer");
+      number(fracB, "fieldDenomOfFrac");
+      if (Number(fracB) === 0) fail(t("denominatorZero"));
+      const { z, zPrint, Result } = ContinuedFrac(fracA, fracB);
+      return { z, zPrint, Result };
+    });
+
+  const output = tool.output;
+  return (
+    <div>
+      <h3>{t("contFracTitle")}</h3>
       <span className="year-select width4">
-        <span>分子</span>
-        <input
-          value={this.state.fracA}
-          onChange={e => {
-            this.setState({ fracA: e.currentTarget.value });
-          }}
+        <Field
+          label={t("numerLabel")}
+          value={fracA}
+          onChange={(e) => setFracA(e.target.value)}
         />
-        <span> 分母</span>
-        <input
-          value={this.state.fracB}
-          onChange={e => {
-            this.setState({ fracB: e.currentTarget.value });
-          }}
+        <Field
+          label={t("denomOfFracLabel")}
+          value={fracB}
+          onChange={(e) => setFracB(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { z, zPrint, Result } = ContinuedFrac(
-        this.state.fracA,
-        this.state.fracB
-      );
-      this.setState({
-        output1: zPrint,
-        output2: Result,
-        output3: z,
-      });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output1) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        {(this.state.output3 || []).length ? (
-          <MathJax rawLatex={convertLatex(this.state.output3)} />
-        ) : null}
-        <p>{this.state.output1}</p>
-        <p>{this.state.output2}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>連分數　漸進分數</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-3">
-          ●○●○
-        </button><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-3">
+        {t("contFracButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {output?.zPrint ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <Formula terms={output.z} />
+          <p>{output.zPrint}</p>
+          <p>{output.Result}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

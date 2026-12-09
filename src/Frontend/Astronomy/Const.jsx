@@ -1,57 +1,44 @@
-import React from 'react'
+import { useState } from "react";
 import { modernConsts } from "engine/astronomy.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useCheck } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      c: 2176525,
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Const() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [jd, setJd] = useState(2176525);
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>儒略日</span>
-        <input className='width4'
-          value={this.state.c}
-          onChange={e => {
-            this.setState({ c: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.number(jd, t("julianDay"));
+      return modernConsts(jd).Print;
+    });
+
+  return (
+    <div>
+      <h3>{t("constTitle")}</h3>
+      <span className="year-select">
+        <Field
+          label={t("julianDay")}
+          className="width4"
+          value={jd}
+          onChange={(e) => setJd(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = modernConsts(this.state.c)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>現代天文</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-5'>click</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-5">
+        {t("constButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -9,37 +9,38 @@ import { Status } from "./ui/Status";
 import { isBlank, isInteger } from "./ui/validate";
 import messages from "./Newm.messages";
 
+// 曆表各行的行名（messages 中的键）；空白行名表示与上一行同属一组
 const TableRowNameMap = {
-  MonthPrint: " ",
-  NewmAvgScPrint: "經朔",
-  NewmAvgDeciPrint: " ",
-  NewmScPrint: "定朔",
-  NewmNowlineDeciPrint: "注曆",
-  NewmAcrDeciPrint: "交食",
-  NewmDeci3Print: "三次",
-  NewmDeci2Print: "二次",
-  NewmDeci1Print: "線性",
-  NewmEquaPrint: "赤道",
-  NewmEclpPrint: "黃道",
-  SyzygyScPrint: "望",
-  SyzygyNowlineDeciPrint: "注曆",
-  SyzygyDeciPrint: " ",
-  TermUpNamePrint: "節氣",
-  TermUpScPrint: "平氣",
-  TermUpDeciPrint: " ",
-  TermUpAcrScPrint: "定氣",
-  TermUpAcrDeciPrint: " ",
-  TermUpNowDeciPrint: "迭代",
-  TermUpEquaPrint: "赤道",
-  TermUpEclpPrint: "黃道",
-  TermDownNamePrint: "節氣",
-  TermDownScPrint: "恆氣",
-  TermDownDeciPrint: " ",
-  TermDownAcrScPrint: "定氣",
-  TermDownAcrDeciPrint: " ",
-  TermDownNowDeciPrint: "迭代",
-  TermDownEquaPrint: "赤道",
-  TermDownEclpPrint: "黃道"
+  MonthPrint: "",
+  NewmAvgScPrint: "rowMeanNewMoon",
+  NewmAvgDeciPrint: "",
+  NewmScPrint: "rowTrueNewMoon",
+  NewmNowlineDeciPrint: "rowAlmanac",
+  NewmAcrDeciPrint: "rowEclipse",
+  NewmDeci3Print: "rowCubic",
+  NewmDeci2Print: "rowQuadratic",
+  NewmDeci1Print: "rowLinear",
+  NewmEquaPrint: "rowEquator",
+  NewmEclpPrint: "rowEcliptic",
+  SyzygyScPrint: "rowFullMoon",
+  SyzygyNowlineDeciPrint: "rowAlmanac",
+  SyzygyDeciPrint: "",
+  TermUpNamePrint: "rowSolarTerm",
+  TermUpScPrint: "rowMeanTerm",
+  TermUpDeciPrint: "",
+  TermUpAcrScPrint: "rowTrueTerm",
+  TermUpAcrDeciPrint: "",
+  TermUpNowDeciPrint: "rowIterative",
+  TermUpEquaPrint: "rowEquator",
+  TermUpEclpPrint: "rowEcliptic",
+  TermDownNamePrint: "rowSolarTerm",
+  TermDownScPrint: "rowConstantTerm",
+  TermDownDeciPrint: "",
+  TermDownAcrScPrint: "rowTrueTerm",
+  TermDownAcrDeciPrint: "",
+  TermDownNowDeciPrint: "rowIterative",
+  TermDownEquaPrint: "rowEquator",
+  TermDownEclpPrint: "rowEcliptic"
 };
 
 // 超过此数量（曆法数 × 年数）时不在页面上展示，改为下载 .md 文件
@@ -81,17 +82,18 @@ function YearInfo({ items }) {
 }
 
 function MonthInfo({ rows }) {
+  const t = useT(messages);
   return (
     <table style={{ border: "none", textAlign: "right" }}>
       <thead>
         <tr>
           <td></td>
-          <td>經朔 距冬至</td>
-          <td>入轉</td>
-          <td>入交</td>
-          <td>經望 距冬至</td>
-          <td>入轉</td>
-          <td>入交</td>
+          <td>{t("colMeanNewMoonFromSolstice")}</td>
+          <td>{t("colAnomaly")}</td>
+          <td>{t("colDraconic")}</td>
+          <td>{t("colMeanFullMoonFromSolstice")}</td>
+          <td>{t("colAnomaly")}</td>
+          <td>{t("colDraconic")}</td>
         </tr>
       </thead>
       <tbody>
@@ -108,22 +110,23 @@ function MonthInfo({ rows }) {
 }
 
 function EclipseInfo({ rows }) {
+  const t = useT(messages);
   if (!(rows || []).length) return null;
   return (
     <table style={{ border: "none", textAlign: "right" }}>
       <thead>
         <tr>
           <td></td>
-          <td>食分</td>
-          <td>日出入</td>
-          <td>初虧</td>
-          <td>食甚</td>
-          <td>復圓</td>
-          <td>日出入</td>
-          <td>食甚日或月黃經</td>
-          <td>黃緯</td>
-          <td>赤經</td>
-          <td>赤緯</td>
+          <td>{t("colMagnitude")}</td>
+          <td>{t("colSunriseSunset")}</td>
+          <td>{t("colFirstContact")}</td>
+          <td>{t("colMaximum")}</td>
+          <td>{t("colLastContact")}</td>
+          <td>{t("colSunriseSunset")}</td>
+          <td>{t("colLongitudeAtMaximum")}</td>
+          <td>{t("colEclipticLatitude")}</td>
+          <td>{t("colRightAscension")}</td>
+          <td>{t("colDeclination")}</td>
         </tr>
       </thead>
       <tbody>
@@ -140,13 +143,14 @@ function EclipseInfo({ rows }) {
 }
 
 function CalendarTable({ info }) {
+  const t = useT(messages);
   return (
     <table>
       <tbody>
         {Object.entries(info).map(([key, value]) =>
-          Array.isArray(value) && value.length > 0 && TableRowNameMap[key] ? (
+          Array.isArray(value) && value.length > 0 && key in TableRowNameMap ? (
             <tr key={key} className={key}>
-              <th>{TableRowNameMap[key]}</th>
+              <th>{TableRowNameMap[key] ? t(TableRowNameMap[key]) : " "}</th>
               {value.map((cell, index) => (
                 <td key={index}>{wrapSymbols(cell)}</td>
               ))}

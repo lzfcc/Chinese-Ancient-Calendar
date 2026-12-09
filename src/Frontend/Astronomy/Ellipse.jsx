@@ -1,82 +1,60 @@
-import React from 'react'
+import { useState } from "react";
 import { bindCorrEllipse } from "engine/astronomy.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { RowTable, useCheck } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      Orb: 30,
-      cRaw: 0
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Ellipse() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [orb, setOrb] = useState(30);
+  const [cRaw, setCRaw] = useState(0);
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>引數</span>
-        <input className='width3'
-          value={this.state.Orb}
-          onChange={e => {
-            this.setState({ Orb: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.number(orb, t("ellipseOrb"));
+      check.number(cRaw, t("ellipseEcc"));
+      return bindCorrEllipse(orb, cRaw);
+    });
+
+  return (
+    <div>
+      <h3>{t("ellipseTitle")}</h3>
+      <p className="note">{t("ellipseNote")}</p>
+      <span className="year-select">
+        <Field
+          label={t("ellipseOrb")}
+          className="width3"
+          value={orb}
+          onChange={(e) => setOrb(e.currentTarget.value)}
         />
-        <span> 偏心率</span>
-        <input className='width3'
-          value={this.state.cRaw}
-          onChange={e => {
-            this.setState({ cRaw: e.currentTarget.value });
-          }}
+        <Field
+          label={t("ellipseEcc")}
+          className="width3"
+          value={cRaw}
+          onChange={(e) => setCRaw(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = bindCorrEllipse(this.state.Orb, this.state.cRaw)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans table2 right' style={{ whiteSpace: "pre-wrap" }}>
-        <table>
-          <tr>
-            <th></th>
-            <th>均數</th>
-            <th>牛頓迭代</th>
-            <th>Δ‱</th>
-          </tr>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>幾何模型均數</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-3'>日月之行</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-3">
+        {t("ellipseButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans table2 right" style={{ whiteSpace: "pre-wrap" }}>
+          <RowTable
+            headers={[
+              t("ellipseEquation"),
+              t("ellipseNewton"),
+              t("deltaPerMyriad")
+            ]}
+            rows={output}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }

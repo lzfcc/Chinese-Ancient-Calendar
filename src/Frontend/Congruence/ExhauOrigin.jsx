@@ -1,108 +1,100 @@
-import React from "react"
+import { useState } from "react";
 import { ExhauOrigin } from "engine/congruence.js";
-export default class Exhau extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      Solar: 2427762,
-      LunarNumer: 3746,
-      Denom: 7060,
-      OriginLower: 49.248,
-      OriginUpper: 49.252,
-      FirstLower: 24.291,
-      FirstUpper: 24.299
-    };
-    this.handle = this.handle.bind(this)
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useCongruenceText, useDeferredTool } from "./shared";
 
-  input() {
-    return (
+export default function ExhaustOrigin() {
+  const { t, field, number, filled, fail } = useCongruenceText();
+  const tool = useDeferredTool();
+  const [solar, setSolar] = useState("2427762");
+  const [lunarNumer, setLunarNumer] = useState("3746");
+  const [denom, setDenom] = useState("7060");
+  const [originLower, setOriginLower] = useState("49.248");
+  const [originUpper, setOriginUpper] = useState("49.252");
+  const [firstLower, setFirstLower] = useState("24.291");
+  const [firstUpper, setFirstUpper] = useState("24.299");
+
+  const handle = () =>
+    tool.run(() => {
+      filled(solar, "fieldSolarDigits");
+      // 计算函数在前面补"."，只能填小数点后的数字（frontend-audit C7）
+      if (!/^\s*\d+\s*$/.test(solar)) fail(t("solarDigitsOnly"));
+      number(lunarNumer, "fieldLunarFrac");
+      number(denom, "fieldDenom");
+      number(originLower, "fieldSolsticeLower");
+      number(originUpper, "fieldSolsticeUpper");
+      number(firstLower, "fieldFirstLower");
+      number(firstUpper, "fieldFirstUpper");
+      return ExhauOrigin(
+        solar,
+        lunarNumer,
+        denom,
+        originLower,
+        originUpper,
+        firstLower,
+        firstUpper
+      );
+    });
+
+  return (
+    <div>
+      <h3>{t("exhauOriginTitle")}</h3>
       <span className="year-select width3">
-        <span>年 365.</span>
-        <input
-          value={this.state.Solar}
-          onChange={e => {
-            this.setState({ Solar: e.currentTarget.value });
-          }}
+        <span>{t("year365Dot")}</span>
+        <Field
+          aria-label={field("fieldSolarDigits")}
+          value={solar}
+          onChange={(e) => setSolar(e.target.value)}
         />
-        <span>　月 29+</span>
-        <input
-          value={this.state.LunarNumer}
-          onChange={e => {
-            this.setState({ LunarNumer: e.currentTarget.value });
-          }}
+        <span>{t("month29")}</span>
+        <Field
+          aria-label={field("fieldLunarFrac")}
+          value={lunarNumer}
+          onChange={(e) => setLunarNumer(e.target.value)}
         />
-        <span>/</span>
-        <input
-          value={this.state.Denom}
-          onChange={e => {
-            this.setState({ Denom: e.currentTarget.value });
-          }}
+        <span>{t("slash")}</span>
+        <Field
+          aria-label={field("fieldDenom")}
+          value={denom}
+          onChange={(e) => setDenom(e.target.value)}
         />
         <p></p>
-        <span>　冬至 ∈ (</span>
-        <input
-          value={this.state.OriginLower}
-          onChange={e => {
-            this.setState({ OriginLower: e.currentTarget.value });
-          }}
+        <span>{t("solsticeRange")}</span>
+        <Field
+          aria-label={field("fieldSolsticeLower")}
+          value={originLower}
+          onChange={(e) => setOriginLower(e.target.value)}
         />
-        <span>,</span>
-        <input
-          value={this.state.OriginUpper}
-          onChange={e => {
-            this.setState({ OriginUpper: e.currentTarget.value });
-          }}
+        <span>{t("comma")}</span>
+        <Field
+          aria-label={field("fieldSolsticeUpper")}
+          value={originUpper}
+          onChange={(e) => setOriginUpper(e.target.value)}
         />
-        <span>)　天正經朔 ∈ (</span>
-        <input
-          value={this.state.FirstLower}
-          onChange={e => {
-            this.setState({ FirstLower: e.currentTarget.value });
-          }}
+        <span>{t("firstRange")}</span>
+        <Field
+          aria-label={field("fieldFirstLower")}
+          value={firstLower}
+          onChange={(e) => setFirstLower(e.target.value)}
         />
-        <span>,</span>
-        <input
-          value={this.state.FirstUpper}
-          onChange={e => {
-            this.setState({ FirstUpper: e.currentTarget.value });
-          }}
+        <span>{t("comma")}</span>
+        <Field
+          aria-label={field("fieldFirstUpper")}
+          value={firstUpper}
+          onChange={(e) => setFirstUpper(e.target.value)}
         />
-        <span>)</span>
+        <span>{t("closeParen")}</span>
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = ExhauOrigin(this.state.Solar, this.state.LunarNumer, this.state.Denom, this.state.OriginLower, this.state.OriginUpper, this.state.FirstLower, this.state.FirstUpper);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>第二步、窮舉演紀</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-7">
-          暴力
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-7" disabled={tool.loading}>
+        {t("exhauButton")}
+      </button>
+      <Status loading={tool.loading} error={tool.error} />
+      {tool.output ? (
+        <div className="ans">
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -1,58 +1,52 @@
-import React from 'react'
-import Cent from './Cent'
-import Frequency from './Frequency'
-import Justoni from './Justoni'
-import Pythagorean from './Pythagorean'
-import Pythagorean60 from './Pythagorean60'
-import Hechengtian from './Hechengtian'
-import Meantone4 from './Meantone4'
-import Meantone3 from './Meantone3'
-import Fret2Leng from './Fret2Leng'
-import Leng2Fret from './Leng2Fret'
-import Equal12 from './Equal12'
-import Equal19 from './Equal19'
-import Tuning from './Tuning'
-import FretPitch from './FretPitch'
-import BetweenFret from './BetweenFret'
-import Position2Pitch from './Position2Pitch'
+import { useT } from "../ui/i18n";
+import Cent from "./Cent";
+import Frequency from "./Frequency";
+import Justoni from "./Justoni";
+import Pythagorean from "./Pythagorean";
+import Pythagorean60 from "./Pythagorean60";
+import Hechengtian from "./Hechengtian";
+import Meantone4 from "./Meantone4";
+import Meantone3 from "./Meantone3";
+import Fret2Leng from "./Fret2Leng";
+import Leng2Fret from "./Leng2Fret";
+import Equal12 from "./Equal12";
+import Equal19 from "./Equal19";
+import Tuning from "./Tuning";
+import FretPitch from "./FretPitch";
+import BetweenFret from "./BetweenFret";
+import Position2Pitch from "./Position2Pitch";
+import messages from "./messages";
 
-export default class Astronomy extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-    };
-  }
-
-  render() {
-    return (
-      <section className='modulo'>
-        <h2>基礎</h2>
-        <Cent />
-        <br />
-        <Frequency />
-        <Fret2Leng />
-        <br />
-        <Leng2Fret />
-        <h2>生律</h2>
-        <h3>純律</h3>
-        <Pythagorean />
-        <Pythagorean60 />
-        <Justoni />
-        <h3>調律</h3>
-        <Hechengtian />
-        <Meantone4 />
-        <Meantone3 />
-        <h3>等程律</h3>
-        <Equal12 />
-        <Equal19 />
-        <h2>品弦法</h2>
-        <Tuning />
-        <h2>徽位</h2>
-        <FretPitch />
-        <BetweenFret />
-        <h2>打譜第一步</h2>
-        <Position2Pitch />
-      </section>
-    )
-  }
+export default function Guqin() {
+  const t = useT(messages);
+  return (
+    <section className="modulo">
+      <h2>{t("basics")}</h2>
+      <Cent />
+      <br />
+      <Frequency />
+      <Fret2Leng />
+      <br />
+      <Leng2Fret />
+      <h2>{t("pitchGeneration")}</h2>
+      <h3>{t("justTuning")}</h3>
+      <Pythagorean />
+      <Pythagorean60 />
+      <Justoni />
+      <h3>{t("temperedTuning")}</h3>
+      <Hechengtian />
+      <Meantone4 />
+      <Meantone3 />
+      <h3>{t("equalTemperament")}</h3>
+      <Equal12 />
+      <Equal19 />
+      <h2>{t("tuningMethod")}</h2>
+      <Tuning />
+      <h2>{t("huiPositions")}</h2>
+      <FretPitch />
+      <BetweenFret />
+      <h2>{t("transcription")}</h2>
+      <Position2Pitch />
+    </section>
+  );
 }

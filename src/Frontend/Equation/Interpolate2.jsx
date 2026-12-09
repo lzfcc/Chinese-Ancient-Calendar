@@ -1,92 +1,70 @@
-import React from "react";
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Interpolate2 } from "engine/equation.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "./inputs";
+import messages from "./messages";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      Interpolate2N: 1.12345678,
-      Interpolate2Raw: "18588,4458,2840,1160,180",
-      Interpolate20: 289943,
-    };
-    this.handle = this.handle.bind(this);
-  }
+export default function Interpolate2Tool() {
+  const t = useT(messages);
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [n, setN] = useState(1.12345678);
+  const [f0, setF0] = useState(289943);
+  const [differences, setDifferences] = useState("18588,4458,2840,1160,180");
 
-  input() {
-    return (
+  const handle = () =>
+    run(
+      () =>
+        Interpolate2(
+          check.number(n, "n"),
+          check.number(f0, "f0"),
+          check.list(differences, "differences"),
+          true
+        ).yPrint
+    );
+
+  return (
+    <div>
       <span className="year-select">
-        <span>n</span>
-        <input
+        <Field
+          label="n"
           className="width4"
-          value={this.state.Interpolate2N}
-          onChange={(e) => {
-            this.setState({ Interpolate2N: e.currentTarget.value });
-          }}
-        />
-        <span>
-          {" "}
-          f<sub>0</sub>
-        </span>
-        <input
+          value={n}
+          onChange={(e) => setN(e.currentTarget.value)}
+        />{" "}
+        <Field
+          label={
+            <>
+              f<sub>0</sub>
+            </>
+          }
           className="width4"
-          value={this.state.Interpolate20}
-          onChange={(e) => {
-            this.setState({ Interpolate20: e.currentTarget.value });
-          }}
+          value={f0}
+          onChange={(e) => setF0(e.currentTarget.value)}
         />
-        <p></p>
-        <span> 差分</span>
-        <input
+        <p></p>{" "}
+        <Field
+          label={t("differences")}
           className="width5"
-          value={this.state.Interpolate2Raw}
-          onChange={(e) => {
-            this.setState({ Interpolate2Raw: e.currentTarget.value });
-          }}
+          value={differences}
+          onChange={(e) => setDifferences(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const arr = this.state.Interpolate2Raw.split(/;|,|，|。|；|｜| /)
-        .filter(Boolean) // TODO: no array length validation?
-        .map((x) => Number(x));
-      const { yPrint } = Interpolate2(
-        this.state.Interpolate2N,
-        this.state.Interpolate20,
-        arr,
-        true
-      );
-      this.setState({ output: yPrint });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>已知差分（由低次到高次排列），求 y(n)。次數爲差分的箇數。第一箇數的 n 是 0，上面的是 1</p>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        {this.input()}
-        <button onClick={this.handle} className="button4-5">
-          朱世傑
-        </button>
-        <PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-5">
+        {t("zhuShijie")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{t("interpolate2Note")}</p>
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

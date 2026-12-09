@@ -1,64 +1,51 @@
-import React from 'react'
+import { useState } from "react";
 import { OctaveCent } from "engine/guqin.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { requirePositive } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Cent() {
+  const t = useT(messages);
+  const tool = useTool();
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
 
-  input() {
-    return (
-      <span className='year-select width3'>
-        <span>頻率</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const handle = () =>
+    tool.run(() => {
+      requirePositive(a, t("mustBePositive", { field: t("frequency") }));
+      requirePositive(b, t("mustBePositive", { field: t("denominator") }));
+      return OctaveCent(a, b).Print;
+    });
+
+  return (
+    <div>
+      <h3>{t("centTitle")}</h3>
+      <p className="note">{t("centNote")}</p>
+      <span className="year-select width3">
+        <Field
+          label={t("frequency")}
+          value={a}
+          onChange={(e) => setA(e.target.value)}
         />
         <span>/</span>
-        <input
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={t("denominator")}
+          value={b}
+          onChange={(e) => setB(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = OctaveCent(this.state.a, this.state.b)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>頻率比 ⇌ 八度値、音分</h3>
-        <p className='note'>可輸入整數、分數、小數</p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>frq2cent</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={handle} className="button4-1">
+        {t("btnCent")}
+      </button>
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

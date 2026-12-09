@@ -1,59 +1,52 @@
-import React from "react"
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Sunzi } from "engine/congruence.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      sunziIn: "60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20",
-    };
-    this.handle = this.handle.bind(this)
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { isNumber } from "../ui/validate";
+import { useCongruenceText } from "./shared";
 
-  input() {
-    return (
+export default function SunziTool() {
+  const { t, tc, field, filled, fail } = useCongruenceText();
+  const tool = useTool();
+  const [sunziIn, setSunziIn] = useState(
+    "60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20"
+  );
+
+  const handle = () =>
+    tool.run(() => {
+      filled(sunziIn, "fieldSunzi");
+      // 与计算函数相同的切分方式：数字、小数点、正负号以外的字符都是分隔符
+      const items = sunziIn.split(/[^0-9.+-]/).filter(Boolean);
+      if (!items.every(isNumber))
+        fail(tc("mustBeNumber", { field: t("fieldSunzi") }));
+      if (items.length % 2 !== 0) fail(t("pairsRequired"));
+      const { Print, DingPrint } = Sunzi(sunziIn);
+      return { Print, DingPrint };
+    });
+
+  return (
+    <div>
+      <h3>{t("sunziTitle")}</h3>
       <span className="year-select width5">
-        <input
-          value={this.state.sunziIn}
-          onChange={e => {
-            this.setState({ sunziIn: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={field("fieldSunzi")}
+          value={sunziIn}
+          onChange={(e) => setSunziIn(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print, DingPrint } = Sunzi(this.state.sunziIn);
-      this.setState({ output1: Print, output2: DingPrint });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output1) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output1}</p>
-        <p>{this.state.output2}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>大衍總數術</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-7">
-          孫子
-        </button><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-7">
+        {t("sunziButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output?.Print ? (
+        <div className="ans">
+          <p>{tool.output.Print}</p>
+          <p>{tool.output.DingPrint}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

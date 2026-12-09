@@ -1,65 +1,51 @@
-import React from "react"
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { FracLcm1 } from "engine/congruence.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      FracLcmIn: "13,145;114,7;14,57;9,13;8,10",
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { isNumber } from "../ui/validate";
+import { LIST_SEPARATOR, useCongruenceText } from "./shared";
 
-  input() {
-    return (
+export default function FracLcm() {
+  const { t, tc, field, filled, fail } = useCongruenceText();
+  const tool = useTool();
+  const [fracLcmIn, setFracLcmIn] = useState("13,145;114,7;14,57;9,13;8,10");
+
+  const handle = () =>
+    tool.run(() => {
+      filled(fracLcmIn, "fieldFracLcm");
+      // 以字符串传入，由计算函数用高精度处理；先转 Number 会让大整数失去精度
+      const arr = fracLcmIn.split(LIST_SEPARATOR).filter(Boolean);
+      if (!arr.every(isNumber))
+        fail(tc("mustBeNumber", { field: t("fieldFracLcm") }));
+      if (arr.length % 2 !== 0) fail(t("fracPairsRequired"));
+      if (arr.some((value, index) => index % 2 === 1 && Number(value) === 0))
+        fail(t("denominatorZero"));
+      return FracLcm1(arr).lcmFracPrint;
+    });
+
+  return (
+    <div>
+      <h3>{t("fracLcmTitle")}</h3>
       <span className="year-select width5">
-        <input
-          value={this.state.FracLcmIn}
-          onChange={e => {
-            this.setState({ FracLcmIn: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={field("fieldFracLcm")}
+          value={fracLcmIn}
+          onChange={(e) => setFracLcmIn(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      // 以字符串传入，由计算函数用高精度处理；先转 Number 会让大整数失去精度
-      const arr = this.state.FracLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
-      if (arr.length % 2 !== 0) {
-        alert("請成對輸入分子、分母");
-        return;
-      }
-      const { lcmFracPrint } = FracLcm1(arr);
-      this.setState({ output: lcmFracPrint });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>求多組分數的最小公倍數 lcm，依次輸入各組分子、分母（整數分母用 1 表示）</p>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>分數最小公倍數</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          try
-        </button><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {t("fracLcmButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans">
+          <p>{t("fracLcmNote")}</p>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

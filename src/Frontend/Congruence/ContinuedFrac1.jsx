@@ -1,58 +1,44 @@
-import React from "react";
+import { useState } from "react";
 import { ContinuedFrac1 } from "engine/congruence.js";
-import MathJax from "../Mathjax";
-import { convertLatex } from "../utils";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-    this.handle = this.handle.bind(this);
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
+import Formula from "./Formula";
 
-  input() {
-    return (
-      <span className='year-select width4'>
-        <span>小數</span>
-        <input
-          value={this.state.Deci}
-          onChange={e => {
-            this.setState({ Deci: e.currentTarget.value });
-          }}
+export default function ContinuedFraction1() {
+  const { t, number } = useCongruenceText();
+  const tool = useTool();
+  const [deci, setDeci] = useState("");
+
+  const handle = () =>
+    tool.run(() => {
+      number(deci, "fieldDeci");
+      const { ans, step, ansPrint } = ContinuedFrac1(deci);
+      return { ans, step, ansPrint };
+    });
+
+  const output = tool.output;
+  return (
+    <div className="one-row">
+      <span className="year-select width4">
+        <Field
+          label={t("deciLabel")}
+          value={deci}
+          onChange={(e) => setDeci(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { ans, step, ansPrint } = ContinuedFrac1(this.state.Deci)
-      this.setState({ output1: ansPrint, output2: step, outputContinuedFrac13: ans })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.outputContinuedFrac13) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: 'pre-wrap' }}>
-        {(this.state.outputContinuedFrac13 || []).length > 0 ?
-          <MathJax rawLatex={convertLatex(this.state.outputContinuedFrac13)} /> : null
-        }
-        <p>{this.state.output1}</p>
-        <p>{this.state.output2}</p>
-      </div>
-    )
-  }
-  render() {
-    return (
-      <div className='one-row'>
-        {this.input()}
-        <button onClick={this.handle} className='button4-3'>○●○●</button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-3">
+        {t("contFrac1Button")}
+      </button>
+      <Status error={tool.error} />
+      {output?.ans ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <Formula terms={output.ans} />
+          <p>{output.ansPrint}</p>
+          <p>{output.step}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -1,80 +1,57 @@
-import React from "react"
+import { useState } from "react";
 import { IndetermEqua } from "engine/congruence.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = { aa1: 49, bb1: 17, zz1: 752 }
-    this.handle = this.handle.bind(this)
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
 
-  input() {
-    return (
+export default function IndetermEquation() {
+  const { t, integer } = useCongruenceText();
+  const tool = useTool();
+  const [aa1, setAa1] = useState("49");
+  const [bb1, setBb1] = useState("17");
+  const [zz1, setZz1] = useState("752");
+
+  const handle = () =>
+    tool.run(() => {
+      integer(aa1, "fieldBigDenom");
+      integer(bb1, "fieldSmallDenom");
+      integer(zz1, "fieldDenom");
+      const { xPrint, yPrint, Decompose } = IndetermEqua(aa1, bb1, zz1);
+      return { xPrint, yPrint, Decompose };
+    });
+
+  return (
+    <div>
+      <h3>{t("indetermTitle")}</h3>
       <span className="year-select width3">
-        <span>彊母</span>
-        <input
-          value={this.state.aa1}
-          onChange={e => {
-            this.setState({ aa1: e.currentTarget.value });
-          }}
+        <Field
+          label={t("bigDenom")}
+          value={aa1}
+          onChange={(e) => setAa1(e.target.value)}
         />
-        <span> 弱母</span>
-        <input
-          value={this.state.bb1}
-          onChange={e => {
-            this.setState({ bb1: e.currentTarget.value });
-          }}
+        <Field
+          label={t("smallDenomLabel")}
+          value={bb1}
+          onChange={(e) => setBb1(e.target.value)}
         />
-        <span> 日法</span>
-        <input
-          value={this.state.zz1}
-          onChange={e => {
-            this.setState({ zz1: e.currentTarget.value });
-          }}
+        <Field
+          label={t("denomLabel")}
+          value={zz1}
+          onChange={(e) => setZz1(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { xPrint, yPrint, Decompose } = IndetermEqua(
-        this.state.aa1,
-        this.state.bb1,
-        this.state.zz1
-      );
-      this.setState({
-        output1: xPrint,
-        output2: yPrint,
-        output3: Decompose,
-      });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output1) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <div>{this.state.output1}</div>
-        <div>{this.state.output2}</div>
-        <p>{this.state.output3}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>擬秦九韶調日法</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-8">
-          解同餘式
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-8">
+        {t("indetermButton")}
+      </button>
+      <Status error={tool.error} />
+      {tool.output?.xPrint ? (
+        <div className="ans">
+          <div>{tool.output.xPrint}</div>
+          <div>{tool.output.yPrint}</div>
+          <p>{tool.output.Decompose}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

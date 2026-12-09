@@ -1,74 +1,47 @@
-import React from "react";
+import { useState } from "react";
 import { RoundC2LHPrint } from "engine/equation.js";
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      A: 66.858059
-    };
-    this.handle = this.handle.bind(this)
-  }
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { RowTable, useCheck } from "./common";
+import messages from "./messages";
 
-  input() {
-    return (
-      <span className='year-select'>
-        <p className='note'></p>
-        <span> 弦</span>
-        <input className='width3'
-          value={this.state.A}
-          onChange={e => {
-            this.setState({ A: e.currentTarget.value });
-          }}
+export default function Round2() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [chord, setChord] = useState(66.858059);
+
+  const compute = () =>
+    run(() => {
+      check.number(chord, t("round2Chord"));
+      return RoundC2LHPrint(chord);
+    });
+
+  return (
+    <div className="one-row">
+      <span className="year-select">
+        <p className="note"></p>
+        <Field
+          label={t("round2Chord")}
+          className="width3"
+          value={chord}
+          onChange={(e) => setChord(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = RoundC2LHPrint(this.state.A)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <table>
-          <tr>
-            <th></th>
-            <th>弧</th>
-            <th>Δ</th>
-            <th>矢</th>
-            <th>Δ</th>
-          </tr>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div className='one-row'>
-        {this.input()}
-        <button onClick={this.handle} className='button4-8'>弦2弧矢</button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={compute} className="button4-8">
+        {t("round2Button")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans table2">
+          <RowTable
+            headers={[t("arc"), t("delta"), t("sagitta"), t("delta")]}
+            rows={output}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }

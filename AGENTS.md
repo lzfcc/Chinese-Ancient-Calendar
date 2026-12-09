@@ -42,7 +42,7 @@ CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试�
 
 - 函数组件 + hooks；共用部件在 `src/Frontend/ui/`：`Field`/`Checkbox`（带 label 的输入框）、`Status`（行内"計算中"与错误提示）、`useWorker`（worker 调用、取消、错误回传）、`useTool`（同步计算）、`validate.js`、`i18n.jsx`。
 - 不用 `alert()`；错误就地显示（`Status`）。
-- 界面文字放在同目录的 `*.messages.js`（`zh-Hant` 与 `en`），用 `useT(messages)` 取；表头、行名、计算结果属历法术语，保持中文。
+- 界面文字（含表头、行名）放在同目录的 `*.messages.js`（`zh-Hant` 与 `en`），英文译法遵循 `docs/i18n-glossary.md`；只有计算结果保持中文。
 - 不改样式：保留原有 class 名，新增样式只能追加到 `src/index.css` 末尾。
 - 改写完成的文件加入 `eslint.config.js` 的 `MODERNIZED_FRONTEND`，从此按严格规则检查与格式化；并在 `tests/e2e/` 写对应流程测试。
 

@@ -1,66 +1,41 @@
-import React from "react"
-import { Deci2Stage } from "engine/time.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: 2.88
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import { Deci2Stage as deci2Stage } from "engine/time.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { RowTable, useChecks } from "./shared";
+import messages from "./messages";
 
-  input() {
-    return (
+export default function Deci2Stage() {
+  const t = useT(messages);
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [deci, setDeci] = useState("2.88");
+
+  const handle = () =>
+    run(() => {
+      check.number(deci, t("decimal"));
+      if (+deci < 0) check.fail("notNegative", { field: t("decimal") });
+      return deci2Stage(deci);
+    });
+
+  return (
+    <div>
+      <h3>{t("deci2StageTitle")}</h3>
       <span className="year-select width3">
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={t("decimal")}
+          value={deci}
+          inputMode="decimal"
+          onChange={(e) => setDeci(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Deci2Stage(this.state.a);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans table2">
-        <table>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className="RowTitle">{row.title}</td>
-                <td>{row.data}</td>
-              </tr>
-            );
-          })}
-        </table>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>小數 ⇒ 弱半彊</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-1">
-          decimal2stage
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-1">
+        {t("deci2StageButton")}
+      </button>
+      <Status error={error} />
+      {output ? <RowTable rows={output} /> : null}
+    </div>
+  );
 }

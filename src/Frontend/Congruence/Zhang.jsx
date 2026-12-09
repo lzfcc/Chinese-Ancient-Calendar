@@ -1,88 +1,68 @@
-import React from "react"
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { ZhangModulo } from "engine/congruence.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      SolarFrac2: 9589,
-      SolarDenom2: 39491,
-      LunarFrac2: 2090,
-      Denom2: 3939,
-    }
-    this.handle = this.handle.bind(this)
-  }
-  input() {
-    return (
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
+
+export default function Zhang() {
+  const { t, field, number } = useCongruenceText();
+  const tool = useTool();
+  const [solarFrac, setSolarFrac] = useState("9589");
+  const [solarDenom, setSolarDenom] = useState("39491");
+  const [lunarFrac, setLunarFrac] = useState("2090");
+  const [denom, setDenom] = useState("3939");
+
+  const handle = () =>
+    tool.run(() => {
+      number(solarFrac, "fieldSolarFrac");
+      number(solarDenom, "fieldSolarDenom");
+      number(lunarFrac, "fieldLunarFrac");
+      number(denom, "fieldDenom");
+      return ZhangModulo(solarFrac, solarDenom, lunarFrac, denom).Print;
+    });
+
+  return (
+    <div>
+      <h3>{t("zhangTitle")}</h3>
       <span className="year-select width3">
-        <span>年 365+</span>
-        <input
-          value={this.state.SolarFrac2}
-          onChange={e => {
-            this.setState({ SolarFrac2: e.currentTarget.value });
-          }}
+        <span>{t("year365")}</span>
+        <Field
+          aria-label={field("fieldSolarFrac")}
+          value={solarFrac}
+          onChange={(e) => setSolarFrac(e.target.value)}
         />
-        <span>/</span>
-        <input
-          value={this.state.SolarDenom2}
-          onChange={e => {
-            this.setState({ SolarDenom2: e.currentTarget.value });
-          }}
+        <span>{t("slash")}</span>
+        <Field
+          aria-label={field("fieldSolarDenom")}
+          value={solarDenom}
+          onChange={(e) => setSolarDenom(e.target.value)}
         />
-        <span>　月 29+</span>
-        <input
-          value={this.state.LunarFrac2}
-          onChange={e => {
-            this.setState({ LunarFrac2: e.currentTarget.value });
-          }}
+        <span>{t("month29")}</span>
+        <Field
+          aria-label={field("fieldLunarFrac")}
+          value={lunarFrac}
+          onChange={(e) => setLunarFrac(e.target.value)}
         />
-        <span>/</span>
-        <input
-          value={this.state.Denom2}
-          onChange={e => {
-            this.setState({ Denom2: e.currentTarget.value });
-          }}
+        <span>{t("slash")}</span>
+        <Field
+          aria-label={field("fieldDenom")}
+          value={denom}
+          onChange={(e) => setDenom(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = ZhangModulo(
-        this.state.SolarFrac2,
-        this.state.SolarDenom2,
-        this.state.LunarFrac2,
-        this.state.Denom2
-      );
-      this.setState({ outputZhang: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.outputZhang) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>依次輸入斗分、歲實分母、朔餘、日法，計算相應的章法、蔀法、紀法、元法，可以用來復原一些失傳魏晉南北曆法的參數</p>
-        <p>{this.state.outputZhang}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>章蔀紀元法</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          祖沖之變法
-        </button><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {t("zhangButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{t("zhangNote")}</p>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

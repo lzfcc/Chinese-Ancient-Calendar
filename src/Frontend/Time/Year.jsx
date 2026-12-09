@@ -1,58 +1,45 @@
-import React from "react"
+import { useState } from "react";
 import { EraConvert } from "engine/time.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "./shared";
+import messages from "./messages";
 
-  input() {
-    return (
+export default function Year() {
+  const t = useT(messages);
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [year, setYear] = useState("");
+
+  const handle = () =>
+    run(() => {
+      check.integer(year, t("ceYear"));
+      return EraConvert(year);
+    });
+
+  return (
+    <div>
+      <h3>{t("yearTitle")}</h3>
       <span className="year-select width2">
-        <span>公元年</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+        <Field
+          label={t("ceYear")}
+          value={year}
+          inputMode="numeric"
+          onChange={(e) => setYear(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = EraConvert(this.state.a);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>年干支序 = ((公元年 - 3) mod 60 + 60) mod 60</p>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>公元年 ⇌ 年干支</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          year2SC
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {t("year2ScButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{t("yearScFormula")}</p>
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

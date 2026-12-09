@@ -1,92 +1,43 @@
-import React from 'react'
-import PrecisionBadge from "Frontend/PrecisionBadge";
 import { EqualTemp } from "engine/guqin.js";
+import { useT } from "../ui/i18n";
+import { GenerationTool } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: 1,
-    }
-    this.handle = this.handle.bind(this)
-  }
+const HEADERS = [
+  "",
+  "",
+  "① ♯1 𝄫2",
+  "② ♭2",
+  "③ 2",
+  "④ ♯2 𝄫3",
+  "⑤ ♭3",
+  "⑥ 3",
+  "⑦ ♯3 ♭4",
+  "⑧ 4",
+  "⑨ ♯4",
+  "⑩ ♭5",
+  "⑪ 5",
+  "⑫ ♯5 𝄫6",
+  "⑬ ♭6",
+  "⑭ 6",
+  "⑮ ♯6 𝄫7",
+  "⑯ ♭7",
+  "⑰ 7",
+  "⑱ ♯7 ♭1",
+  "⑲ 1"
+];
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>始發律</span>
-        <input className='width2'
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
-        />
-      </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = EqualTemp(this.state.a, 19)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans table2 table-vertical' style={{ whiteSpace: "nowrap" }}>
-        <table>
-          <tr>
-            <th></th>
-            <th></th>
-            <th>① ♯1 𝄫2</th>
-            <th>② ♭2</th>
-            <th>③ 2</th>
-            <th>④ ♯2 𝄫3</th>
-            <th>⑤ ♭3</th>
-            <th>⑥ 3</th>
-            <th>⑦ ♯3 ♭4</th>
-            <th>⑧ 4</th>
-            <th>⑨ ♯4</th>
-            <th>⑩ ♭5</th>
-            <th>⑪ 5</th>
-            <th>⑫ ♯5 𝄫6</th>
-            <th>⑬ ♭6</th>
-            <th>⑭ 6</th>
-            <th>⑮ ♯6 𝄫7</th>
-            <th>⑯ ♭7</th>
-            <th>⑰ 7</th>
-            <th>⑱ ♯7 ♭1</th>
-            <th>⑲ 1</th>
-          </tr>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h4>十九等程律</h4>
-        {this.input()}
-        <button onClick={this.handle} className='button4-3'>嚶嚶嚶</button><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    )
-  }
+export default function Equal19() {
+  const t = useT(messages);
+  return (
+    <GenerationTool
+      title={t("equal19Title")}
+      label={t("startingPitch")}
+      initial={1}
+      buttonText={t("btnEqual19")}
+      badges={[".64"]}
+      vertical
+      compute={(a) => [{ headers: HEADERS, rows: EqualTemp(a, 19).Print }]}
+    />
+  );
 }

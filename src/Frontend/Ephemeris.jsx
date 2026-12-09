@@ -1,397 +1,320 @@
-import React from "react";
+import { Fragment, useState } from "react";
 import { NameDayList, Para } from "engine/params.js";
 import SingleSelectMenu from "./SingleSelectMenu";
 import MyWorker from "workers/worker_ancient.mjs?worker";
+import { useT } from "./ui/i18n";
+import { useWorker } from "./ui/hooks";
+import { Field } from "./ui/Field";
+import { Status } from "./ui/Status";
+import commonMessages from "./ui/common-messages";
+import { isBlank, isInteger } from "./ui/validate";
+import messages from "./Ephemeris.messages";
 
-export default class Day extends React.Component {
-  constructor(props) {
-    super(props);
-    this.handleRetrieve = this.handleRetrieve.bind(this);
-    this.state = {
-      calendars: [],
-      YearStart: "",
-      YearEnd: "",
-      AutoMode: 0,
-      output: null,
-      loading: false,
-      showMonth: 0,
-      showDate: 0,
-    };
-  }
+const ORB_NAMES = ["黃", "靑", "白", "黑", "朱"];
+const ORB_CLASSES = [
+  "orb-yellow",
+  "orb-green",
+  "orb-white",
+  "orb-black",
+  "orb-red"
+];
 
-  componentDidMount() {
-    this.worker = new MyWorker();
-    this.worker.addEventListener("message", ({ data }) => {
-      if (data && data.error) {
-        this.setState({ loading: false });
-        alert(`計算出錯：${data.error}`);
-        return;
-      }
-      // 记下结果所属的曆法：计算后改选其他曆法时，侧栏标签仍须与已显示的数据一致
-      this.setState({
-        output: data,
-        outputCalendar: this.requestedCalendar,
-        loading: false,
-      });
-    });
-  }
+// 日格两侧的标签列，逐行对齐日格中的各段文字；null 为空行。各类曆法的行数不同
+const SIDE_ROWS_TYPE13 = [
+  null,
+  null,
+  "sideSun",
+  null,
+  null,
+  "sideMoon",
+  null,
+  null,
+  null,
+  null,
+  "sideDawn",
+  "sideDusk"
+];
+const SIDE_ROWS_TYPE6 = [
+  null,
+  null,
+  null,
+  "sideSun",
+  null,
+  null,
+  "sideMoon",
+  null,
+  null,
+  null,
+  "sideDawn",
+  "sideDusk",
+  "sideGods"
+];
+const SIDE_ROWS_OTHER = [
+  null,
+  null,
+  null,
+  "sideSun",
+  null,
+  null,
+  "sideMoon",
+  null,
+  null,
+  "sideDawn",
+  "sideDusk",
+  "sideGods"
+];
 
-  componentWillUnmount() {
-    this.worker.terminate();
-  }
+const LEGEND = [
+  ["ManGod", "legendJd"],
+  ["Nayin", "legendNayin"],
+  ["SunEqua", "legendEqua"],
+  ["SunCec", "legendCec"],
+  ["SunEclp", "legendEclp"],
+  ["WhiteLon", "legendWhite"],
+  ["MoonRise", "legendMoonRise"],
+  ["Mapo", "legendMapo"],
+  ["Rise", "legendRise"],
+  ["HouName", "legendHou"],
+  ["ManGod", "legendManGod"],
+  ["Luck", "legendLuck"]
+];
 
-  // 以下經GPT優化：
-  renderYearColorTable(yearColor) {
-    return (
-      <table>
-        <tbody>
-          {yearColor.map((row, rowIndex) => (
-            <tr key={rowIndex}>
-              {row.map((cell, colIndex) => {
-                const [key, value] = Object.entries(cell)[0];
-                return (
-                  <td key={colIndex} className={key}>
-                    {value}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    );
-  }
+// 每行显示的日数
+const COL = 10;
 
-  renderDayTableList() {
-    const { output } = this.state;
-    if (!output) {
-      return null;
-    }
-
-    const {
-      MonName,
-      MonInfo,
-      MonColor,
-      DayData,
-      Era,
-      Title,
-      DayAccum,
-      YearGod,
-      YearColor,
-    } = output;
-    const list = DayData.slice(1);
-
-    if (!list.length) {
-      return null;
-    }
-
-    return (
-      <section className="day-render">
-        <div className="daytitle-wrap">
-          <h2>
-            <span className="daytitle-1">{Era}</span>
-            <br />
-            {Title}
-          </h2>
-          <p className="DayAccum">{DayAccum}</p>
-          <p>{YearGod}</p>
-          {YearColor && (
-            <div className="YearColor">
-              {this.renderYearColorTable(YearColor)}
-            </div>
-          )}
-        </div>
-        <hr />
-        {list.map((info, index) => (
-          <div className="single-cal" key={index}>
-            <h3>{MonName[index + 1]}</h3>
-            <p>{MonInfo[index + 1]}</p>
-            {MonColor[index + 1] && (
-              <span className="YearColor">
-                {this.renderYearColorTable(MonColor[index + 1])}
-              </span>
-            )}
-            <div>{this.RenderDayTableContent(index + 1, info)}</div>
-          </div>
+function ColorTable({ rows }) {
+  return (
+    <table>
+      <tbody>
+        {rows.map((row, rowIndex) => (
+          <tr key={rowIndex}>
+            {row.map((cell, colIndex) => {
+              const [key, value] = Object.entries(cell)[0];
+              return (
+                <td key={colIndex} className={key}>
+                  {value}
+                </td>
+              );
+            })}
+          </tr>
         ))}
-      </section>
-    );
-  }
-  // 以下由GPT 優化：
-  // 添加了 key 属性以提高列表渲染的性能。
-  // 去掉了重复的内联样式，建议用 CSS 类来代替。
-  // 将每一行的渲染逻辑提取到 renderDayRow 函数中。
-  // 使用了 renderSideColumn 函数来减少重复的 JSX 代码。
-  // 使用 tbody 标签包裹了 rows，这是表格标记的最佳实践。
-  renderDayRow(startIndex, endIndex, month, info) {
-    const dayCells = [];
-    for (let k = startIndex; k <= endIndex; k++) {
-      dayCells.push(
-        <td key={`${month}-${k}`} className="day-table-cell">
-          {this.renderDayDetail(info, k)}
-        </td>
-      );
-    }
-    return (
-      <tr key={`row-${startIndex}`}>
-        {this.renderSideColumn()}
-        {dayCells}
-        {this.renderSideColumn()}
-      </tr>
-    );
-  }
+      </tbody>
+    </table>
+  );
+}
 
-  renderSideColumn() {
-    const Name = this.state.outputCalendar;
-    const { Type } = Para[Name]
-    let Side;
-    if (Type === 13) {
-      Side = (
-        <td style={{ minWidth: "1.5em" }}>
-          <p className="Sc">&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>日</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>月</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>旦</p>
-          <p>昏</p>
-        </td>
-      );
-    } else if (Type >= 6) {
-      Side = (
-        <td style={{ minWidth: "1.5em" }}>
-          <p className="Sc">&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>日</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>月</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>旦</p>
-          <p>昏</p>
-          <p>神</p>
-        </td>
-      );
-    } else {
-      Side = (
-        <td style={{ minWidth: "1.5em" }}>
-          <p className="Sc">&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>日</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>月</p>
-          <p>&nbsp;</p>
-          <p>&nbsp;</p>
-          <p>旦</p>
-          <p>昏</p>
-          <p>神</p>
-        </td>
-      );
-    }
-    return Side;
-  }
+function SideColumn({ rows }) {
+  const t = useT(messages);
+  return (
+    <td style={{ minWidth: "1.5em" }}>
+      {rows.map((key, index) => (
+        <p key={index} className={index === 0 ? "Sc" : undefined}>
+          {key ? t(key) : "\u00a0"}
+        </p>
+      ))}
+    </td>
+  );
+}
 
-  RenderDayTableContent(month, info) {
-    const COL = 10;
-    const rows = [];
-    const infoLength = info.length;
-    for (let k = 1; k < infoLength; k += COL) {
-      // Calculate the end index but ensure it does not exceed the info array length
-      const endIndex = Math.min(k + COL - 1, infoLength - 1);
-      rows.push(this.renderDayRow(k, endIndex, month, info));
-    }
-    return (
-      <div className="day-table">
-        <table>
-          <tbody>{rows}</tbody>
-        </table>
-      </div>
-    );
-  }
-  // GPT
-  renderDayDetail(info, day) {
-    const OrbArr = ["黃", "靑", "白", "黑", "朱"];
-    const OrbClassArr = ["orb-yellow", "orb-green", "orb-white", "orb-black", "orb-red"]
-    const filteredEntries = Object.entries(info[day]).filter(
-      ([key, value]) => key !== "MonColor" && value !== undefined // 这里添加了对 undefined 的检查
-    );
-    return (
-      <div>
-        {filteredEntries.map(([key, value]) => {
-          if (Array.isArray(value)) {
-            const paragraphs = value.map((obj, index) => {
-              if (obj) {
-                const spans = Object.entries(obj)
-                  .filter(([_, val]) => val !== undefined)
-                  .map(([subKey, subValue], index, array) => {
-                    // 检查subKey是否为'Orb'，如果是，则使用OrbArr中的值
-                    const displayValue =
-                      subKey === 'OrbColor' ? OrbArr[subValue] : subValue;
-                    const displayClass =
-                      subKey === 'OrbColor' ? OrbClassArr[subValue] : subKey;
-                    return (
-                      <React.Fragment key={subKey}>
-                        <span className={displayClass}>{`${displayValue}`}</span>
-                        {index !== array.length - 1 && ' '}
-                      </React.Fragment>
-                    );
-                  });
-
-                if (spans.length === 0) return null;
-
-                return (
-                  <p key={`paragraph-${key}-${index}`} className={key}>
-                    {spans}
-                  </p>
-                );
-              }
-              return null;
-            });
-            return paragraphs.filter(Boolean);
-          }
-
-          // 如果 value 不是数组且不是 undefined，直接显示
+function DayDetail({ day }) {
+  const entries = Object.entries(day).filter(
+    ([key, value]) => key !== "MonColor" && value !== undefined
+  );
+  return (
+    <div>
+      {entries.map(([key, value]) => {
+        if (!Array.isArray(value))
           return (
             <p key={key} className={key}>
               <span className={key}>{value}</span>
             </p>
           );
-        })}
+        return value.map((obj, index) => {
+          if (!obj) return null;
+          const spans = Object.entries(obj).filter(
+            ([, subValue]) => subValue !== undefined
+          );
+          if (spans.length === 0) return null;
+          return (
+            <p key={`paragraph-${key}-${index}`} className={key}>
+              {spans.map(([subKey, subValue], spanIndex) => {
+                // 七曜值日的颜色以序号表示，换成文字与对应样式
+                const isOrb = subKey === "OrbColor";
+                return (
+                  <Fragment key={subKey}>
+                    <span className={isOrb ? ORB_CLASSES[subValue] : subKey}>
+                      {`${isOrb ? ORB_NAMES[subValue] : subValue}`}
+                    </span>
+                    {spanIndex !== spans.length - 1 && " "}
+                  </Fragment>
+                );
+              })}
+            </p>
+          );
+        });
+      })}
+    </div>
+  );
+}
+
+function MonthTable({ month, info, sideRows }) {
+  const rows = [];
+  for (let start = 1; start < info.length; start += COL) {
+    const end = Math.min(start + COL - 1, info.length - 1);
+    const cells = [];
+    for (let k = start; k <= end; k++) {
+      cells.push(
+        <td key={`${month}-${k}`} className="day-table-cell">
+          <DayDetail day={info[k]} />
+        </td>
+      );
+    }
+    rows.push(
+      <tr key={`row-${start}`}>
+        <SideColumn rows={sideRows} />
+        {cells}
+        <SideColumn rows={sideRows} />
+      </tr>
+    );
+  }
+  return (
+    <div className="day-table">
+      <table>
+        <tbody>{rows}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function DayTableList({ data, calendar }) {
+  const {
+    MonName,
+    MonInfo,
+    MonColor,
+    DayData,
+    Era,
+    Title,
+    DayAccum,
+    YearGod,
+    YearColor
+  } = data;
+  const list = DayData.slice(1);
+  if (!list.length) return null;
+
+  // 侧栏按结果所属的曆法画，计算后改选其他曆法不影响已显示的数据
+  const { Type } = Para[calendar];
+  const sideRows =
+    Type === 13
+      ? SIDE_ROWS_TYPE13
+      : Type >= 6
+        ? SIDE_ROWS_TYPE6
+        : SIDE_ROWS_OTHER;
+
+  return (
+    <section className="day-render">
+      <div className="daytitle-wrap">
+        <h2>
+          <span className="daytitle-1">{Era}</span>
+          <br />
+          {Title}
+        </h2>
+        <p className="DayAccum">{DayAccum}</p>
+        <p>{YearGod}</p>
+        {YearColor && (
+          <div className="YearColor">
+            <ColorTable rows={YearColor} />
+          </div>
+        )}
       </div>
-    );
-  }
-
-
-  handleRetrieve() {
-    if (this.state.calendars.length === 0) {
-      alert("Please choose a calendar");
-      return;
-    }
-    if (this.state.YearStart.length === 0) {
-      alert("Please input year(s)");
-      return;
-    }
-    let YearStart = parseInt(this.state.YearStart);
-    if (YearStart < -3807 || YearStart > 9999) {
-      alert("year range: -3807 to 9999");
-      return;
-    }
-    let YearEnd = YearStart;
-    if (Number.isNaN(YearStart) && Number.isNaN(YearEnd)) {
-      alert("illegal input!");
-      return;
-    }
-    const callWorker = (eventName) => {
-      this.requestedCalendar = this.state.calendars;
-      this.setState({ loading: true });
-      this.worker.postMessage({
-        eventName,
-        ...this.state,
-        YearStart,
-        YearEnd,
-      });
-    };
-    callWorker("Eph");
-  }
-
-  renderCalendar() {
-    const Calendars = NameDayList;
-    return (
-      <span>
-        <SingleSelectMenu
-          Calendars={Calendars}
-          onSelect={(selected) => {
-            this.setState({ calendars: selected });
-          }}
-        />
-      </span>
-    );
-  }
-
-  renderInput() {
-    return (
-      <span className="year-select">
-        <input
-          value={this.state.YearStart}
-          onChange={(e) => {
-            this.setState({ YearStart: e.currentTarget.value });
-          }}
-        />
-        <span>年</span>
-      </span>
-    );
-  }
-
-  render() {
-    return (
-      <>
-        <div className="one-row">
-          {this.renderCalendar()}
-          {this.renderInput()}
-          <button onClick={this.handleRetrieve} className="button2">
-            㤂〻如勑令
-          </button>
+      <hr />
+      {list.map((info, index) => (
+        <div className="single-cal" key={index}>
+          <h3>{MonName[index + 1]}</h3>
+          <p>{MonInfo[index + 1]}</p>
+          {MonColor[index + 1] && (
+            <span className="YearColor">
+              <ColorTable rows={MonColor[index + 1]} />
+            </span>
+          )}
+          <div>
+            <MonthTable month={index + 1} info={info} sideRows={sideRows} />
+          </div>
         </div>
-        <article>
-          <ul>
-            <li>
-              <span className="ManGod">灰色：儒略日、儒略曆或格利高里曆日期</span>
+      ))}
+    </section>
+  );
+}
+
+export default function Ephemeris() {
+  const t = useT(messages);
+  const tc = useT(commonMessages);
+  const worker = useWorker(() => new MyWorker());
+  const [calendar, setCalendar] = useState("");
+  const [year, setYear] = useState("");
+  const [output, setOutput] = useState(null);
+  const [error, setError] = useState("");
+
+  const compute = async () => {
+    setError("");
+    if (!calendar) return setError(tc("chooseCalendar"));
+    if (isBlank(year)) return setError(t("yearRequired"));
+    if (!isInteger(year)) return setError(t("yearMustBeInteger"));
+    const YearStart = parseInt(year, 10);
+    if (YearStart < -3807 || YearStart > 9999) return setError(t("yearRange"));
+    try {
+      const data = await worker.call({
+        eventName: "Eph",
+        calendars: calendar,
+        YearStart,
+        YearEnd: YearStart
+      });
+      setOutput({ data, calendar });
+    } catch (err) {
+      setOutput(null);
+      setError(worker.describeError(err));
+    }
+  };
+
+  return (
+    <>
+      <div className="one-row">
+        <span>
+          <SingleSelectMenu
+            Calendars={NameDayList}
+            placeholder={t("calendarPlaceholder")}
+            onSelect={setCalendar}
+          />
+        </span>
+        <span className="year-select">
+          <Field
+            aria-label={t("year")}
+            value={year}
+            inputMode="numeric"
+            onChange={(e) => setYear(e.target.value)}
+            suffix={t("yearUnit")}
+          />
+        </span>
+        <button onClick={compute} className="button2" disabled={worker.loading}>
+          {t("compute")}
+        </button>
+        <Status
+          loading={worker.loading}
+          error={error}
+          onCancel={worker.cancel}
+        />
+      </div>
+      <article>
+        <ul>
+          {LEGEND.map(([className, key]) => (
+            <li key={key}>
+              <span className={className}>{t(key)}</span>
             </li>
-            <li>
-              <span className="Nayin">
-                黑色：納音、建除、黃道黑道；七曜值日、二十八宿值日、二十八禽值日
-              </span>
-            </li>
-            <li>
-              <span className="SunEqua">紅色：赤道經緯宿度</span>
-            </li>
-            <li>
-              <span className="SunCec">黑色：極黃經緯宿度</span>
-            </li>
-            <li>
-              <span className="SunEclp">黃色：黃道經緯宿度</span>
-            </li>
-            <li>
-              <span className="WhiteLon">【月】藍色：九道經度</span>
-            </li>
-            <li>
-              <span className="MoonRise">【月】綠色：出入時刻</span>
-            </li>
-            <li>
-              <span className="Mapo">
-                【月】灰色：羅㬋（正交）、月孛（月遠地點）
-              </span>
-            </li>
-            <li>
-              <span className="Rise">
-                綠色：民用曚影時刻、日出入刻度、昏旦中星
-              </span>
-            </li>
-            <li>
-              <span className="HouName">
-                黑色：沒滅、二十四節氣、七十二候、卦用事、土王用事
-              </span>
-            </li>
-            <li>
-              <span className="ManGod">灰色：人神、血支血忌、日遊神</span>
-            </li>
-            <li>
-              <span className="Luck">紅色：各種日神</span>
-            </li>
-          </ul>
-        </article>
-        {this.renderDayTableList()}
-      </>
-    );
-  }
+          ))}
+        </ul>
+      </article>
+      {output ? (
+        <DayTableList data={output.data} calendar={output.calendar} />
+      ) : null}
+    </>
+  );
 }

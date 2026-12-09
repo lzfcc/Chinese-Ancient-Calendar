@@ -1,130 +1,82 @@
-import React from 'react'
+import { useState } from "react";
 import { bindStarEclp2Equa } from "engine/astronomy.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { RowTable, useCheck } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      Sobliq: 23.5,
-      Lon: 10,
-      Lat: 9
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function StarEqua() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [sobliq, setSobliq] = useState(23.5);
+  const [lon, setLon] = useState(10);
+  const [lat, setLat] = useState(9);
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>黃赤交角</span>
-        <input className='width3'
-          value={this.state.Sobliq}
-          onChange={e => {
-            this.setState({ Sobliq: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.number(sobliq, t("obliquity"));
+      check.number(lon, t("starLon"));
+      check.number(lat, t("starLat"));
+      return bindStarEclp2Equa(sobliq, lon, lat);
+    });
+
+  const headers = (lonKey, latKey) => [
+    t("longitudeDeg"),
+    t(lonKey),
+    t("latitudeDeg"),
+    t(latKey)
+  ];
+
+  return (
+    <div>
+      <h3>{t("starTitle")}</h3>
+      <span className="year-select">
+        <Field
+          label={t("obliquity")}
+          className="width3"
+          value={sobliq}
+          onChange={(e) => setSobliq(e.currentTarget.value)}
         />
-        <span> 經度</span>
-        <input className='width2'
-          value={this.state.Lon}
-          onChange={e => {
-            this.setState({ Lon: e.currentTarget.value });
-          }}
+        <Field
+          label={t("starLon")}
+          className="width2"
+          value={lon}
+          onChange={(e) => setLon(e.currentTarget.value)}
         />
-        <span> 緯度</span>
-        <input className='width2'
-          value={this.state.Lat}
-          onChange={e => {
-            this.setState({ Lat: e.currentTarget.value });
-          }}
+        <Field
+          label={t("starLat")}
+          className="width2"
+          value={lat}
+          onChange={(e) => setLat(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print, Print2, DifMax, Print3 } = bindStarEclp2Equa(this.state.Sobliq, this.state.Lon, this.state.Lat)
-      this.setState({ Print, Print2, DifMax, Print3 })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.Print) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <table>
-          <tr>
-            <th></th>
-            <th>經度°</th>
-            <th>Δ黃經</th>
-            <th>緯度°</th>
-            <th>Δ黃緯</th>
-          </tr>
-          {(this.state.Print || []).map(row => {
-            return (
-              <tr>
-                <th>{row.title}</th>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-        <p>{this.state.DifMax}</p>
-        <table>
-          <tr>
-            <th></th>
-            <th>經度°</th>
-            <th>Δ赤經</th>
-            <th>緯度°</th>
-            <th>Δ赤緯</th>
-          </tr>
-          {(this.state.Print2 || []).map(row => {
-            return (
-              <tr>
-                <th>{row.title}</th>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-        <table>
-          <tr>
-            <th></th>
-            <th>經度°</th>
-            <th>Δ極黃經</th>
-            <th>緯度°</th>
-            <th>Δ極黃緯</th>
-          </tr>
-          {(this.state.Print3 || []).map(row => {
-            return (
-              <tr>
-                <th>{row.title}</th>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>黃道 ⇌ 赤道 ⇌ 極黃經緯</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-6'>Convert</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {t("starButton")}
+      </button>
+      <Status error={error} />
+      {output?.Print ? (
+        <div className="ans table2">
+          <RowTable
+            headers={headers("starDEclpLon", "starDEclpLat")}
+            rows={output.Print}
+            titleAs="th"
+          />
+          <p>{output.DifMax}</p>
+          <RowTable
+            headers={headers("starDEquaLon", "starDEquaLat")}
+            rows={output.Print2}
+            titleAs="th"
+          />
+          <RowTable
+            headers={headers("starDCecLon", "starDCecLat")}
+            rows={output.Print3}
+            titleAs="th"
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }

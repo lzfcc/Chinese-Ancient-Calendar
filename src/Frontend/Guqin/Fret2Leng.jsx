@@ -1,58 +1,51 @@
-import React from 'react'
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Fret2LengPrint } from "engine/guqin.js";
+import { useT } from "../ui/i18n";
+import { InputError, useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { isBlank } from "../ui/validate";
+import commonMessages from "../ui/common-messages";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Fret2Leng() {
+  const t = useT(messages);
+  const tc = useT(commonMessages);
+  const tool = useTool();
+  const [a, setA] = useState("");
 
-  input() {
-    return (
-      <span className='year-select width3'>
-        <span>徽位</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const handle = () =>
+    tool.run(() => {
+      if (isBlank(a))
+        throw new InputError(tc("required", { field: t("huiPosition") }));
+      const leng = Fret2LengPrint(a);
+      // 整数徽位直接查表，超出表的范围时得 undefined
+      if (leng === undefined) throw new InputError(t("huiOutOfRange"));
+      return leng;
+    });
+
+  return (
+    <div>
+      <h3>{t("fretTitle")}</h3>
+      <p className="note">{t("fretNote")}</p>
+      <span className="year-select width3">
+        <Field
+          label={t("huiPosition")}
+          value={a}
+          onChange={(e) => setA(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Fret2LengPrint(this.state.a)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>徽位 ⇌ 弦長</h3>
-        <p className='note'>支持 13.111，13 1/9，118/9 等格式</p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>fret2leng</button><PrecisionBadge kind="n/d" />
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={handle} className="button4-1">
+        {t("btnFret2Leng")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={tool.error} />
+      {tool.output !== null ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

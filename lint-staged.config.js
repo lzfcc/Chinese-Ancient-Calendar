@@ -1,6 +1,6 @@
 // 提交前对暂存文件执行 eslint --fix 与 prettier。
 // 只处理新代码与已改写的前端文件，避免对旧文件整文件重排版（与作者的提交冲突）。
-import { MODERNIZED_FRONTEND } from "./eslint.config.js";
+import { DEAD_FRONTEND, MODERNIZED_FRONTEND } from "./eslint.config.js";
 
 const CODE = [
   "src/core/**",
@@ -28,7 +28,10 @@ const toRegExp = (glob) =>
 const matches = (file, globs) =>
   globs.some((glob) => toRegExp(glob).test(file));
 
-const isCode = (file) => /\.(m?js|jsx)$/.test(file) && matches(file, CODE);
+const isCode = (file) =>
+  /\.(m?js|jsx)$/.test(file) &&
+  matches(file, CODE) &&
+  !matches(file, DEAD_FRONTEND);
 const isDoc = (file) =>
   /\.(md|json)$/.test(file) && matches(file, ["docs/**", ...CODE]);
 

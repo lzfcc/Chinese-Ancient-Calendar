@@ -1,133 +1,74 @@
-import React from 'react';
-import SingleSelectMenu from '../SingleSelectMenu';
+import { useState } from "react";
 import { MansSystemList } from "engine/params.js";
 import { bindMansAccumModernList } from "engine/astronomy.js";
+import SingleSelectMenu from "../SingleSelectMenu";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { GridTable, useCheck } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      calendars: '',
-      Jd: 2188944,
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function MansAccumModernList() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [system, setSystem] = useState("");
+  const [jd, setJd] = useState(2188944);
 
-  handle() {
-    try {
-      const { EclpAccumPrint, EquaAccumPrint, CecAccumPrint, CwhAccumPrint, SolsEclpPrint, SolsEquaPrint, SolsCecPrint, SolsCwhPrint } = bindMansAccumModernList(this.state.calendars, this.state.Jd)
-      this.setState({ EclpAccumPrint, EquaAccumPrint, CecAccumPrint, CwhAccumPrint, SolsEclpPrint, SolsEquaPrint, SolsCecPrint, SolsCwhPrint })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
+  const compute = () =>
+    run(() => {
+      check.chosen(system, "chooseMansSystem");
+      check.number(jd, t("julianDay"));
+      return bindMansAccumModernList(system, jd);
+    });
 
-  result() {
-    if (!this.state.EclpAccumPrint) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <h3>赤道宿鈐</h3>
-        <p>冬至日躔赤道 {(this.state.SolsEquaPrint)}</p >
-        <table>
-          <tbody>
-            {this.state.EquaAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <h3>極黃宿鈐</h3>
-        <p>冬至日躔極黃 {(this.state.SolsCecPrint)}</p>
-        <table>
-          <tbody>
-            {this.state.CecAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <h3>黃道宿鈐</h3>
-        <p>冬至日躔黃道 {(this.state.SolsEclpPrint)}</p>
-        <table>
-          <tbody>
-            {this.state.EclpAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <h3>九道宿鈐</h3>
-        <p>平黃白交點黃經用IAU2006的基本輻角公式，黃白大距用古曆的6度5.91363627°，黃赤大距用古曆23.9度或24度，白赤轉換見曲安京《中國數理天文學》白道交周部分</p>
-        <p>冬至日躔九道 {(this.state.SolsCwhPrint)}</p>
-        <table>
-          <tbody>
-            {this.state.CwhAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    )
-  }
-
-  renderCalendar() {
-    const Calendars = MansSystemList
-    return (
+  return (
+    <div className="one-row">
       <span>
         <SingleSelectMenu
-          Calendars={Calendars}
-          onSelect={selected => {
-            this.setState({ calendars: selected })
-          }}
+          Calendars={MansSystemList}
+          placeholder={t("chooseMansSystemPlaceholder")}
+          onSelect={setSystem}
         />
       </span>
-    );
-  }
-  renderInput() {
-    return (
-      <span className='year-select'>
-        <span>儒略日</span>
-        <input className='width4'
-          value={this.state.Jd}
-          onChange={e => {
-            this.setState({ Jd: e.currentTarget.value });
-          }}
+      <span className="year-select">
+        <Field
+          label={t("julianDay")}
+          className="width4"
+          value={jd}
+          onChange={(e) => setJd(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  render() {
-    return (
-      <div className='one-row'>
-        {this.renderCalendar()}
-        {this.renderInput()}
-        <button onClick={this.handle} className='button4-6'>現代宿鈐</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {t("mansModernButton")}
+      </button>
+      <Status error={error} />
+      {output?.EclpAccumPrint ? (
+        <div className="ans table2">
+          <h3>{t("tableEqua")}</h3>
+          <p>
+            {t("solsEqua")} {output.SolsEquaPrint}
+          </p>
+          <GridTable rows={output.EquaAccumPrint} />
+          <h3>{t("tableCec")}</h3>
+          <p>
+            {t("solsCec")} {output.SolsCecPrint}
+          </p>
+          <GridTable rows={output.CecAccumPrint} />
+          <h3>{t("tableEclp")}</h3>
+          <p>
+            {t("solsEclp")} {output.SolsEclpPrint}
+          </p>
+          <GridTable rows={output.EclpAccumPrint} />
+          <h3>{t("tableWhite")}</h3>
+          <p>{t("whiteNote")}</p>
+          <p>
+            {t("solsWhite")} {output.SolsCwhPrint}
+          </p>
+          <GridTable rows={output.CwhAccumPrint} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

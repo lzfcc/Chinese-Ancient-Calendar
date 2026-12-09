@@ -12,10 +12,24 @@ export const MODERNIZED_FRONTEND = [
   "src/Frontend/App.jsx",
   "src/Frontend/Newm.jsx",
   "src/Frontend/Intro.jsx",
+  "src/Frontend/Ephemeris.jsx",
+  "src/Frontend/Modern/**",
+  "src/Frontend/Time/**",
+  "src/Frontend/Guqin/**",
+  "src/Frontend/Congruence/**",
+  "src/Frontend/Equation/**",
+  "src/Frontend/Astronomy/**",
   "src/Frontend/*.messages.js",
   "src/Frontend/**/messages.js",
   "src/Frontend/TabErrorBoundary.jsx",
   "src/Frontend/PrecisionBadge.jsx"
+];
+
+// 无人引用、待作者决定是否删除的旧文件（suspected-bugs #7、author-review R14），不按新规则检查
+export const DEAD_FRONTEND = [
+  "src/Frontend/Astronomy/Deg2Mans.jsx",
+  "src/Frontend/Astronomy/Mans2Deg.jsx",
+  "src/Frontend/Equation/Polyfit.jsx"
 ];
 
 export default [
@@ -28,6 +42,7 @@ export default [
       // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入
       "src/Frontend/**/*.{js,jsx}",
       ...MODERNIZED_FRONTEND.map((pattern) => `!${pattern}`),
+      ...DEAD_FRONTEND,
       "src/workers/**",
       "src/documents/**"
     ]

@@ -1,72 +1,54 @@
-import React from "react";
+import { useState } from "react";
 import { SqrtA } from "engine/equation.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "./inputs";
+import messages from "./messages";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      Sqrt1In: 27,
-      Sqrt1Mode: 3,
-    };
-    this.handle = this.handle.bind(this);
-  }
+// 未被任何頁面引用，見 docs/author-review.md R14
+export default function Sqrt1Tool() {
+  const t = useT(messages);
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [input, setInput] = useState(27);
+  const [mode, setMode] = useState(3);
 
-  input() {
-    return (
+  const handle = () =>
+    run(() => SqrtA(check.number(input, "radicand"), mode).Print);
+
+  return (
+    <div>
+      <h3>{t("sqrt1Title")}</h3>
+      <h4>{t("sqrt1Subtitle")}</h4>
       <span className="year-select">
         <p className="note">
-          <v>九章算術</v>開方術。模式 2：開平方；模式 3：開立方
+          <v>{t("sqrt1NoteBook")}</v>
+          {t("sqrt1Note")}
         </p>
-        <input
+        <Field
+          aria-label={t("radicand")}
           className="width4"
-          value={this.state.Sqrt1In}
-          onChange={(e) => {
-            this.setState({ Sqrt1In: e.currentTarget.value });
-          }}
-        />
-        <span> 次數</span>
-        <input
+          value={input}
+          onChange={(e) => setInput(e.currentTarget.value)}
+        />{" "}
+        <Field
+          label={t("degree")}
           className="width1"
-          value={this.state.Sqrt1Mode}
-          onChange={(e) => {
-            this.setState({ Sqrt1Mode: e.currentTarget.value });
-          }}
+          value={mode}
+          onChange={(e) => setMode(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = SqrtA(this.state.Sqrt1In, this.state.Sqrt1Mode);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>九章算術開方術</h3>
-        <h4>劉徽開方術</h4>
-        {this.input()}
-        <button onClick={this.handle} className="button4-2">
-          開方
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-2">
+        {t("extractRoot")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans">
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

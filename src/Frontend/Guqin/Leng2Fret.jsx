@@ -1,57 +1,51 @@
-import React from 'react'
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
-import { Leng2Fret } from "engine/guqin.js";
+import { Leng2Fret as leng2Fret } from "engine/guqin.js";
+import { useT } from "../ui/i18n";
+import { InputError, useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { isBlank } from "../ui/validate";
+import commonMessages from "../ui/common-messages";
+import { parseRatio } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Leng2Fret() {
+  const t = useT(messages);
+  const tc = useT(commonMessages);
+  const tool = useTool();
+  const [a, setA] = useState("");
 
-  input() {
-    return (
-      <span className='year-select width3'>
-        <span>弦長</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const handle = () =>
+    tool.run(() => {
+      if (isBlank(a))
+        throw new InputError(tc("required", { field: t("stringLength") }));
+      const value = parseRatio(a);
+      if (!(value >= 0 && value <= 1))
+        throw new InputError(t("lengthOutOfRange"));
+      return leng2Fret(a);
+    });
+
+  return (
+    <div>
+      <p className="note">{t("lengthNote")}</p>
+      <span className="year-select width3">
+        <Field
+          label={t("stringLength")}
+          value={a}
+          onChange={(e) => setA(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Leng2Fret(this.state.a)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output} 徽</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <p className='note'>輸入 0—1 之間的小數或分數</p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>leng2fret</button><PrecisionBadge kind="n/d" />
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={handle} className="button4-1">
+        {t("btnLeng2Fret")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={tool.error} />
+      {tool.output !== null ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{t("huiUnit", { n: tool.output })}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -1,105 +1,93 @@
-import React from "react"
+import { useState } from "react";
 import { date2Jd } from "engine/time.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      yy: '',
-      mm: '',
-      dd: '',
-      h: '0',
-      m: '0',
-      s: '0',
-      ms: '000',
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { isBlank } from "../ui/validate";
+import { useChecks } from "./shared";
+import messages from "./messages";
 
-  input() {
-    return (
+// [state 鍵, 輸入框後的單位, 讀屏用字段名, class, 下限, 上限]。計算函數把空的月日時分秒當作默認值。
+const FIELDS = [
+  ["yy", "year", "yearName", "width2"],
+  ["mm", "month", "monthName", "width1", 1, 12],
+  ["dd", "day", "dayName", "width1", 1, 31],
+  ["h", "hourUnit", "hour", "width1", 0, 23],
+  ["m", "minuteUnit", "minute", "width1", 0, 59],
+  ["s", "secondUnit", "second", "width1", 0, 59],
+  ["ms", "msUnit", "millisecond", "width2", 0, 999]
+];
+
+const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+// 計算函數以 1582-10-04 爲界，之前用儒略曆，之後用格里曆
+const daysInMonth = (year, month) => {
+  if (month !== 2) return MONTH_DAYS[month - 1];
+  const leap =
+    year <= 1582
+      ? year % 4 === 0
+      : (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  return leap ? 29 : 28;
+};
+
+export default function DateToJd() {
+  const t = useT(messages);
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [values, setValues] = useState({
+    yy: "",
+    mm: "",
+    dd: "",
+    h: "0",
+    m: "0",
+    s: "0",
+    ms: "000"
+  });
+
+  const handle = () =>
+    run(() => {
+      check.integer(values.yy, t("yearName"));
+      for (const [key, , name, , min, max] of FIELDS.slice(1))
+        if (!isBlank(values[key]))
+          check.integer(values[key], t(name), min, max);
+      const year = +values.yy;
+      const month = isBlank(values.mm) ? 1 : +values.mm;
+      const day = isBlank(values.dd) ? 1 : +values.dd;
+      if (day > daysInMonth(year, month))
+        check.fail("noSuchDay", { year, month, day });
+      if (year === 1582 && month === 10 && day >= 5 && day <= 14)
+        check.fail("gregorianGap");
+      const { yy, mm, dd, h, m, s, ms } = values;
+      return date2Jd(yy, mm, dd, h, m, s, ms);
+    });
+
+  return (
+    <div>
       <span className="year-select width2">
-        <input className='width2'
-          value={this.state.yy}
-          onChange={e => {
-            this.setState({ yy: e.currentTarget.value });
-          }}
-        />
-        <span>年</span>
-        <input className='width1'
-          value={this.state.mm}
-          onChange={e => {
-            this.setState({ mm: e.currentTarget.value });
-          }}
-        />
-        <span>月</span>
-        <input className='width1'
-          value={this.state.dd}
-          onChange={e => {
-            this.setState({ dd: e.currentTarget.value });
-          }}
-        />
-        <span>日</span>
-        <input className='width1'
-          value={this.state.h}
-          onChange={e => {
-            this.setState({ h: e.currentTarget.value });
-          }}
-        />
-        <span>h</span>
-        <input className='width1'
-          value={this.state.m}
-          onChange={e => {
-            this.setState({ m: e.currentTarget.value });
-          }}
-        />
-        <span>m</span>
-        <input className='width1'
-          value={this.state.s}
-          onChange={e => {
-            this.setState({ s: e.currentTarget.value });
-          }}
-        />
-        <span>s</span>
-        <input className='width2'
-          value={this.state.ms}
-          onChange={e => {
-            this.setState({ ms: e.currentTarget.value });
-          }}
-        />
-        <span>ms</span>
+        {FIELDS.map(([key, unit, name, className]) => (
+          <Field
+            key={key}
+            aria-label={t(name)}
+            suffix={t(unit)}
+            className={className}
+            value={values[key]}
+            inputMode="numeric"
+            onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+          />
+        ))}
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = date2Jd(this.state.yy, this.state.mm, this.state.dd, this.state.h, this.state.m, this.state.s, this.state.ms);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>儒略日 {this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        {this.input()}
-        <button onClick={this.handle} className="button4-8">
-          date2JD
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-8">
+        {t("date2JdButton")}
+      </button>
+      <Status error={error} />
+      {output !== null ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>
+            {t("julianDay")} {output}
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -1,67 +1,57 @@
-import React from 'react'
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { Node2Cycle } from "engine/astronomy.js";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useCheck } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: 212222176,
-      b: 5305958132
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function NodeCycle() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [node, setNode] = useState(212222176);
+  const [lunar, setLunar] = useState(5305958132);
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>交點月 27.</span>
-        <input className='width3'
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.filled(node, t("nodeNode"));
+      check.filled(lunar, t("lunar"));
+      return Node2Cycle(node, lunar);
+    });
+
+  return (
+    <div>
+      <p className="note"></p>
+      <span className="year-select">
+        <Field
+          label={t("nodeNode")}
+          suffix={t("dayUnitGap")}
+          className="width3"
+          value={node}
+          onChange={(e) => setNode(e.currentTarget.value)}
         />
-        <span>日　朔望月 29.</span>
-        <input className='width3'
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          label={t("lunar")}
+          suffix={t("dayUnit")}
+          className="width3"
+          value={lunar}
+          onChange={(e) => setLunar(e.currentTarget.value)}
         />
-        <span>日</span>
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Node2Cycle(this.state.a, this.state.b)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans'>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <p className='note'></p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-7'>node2cycle</button><PrecisionBadge kind="n/d" /><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-7">
+        {t("nodeButton")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans">
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

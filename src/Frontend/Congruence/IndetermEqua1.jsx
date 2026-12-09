@@ -1,85 +1,60 @@
-import React from "react"
+import { useState } from "react";
 import { IndetermEqua1 } from "engine/congruence.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: 3,
-      b: 4,
-      z: 5
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
 
-  input() {
-    return (
+export default function IndetermEquation1() {
+  const { t, field, integer } = useCongruenceText();
+  const tool = useTool();
+  const [a, setA] = useState("3");
+  const [b, setB] = useState("4");
+  const [z, setZ] = useState("5");
+
+  const handle = () =>
+    tool.run(() => {
+      integer(a, "fieldA");
+      integer(b, "fieldB");
+      integer(z, "fieldC");
+      const { xPrint, yPrint } = IndetermEqua1(a, b, z);
+      return { xPrint, yPrint };
+    });
+
+  return (
+    <div>
+      <h3>{t("indeterm1Title")}</h3>
       <span className="year-select width3">
-        <p className="note">
-
-        </p>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+        <p className="note"></p>
+        <Field
+          aria-label={field("fieldA")}
+          value={a}
+          onChange={(e) => setA(e.target.value)}
         />
         <span>x + </span>
-        <input
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={field("fieldB")}
+          value={b}
+          onChange={(e) => setB(e.target.value)}
         />
         <span>y = </span>
-        <input
-          value={this.state.z}
-          onChange={e => {
-            this.setState({ z: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={field("fieldC")}
+          value={z}
+          onChange={(e) => setZ(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { xPrint, yPrint } = IndetermEqua1(
-        this.state.a,
-        this.state.b,
-        this.state.z
-      );
-      this.setState({
-        output1: xPrint,
-        output2: yPrint,
-      });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output1) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>ax - by = c 等價於 ax ≡ c (mod b)，有解的充要條件：(a,b)|c，卽 c 能被 a、b 的最大公因數整除</p>
-        <div>{this.state.output1}</div>
-        <div>{this.state.output2}</div>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>一次同餘式　二元一次不定方程</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-8">
-          ●○●○
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-8">
+        {t("indeterm1Button")}
+      </button>
+      <Status error={tool.error} />
+      {tool.output?.xPrint ? (
+        <div className="ans">
+          <p>{t("indeterm1Note")}</p>
+          <div>{tool.output.xPrint}</div>
+          <div>{tool.output.yPrint}</div>
+        </div>
+      ) : null}
+    </div>
+  );
 }

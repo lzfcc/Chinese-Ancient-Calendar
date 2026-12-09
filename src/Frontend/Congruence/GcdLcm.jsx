@@ -1,61 +1,48 @@
-import React from "react"
+import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import { GcdLcmGroup } from "engine/congruence.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      GcdLcmIn: "4,6,8,18"
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { isNumber } from "../ui/validate";
+import { LIST_SEPARATOR, useCongruenceText } from "./shared";
 
-  input() {
-    return (
+export default function GcdLcm() {
+  const { t, tc, field, filled, fail } = useCongruenceText();
+  const tool = useTool();
+  const [gcdLcmIn, setGcdLcmIn] = useState("4,6,8,18");
+
+  const handle = () =>
+    tool.run(() => {
+      filled(gcdLcmIn, "fieldGcd");
+      // 以字符串传入：先转 Number 会让超过 2^53 的整数失去精度，结果出错
+      const arr = gcdLcmIn.split(LIST_SEPARATOR).filter(Boolean);
+      if (!arr.every(isNumber))
+        fail(tc("mustBeNumber", { field: t("fieldGcd") }));
+      return GcdLcmGroup(arr).Print;
+    });
+
+  return (
+    <div>
+      <h3>{t("gcdTitle")}</h3>
       <span className="year-select width5">
-        <input
-          value={this.state.GcdLcmIn}
-          onChange={e => {
-            this.setState({ GcdLcmIn: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={field("fieldGcd")}
+          value={gcdLcmIn}
+          onChange={(e) => setGcdLcmIn(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      // 以字符串传入：先转 Number 会让超过 2^53 的整数失去精度，结果出错
-      const arr = this.state.GcdLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
-      const { Print } = GcdLcmGroup(arr);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>求多個整數或小數的最大公因數 gcd、最小公倍數 lcm</p>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>最大公因數　最小公倍數</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          try
-        </button><PrecisionBadge kind=".64" />
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {t("gcdButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{t("gcdNote")}</p>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

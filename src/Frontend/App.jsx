@@ -1,4 +1,4 @@
-import { Suspense, lazy, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Newm from "./Newm";
 import Intro from "./Intro";
@@ -32,6 +32,17 @@ export default function App() {
   // 访问过的 tab 保持挂载，切换 tab 不丢失已填写的内容与结果
   const [visitedTabs, setVisitedTabs] = useState([0]);
   const tabRefs = useRef([]);
+
+  // 封面标题与网页标题在 index.html 中（React 之外），随语言切换同步更新
+  useEffect(() => {
+    const set = (selector, text) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+    set(".cover h1", t("siteTitle"));
+    set(".cover h2", t("siteSubtitle"));
+    document.title = t("siteTitle");
+  }, [t]);
 
   const select = (index, focus = false) => {
     setActiveTab(index);

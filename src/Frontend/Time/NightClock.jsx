@@ -1,84 +1,61 @@
-import React from "react"
+import { useState } from "react";
 import { BindNightClock } from "engine/time.js";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: 8,
-      b: 25,
-      c: 2.5
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useT } from "../ui/i18n";
+import { InputError, useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { RowTable, useChecks } from "./shared";
+import messages from "./messages";
 
-  input() {
-    return (
+export default function NightClock() {
+  const t = useT(messages);
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [deci, setDeci] = useState("8");
+  const [rise, setRise] = useState("25");
+  const [twilight, setTwilight] = useState("2.5");
+
+  const handle = () =>
+    run(() => {
+      check.digits(deci, t("nightTimeName"));
+      check.digits(rise, t("sunriseName"));
+      check.number(twilight, t("twilight"));
+      try {
+        return BindNightClock(deci.trim(), rise.trim(), twilight);
+      } catch (e) {
+        // 計算函數只在所求時刻不在夜中時拋錯（「請輸入夜中時刻」）
+        throw new InputError(e.message);
+      }
+    });
+
+  return (
+    <div>
+      <h3>{t("nightClockTitle")}</h3>
       <span className="year-select width3">
-        <span>所求時刻 0.</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+        <Field
+          label={t("nightTime")}
+          value={deci}
+          inputMode="numeric"
+          onChange={(e) => setDeci(e.target.value)}
         />
-        <span>日出 0.</span>
-        <input
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          label={t("sunrise")}
+          value={rise}
+          inputMode="numeric"
+          onChange={(e) => setRise(e.target.value)}
         />
-        <span>昏明刻</span>
-        <input
-          value={this.state.c}
-          onChange={e => {
-            this.setState({ c: e.currentTarget.value });
-          }}
+        <Field
+          label={t("twilight")}
+          value={twilight}
+          inputMode="decimal"
+          onChange={(e) => setTwilight(e.target.value)}
         />
       </span>
-
-    );
-  }
-
-  handle() {
-    try {
-      const Print = BindNightClock(this.state.a, this.state.b, this.state.c);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans table2">
-        <table>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className="RowTitle">{row.title}</td>
-                <td>{row.data}</td>
-              </tr>
-            );
-          })}
-        </table>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>時刻 ⇒ 夜籌更點</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-1">
-          NightClock
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-1">
+        {t("nightClockButton")}
+      </button>
+      <Status error={error} />
+      {output ? <RowTable rows={output} /> : null}
+    </div>
+  );
 }

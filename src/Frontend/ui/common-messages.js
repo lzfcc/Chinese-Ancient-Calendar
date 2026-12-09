@@ -1,6 +1,8 @@
 // 全站共用的界面文字。各 tab 自己的文字放在各自目录的 messages.js 中。
 export default {
   "zh-Hant": {
+    siteTitle: "曆藏",
+    siteSubtitle: "中國古曆編製器",
     computing: "計算中……",
     cancel: "取消",
     calcError: "計算出錯：{message}",
@@ -26,6 +28,8 @@ export default {
     badgeFraction: "精確分數：以 fraction.js 按分數計算，無捨入誤差"
   },
   en: {
+    siteTitle: "LiCang",
+    siteSubtitle: "Chinese Ancient Calendar Generator",
     computing: "Computing…",
     cancel: "Cancel",
     calcError: "Calculation error: {message}",

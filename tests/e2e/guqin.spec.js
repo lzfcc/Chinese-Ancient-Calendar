@@ -1,0 +1,168 @@
+import { test, expect, openApp, openTab } from "./fixtures.js";
+
+// 按按钮文字找到工具（按钮的父元素），同名按钮用 nth 区分
+const tool = (panel, button, nth = 0) =>
+  panel
+    .getByRole("button", { name: button, exact: true })
+    .nth(nth)
+    .locator("xpath=..");
+const compute = (box, button) =>
+  box.getByRole("button", { name: button, exact: true }).click();
+
+let panel;
+test.beforeEach(async ({ page }) => {
+  await openApp(page);
+  panel = await openTab(page, "琴律");
+  await expect(panel.getByRole("heading", { name: "基礎" })).toBeVisible();
+});
+
+test("基礎换算", async () => {
+  const cent = tool(panel, "frq2cent");
+  await cent.getByLabel("頻率", { exact: true }).fill("4/3");
+  await cent.getByLabel("分母").fill("1");
+  await compute(cent, "frq2cent");
+  await expect(cent.locator(".ans")).toContainText("音分 498.0449991346125");
+
+  const frequency = tool(panel, "cent2frq");
+  await frequency.getByLabel("音分").fill("700");
+  await compute(frequency, "cent2frq");
+  await expect(frequency.locator(".ans")).toHaveText(
+    "頻率比 1.4983070768766815"
+  );
+
+  const fret = tool(panel, "fret2leng");
+  await fret.getByLabel("徽位").fill("10.8");
+  await compute(fret, "fret2leng");
+  await expect(fret.locator(".ans")).toHaveText("79/100");
+
+  const leng = tool(panel, "leng2fret");
+  await leng.getByLabel("弦長").fill("11/20");
+  await compute(leng, "leng2fret");
+  await expect(leng.locator(".ans")).toHaveText("7.5 徽");
+  // 結果爲 0 時也要顯示
+  await leng.getByLabel("弦長").fill("0");
+  await compute(leng, "leng2fret");
+  await expect(leng.locator(".ans")).toHaveText("0 徽");
+});
+
+test("生律各表以默认值计算", async () => {
+  const cases = [
+    ["三分損益", "121 1/2"],
+    ["京房", "60南事"],
+    ["幽蘭", "81/80"],
+    ["何承天", "265519 198631/2097152"],
+    ["1/4", "1.4953487812212205"],
+    ["1/3", "1.338865900164339"],
+    ["朱載堉", "1.059463094359295264561825"],
+    ["嚶嚶嚶", "1.037155044446191986138725"]
+  ];
+  for (const [button, expected] of cases) {
+    const box = tool(panel, button);
+    await compute(box, button);
+    await expect(box.locator(".ans")).toContainText(expected);
+    await expect(box.locator(".ans thead th").first()).toBeAttached();
+  }
+});
+
+test("品弦法、徽位音、律內音、減字譜", async () => {
+  const tuning = tool(panel, "算");
+  await compute(tuning, "算");
+  await expect(tuning.locator(".ans h3")).toHaveText("宮調 5 6 1 2 3");
+  await expect(tuning.locator(".ans")).toContainText("256.86873684058776");
+
+  const fretPitch = tool(panel, "算算算", 0);
+  await compute(fretPitch, "算算算");
+  await expect(fretPitch.locator(".ans h3")).toHaveText([
+    "按音",
+    "泛音",
+    "七限純律"
+  ]);
+
+  const between = tool(panel, "算算算", 1);
+  await compute(between, "算算算");
+  await expect(between.locator(".ans")).toContainText("13.594");
+
+  const p2p = tool(panel, "哇");
+  await compute(p2p, "哇");
+  await expect(p2p.locator(".ans p")).toHaveText(/\S/);
+});
+
+test("空输入与不支持的组合就地提示，不弹窗", async ({ problems }) => {
+  const cent = tool(panel, "frq2cent");
+  await compute(cent, "frq2cent");
+  await expect(cent.getByRole("alert")).toHaveText(
+    "頻率須爲正數，可寫作整數、小數或分數。"
+  );
+
+  const frequency = tool(panel, "cent2frq");
+  await compute(frequency, "cent2frq");
+  await expect(frequency.getByRole("alert")).toHaveText("音分須爲數字。");
+
+  const fret = tool(panel, "fret2leng");
+  await compute(fret, "fret2leng");
+  await expect(fret.getByRole("alert")).toHaveText("請輸入徽位。");
+  await expect(fret.locator(".ans")).toHaveCount(0);
+  await fret.getByLabel("徽位").fill("20");
+  await compute(fret, "fret2leng");
+  await expect(fret.getByRole("alert")).toContainText("沒有這個徽位");
+
+  const leng = tool(panel, "leng2fret");
+  await compute(leng, "leng2fret");
+  await expect(leng.getByRole("alert")).toHaveText("請輸入弦長。");
+
+  const pythagorean = tool(panel, "三分損益");
+  await pythagorean.getByLabel("黃鐘").fill("");
+  await compute(pythagorean, "三分損益");
+  await expect(pythagorean.getByRole("alert")).toContainText("黃鐘須爲正數");
+
+  const tuning = tool(panel, "算");
+  await tuning.getByLabel("基準頻率").fill("");
+  await compute(tuning, "算");
+  await expect(tuning.getByRole("alert")).toContainText("基準頻率須爲正數");
+  await tuning.getByLabel("基準頻率").fill("432");
+  await tuning.getByLabel("宮弦").fill("9");
+  await compute(tuning, "算");
+  await expect(tuning.getByRole("alert")).toHaveText(
+    "宮弦須爲 1 至 7 的整數。"
+  );
+
+  const fretPitch = tool(panel, "算算算", 0);
+  await fretPitch.locator(".select-menu .dropdown-button").first().click();
+  await fretPitch
+    .locator(".dropdown-list li", { hasText: "徽法日傳平調" })
+    .click();
+  await compute(fretPitch, "算算算");
+  await expect(fretPitch.getByRole("alert")).toHaveText(
+    "此弦法沒有「準法」的資料。"
+  );
+
+  const p2p = tool(panel, "哇");
+  await p2p.getByLabel("減字譜").fill("");
+  await compute(p2p, "哇");
+  await expect(p2p.getByRole("alert")).toHaveText("請輸入減字譜。");
+
+  expect(problems.dialogs).toEqual([]);
+});
+
+test("切换到英文后标题与标签改为英文", async ({ page }) => {
+  await page
+    .getByRole("group", { name: "Language / 語言" })
+    .getByRole("button", { name: "EN" })
+    .click();
+  await expect(panel.getByRole("heading", { name: "Basics" })).toBeVisible();
+  await expect(
+    panel.getByRole("heading", { name: "Hui position ⇌ string length" })
+  ).toBeVisible();
+  await expect(panel.getByLabel("Hui position")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Convert" })).toHaveCount(4);
+
+  const box = tool(panel, "Compute", 0);
+  await compute(box, "Compute");
+  await expect(box.locator(".ans thead")).toContainText("Huangzhong C");
+  await box.getByLabel("Huangzhong").fill("");
+  await compute(box, "Compute");
+  await expect(box.getByRole("alert")).toHaveText(
+    "Huangzhong must be a positive integer, decimal or fraction."
+  );
+  await page.getByRole("button", { name: "繁" }).click();
+});

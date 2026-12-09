@@ -86,3 +86,33 @@
 | 請選擇曆法          | Choose calendars               |
 | 分子 / 分母         | numerator / denominator        |
 | 精度 / 有效數字     | precision / significant digits |
+
+## 各 tab 新增术语（2026-12-09 改写时补充）
+
+| 中文                                   | English                                                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 辰刻加時 / 日分                        | double hours and ke / day fraction                                                                    |
+| 夜籌更點 / 昏明刻                      | night watches (geng–dian) / twilight (ke)                                                             |
+| 平太陽時 / 真太陽時 / 時差             | local mean solar time / local apparent solar time / equation of time                                  |
+| 本卦 / 之卦 / 爻                       | primary hexagram / resulting hexagram / line                                                          |
+| 隙積術 / 芻童垛 / 三角垛 / 四角垛      | gap-volume method (xijishu) / chutong pile / triangular pile / square pyramidal pile                  |
+| 拉格朗日內插 / 二分迭代法 / 累減開方術 | Lagrange interpolation / bisection method / root extraction by repeated subtraction (leijian kaifang) |
+| 弦法 / 律制 / 宮弦 / 徵弦              | tuning / temperament / gong string / zhi string                                                       |
+| 音分 / 頻率比 / 基準頻率               | cents / frequency ratio / reference frequency                                                         |
+| 五度相生律 / 京房六十律 / 十二等程律   | Pythagorean tuning / Jing Fang's 60 pitches / 12-tone equal temperament                               |
+| 按音 / 泛音 / 散音                     | stopped notes / harmonics / open strings                                                              |
+| 黃鐘…應鐘                              | Huangzhong, Dalü, Taicu, Jiazhong, Guxian, Zhonglü, Ruibin, Linzhong, Yize, Nanlü, Wuyi, Yingzhong    |
+| 大衍總數術                             | Dayan zongshu (Chinese remainder theorem)                                                             |
+| 二元一次不定方程                       | linear Diophantine equation in two unknowns                                                           |
+| 漸進分數 / 窮舉                        | convergents / exhaustive search                                                                       |
+| 天正朔                                 | Tianzheng new moon                                                                                    |
+| 盈縮積 / 遲疾積                        | solar equation (yingsuo) / lunar equation (chiji)                                                     |
+| 均數 / 引數                            | equation / anomaly                                                                                    |
+| 極黃經 / 黃赤交角                      | quasi-ecliptic longitude (jihuang) / obliquity                                                        |
+| 弧 / 弦 / 矢                           | arc / chord / sagitta                                                                                 |
+| 交點月 / 蒙氣差                        | draconic month / atmospheric refraction                                                               |
+| 視赤經 / 地平經 / 地平緯               | apparent RA / azimuth / altitude                                                                      |
+| 納音 / 建除 / 黃道黑道                 | nayin / jianchu (twelve day officers) / yellow-road and black-road days                               |
+| 七十二候 / 卦用事 / 土王用事           | 72 pentads (hou) / ruling hexagrams / earth-ruling periods (tuwang yongshi)                           |
+| 人神 / 日遊神 / 血支血忌               | body spirit (renshen) / wandering day spirit (riyoushen) / xuezhi and xueji days                      |
+| 羅㬋 / 月孛                            | Luohou (ascending node) / Yuebei (lunar apogee)                                                       |

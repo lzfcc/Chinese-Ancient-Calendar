@@ -105,6 +105,8 @@ test("切换到英文后界面文字改变，并在刷新后保持", async ({ pa
     panel(page).getByRole("button", { name: "Compute" })
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".cover h1")).toHaveText("LiCang");
+  await expect(page).toHaveTitle("LiCang");
   await page.reload({ waitUntil: "load" });
   await expect(
     panel(page).getByRole("button", { name: "Compute" })
@@ -112,4 +114,5 @@ test("切换到英文后界面文字改变，并在刷新后保持", async ({ pa
   await page.getByRole("button", { name: "繁" }).click();
   await expect(computeButton(page)).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "ko-KR");
+  await expect(page.locator(".cover h1")).toHaveText("曆藏");
 });

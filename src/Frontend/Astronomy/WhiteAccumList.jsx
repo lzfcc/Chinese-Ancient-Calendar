@@ -1,111 +1,82 @@
-import React from 'react'
+import { useState } from "react";
 import { NameJiudaoList } from "engine/params.js";
 import { bindWhiteAccumList } from "engine/astronomy.js";
-import SingleSelectMenu from '../SingleSelectMenu'
+import SingleSelectMenu from "../SingleSelectMenu";
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { GridTable, useCheck } from "./common";
+import messages from "./messages";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      calendars: '',
-      Year: 1281,
-      NodeAccum: 3,
-      AnoAccum: 19,
-      Sd: 60
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function WhiteAccumList() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [calendar, setCalendar] = useState("");
+  const [year, setYear] = useState(1281);
+  const [nodeAccum, setNodeAccum] = useState(3);
+  const [anoAccum, setAnoAccum] = useState(19);
+  const [sd, setSd] = useState(60);
 
-  handle() {
-    try {
-      const { WhiteAccumPrint, WhiteDegMans } = bindWhiteAccumList(this.state.calendars, this.state.Year, this.state.NodeAccum, this.state.AnoAccum, this.state.Sd)
-      this.setState({ WhiteAccumPrint, WhiteDegMans })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
+  const compute = () =>
+    run(() => {
+      check.chosen(calendar, "chooseCalendar");
+      check.integer(year, t("year"));
+      check.number(nodeAccum, t("whiteNode"));
+      check.number(anoAccum, t("whiteAno"));
+      check.number(sd, t("whiteSd"));
+      return bindWhiteAccumList(calendar, year, nodeAccum, anoAccum, sd);
+    });
 
-  result() {
-    if (!this.state.WhiteAccumPrint) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <h3>九道宿鈐</h3>
-        <p>月離九道 {this.state.WhiteDegMans}</p>
-        <table>
-          <tbody>
-            {this.state.WhiteAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    )
-  }
-
-  renderCalendar() {
-    const Calendars = NameJiudaoList
-    return (
+  return (
+    <div className="one-row">
       <span>
         <SingleSelectMenu
-          Calendars={Calendars}
-          onSelect={selected => {
-            this.setState({ calendars: selected })
-          }}
+          Calendars={NameJiudaoList}
+          placeholder={t("choose")}
+          onSelect={setCalendar}
         />
       </span>
-    );
-  }
-
-  renderInput() {
-    return (
-      <span className='year-select'>
-        <input
-          value={this.state.Year}
-          onChange={e => {
-            this.setState({ Year: e.currentTarget.value });
-          }}
+      <span className="year-select">
+        <Field
+          aria-label={t("year")}
+          suffix={t("yearUnit")}
+          value={year}
+          onChange={(e) => setYear(e.currentTarget.value)}
         />
-        <span>年 經朔入交</span>
-        <input className='width3'
-          value={this.state.NodeAccum}
-          onChange={e => {
-            this.setState({ NodeAccum: e.currentTarget.value });
-          }}
+        <Field
+          label={t("whiteNode")}
+          className="width3"
+          value={nodeAccum}
+          onChange={(e) => setNodeAccum(e.currentTarget.value)}
         />
-        <span>入轉</span>
-        <input className='width3'
-          value={this.state.AnoAccum}
-          onChange={e => {
-            this.setState({ AnoAccum: e.currentTarget.value });
-          }}
+        <Field
+          label={t("whiteAno")}
+          className="width3"
+          value={anoAccum}
+          onChange={(e) => setAnoAccum(e.currentTarget.value)}
         />
-        <span>距冬至時長</span>
-        <input className='width3'
-          value={this.state.Sd}
-          onChange={e => {
-            this.setState({ Sd: e.currentTarget.value });
-          }}
+        <Field
+          label={t("whiteSd")}
+          className="width3"
+          value={sd}
+          onChange={(e) => setSd(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  render() {
-    return (
-      <div className='one-row'>
-        {this.renderCalendar()}
-        {this.renderInput()}
-        <button onClick={this.handle} className='button4-6'>九道宿鈐</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {t("whiteButton")}
+      </button>
+      <Status error={error} />
+      {output?.WhiteAccumPrint ? (
+        <div className="ans table2">
+          <h3>{t("tableWhite")}</h3>
+          <p>
+            {t("whiteMoon")} {output.WhiteDegMans}
+          </p>
+          <GridTable rows={output.WhiteAccumPrint} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

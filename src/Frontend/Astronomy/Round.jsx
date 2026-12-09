@@ -1,74 +1,47 @@
-import React from "react";
+import { useState } from "react";
 import { RoundH2LCPrint } from "engine/equation.js";
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      H: 10
-    };
-    this.handle = this.handle.bind(this)
-  }
+import { useT } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { RowTable, useCheck } from "./common";
+import messages from "./messages";
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>矢</span>
-        <input className='width3'
-          value={this.state.H}
-          onChange={e => {
-            this.setState({ H: e.currentTarget.value });
-          }}
+export default function Round() {
+  const t = useT(messages);
+  const check = useCheck();
+  const { output, error, run } = useTool();
+  const [h, setH] = useState(10);
+
+  const compute = () =>
+    run(() => {
+      check.number(h, t("sagitta"));
+      return RoundH2LCPrint(h);
+    });
+
+  return (
+    <div>
+      <h3>{t("roundTitle")}</h3>
+      <span className="year-select">
+        <Field
+          label={t("sagitta")}
+          className="width3"
+          value={h}
+          onChange={(e) => setH(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = RoundH2LCPrint(this.state.H)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <table>
-          <tr>
-            <th></th>
-            <th>弧</th>
-            <th>Δ</th>
-            <th>弦</th>
-            <th>Δ</th>
-          </tr>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>會圓術</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-8'>矢2弧弦</button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={compute} className="button4-8">
+        {t("roundButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans table2">
+          <RowTable
+            headers={[t("arc"), t("delta"), t("chord"), t("delta")]}
+            rows={output}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }
