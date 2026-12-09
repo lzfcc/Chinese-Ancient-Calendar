@@ -124,6 +124,57 @@ flowchart LR
 - 抽 `useWorker`、`useYearRangeForm`、下载 Blob 等共用 hook；按 tab 逐个 class→function。
 - 长说明文案移到 markdown（已有 `build-markdown.js` 机制可复用）；`index.css` 按模块拆分。
 
+#### 6+ 界面工程品质（持续优化，不做整体重设计）
+
+原则：保留作者的视觉风格（配色、字体、图片、整体版式），改进结构、交互一致性与可访问性。每次只解决一个可感知的问题，单独提交。
+
+- **样式技术**：继续用普通 CSS（`src/styles/*.css`），不引入 CSS-in-JS、Tailwind 或预处理器——作者非 CS 专业，直接改 `.css` 最易理解。
+  - 颜色、间距、字号、圆角逐步收拢为 CSS 变量（`base.css` 的 `:root`）。
+  - 新代码不写内联 `style`，用语义化 class（如 `.form-error`、`.result-table`）。
+  - 在 `docs/` 写一页简短的"界面约定"，供作者与后续 Agent 遵循。
+- **交互一致**：所有工具统一为"输入 → 按钮 → 状态/错误 → 结果"；错误就地显示，计算中禁用重复提交，结果区位置固定。
+- **可访问性（优先）**：
+  - 自写下拉菜单（`SingleSelectMenu`、`MultiSelectMenu`）改为原生 `<select>`，或补齐键盘操作与 ARIA；可点击元素一律用 `<button>`。
+  - 保留清晰的 `:focus-visible`；检查灰色文字的对比度；尊重 `prefers-reduced-motion`。
+  - 结果表格补 `<caption>` 或可读标题。
+- **导航与文案长度**：tab 用短标签（英文如 `New Moons`、`Almanac`、`Qin`），完整名称放在面板标题或 `title`/`aria-label`；单个 tab 不断行，窄屏时整排换行或横向滚动，不靠缩小字号。
+- **宽表格与移动端**：历表、律表不硬塞进手机屏幕；表格外层加横向滚动区域，必要时固定首列或表头。
+- **字体与语言**：由 `lang` 控制字形；中文界面的 `ko-KR` 属作者审美选择（R18）可保留，英文界面须为 `lang="en"`。
+- **外部依赖**：MathJax 只在需要公式的工具中按需加载；外链图片、统计、评论区日后考虑本地化或延迟加载（统计与隐私属站点主人决定）。
+- **验证**：Playwright 在中、英文 × 桌面、手机宽度下截图回归；改动前后对比，非预期的视觉变化不合入。
+
+#### 6++ CSS 整理（待做；2026-12-09 审查结论）
+
+继续用普通 CSS，不换技术。审查范围：`src/styles/*.css`，207 条规则（postcss 解析 + 人工通读）。按"改后页面是否变化"分三类，**依次**进行，每类单独提交。
+
+**A. 纯清理（页面不变；用改动前后截图逐像素对比验证）**
+
+- 同一规则内重复的属性：`body` 的 `margin`、`-webkit-font-smoothing`、`-moz-osx-font-smoothing` 各两次；`table` 的 `border-collapse`、`footer` 的 `text-align` 各两次。
+- `--serif` 字体栈中 Adobe Garamond Pro … Palatino Linotype 一段整体重复。
+- 无人使用的类（全仓库含 HTML、文档均无引用）：`MoonEquaMans`、`MoonMansNote`、`lati-yang`、`lati-yin`、`updot1`、`dndot1`、`EclipseMon`。注意：`SunHoriLon`、`MarsEquaLat` 等约 40 个类由程序按"行星名 + 字段名"动态生成，**在用，不能删**。
+- 注释掉的样式 17 段（`strong`、`.table-vertical`、备用封面图等）。
+- 过时写法：`-webkit-transition`（现代浏览器只需 `transition`）、`-webkit-overflow-scrolling: touch`（iOS 13 起无效）、与 `overflow-wrap` 并存的旧名 `word-wrap`。保留 `-webkit-text-emphasis-*`（Safari 仍需前缀）。
+- 不起作用的声明：表格元素上的 `overflow`（`table { overflow: scroll }`、`article table { overflow: hidden }`）、无定位元素上的 `z-index`、`td` 上的 `margin-top` 与 `width: fit-content`。
+- 重构中新增的重复：`.section-select-container`、`.section-select` 同时出现在 `layout.css` 与 `components.css`，合并到一处。
+
+**B. 明显缺陷（修后有小的视觉变化，属改善；涉及作者样式，先经作者确认）**
+
+- `.Deci64` 的 `va(--codesans)` 拼写错误，精度标记从未用上等宽字体（已在 `docs/author-review.md` R22）。
+- `overflow: scroll` 共 7 处（`body`、曆表、日历格等）：无论内容多少都显示滚动条，Windows 上会出现空的灰色滚动条，`body` 上还有常驻的横向滚动条。改为 `overflow: auto`。
+- `body` 被设为滚动容器（`display: flex; height: 100vh; overflow: scroll`），页面不是由文档本身滚动，影响浏览器记住滚动位置、锚点跳转、移动端地址栏收起等。tab 栏的吸顶依赖这一结构，修改时须连同吸顶一起测试。
+- 字体名错误：`Trebuchet` 应为 `"Trebuchet MS"`；`NotoSansCJKKr`、`NotoSansCJKSC`、`PingFangSC` 等无空格写法不是有效字体名，不会匹配（同栈中的正确写法已生效，删除即可）。
+- 待新增到审阅表：除 R22 外，`overflow` 与 `body` 滚动两项请作者确认后再改。
+
+**C. 结构性改进（可选，有需要时再做）**
+
+- 颜色变量命名混合"用途"与"颜色名"（`--letterred` / `--red`），可补一份说明或逐步改为用途命名。
+- `button.button4-1` 至 `button4-8` 共 14 条规则只差一个颜色，可改为一条规则 + 每个按钮设一个 CSS 变量。
+- 单位：以 `em` 为主（269 处），另有 44 处 `px`，其中 `3.5px`、`2.5px` 半像素边框在普通屏幕上发虚。
+- 固定宽度（如 `article { width: 850px }`）改为 `max-width`，避免手机上横向滚动。
+- `hyphens: auto` 对中文无效，可删除。
+
+**验证方法**：中、英文 × 桌面（1400、1190 px）与手机（400 px）宽度下，用 Playwright 截取首页、各 tab、`docs.html`，与改动前逐像素比较。A 类必须零差异；B 类只允许预期位置的差异。
+
 ### Phase 7 工程化与发布
 
 > 执行时的调整（2026-12-08）：不启用 Dependabot（会改写 lockfile 的淘宝源地址）；不单独做上游同步工作流。详见 `docs/refactor-progress.md`。

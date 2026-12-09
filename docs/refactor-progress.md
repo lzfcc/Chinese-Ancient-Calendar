@@ -24,8 +24,11 @@
 3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. 作者回复后按 `npm run review:summary` 的汇总逐条处理。
+6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
+
+界面工程品质（样式约定、交互一致、可访问性、宽表格、按需加载外部依赖）的方向已写入 `docs/refactor-plan.md` 阶段 6 的"6+ 界面工程品质"，作为持续优化项，逐项小步推进。
 
 审查后补充待办：进入后续阶段前，先处理 `docs/suspected-bugs.md` 第 23–26 条已确认的工程问题（P2），无需等待作者作领域判断。当前仅记录，尚未修复。
 
