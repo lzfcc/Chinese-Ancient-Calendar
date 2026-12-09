@@ -27,7 +27,12 @@ export default class Day extends React.Component {
         alert(`計算出錯：${data.error}`);
         return;
       }
-      this.setState({ output: data, loading: false });
+      // 记下结果所属的曆法：计算后改选其他曆法时，侧栏标签仍须与已显示的数据一致
+      this.setState({
+        output: data,
+        outputCalendar: this.requestedCalendar,
+        loading: false,
+      });
     });
   }
 
@@ -137,7 +142,7 @@ export default class Day extends React.Component {
   }
 
   renderSideColumn() {
-    const Name = this.state.calendars;
+    const Name = this.state.outputCalendar;
     const { Type } = Para[Name]
     let Side;
     if (Type === 13) {
@@ -287,6 +292,7 @@ export default class Day extends React.Component {
       return;
     }
     const callWorker = (eventName) => {
+      this.requestedCalendar = this.state.calendars;
       this.setState({ loading: true });
       this.worker.postMessage({
         eventName,

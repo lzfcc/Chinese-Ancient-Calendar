@@ -47,7 +47,9 @@ export default class Converter extends React.Component {
 
   handle() {
     try {
-      const { TuneName, Print } = Tuning(this.state.mode, this.state.Freq, this.state.n)
+      // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
+      const n = this.state.n === "" ? undefined : this.state.n
+      const { TuneName, Print } = Tuning(this.state.mode, this.state.Freq, n)
       this.setState({ output1: TuneName, output2: Print })
     } catch (e) {
       alert(e.message)

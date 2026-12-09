@@ -60,7 +60,9 @@ export default class Converter extends React.Component {
 
   handle() {
     try {
-      const Print = BetweenFret(this.state.mode, this.state.temp, this.state.n, this.state.isSimple)
+      // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
+      const n = this.state.n === "" ? undefined : this.state.n
+      const Print = BetweenFret(this.state.mode, this.state.temp, n, this.state.isSimple)
       this.setState({ output1: Print })
     } catch (e) {
       alert(e.message)

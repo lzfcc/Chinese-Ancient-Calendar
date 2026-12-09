@@ -48,7 +48,15 @@ export default class Converter extends React.Component {
 
   handle() {
     try {
-      const { Print1, Print2, Print3, Name1Print, Name2Print } = FretPitch(this.state.mode, this.state.temp, this.state.n)
+      // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
+      const n = this.state.n === "" ? undefined : this.state.n
+      const result = FretPitch(this.state.mode, this.state.temp, n)
+      // 不支持的组合返回提示文字（如"無此律制"），原来解构后什么都不显示
+      if (typeof result === "string") {
+        alert(result)
+        return
+      }
+      const { Print1, Print2, Print3, Name1Print, Name2Print } = result
       this.setState({ output1: Print1, output2: Name1Print, output3: Print2, output4: Name2Print, output5: Print3 })
     } catch (e) {
       alert(e.message)

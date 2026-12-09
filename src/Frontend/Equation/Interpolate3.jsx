@@ -38,8 +38,13 @@ export default class Equa extends React.Component {
 
   handle() {
     try {
-      const arr = this.state.initial.split(";").filter(Boolean); // TODO: no array length validation?
-      const points = arr.map((s) => s.split(",").map((x) => Number(x))); // "1.2,3.4" => ["1.2", "3.4"] => [1.2, 3.4]
+      // 接受全角分号、逗号：原来全角"；"会把两个点粘成一个，悄悄得到错误结果
+      const arr = this.state.initial.split(/;|；/).filter(Boolean); // TODO: no array length validation?
+      const points = arr.map((s) => s.split(/,|，/).map((x) => Number(x))); // "1.2,3.4" => ["1.2", "3.4"] => [1.2, 3.4]
+      if (points.some((p) => p.length !== 2 || p.some(Number.isNaN))) {
+        alert("請按「x,y;x,y;…」輸入，每個點兩個數");
+        return;
+      }
       // TODO: Strictly speaking, Number(x) will lose precision, if you intend to calculate with high precision,
       // you should keep string and pass into Interpolate3, it will handle the conversion.
       const { Print } = Interpolate3(this.state.n, points, true);

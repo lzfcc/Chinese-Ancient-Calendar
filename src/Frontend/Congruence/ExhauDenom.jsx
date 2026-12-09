@@ -42,7 +42,8 @@ export default class Exhau extends React.Component {
   handle() {
     try {
       const Print = ExhauDenom(this.state.a, this.state.b, this.state.c);
-      this.setState({ output: Print });
+      // 无匹配时函数返回空字符串，原来结果区直接不显示，像是没点到
+      this.setState({ output: Print || "沒有符合條件的日法" });
     } catch (e) {
       alert(e.message);
     }

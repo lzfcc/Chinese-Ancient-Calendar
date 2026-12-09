@@ -18,7 +18,7 @@ export default class Converter extends React.Component {
 
   handle() {
     try {
-      const { WhiteAccumPrint, WhiteDegMans } = bindWhiteAccumList(this.state.calendars, this.state.Year, this.state.NodeAccum, this, this.state.AnoAccum, this.state.Sd)
+      const { WhiteAccumPrint, WhiteDegMans } = bindWhiteAccumList(this.state.calendars, this.state.Year, this.state.NodeAccum, this.state.AnoAccum, this.state.Sd)
       this.setState({ WhiteAccumPrint, WhiteDegMans })
     } catch (e) {
       alert(e.message)

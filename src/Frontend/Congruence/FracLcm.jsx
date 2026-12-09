@@ -25,9 +25,11 @@ export default class a extends React.Component {
 
   handle() {
     try {
-      let arr = this.state.FracLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
-      for (let i = 0; i < arr.length; i++) {
-        arr[i] = Number(arr[i])
+      // 以字符串传入，由计算函数用高精度处理；先转 Number 会让大整数失去精度
+      const arr = this.state.FracLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
+      if (arr.length % 2 !== 0) {
+        alert("請成對輸入分子、分母");
+        return;
       }
       const { lcmFracPrint } = FracLcm1(arr);
       this.setState({ output: lcmFracPrint });

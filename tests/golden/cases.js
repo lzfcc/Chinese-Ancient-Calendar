@@ -165,6 +165,8 @@ export const groups = {
     call("SqrtC", 2.357947691, 9),
     call("Sn1", 1, 2, 10),
     call("Sn3", 4, 2),
+    call("Sn3", "3", "2"), // 曾输出 9.999…（suspected-bugs #13）
+    call("Interpolate2", "2.3", 289943, [18588, 4458, 2840, 1160, 180], true), // 曾出现浮点误差
     call("Sn4", 4, 2),
     call("MeasureSols", [14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455]),
     call(

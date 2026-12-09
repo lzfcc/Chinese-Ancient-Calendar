@@ -111,7 +111,7 @@ export default class Newm extends React.Component {
       YearEnd < -2498 ||
       YearEnd > 2499
     ) {
-      alert("Year range: -2499 to 2499");
+      alert("年份範圍爲 -2498 至 2499");
       return;
     }
     if (Number.isNaN(YearStart) && Number.isNaN(YearEnd)) {

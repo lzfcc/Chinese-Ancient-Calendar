@@ -38,7 +38,7 @@ export default class Equa extends React.Component {
   handle() {
     try {
       const arr = this.state.inputRaw
-        .split(",")
+        .split(/,|，| /) // 与其他工具一致，接受全角逗号与空格
         .filter(Boolean)
         .map((x) => Number(x));
       const upper = HighEqua1(this.state.upperRaw, arr);

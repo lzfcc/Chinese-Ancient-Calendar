@@ -220,7 +220,9 @@ export default class Newm extends React.Component {
       callWorker("Print");
       return;
     }
-    if (this.state.calendars.length * (YearEnd - YearStart) > 200) {
+    // 自动模式下每年至少一部曆法，也要计入，否则全范围查询会一次渲染数千张表
+    const calendarCount = this.state.calendars.length + (isAuto ? 1 : 0);
+    if (calendarCount * (YearEnd - YearStart) > 200) {
       return this.showError(
         "內容過多，爲避免瀏覽器卡頓，請勾選「保存爲.md文件」後再計算。"
       );

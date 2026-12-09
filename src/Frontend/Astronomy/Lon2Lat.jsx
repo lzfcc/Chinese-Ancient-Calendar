@@ -34,7 +34,7 @@ export default class Converter extends React.Component {
 
   handle() {
     try {
-      const Print = bindLon2Lat(this.state.a, this.state.b, this.state.d, this.state.c, this.state.year)
+      const Print = bindLon2Lat(this.state.a, this.state.b)
       this.setState({ output: Print })
     } catch (e) {
       alert(e.message)

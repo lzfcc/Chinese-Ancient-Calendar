@@ -14,7 +14,8 @@ export default class Converter extends React.Component {
   }
 
   renderTitle() {
-    const Name = this.state.calendars;
+    // 用结果所属的曆法，而不是当前选中的曆法
+    const Name = this.state.resultCalendar;
     const { Type } = Para[Name]
     let Title;
     if (Type === 13) {
@@ -26,9 +27,13 @@ export default class Converter extends React.Component {
   }
 
   handle() {
+    if (!this.state.calendars) {
+      alert("請選擇曆法")
+      return
+    }
     try {
       const { EclpAccumPrint, EquaAccumPrint, SolsEclpPrint, SolsEquaPrint } = bindMansAccumList(this.state.calendars, this.state.Year)
-      this.setState({ EclpAccumPrint, EquaAccumPrint, SolsEclpPrint, SolsEquaPrint })
+      this.setState({ EclpAccumPrint, EquaAccumPrint, SolsEclpPrint, SolsEquaPrint, resultCalendar: this.state.calendars })
     } catch (e) {
       alert(e.message)
     }

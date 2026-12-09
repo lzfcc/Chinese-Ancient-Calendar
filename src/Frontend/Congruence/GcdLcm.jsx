@@ -25,10 +25,8 @@ export default class a extends React.Component {
 
   handle() {
     try {
-      let arr = this.state.GcdLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
-      for (let i = 0; i < arr.length; i++) {
-        arr[i] = Number(arr[i])
-      }
+      // 以字符串传入：先转 Number 会让超过 2^53 的整数失去精度，结果出错
+      const arr = this.state.GcdLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
       const { Print } = GcdLcmGroup(arr);
       this.setState({ output: Print });
     } catch (e) {
