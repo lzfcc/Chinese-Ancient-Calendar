@@ -1,7 +1,7 @@
-// 同餘页各工具共用的小工具：输入校验、延后执行的同步计算。
-import { useCallback, useMemo, useState } from "react";
+// 同餘页各工具共用的小工具：输入校验与字段名。
+import { useMemo } from "react";
 import { useTranslation } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { InputError } from "../ui/hooks";
 import { isBlank, isInteger, isNumber } from "../ui/validate";
 import commonMessages from "../ui/common-messages";
 import messages from "./messages";
@@ -38,27 +38,4 @@ export function useCongruenceText() {
       integer: (value, key) => check(value, key, isInteger, "mustBeInteger")
     };
   }, [t, tc]);
-}
-
-/**
- * 与 useTool 相同，但先显示"計算中……"再执行。用于会卡住页面数秒的穷举计算：
- * 等浏览器画出提示后（下一帧之后）才开始同步计算。
- */
-export function useDeferredTool() {
-  const tool = useTool();
-  const { run: runNow } = tool;
-  const [loading, setLoading] = useState(false);
-  const run = useCallback(
-    (compute) => {
-      setLoading(true);
-      requestAnimationFrame(() =>
-        setTimeout(() => {
-          runNow(compute);
-          setLoading(false);
-        }, 0)
-      );
-    },
-    [runNow]
-  );
-  return { ...tool, run, loading };
 }

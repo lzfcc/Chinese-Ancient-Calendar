@@ -6,8 +6,8 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import prettier from "eslint-config-prettier";
 
-// 已按新规范改写的前端文件。逐个 tab 改写完成后加入此清单；未列入的前端文件仍按旧代码处理（eslint.legacy.config.js）。
-export const MODERNIZED_FRONTEND = [
+// 已按新规范改写的旧目录文件（前端与 worker）。逐个 tab 改写完成后加入此清单；未列入的前端文件仍按旧代码处理（eslint.legacy.config.js）。
+export const MODERNIZED = [
   "src/Frontend/ui/**",
   "src/Frontend/App.jsx",
   "src/Frontend/Newm.jsx",
@@ -22,7 +22,10 @@ export const MODERNIZED_FRONTEND = [
   "src/Frontend/*.messages.js",
   "src/Frontend/**/messages.js",
   "src/Frontend/TabErrorBoundary.jsx",
-  "src/Frontend/PrecisionBadge.jsx"
+  "src/Frontend/PrecisionBadge.jsx",
+  "src/workers/compute.js",
+  "src/workers/compute.worker.js",
+  "src/workers/client.js"
 ];
 
 // 无人引用、待作者决定是否删除的旧文件（suspected-bugs #7、author-review R14），不按新规则检查
@@ -41,9 +44,9 @@ export default [
       "src/Cal/**",
       // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入
       "src/Frontend/**/*.{js,jsx}",
-      ...MODERNIZED_FRONTEND.map((pattern) => `!${pattern}`),
+      ...MODERNIZED.map((pattern) => `!${pattern}`),
       ...DEAD_FRONTEND,
-      "src/workers/**",
+      "src/workers/**/*.{js,mjs}",
       "src/documents/**"
     ]
   },

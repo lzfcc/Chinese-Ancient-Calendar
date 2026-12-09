@@ -147,27 +147,30 @@ test.describe("各工具计算示例", () => {
     });
   });
 
-  test("窮舉演紀：先显示計算中，再出结果", async ({ page }) => {
-    // 计算会卡住页面，只能在页面内记录"計算中"出现后是否画过一帧
-    await page.evaluate(() => {
-      window.__statusPainted = false;
-      new MutationObserver(() => {
-        if (document.querySelector("#panel-congruence [role=status]"))
-          requestAnimationFrame(() => {
-            if (document.querySelector("#panel-congruence [role=status]"))
-              window.__statusPainted = true;
-          });
-      }).observe(document.body, { childList: true, subtree: true });
-    });
+  test("窮舉演紀在 worker 中运行：页面不卡、可取消、重算得结果", async ({
+    page
+  }) => {
+    const status = tool("exhauOrigin").getByRole("status");
+    await compute("exhauOrigin");
+    await expect(status).toContainText("計算中");
+    // 计算约 2 秒；主线程若被占用，下面的 evaluate 要等计算结束才返回
+    const started = Date.now();
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(Date.now() - started).toBeLessThan(500);
+    await expect(status).toContainText("計算中");
+
+    await status.getByRole("button", { name: "取消" }).click();
+    await expect(status).toHaveCount(0);
+    await expect(tool("exhauOrigin").getByRole("alert")).toHaveCount(0);
+    await expect(answer("exhauOrigin")).toHaveCount(0);
+
     await compute("exhauOrigin");
     await expect(answer("exhauOrigin")).toHaveText(
       "該年積年 73147137, 歲實 365+1714/7060",
       { timeout: 30000 }
     );
-    expect(await page.evaluate(() => window.__statusPainted)).toBe(true);
-    await expect(tool("exhauOrigin").getByRole("status")).toHaveCount(0);
+    await expect(status).toHaveCount(0);
   });
-
   test("窮舉參數", async () => {
     await compute("exhauConst");
     await expect(answer("exhauConst")).toContainText(

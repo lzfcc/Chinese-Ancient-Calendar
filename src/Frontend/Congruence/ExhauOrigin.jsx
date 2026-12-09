@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { ExhauOrigin } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useCongruenceText, useDeferredTool } from "./shared";
+import { useComputeTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
 
 export default function ExhaustOrigin() {
   const { t, field, number, filled, fail } = useCongruenceText();
-  const tool = useDeferredTool();
+  const tool = useComputeTool();
   const [solar, setSolar] = useState("2427762");
   const [lunarNumer, setLunarNumer] = useState("3746");
   const [denom, setDenom] = useState("7060");
@@ -16,7 +16,7 @@ export default function ExhaustOrigin() {
   const [firstUpper, setFirstUpper] = useState("24.299");
 
   const handle = () =>
-    tool.run(() => {
+    tool.run(async (call) => {
       filled(solar, "fieldSolarDigits");
       // 计算函数在前面补"."，只能填小数点后的数字（frontend-audit C7）
       if (!/^\s*\d+\s*$/.test(solar)) fail(t("solarDigitsOnly"));
@@ -26,7 +26,8 @@ export default function ExhaustOrigin() {
       number(originUpper, "fieldSolsticeUpper");
       number(firstLower, "fieldFirstLower");
       number(firstUpper, "fieldFirstUpper");
-      return ExhauOrigin(
+      return call(
+        "congruence.ExhauOrigin",
         solar,
         lunarNumer,
         denom,
@@ -89,7 +90,11 @@ export default function ExhaustOrigin() {
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
         {t("exhauButton")}
       </button>
-      <Status loading={tool.loading} error={tool.error} />
+      <Status
+        loading={tool.loading}
+        error={tool.error}
+        onCancel={tool.cancel}
+      />
       {tool.output ? (
         <div className="ans">
           <p>{tool.output}</p>

@@ -12,7 +12,7 @@
 | 2 引擎门面与差分测试    | 完成                   | 见下方"阶段 2 记录"                                           |
 | 3 逐模块迁移 `src/core` | 未开始                 |                                                               |
 | 4 大数据表外置          | 未开始                 |                                                               |
-| 5 Worker 与主线程减负   | 5a 完成                | 见下方"阶段 5a 记录"；5b–5d 未开始                            |
+| 5 Worker 与主线程减负   | 完成                   | 见下方"阶段 5a 记录""阶段 5b–5d 记录"                         |
 | 6 UI 重构               | 进行中                 | 审查、热修、共用组件、朔閏表样板、e2e 已完成，见"阶段 6 记录" |
 | 7 CI 与 Netlify         | 完成（待首次推送验证） | 见下方"阶段 7 记录"                                           |
 | 8 文档                  | 未开始                 | `AGENTS.md` 已有最小入口                                      |
@@ -162,6 +162,16 @@
 - **Dependabot**：它会用 npm 官方源地址改写 lockfile，违反"lockfile 保持淘宝源"的约定；依赖升级改为手动，用 `scripts/lockfile-registry.js` 处理。
 - **上游同步工作流**：`ci.yml` 只存在于 `refactor` 分支，作者向 `kujihhoe` 推送时不会触发；合入作者提交到 `refactor` 后 CI 会自动运行金标准测试，效果相同。
 
+## 阶段 5b–5d 记录（2026-12-09）
+
+先实测再决定迁移范围：对全部金标准用例计时（Node 26），超过 50 ms 的只有穷举日法 1.7 s、窮舉演紀 2.2 s（原在主线程同步运行，页面冻结）和已在 worker 中的朔閏表、曆書、現代曆表输出（0.3–2.2 s）；其余约 70 个函数都在 25 ms 以内，保持同步（经 worker 反而多出序列化开销）。
+
+- **5b 统一协议**：`src/workers/compute.js`（消息 `{id, fn: "领域.函数名", args}` → `{id, ok, result | error}`，白名单 = `src/engine/<领域>.js` 的导出函数，领域模块按需 `import()`）、`compute.worker.js`（入口）、`client.js`（`createComputeClient`：按 id 对应请求、首次调用才建 worker、`cancel` 终止并重建、worker 崩溃时所有调用结束）。前端 hook：`useCompute`（替代原 `useWorker`）、`useComputeTool`（先同步校验，再 `await call(…)`）。原 `worker_ancient.mjs`、`worker_modern.mjs` 删除。
+- **5c 迁移**：穷举日法、窮舉演紀、窮舉參數改在 worker 中运行；朔閏表、曆書、現代曆表改用统一协议（`.md` 导出的 Blob 改在主线程生成）。
+- **5d 取消**：所有 worker 工具在"計算中"旁有"取消"，取消即终止 worker，loading 必定结束。
+- 构建：worker 改为 ES 模块格式（领域模块可拆分、按需加载），并给 worker 构建配上路径别名插件（`src/Cal` 内部用 `Cal/…` 别名）。現代曆表的 worker 代码从 6.7 MB 单文件变为按领域拆分，只在用到时下载。
+- 测试：`tests/workers/compute.test.js`（协议、白名单拒绝、并发、取消、崩溃；并扫描前端所有 `call("领域.函数名")`，检查都在白名单中，且其金标准结果经结构化克隆后不变）；e2e 验证窮舉演紀运行时主线程仍可响应、可取消、重算结果正确。
+
 ## 阶段 6 记录
 
 ### 审查（2026-12-09）
@@ -197,7 +207,7 @@
 - `App.jsx` 改为函数组件：tab 栏补 `role="tab"`、方向键/Home/End 切换；右上角语言切换。
 - `Newm.jsx` 按新规范重写，作为其余 tab 的样板；表格嵌套改为合法的 `<tbody>` 结构。与改写前构建逐像素对比：两张结果表完全相同，表单区仅按钮过渡动画有 ≤1 的色差。
 - Playwright 入库：`tests/e2e/`（朔閏表 9 个流程 + 全部 tab 冒烟 + 键盘切换），CI 在构建后运行，失败时上传 trace。
-- ESLint：已改写的前端文件列在 `MODERNIZED_FRONTEND`，按严格规则检查；`react/prop-types` 关闭（props 用 JSDoc 记录）。`lint-staged.config.js` 按同一清单决定格式化哪些文件，不再整文件重排旧代码。
+- ESLint：已改写的前端文件列在 `MODERNIZED`，按严格规则检查；`react/prop-types` 关闭（props 用 JSDoc 记录）。`lint-staged.config.js` 按同一清单决定格式化哪些文件，不再整文件重排旧代码。
 
 ### 页面框架（2026-12-09）
 
@@ -229,7 +239,6 @@
 
 ### 阶段 6 剩余工作
 
-- 穷举类工具移入 worker（阶段 5b–5d）
 - 依赖作者结论的项（R03、R09–R13、R16、R18–R22 等）
 
 注意：开发服务器（`npm start`）的文件监听在本机偶尔漏掉连续写入，导致浏览器运行旧代码。验证改动时以 `npm run build` + `npm run serve` 为准。

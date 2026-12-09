@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { ExhauDenom } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isInteger } from "../ui/validate";
-import { useCongruenceText, useDeferredTool } from "./shared";
+import { useComputeTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
 
 export default function ExhaustDenom() {
   const { t, field, number, filled, fail } = useCongruenceText();
-  const tool = useDeferredTool();
+  const tool = useComputeTool();
   const [a, setA] = useState("0.5305949");
   const [b, setB] = useState("0.53059491");
   const [c, setC] = useState("10");
 
   const handle = () =>
-    tool.run(() => {
+    tool.run(async (call) => {
       number(a, "fieldDenomLower");
       number(b, "fieldDenomUpper");
       filled(c, "fieldEnd");
@@ -27,7 +27,7 @@ export default function ExhaustDenom() {
           })
         );
       // 无匹配时函数返回空字符串，原来结果区直接不显示，像是没点到
-      return ExhauDenom(a, b, c) || t("noDenom");
+      return (await call("congruence.ExhauDenom", a, b, c)) || t("noDenom");
     });
 
   return (
@@ -56,7 +56,11 @@ export default function ExhaustDenom() {
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
         {t("exhauButton")}
       </button>
-      <Status loading={tool.loading} error={tool.error} />
+      <Status
+        loading={tool.loading}
+        error={tool.error}
+        onCancel={tool.cancel}
+      />
       {tool.output ? (
         <div className="ans">
           <p>{tool.output}</p>

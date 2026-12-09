@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "./i18n";
 import commonMessages from "./common-messages";
+import { CancelledError, createComputeClient } from "../../workers/client";
 
 // 输入不合法时抛出，消息直接显示给用户（不加"計算出錯"前缀）
 export class InputError extends Error {}
@@ -40,76 +41,70 @@ export function useTool() {
 }
 
 /**
- * 在 Web Worker 中计算。同一时间只处理一个请求：新请求会取消（重建 worker）尚未返回的旧请求。
- * worker 约定：成功时回传结果；出错时回传 { error: "消息" }。
- * @param {() => Worker} createWorker
+ * 在计算 worker 中运行引擎函数（协议见 src/workers/compute.js）。
+ * 每个组件一个 worker，首次计算时创建。同一时间只处理一个请求：新请求会先取消尚未返回的旧请求。
+ * cancel() 立即终止 worker，loading 结束；取消不算错误（describeError 返回空串）。
+ * 用法：const data = await compute.call("congruence.ExhauDenom", ...args)
  */
-export function useWorker(createWorker) {
+export function useCompute() {
   const { t } = useTranslation(commonMessages);
-  const workerRef = useRef(null);
-  const pendingRef = useRef(null);
-  const createRef = useRef(createWorker);
+  const clientRef = useRef(null);
   const [loading, setLoading] = useState(false);
 
-  const settle = useCallback((handler) => {
-    const pending = pendingRef.current;
-    pendingRef.current = null;
-    setLoading(false);
-    if (pending) handler(pending);
-  }, []);
-
-  const start = useCallback(() => {
-    const worker = createRef.current();
-    worker.onmessage = ({ data }) =>
-      settle((p) =>
-        data && data.error ? p.reject(new Error(data.error)) : p.resolve(data)
-      );
-    worker.onerror = (event) => {
-      event.preventDefault?.();
-      settle((p) => p.reject(new Error(event.message || "worker error")));
-    };
-    workerRef.current = worker;
-  }, [settle]);
-
-  const stop = useCallback(() => {
-    workerRef.current?.terminate();
-    workerRef.current = null;
-  }, []);
-
-  useEffect(() => {
-    start();
-    return stop;
-  }, [start, stop]);
+  const client = () => (clientRef.current ??= createComputeClient());
+  useEffect(() => () => clientRef.current?.dispose(), []);
 
   const cancel = useCallback(() => {
-    if (!pendingRef.current) return;
-    stop();
-    settle((p) =>
-      p.reject(Object.assign(new Error("cancelled"), { cancelled: true }))
-    );
-    start();
-  }, [start, stop, settle]);
+    clientRef.current?.cancel();
+    setLoading(false);
+  }, []);
 
-  const call = useCallback(
-    (message) => {
-      cancel();
-      return new Promise((resolve, reject) => {
-        pendingRef.current = { resolve, reject };
-        setLoading(true);
-        workerRef.current.postMessage(message);
-      });
-    },
-    [cancel]
-  );
+  const call = useCallback(async (fn, ...args) => {
+    clientRef.current?.cancel();
+    setLoading(true);
+    try {
+      return await client().call(fn, ...args);
+    } finally {
+      if (!clientRef.current?.busy) setLoading(false);
+    }
+  }, []);
 
-  // 把 worker 的错误转成可显示的文字；取消不算错误
   const describeError = useCallback(
     (error) =>
-      error?.cancelled
+      error instanceof CancelledError
         ? ""
         : t("calcError", { message: error?.message ?? String(error) }),
     [t]
   );
 
   return { call, cancel, loading, describeError };
+}
+
+/**
+ * 在 worker 中运行的计算工具，状态与 useTool 相同（output、error），另有 loading 与 cancel。
+ * run(async (call) => …)：先同步校验（抛 InputError 显示其消息），再 await call("领域.函数名", ...args)。
+ * 新的 run 会取消未完成的旧计算；取消时保留原有结果与提示。
+ */
+export function useComputeTool() {
+  const { call, cancel, loading, describeError } = useCompute();
+  const [state, setState] = useState({ output: null, error: "" });
+
+  const run = useCallback(
+    async (task) => {
+      try {
+        const output = await task(call);
+        setState({ output, error: "" });
+      } catch (error) {
+        if (error instanceof CancelledError) return;
+        setState({
+          output: null,
+          error:
+            error instanceof InputError ? error.message : describeError(error)
+        });
+      }
+    },
+    [call, describeError]
+  );
+
+  return { ...state, run, loading, cancel };
 }

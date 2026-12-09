@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { NameList } from "engine/params.js";
 import MultiSelectMenu from "./MultiSelectMenu";
-import MyWorker from "workers/worker_ancient.mjs?worker";
 import { useTranslation } from "./ui/i18n";
-import { useWorker } from "./ui/hooks";
+import { useCompute } from "./ui/hooks";
 import { Checkbox, Field } from "./ui/Field";
 import { Status } from "./ui/Status";
 import { isBlank, isInteger } from "./ui/validate";
@@ -185,7 +184,7 @@ const download = (blob, fileName) => {
 
 export default function Newm() {
   const { t } = useTranslation(messages);
-  const worker = useWorker(() => new MyWorker());
+  const worker = useCompute();
   const [calendars, setCalendars] = useState([]);
   const [yearStart, setYearStart] = useState("");
   const [yearEnd, setYearEnd] = useState("");
@@ -228,19 +227,27 @@ export default function Newm() {
     const units = (calendars.length + (isAuto ? 1 : 0)) * (end - start);
     if (!saveFile && units > MAX_DISPLAY_UNITS) return setError(t("tooMany"));
 
-    const eventName = saveFile ? "Print" : "Newm";
     try {
-      const data = await worker.call({
-        eventName,
-        YearStart: start,
-        YearEnd: end,
-        isAuto,
-        calendars
-      });
+      const data = saveFile
+        ? await worker.call(
+            "calendar.outputFile",
+            1,
+            start,
+            end,
+            isAuto,
+            calendars
+          )
+        : await worker.call(
+            "calendar.outputNewmWeb",
+            start,
+            end,
+            isAuto,
+            calendars
+          );
       if (saveFile) {
         setOutput(null);
         download(
-          data,
+          new Blob([data]),
           `calendar_${calendars}_${start}_${end}_${fileTimestamp()}.md`
         );
       } else {

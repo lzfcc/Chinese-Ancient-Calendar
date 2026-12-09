@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { ExhauConst } from "engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
-import { useCongruenceText, useDeferredTool } from "./shared";
+import { useComputeTool } from "../ui/hooks";
+import { useCongruenceText } from "./shared";
 
 export default function ExhaustConst() {
   const { t, field, number, integer, fail } = useCongruenceText();
-  const tool = useDeferredTool();
+  const tool = useComputeTool();
   const [solarNumer, setSolarNumer] = useState("1714");
   const [denom, setDenom] = useState("7060");
   const [year, setYear] = useState("73147137");
@@ -17,7 +17,7 @@ export default function ExhaustConst() {
   const [step, setStep] = useState("0.0001");
 
   const handle = () =>
-    tool.run(() => {
+    tool.run(async (call) => {
       number(solarNumer, "fieldSolarFrac");
       integer(denom, "fieldDenom");
       integer(year, "fieldAccumYears");
@@ -28,7 +28,17 @@ export default function ExhaustConst() {
       number(lower, "fieldAccumLower");
       number(upper, "fieldAccumUpper");
       number(step, "fieldStep");
-      return ExhauConst(solarNumer, denom, year, xx, range, lower, upper, step);
+      return call(
+        "congruence.ExhauConst",
+        solarNumer,
+        denom,
+        year,
+        xx,
+        range,
+        lower,
+        upper,
+        step
+      );
     });
 
   return (
@@ -86,7 +96,11 @@ export default function ExhaustConst() {
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
         {t("exhauButton")}
       </button>
-      <Status loading={tool.loading} error={tool.error} />
+      <Status
+        loading={tool.loading}
+        error={tool.error}
+        onCancel={tool.cancel}
+      />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
           <p>{tool.output}</p>

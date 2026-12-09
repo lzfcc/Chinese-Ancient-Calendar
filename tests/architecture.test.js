@@ -15,15 +15,16 @@ describe("architecture", () => {
   it("UI and worker entries reach the calculation code only through src/engine", () => {
     const files = [
       ...walk("src/Frontend"),
-      "src/workers/worker_ancient.mjs",
-      "src/workers/worker_modern.mjs"
+      "src/workers/compute.js",
+      "src/workers/compute.worker.js",
+      "src/workers/client.js"
     ].filter(
       (f) =>
         /\.(m?js|jsx)$/.test(f) && !DEAD_COMPONENTS.some((d) => f.endsWith(d))
     );
 
     const offenders = files.filter((f) =>
-      /from\s+['"]([^'"]*\/)?Cal(\/[^'"]*)?['"]|from\s+['"]\.\/main\.mjs['"]/.test(
+      /(from|import\()\s*['"]([^'"]*\/)?Cal(\/[^'"]*)?['"]|(from|import\()\s*['"]\.\/main\.mjs['"]/.test(
         readFileSync(f, "utf8")
       )
     );

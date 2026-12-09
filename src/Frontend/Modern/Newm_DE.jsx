@@ -1,7 +1,6 @@
 import { useState } from "react";
-import MyWorker from "workers/worker_modern.mjs?worker";
 import { useTranslation } from "../ui/i18n";
-import { useWorker } from "../ui/hooks";
+import { useCompute } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import commonMessages from "../ui/common-messages";
@@ -82,7 +81,7 @@ function CalendarTable({ info }) {
 export default function Newm_DE() {
   const { t } = useTranslation(messages);
   const { t: tc } = useTranslation(commonMessages);
-  const worker = useWorker(() => new MyWorker());
+  const worker = useCompute();
   const [yearStart, setYearStart] = useState("");
   const [yearEnd, setYearEnd] = useState("");
   const [longitude, setLongitude] = useState("116.428");
@@ -118,12 +117,12 @@ export default function Newm_DE() {
       return setError(tc("mustBeNumber", { field: t("longitudeName") }));
     const Longitude = parseFloat(longitude);
     try {
-      const data = await worker.call({
-        eventName: "Newm",
+      const data = await worker.call(
+        "modern.outputNewmWeb_DE",
         YearStart,
         YearEnd,
         Longitude
-      });
+      );
       setOutput(data);
     } catch (err) {
       setOutput(null);

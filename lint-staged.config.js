@@ -1,13 +1,13 @@
 // 提交前对暂存文件执行 eslint --fix 与 prettier。
 // 只处理新代码与已改写的前端文件，避免对旧文件整文件重排版（与作者的提交冲突）。
-import { DEAD_FRONTEND, MODERNIZED_FRONTEND } from "./eslint.config.js";
+import { DEAD_FRONTEND, MODERNIZED } from "./eslint.config.js";
 
 const CODE = [
   "src/core/**",
   "src/engine/**",
   "tests/**",
   "scripts/**",
-  ...MODERNIZED_FRONTEND
+  ...MODERNIZED
 ];
 
 // 把本项目用到的简单 glob（**、*、{a,b}）转成正则

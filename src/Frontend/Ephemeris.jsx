@@ -1,9 +1,8 @@
 import { Fragment, useState } from "react";
 import { NameDayList, Para } from "engine/params.js";
 import SingleSelectMenu from "./SingleSelectMenu";
-import MyWorker from "workers/worker_ancient.mjs?worker";
 import { useTranslation } from "./ui/i18n";
-import { useWorker } from "./ui/hooks";
+import { useCompute } from "./ui/hooks";
 import { Field } from "./ui/Field";
 import { Status } from "./ui/Status";
 import commonMessages from "./ui/common-messages";
@@ -248,7 +247,7 @@ function DayTableList({ data, calendar }) {
 export default function Ephemeris() {
   const { t } = useTranslation(messages);
   const { t: tc } = useTranslation(commonMessages);
-  const worker = useWorker(() => new MyWorker());
+  const worker = useCompute();
   const [calendar, setCalendar] = useState("");
   const [year, setYear] = useState("");
   const [output, setOutput] = useState(null);
@@ -262,12 +261,11 @@ export default function Ephemeris() {
     const YearStart = parseInt(year, 10);
     if (YearStart < -3807 || YearStart > 9999) return setError(t("yearRange"));
     try {
-      const data = await worker.call({
-        eventName: "Eph",
-        calendars: calendar,
+      const data = await worker.call(
+        "calendar.outputEphWeb",
         YearStart,
-        YearEnd: YearStart
-      });
+        calendar
+      );
       setOutput({ data, calendar });
     } catch (err) {
       setOutput(null);

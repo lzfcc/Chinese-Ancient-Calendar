@@ -1,9 +1,8 @@
 import { Fragment, useState } from "react";
 import { MansSystemList } from "engine/params.js";
 import SingleSelectMenu from "../SingleSelectMenu";
-import MyWorker from "workers/worker_modern.mjs?worker";
 import { useTranslation } from "../ui/i18n";
-import { useWorker } from "../ui/hooks";
+import { useCompute } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import commonMessages from "../ui/common-messages";
@@ -198,7 +197,7 @@ function DayTableList({ data }) {
 export default function Eph() {
   const { t } = useTranslation(messages);
   const { t: tc } = useTranslation(commonMessages);
-  const worker = useWorker(() => new MyWorker());
+  const worker = useCompute();
   const [year, setYear] = useState("");
   const [longitude, setLongitude] = useState("116.428");
   const [latitude, setLatitude] = useState("39.906");
@@ -233,14 +232,14 @@ export default function Eph() {
     if (YearStart < MIN_YEAR || YearStart > MAX_YEAR)
       return setError(t("ephYearRange"));
     try {
-      const data = await worker.call({
-        eventName: "Eph",
+      const data = await worker.call(
+        "modern.outputEphModernWeb",
         YearStart,
-        Longitude: longitude,
-        Latitude: latitude,
-        h: height,
-        MansSystem: mansSystem
-      });
+        longitude,
+        latitude,
+        height,
+        mansSystem
+      );
       setOutput(data);
     } catch (err) {
       setOutput(null);

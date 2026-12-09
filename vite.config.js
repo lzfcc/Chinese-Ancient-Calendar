@@ -26,6 +26,9 @@ export default defineConfig({
   // 同时运行多个开发服务器时可各用一个缓存目录，避免互相覆盖
   cacheDir: process.env.VITE_CACHE_DIR || "node_modules/.vite",
   plugins: [react(), tsconfigPaths(), htmlPartials()],
+  // 计算 worker 按领域动态 import 引擎模块，需要 ES 模块格式才能拆分代码
+  // worker 单独打包，不继承上面的 plugins；src/Cal 中有路径别名（如 "Cal/…"），需要同样的解析插件
+  worker: { format: "es", plugins: () => [tsconfigPaths()] },
   build: {
     rollupOptions: {
       // 首页（编制器）与说明文档两个页面
