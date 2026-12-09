@@ -23,6 +23,8 @@ const htmlPartials = () => ({
 // https://vitejs.dev/config/
 export default defineConfig({
   base: "/",
+  // 同时运行多个开发服务器时可各用一个缓存目录，避免互相覆盖
+  cacheDir: process.env.VITE_CACHE_DIR || "node_modules/.vite",
   plugins: [react(), tsconfigPaths(), htmlPartials()],
   build: {
     rollupOptions: {

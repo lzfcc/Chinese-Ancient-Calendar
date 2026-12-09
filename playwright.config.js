@@ -3,6 +3,8 @@
 import { defineConfig } from "@playwright/test";
 
 const PORT = 4173;
+// 设置 E2E_BASE_URL 时直接测试已运行的服务器（如并行开发时各自的开发服务器），不再构建与启动
+const EXTERNAL = process.env.E2E_BASE_URL;
 const serve = `npm run serve -- --host 127.0.0.1 --port ${PORT} --strictPort`;
 
 export default defineConfig({
@@ -12,14 +14,16 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
-    baseURL: `http://127.0.0.1:${PORT}`,
+    baseURL: EXTERNAL || `http://127.0.0.1:${PORT}`,
     channel: "msedge",
     trace: "retain-on-failure"
   },
-  webServer: {
-    command: process.env.CI ? serve : `npm run build && ${serve}`,
-    url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: false,
-    timeout: 180_000
-  }
+  webServer: EXTERNAL
+    ? undefined
+    : {
+        command: process.env.CI ? serve : `npm run build && ${serve}`,
+        url: `http://127.0.0.1:${PORT}`,
+        reuseExistingServer: false,
+        timeout: 180_000
+      }
 });
