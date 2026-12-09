@@ -1,10 +1,21 @@
-// 新代码（src/core、src/engine、tests、scripts）的完整规则；失败会阻断提交与 CI。
+// 新代码（src/core、src/engine、tests、scripts，以及已改写的前端文件）的完整规则；失败会阻断提交与 CI。
 // 旧代码见 eslint.legacy.config.js。风格问题交给 Prettier，这里只关心代码问题。
 import js from "@eslint/js";
 import globals from "globals";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import prettier from "eslint-config-prettier";
+
+// 已按新规范改写的前端文件。逐个 tab 改写完成后加入此清单；未列入的前端文件仍按旧代码处理（eslint.legacy.config.js）。
+export const MODERNIZED_FRONTEND = [
+  "src/Frontend/ui/**",
+  "src/Frontend/App.jsx",
+  "src/Frontend/Newm.jsx",
+  "src/Frontend/*.messages.js",
+  "src/Frontend/**/messages.js",
+  "src/Frontend/TabErrorBoundary.jsx",
+  "src/Frontend/PrecisionBadge.jsx"
+];
 
 export default [
   {
@@ -13,7 +24,9 @@ export default [
       "coverage/**",
       "public/**",
       "src/Cal/**",
-      "src/Frontend/**",
+      // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入
+      "src/Frontend/**/*.{js,jsx}",
+      ...MODERNIZED_FRONTEND.map((pattern) => `!${pattern}`),
       "src/workers/**",
       "src/documents/**"
     ]
@@ -36,7 +49,9 @@ export default [
     rules: {
       ...react.configs.flat.recommended.rules,
       ...react.configs.flat["jsx-runtime"].rules,
-      ...reactHooks.configs.recommended.rules
+      ...reactHooks.configs.recommended.rules,
+      // props 用 JSDoc 记录，不引入 prop-types 运行时
+      "react/prop-types": "off"
     }
   },
   {

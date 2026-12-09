@@ -3,6 +3,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 import react from "eslint-plugin-react";
+import { MODERNIZED_FRONTEND } from "./eslint.config.js";
 
 export default [
   {
@@ -12,7 +13,9 @@ export default [
       "**/*_ARCHIVE.mjs",
       "src/Cal/time/tmp.mjs",
       "src/Cal/hexagram/test.mjs",
-      "src/Cal/newmoon/test_chunqiu.mjs"
+      "src/Cal/newmoon/test_chunqiu.mjs",
+      // 已改写的前端文件按新代码规则检查
+      ...MODERNIZED_FRONTEND
     ]
   },
   {

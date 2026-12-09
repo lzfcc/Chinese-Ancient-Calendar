@@ -28,17 +28,11 @@
     "test:coverage": "vitest run --coverage",
     "golden:update": "node scripts/golden-update.js",
     "review:summary": "node scripts/review-summary.js",
-    "lint": "eslint --cache --no-error-on-unmatched-pattern src/core src/engine tests scripts \"*.config.{js,mjs}\"",
+    "lint": "eslint --cache --no-error-on-unmatched-pattern src/core src/engine src/Frontend tests scripts \"*.config.{js,mjs}\"",
     "lint:legacy": "eslint --cache --no-warn-ignored -c eslint.legacy.config.js src/Cal src/Frontend src/workers",
     "format": "prettier --write --no-error-on-unmatched-pattern src/core src/engine tests scripts docs \"*.config.{js,mjs}\"",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "{src/core,src/engine,tests,scripts}/**/*.{js,mjs,jsx}": [
-      "eslint --cache --fix",
-      "prettier --write"
-    ],
-    "{src/core,src/engine,tests,scripts,docs}/**/*.{json,md}": "prettier --write"
+    "prepare": "husky",
+    "test:e2e": "playwright test"
   },
   "browserslist": {
     "production": [
@@ -54,6 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@vitejs/plugin-react": "^4.2.1",
     "@vitest/coverage-v8": "^3.2.7",
     "eslint": "^9.39.5",

@@ -1255,6 +1255,51 @@ button:disabled {
   cursor: wait;
 }
 
+.section-select:focus-visible,
+.Deci64:focus-visible {
+  outline: 2px solid var(--letterblue);
+  outline-offset: 2px;
+}
+
+.language-switch {
+  margin-left: .5em;
+  white-space: nowrap;
+}
+
+.language-switch button {
+  margin: 0 .1em;
+  padding: .1em .4em;
+  border: none;
+  background: none;
+  color: var(--gray);
+  font-weight: normal;
+}
+
+.language-switch button.active {
+  color: var(--black);
+  font-weight: bold;
+}
+
+.language-switch button:hover {
+  background: none;
+  color: var(--black);
+}
+
+.link-button {
+  margin: 0 0 0 .75em;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--letterblue);
+  font-weight: normal;
+}
+
+.link-button:hover {
+  background: none;
+  color: var(--letterblue);
+  text-decoration: underline;
+}
+
 .tl {
   text-align: left;
 }

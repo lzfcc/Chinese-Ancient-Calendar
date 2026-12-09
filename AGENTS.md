@@ -11,6 +11,7 @@
 | ------------------------ | -------------------------------------------- |
 | `npm start`              | 本地开发服务器                               |
 | `npm test`               | 运行测试（vitest）                           |
+| `npm run test:e2e`       | 构建后用 Edge 跑端到端测试（Playwright）     |
 | `npm run lint`           | 检查新代码，失败即阻断                       |
 | `npm run lint:legacy`    | 列出旧代码中可能的 bug（只报告）             |
 | `npm run build`          | 构建到 `dist/`                               |
@@ -21,7 +22,7 @@
 
 需要作者（kujihhoe）判断的问题写进 `docs/author-review.md`（繁体中文，每条附选项与"回覆："），作者在 GitHub 网页上打勾、回复后提交；用 `npm run review:summary` 汇总，再按结论修改，并把结论同步到 `docs/suspected-bugs.md`。
 
-CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试、构建和包体积检查。
+CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试、构建、包体积检查和端到端测试。
 
 增删依赖前先读 `docs/refactor-progress.md` 的"环境备忘"（lockfile 必须保持淘宝源）。
 
@@ -34,5 +35,15 @@ CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试�
 - `package-lock.json` 中的 registry 地址保持 `https://registry.npmmirror.com/`，不要提交其他地址。
 - 每完成一步，在同一个提交里更新 `docs/refactor-progress.md`。
 - 未经用户明确要求，不要 commit 或 push。
+
+## 前端约定（阶段 6 起）
+
+以 `src/Frontend/Newm.jsx` 为样板改写其余 tab：
+
+- 函数组件 + hooks；共用部件在 `src/Frontend/ui/`：`Field`/`Checkbox`（带 label 的输入框）、`Status`（行内"計算中"与错误提示）、`useWorker`（worker 调用、取消、错误回传）、`useTool`（同步计算）、`validate.js`、`i18n.jsx`。
+- 不用 `alert()`；错误就地显示（`Status`）。
+- 界面文字放在同目录的 `*.messages.js`（`zh-Hant` 与 `en`），用 `useT(messages)` 取；表头、行名、计算结果属历法术语，保持中文。
+- 不改样式：保留原有 class 名，新增样式只能追加到 `src/index.css` 末尾。
+- 改写完成的文件加入 `eslint.config.js` 的 `MODERNIZED_FRONTEND`，从此按严格规则检查与格式化；并在 `tests/e2e/` 写对应流程测试。
 
 完整的开发指南将在重构阶段 8 补全。

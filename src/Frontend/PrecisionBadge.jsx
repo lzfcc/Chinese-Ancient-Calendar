@@ -1,15 +1,20 @@
-import React from "react";
+import { useT } from "./ui/i18n";
+import commonMessages from "./ui/common-messages";
 
 // 工具按钮旁的计算方式标记，悬停（或键盘聚焦）时显示说明。
-const DESCRIPTIONS = {
-  ".64": "高精度：以 Decimal.js 計算，保留 64 位有效數字",
-  "n/d": "精確分數：以 fraction.js 按分數計算，無捨入誤差"
-};
+// 说明文字是否如实，见 docs/precision-audit.md 与 docs/author-review.md R16。
+const DESCRIPTION_KEYS = { ".64": "badgeDecimal", "n/d": "badgeFraction" };
 
 export default function PrecisionBadge({ kind }) {
-  const description = DESCRIPTIONS[kind];
+  const t = useT(commonMessages);
+  const description = t(DESCRIPTION_KEYS[kind]);
   return (
-    <span className="Deci64" title={description} aria-label={description} tabIndex={0}>
+    <span
+      className="Deci64"
+      title={description}
+      aria-label={description}
+      tabIndex={0}
+    >
       {kind}
     </span>
   );

@@ -1,6 +1,8 @@
-import React, { Suspense, lazy } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import Newm from "./Newm";
 import TabErrorBoundary from "./TabErrorBoundary";
+import { LanguageSwitch, useT } from "./ui/i18n";
+import commonMessages from "./ui/common-messages";
 
 // 首屏的朔閏表直接加载；其余 tab 首次点开时才下载，避免首屏加载全部计算模块与数据表
 const Modern = lazy(() => import("./Modern"));
@@ -11,79 +13,95 @@ const Astronomy = lazy(() => import("./Astronomy"));
 const Time = lazy(() => import("./Time"));
 const Guqin = lazy(() => import("./Guqin"));
 
-export default class App extends React.Component {
-  constructor(props) {
-    super(props);
-    this.tabs = [
-      { title: "朔閏表", Component: Newm },
-      { title: "曆書", Component: Ephemeris },
-      { title: "現代曆表", Component: Modern },
-      { title: "天文", Component: Astronomy },
-      { title: "同餘", Component: Congruence },
-      { title: "招差", Component: Equation },      
-      { title: "時間", Component: Time },
-      { title: "琴律", Component: Guqin },
-    ];
-    this.state = {
-      activeTab: 0,
-      visitedTabs: [0],
+const TABS = [
+  { id: "newm", titleKey: "tabNewm", Component: Newm },
+  { id: "ephemeris", titleKey: "tabEphemeris", Component: Ephemeris },
+  { id: "modern", titleKey: "tabModern", Component: Modern },
+  { id: "astronomy", titleKey: "tabAstronomy", Component: Astronomy },
+  { id: "congruence", titleKey: "tabCongruence", Component: Congruence },
+  { id: "equation", titleKey: "tabEquation", Component: Equation },
+  { id: "time", titleKey: "tabTime", Component: Time },
+  { id: "guqin", titleKey: "tabGuqin", Component: Guqin }
+];
+
+export default function App() {
+  const t = useT(commonMessages);
+  const [activeTab, setActiveTab] = useState(0);
+  // 访问过的 tab 保持挂载，切换 tab 不丢失已填写的内容与结果
+  const [visitedTabs, setVisitedTabs] = useState([0]);
+  const tabRefs = useRef([]);
+
+  const select = (index, focus = false) => {
+    setActiveTab(index);
+    setVisitedTabs((visited) =>
+      visited.includes(index) ? visited : [...visited, index]
+    );
+    if (focus) tabRefs.current[index]?.focus();
+  };
+
+  // 键盘操作：左右方向键切换，Home/End 到首尾，Enter/空格选中
+  const onKeyDown = (event, index) => {
+    const last = TABS.length - 1;
+    const moves = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last
     };
-  }
-  // 保持其他tab的数据：访问过的 tab 保持挂载，只切换显示
-  onTabClick = (index) => {
-    if (this.state.activeTab !== index) {
-      this.setState(({ visitedTabs }) => ({
-        activeTab: index,
-        visitedTabs: visitedTabs.includes(index)
-          ? visitedTabs
-          : [...visitedTabs, index],
-        // 不重置output和loading
-      }));
+    if (event.key in moves) {
+      event.preventDefault();
+      select(moves[event.key], true);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      select(index);
     }
   };
 
-  renderTabs() {
-    return (
+  return (
+    <div className="App">
       <span className="section-select-container">
-        {this.tabs.map(({ title }, index) => (
-          <span
-            key={index}
-            className={
-              "section-select" +
-              (this.state.activeTab === index ? " active" : "")
-            }
-            onClick={() => this.onTabClick(index)}
-          >
-            {title}
-          </span>
-        ))}
+        <span role="tablist" aria-label={t("tabs")}>
+          {TABS.map(({ id, titleKey }, index) => (
+            <span
+              key={id}
+              ref={(el) => (tabRefs.current[index] = el)}
+              id={`tab-${id}`}
+              role="tab"
+              tabIndex={activeTab === index ? 0 : -1}
+              aria-selected={activeTab === index}
+              aria-controls={`panel-${id}`}
+              className={
+                "section-select" + (activeTab === index ? " active" : "")
+              }
+              onClick={() => select(index)}
+              onKeyDown={(event) => onKeyDown(event, index)}
+            >
+              {t(titleKey)}
+            </span>
+          ))}
+        </span>
+        <LanguageSwitch />
       </span>
-    );
-  }
-  renderTabContent() {
-    const { activeTab, visitedTabs } = this.state;
-    const tabComponents = this.tabs.map(({ title, Component }, index) =>
-      visitedTabs.includes(index) ? (
-        <div className="App-main"
-          style={{ display: activeTab === index ? "block" : "none" }}
-          key={title}
-        >
-          <TabErrorBoundary>
-            <Suspense fallback={<p>載入中……</p>}>
-              <Component />
-            </Suspense>
-          </TabErrorBoundary>
-        </div>
-      ) : null
-    );
-    return <div>{tabComponents}</div>;
-  }
-  render() {
-    return (
-      <div className="App">
-        {this.renderTabs()}
-        {this.renderTabContent()}
+      <div>
+        {TABS.map(({ id, Component }, index) =>
+          visitedTabs.includes(index) ? (
+            <div
+              key={id}
+              id={`panel-${id}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${id}`}
+              className="App-main"
+              style={{ display: activeTab === index ? "block" : "none" }}
+            >
+              <TabErrorBoundary>
+                <Suspense fallback={<p>{t("loading")}</p>}>
+                  <Component />
+                </Suspense>
+              </TabErrorBoundary>
+            </div>
+          ) : null
+        )}
       </div>
-    );
-  }
+    </div>
+  );
 }

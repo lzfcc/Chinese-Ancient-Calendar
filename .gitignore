@@ -29,3 +29,8 @@ output1.md
 output.md
 
 public/generate_ARCHIVE.mjs
+
+# Playwright
+/test-results/
+/playwright-report/
+
