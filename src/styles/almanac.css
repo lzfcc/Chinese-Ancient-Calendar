@@ -1,0 +1,315 @@
+/* 曆書（具注曆、年曆）日历格与颜色 */
+
+/* 日書 */
+
+.day-render {
+  border-radius: 2em;
+  background: var(--bggray);
+  margin: 3em auto 0;
+  width: fit-content;
+  height: 96vh;
+  overflow: scroll;
+  padding: 0 .2em 2em;
+}
+
+.day-render h2 {
+  margin: .5em auto 0;
+  letter-spacing: .1em;
+  font-size: 3em;
+  line-height: 1.4;
+  color: var(--red);
+}
+
+.daytitle-1 {
+  font-size: .7em;
+}
+
+.day-render h3 {
+  font-size: 2em;
+  color: var(--red);
+  margin: 3em auto .5em;
+  font-family: var(--serif);
+}
+
+.day-render p {
+  margin: .5em auto;
+  font-family: var(--serif);
+  max-width: 1000px;
+  line-height: 1.7;
+}
+
+.DayAccum {
+  font-weight: bold;
+  font-size: 1.4em;
+}
+
+.day-table table {
+  border: none;
+  font-size: .9em;
+}
+
+.day-table td {
+  min-width: 7.6em;
+  height: auto;
+  padding: .4em .25em;
+  vertical-align: top;
+  border-top: 1px solid var(--shallowgray);
+  border-bottom: 1px solid var(--shallowgray);
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: scroll;
+}
+
+.day-table td p {
+  margin: .1em 0;
+  line-height: 1.65;
+  font-family: var(--codesans);
+}
+
+.day-table td p.Sc {
+  font-size: 1.3em;
+  font-family: var(--serif);
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.day-table td p.Jd {
+  font-size: .95em;
+  color: var(--gray)
+}
+
+.Hori,
+.SunHoriLon,
+.SunHoriLat,
+.MoonHoriLon,
+.MoonHoriLat,
+.SaturnHoriLon,
+.SaturnHoriLat,
+.JupiterHoriLon,
+.JupiterHoriLat,
+.MarsHoriLon,
+.MarsHoriLat,
+.VenusHoriLon,
+.VenusHoriLat,
+.MercuryHoriLon,
+.MercuryHoriLat,
+.Node,
+.Mapo,
+.ManGod {
+  color: var(--gray);
+}
+
+.SunEquaLon,
+.SunEquaLat,
+.SunEqua,
+.MoonEquaLon,
+.MoonEquaLat,
+.MoonEqua,
+.SaturnEquaLon,
+.SaturnEquaLat,
+.SaturnEqua,
+.JupiterEquaLon,
+.JupiterEquaLat,
+.JupiterEqua,
+.MarsEquaLon,
+.MarsEquaLat,
+.MarsEqua,
+.VenusEquaLon,
+.VenusEquaLat,
+.VenusEqua,
+.MercuryEquaLon,
+.MercuryEquaLat,
+.MercuryEqua,
+.Lat,
+.MoonEquaMans {
+  color: var(--letterred);
+}
+
+.SunEclpLon,
+.SunEclpLat,
+.SunEclp,
+.MoonEclpLon,
+.MoonEclpLat,
+.MoonEclp,
+.SaturnEclpLon,
+.SaturnEclpLat,
+.SaturnEclp,
+.JupiterEclpLon,
+.JupiterEclpLat,
+.JupiterEclp,
+.MarsEclpLon,
+.MarsEclpLat,
+.MarsEclp,
+.VenusEclpLon,
+.VenusEclpLat,
+.VenusEclp,
+.MercuryEclpLon,
+.MercuryEclpLat,
+.MercuryEclp {
+  color: var(--letteryellow);
+}
+
+.Twilight,
+.Rise,
+.Dial,
+.Morningstar,
+.Duskstar,
+.MoonRise,
+.MoonSet {
+  color: var(--lettergreen);
+}
+
+.MoonWhite,
+.MoonWhiteLon {
+  color: var(--letterblue);
+}
+
+.HexagramSymbol {
+  font-size: 1.7em;
+  margin: 0 .1em;
+}
+
+.Luck {
+  color: var(--letterred);
+}
+
+.Momie {
+  background: var(--black);
+  color: var(--bg);
+  font-family: var(--serif);
+  width: 2em;
+  height: 2em;
+  padding: .3em;
+  border-radius: 999em;
+  margin: 0 .15em;
+  font-weight: bold;
+}
+
+.FiveNameSymbol {
+  border: 2px solid var(--black);
+  border-radius: .6em;
+  padding: .2em .25em;
+  margin: 0 .25em;
+  font-weight: bold;
+}
+
+.MoonMansNote {
+  color: var(--red);
+  font-weight: bold;
+  margin-left: .25em;
+}
+
+.Term {
+  background: var(--lettergreen);
+  color: var(--bg);
+  font-family: var(--serif);
+  border-radius: .2em;
+  padding: .2em .25em;
+  margin-right: .25em;
+  font-weight: bold;
+}
+
+.Sanfu {
+  background: var(--letterred);
+  color: var(--bg);
+  padding: .1em .15em;
+  border-radius: .2em;
+}
+
+.YearColor table {
+  font-family: var(--serif);
+  border: none;
+  font-weight: bold;
+}
+
+.YearColor table td {
+  padding: .7em .5em;
+  min-width: 0 !important;
+  width: auto !important;
+  border: 1px solid var(--gray);
+}
+
+.color-white,
+.color-black,
+.color-cyan,
+.color-green,
+.color-yellow,
+.color-red,
+.color-purple {
+  color: var(--bg);
+  padding: 1em .5em;
+}
+
+.color-white {
+  color: var(--black);
+  background: white;
+}
+
+.color-black {
+  background: var(--black);
+}
+
+.color-cyan {
+  color: var(--black);
+  background: var(--cyan);
+}
+
+.color-green {
+  background: var(--green);
+}
+
+.color-yellow {
+  background: var(--letteryellow);
+}
+
+.color-red {
+  background: var(--letterred);
+}
+
+.color-purple {
+  background: var(--letterpurple);
+}
+
+.orb-red {
+  background: var(--letterred);
+  color: var(--bg);
+  padding: .1em .15em;
+}
+
+.orb-black {
+  background: var(--black);
+  color: var(--bg);
+  padding: .1em .15em;
+}
+
+.orb-white {
+  background: white;
+  color: var(--black);
+  padding: .1em .15em;
+}
+
+.orb-green {
+  background: var(--lettergreen);
+  color: var(--bg);
+  padding: .1em .15em;
+}
+
+.orb-yellow {
+  background: var(--letteryellow);
+  color: var(--bg);
+  padding: .1em .15em;
+}
+
+.lati-yang {
+  background: var(--bgpink);
+  color: var(--black);
+  padding: .1em .15em;
+  margin-right: .25em;
+}
+
+.lati-yin {
+  background: var(--gray);
+  color: var(--bg);
+  padding: .1em .15em;
+  margin-right: .25em;
+}

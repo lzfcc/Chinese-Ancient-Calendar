@@ -1,72 +1,71 @@
-import React from "react"
-import { Jd2DatePrint } from '../../Cal/time/jd2date.mjs'
-import { eotPrint } from '../../Cal/time/sidereal_time.mjs'
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: 2421321.8,
-      b: 116.428
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import { Jd2DatePrint, eotPrint } from "engine/time.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-  input() {
-    return (
+export default function JD() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [jd, setJd] = useState("2421321.8");
+  const [longitude, setLongitude] = useState("116.428");
+
+  const handle = () =>
+    run(() => {
+      check.number(jd, i18n.translate("jdUt"));
+      check.number(longitude, i18n.translate("longitude"));
+      return {
+        date: Jd2DatePrint(jd, longitude),
+        ...eotPrint(jd, longitude)
+      };
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("jdTitle")} help="jd" />
       <span className="year-select">
-        <span>UT1+0儒略日</span>
-        <input className="width4"
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("jdUt")}
+          className="width4"
+          value={jd}
+          inputMode="decimal"
+          onChange={(e) => setJd(e.target.value)}
         />
-        <span>地理經度</span>
-        <input className="width3"
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("longitude")}
+          className="width3"
+          value={longitude}
+          inputMode="decimal"
+          onChange={(e) => setLongitude(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Date = Jd2DatePrint(this.state.a, this.state.b);
-      const { LASTPrint, LASTPrint1, LMSolarPrint, LASolarPrint, EOTPrint, Jd, DeltaT, DeltaTErr, TThms } = eotPrint(this.state.a, this.state.b)
-      this.setState({ Date, LASTPrint, LASTPrint1, LMSolarPrint, LASolarPrint, EOTPrint, Jd, DeltaT, DeltaTErr, TThms });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.Date) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>日干支序 = mod(儒略日 -11, 60) + 1</p>
-        <p>{this.state.Date}</p>
-        <p>平太陽時 {this.state.LMSolarPrint} 真太陽時 {this.state.LASolarPrint} 時差 {this.state.EOTPrint}</p>
-        <p>ΔT = {this.state.DeltaT} ± {this.state.DeltaTErr}s, TT儒略日 {this.state.Jd} {this.state.TThms}</p>
-        <p>真恆星時 {this.state.LASTPrint} = {this.state.LASTPrint1}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>儒略日 ⇌ 日期、恆星時、太陽時</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-8">
-          JD2date
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-8">
+        {i18n.translate("jdButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{i18n.translate("dayScFormula")}</p>
+          <p>{output.date}</p>
+          <p>
+            {i18n.translate("meanSolarTime")} {output.LMSolarPrint}{" "}
+            {i18n.translate("apparentSolarTime")} {output.LASolarPrint}{" "}
+            {i18n.translate("equationOfTime")} {output.EOTPrint}
+          </p>
+          <p>
+            ΔT = {output.DeltaT} ± {output.DeltaTErr}s, {i18n.translate("ttJd")}{" "}
+            {output.Jd} {output.TThms}
+          </p>
+          <p>
+            {i18n.translate("apparentSiderealTime")} {output.LASTPrint} ={" "}
+            {output.LASTPrint1}
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

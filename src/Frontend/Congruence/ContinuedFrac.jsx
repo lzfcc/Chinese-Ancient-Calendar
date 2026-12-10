@@ -1,75 +1,58 @@
-import React from "react";
-import { ContinuedFrac } from "../../Cal/congruence/continued-frac.mjs";
-import MathJax from "../Mathjax";
-import { convertLatex } from "../utils";
-export default class a extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { fracA: 399, fracB: 752 };
-    this.handle = this.handle.bind(this);
-  }
-  input() {
-    return (
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { ContinuedFrac } from "engine/congruence.js";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useI18n } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
+import Formula from "./Formula";
+
+export default function ContinuedFraction() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [fracA, setFracA] = useState("399");
+  const [fracB, setFracB] = useState("752");
+
+  const handle = () =>
+    tool.run(() => {
+      check.number(fracA, i18n.translate("fieldNumer"));
+      check.number(fracB, i18n.translate("fieldDenomOfFrac"));
+      if (Number(fracB) === 0) check.fail(i18n.translate("denominatorZero"));
+      const { z, zPrint, Result } = ContinuedFrac(fracA, fracB);
+      return { z, zPrint, Result };
+    });
+
+  const output = tool.output;
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("contFracTitle")} help="contFrac" />
       <span className="year-select width4">
-        <span>分子</span>
-        <input
-          value={this.state.fracA}
-          onChange={e => {
-            this.setState({ fracA: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("numerLabel")}
+          value={fracA}
+          onChange={(e) => setFracA(e.target.value)}
         />
-        <span> 分母</span>
-        <input
-          value={this.state.fracB}
-          onChange={e => {
-            this.setState({ fracB: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("denomOfFracLabel")}
+          value={fracB}
+          onChange={(e) => setFracB(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { z, zPrint, Result } = ContinuedFrac(
-        this.state.fracA,
-        this.state.fracB
-      );
-      this.setState({
-        output1: zPrint,
-        output2: Result,
-        output3: z,
-      });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output1) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        {(this.state.output3 || []).length ? (
-          <MathJax rawLatex={convertLatex(this.state.output3)} />
-        ) : null}
-        <p>{this.state.output1}</p>
-        <p>{this.state.output2}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>連分數　漸進分數</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-3">
-          ●○●○
-        </button><span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-3">
+        {i18n.translate("contFracButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {output?.zPrint ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <Formula terms={output.z} />
+          <p>{output.zPrint}</p>
+          <p>{output.Result}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

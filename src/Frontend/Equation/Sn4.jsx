@@ -1,69 +1,51 @@
-import React from "react";
-import { Sn4 } from "Cal";
+import { useState } from "react";
+import { Sn4 } from "engine/equation.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      Sn4N: 4,
-      Sn4P: 2,
-    };
-    this.handle = this.handle.bind(this);
-  }
+export default function Sn4Tool() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [n, setN] = useState(4);
+  const [p, setP] = useState(2);
 
-  input() {
-    return (
+  // Sn4 內部用 parseInt 取整，原來輸入 4.5 會被悄悄當作 4，改爲提示
+  const handle = () =>
+    run(() =>
+      Sn4(check.positiveInteger(n, "n"), check.nonNegativeInteger(p, "p"))
+    );
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("sn4Title")} help="sn4" />
       <span className="year-select">
-        <span>n</span>
-        <input
+        <Field
+          label="n"
           className="width3"
-          value={this.state.Sn4N}
-          onChange={(e) => {
-            this.setState({ Sn4N: e.currentTarget.value });
-          }}
-        />
-        <span> p</span>
-        <input
+          value={n}
+          onChange={(e) => setN(e.currentTarget.value)}
+        />{" "}
+        <Field
+          label="p"
           className="width3"
-          value={this.state.Sn4P}
-          onChange={(e) => {
-            this.setState({ Sn4P: e.currentTarget.value });
-          }}
+          value={p}
+          onChange={(e) => setP(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Sn4(this.state.Sn4N, this.state.Sn4P);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>四角垛　方垛</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-3">
-          解
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-3">
+        {i18n.translate("solve")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans">
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

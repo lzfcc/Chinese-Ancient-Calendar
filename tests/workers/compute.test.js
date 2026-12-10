@@ -1,0 +1,163 @@
+// 计算 worker 的协议、调用端，以及前端实际调用的函数是否可经 worker 传递。
+import { describe, expect, it } from "vitest";
+import {
+  CancelledError,
+  createComputeClient
+} from "../../src/workers/client.js";
+import {
+  DOMAINS,
+  handleRequest,
+  resolveFunction
+} from "../../src/workers/compute.js";
+import * as engine from "../../src/engine/index.js";
+import { groups } from "../golden/cases.js";
+import { encode } from "../golden/serialize.js";
+
+const fakeDomains = {
+  math: async () => ({
+    add: (a, b) => a + b,
+    fail: () => {
+      throw new Error("boom");
+    },
+    slow: () => new Promise(() => {}),
+    notAFunction: 42
+  })
+};
+
+describe("handleRequest", () => {
+  it("调用白名单中的函数并回传结果", async () => {
+    expect(
+      await handleRequest({ id: 1, fn: "math.add", args: [2, 3] }, fakeDomains)
+    ).toEqual({
+      id: 1,
+      ok: true,
+      result: 5
+    });
+  });
+
+  it("函数抛错时回传错误消息", async () => {
+    expect(
+      await handleRequest({ id: 2, fn: "math.fail" }, fakeDomains)
+    ).toEqual({
+      id: 2,
+      ok: false,
+      error: "boom"
+    });
+  });
+
+  it.each([
+    "other.add",
+    "math.missing",
+    "math.notAFunction",
+    "math.add.extra",
+    "math.toString",
+    "__proto__.x"
+  ])("拒绝白名单外的名称 %s", async (fn) => {
+    const reply = await handleRequest({ id: 3, fn }, fakeDomains);
+    expect(reply).toEqual({
+      id: 3,
+      ok: false,
+      error: `unknown function "${fn}"`
+    });
+  });
+});
+
+// 在同一线程中模拟 Worker：postMessage 后异步执行 handleRequest
+const fakeWorkerFactory = () => {
+  const created = [];
+  const create = () => {
+    const worker = {
+      terminated: false,
+      postMessage(request) {
+        handleRequest(request, fakeDomains).then((reply) => {
+          if (!worker.terminated) worker.onmessage({ data: reply });
+        });
+      },
+      terminate() {
+        worker.terminated = true;
+      }
+    };
+    created.push(worker);
+    return worker;
+  };
+  return { create, created };
+};
+
+describe("createComputeClient", () => {
+  it("按 id 对应并发请求的结果，首次调用时才创建 worker", async () => {
+    const { create, created } = fakeWorkerFactory();
+    const client = createComputeClient(create);
+    expect(created).toHaveLength(0);
+    await expect(
+      Promise.all([
+        client.call("math.add", 1, 2),
+        client.call("math.add", 3, 4)
+      ])
+    ).resolves.toEqual([3, 7]);
+    expect(created).toHaveLength(1);
+    await expect(client.call("math.fail")).rejects.toThrow("boom");
+  });
+
+  it("cancel 终止 worker、结束等待，之后的调用使用新 worker", async () => {
+    const { create, created } = fakeWorkerFactory();
+    const client = createComputeClient(create);
+    const pending = client.call("math.slow");
+    expect(client.busy).toBe(true);
+    client.cancel();
+    await expect(pending).rejects.toBeInstanceOf(CancelledError);
+    expect(created[0].terminated).toBe(true);
+    expect(client.busy).toBe(false);
+    await expect(client.call("math.add", 1, 1)).resolves.toBe(2);
+    expect(created).toHaveLength(2);
+  });
+
+  it("worker 崩溃时让所有调用结束并丢弃该 worker", async () => {
+    const { create, created } = fakeWorkerFactory();
+    const client = createComputeClient(create);
+    const pending = client.call("math.slow");
+    created[0].onerror({ message: "script error" });
+    await expect(pending).rejects.toThrow("script error");
+    expect(created[0].terminated).toBe(true);
+  });
+});
+
+// 前端源码中 call("领域.函数名", …) 的所有调用
+const sources = import.meta.glob("../../src/Frontend/**/*.jsx", {
+  eager: true,
+  query: "?raw",
+  import: "default"
+});
+const workerCalls = [
+  ...new Set(
+    Object.values(sources).flatMap((source) =>
+      [...source.matchAll(/\bcall\(\s*"(\w+\.\w+)"/g)].map((m) => m[1])
+    )
+  )
+];
+
+describe("前端经 worker 调用的函数", () => {
+  it("找到了调用点", () => {
+    expect(workerCalls.length).toBeGreaterThan(0);
+  });
+
+  it.each(workerCalls)("%s 在引擎白名单中", async (fn) => {
+    await expect(resolveFunction(fn, DOMAINS)).resolves.toBeTypeOf("function");
+  });
+
+  it.each(workerCalls)("%s 的金标准结果经结构化克隆后不变", (fn) => {
+    const name = fn.split(".")[1];
+    const cases = Object.values(groups)
+      .flat()
+      .filter((c) => c.fn === name);
+    expect(cases.length, `${name} 没有金标准用例`).toBeGreaterThan(0);
+    for (const c of cases.slice(0, 5)) {
+      let result;
+      try {
+        result = engine[name](...structuredClone(c.args));
+      } catch {
+        continue; // 抛错的用例经 worker 回传为错误消息，不涉及克隆
+      }
+      expect(encode(structuredClone(result))).toEqual(encode(result));
+    }
+  });
+});

@@ -1,0 +1,133 @@
+# 招差頁的界面文字。計算結果來自 src/Cal，保持中文。
+# 說明中的 {formula} 由組件換成帶上下標的公式。
+
+text:
+  pileHeading: Pile sums (duoji)
+  interpolationHeading: Interpolation
+  equationHeading: Equations
+  sn1Title: "Gap-volume method (xijishu): truncated rectangular pyramid pile (chutong duo)"
+  topWidth: Top layer width
+  topLength: Top layer length
+  layers: Number of layers
+  sn1Button: Compute
+  sn3Title: "Triangular pile (sanjiao duo): luoyi pile"
+  sn4Title: "Square pyramidal pile (sijiao duo): square pile (fang duo)"
+  solve: Solve
+  interpolate1Title: Zhaocha (finite-difference) interpolation
+  interpolate1Subtitle: Higher-order interpolation at equal intervals
+  sequence: Sequence
+  zhuShijie: Compute
+  interpolate1Note: "Enter a set of discrete values in the “Sequence” box; their count = order + 1, counting from the first value. The “order” is how many orders of differences are used, i.e. the degree of the polynomial. n is the point sought; the first discrete value has n = 1. General form of the interpolation formula: {formula}. The default values are the fifth-order difference table of gnomon shadow lengths in the 大衍 calendar."
+  differences: Differences
+  interpolate2Note: Given the differences (from lowest to highest order), find y(n). The order is the number of differences. Here the first value has n = 0; in the tool above it has n = 1.
+  interpolate3Title: Lagrange interpolation
+  interpolate3Subtitle: Higher-order interpolation at unequal intervals
+  lagrange: Compute
+  interpolate3Note: "Enter the x, y pairs one after another in the sequence. Lagrange interpolation formula for unequal intervals: y = Σ(n,1) yiLi, Li = Π(n,j=1,j≠i) (x-xj)/(xi-xj)"
+  pointFormat: Enter points as “x,y;x,y;…”, two numbers per point.
+  tooFewPoints: Enter at least two points.
+  duplicateX: The points must all have different x values.
+  measureSolsTitle: Gnomon shadow length ⇒ time of the solstices
+  measureSolsSubtitle: Finding the extremum by quadratic interpolation at unequal intervals
+  daysAndShadows: Days, shadow lengths
+  measureSolsButton: Compute
+  sixNumbers: "“Days, shadow lengths” must be exactly 6 numbers: d1,l1,d2,l2,d3,l3."
+  equa1Title: Bisection method
+  equa1Note: Enter the coefficients from the highest to the lowest degree, separated by commas; e.g. -2,0,3,1 means -2x^3 + 3x + 1 = 0
+  coefficients: Coefficients
+  rootEstimate: Root estimate
+  sqrt1Title: Root extraction in the Nine Chapters
+  sqrt1Subtitle: Liu Hui’s root extraction method
+  sqrt1NoteBook: Nine Chapters on the Mathematical Art
+  sqrt1Note: ": root extraction method. Mode 2: square root; mode 3: cube root"
+  radicand: Radicand
+  degree: Degree
+  extractRoot: Extract root
+  sqrt3Title: Root extraction by repeated subtraction (leijian kaifang)
+  sqrt3Subtitle: Root extraction by finite differences · by series · chanlian method
+  sqrt3Note: "Available degrees: 2, 3, 5, 7, 9"
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  sn1: |-
+    Total count of a rectangular pile (chutong duo): the top layer is a wide and b long, each lower layer is one larger in both directions, n layers in all.
+
+    - Top layer width a, length b: the number of items along each side of the top layer.
+    - Number of layers n: the bottom layer is c = a + n − 1 wide and d = b + n − 1 long.
+
+    Formula (Shen Kuo’s gap-volume method): S = n/6 × [a(2b + d) + c(2d + b)] + n/6 × (c − a)
+
+    Example: a top layer of 2 × 3 with 3 layers gives layers of 6, 12 and 20, total 38.
+
+    Source: Shen Kuo, Dream Pool Essays (Mengxi bitan), “Arts and Techniques”.
+  sn3: |-
+    Sum of the first n terms of a triangular-pile series (a higher-order arithmetic series). The k-th term is k(k+1)…(k+p−1)/p!; each increase of p makes the pile one order higher.
+
+    - n: number of terms (layers). Decimals are accepted and use the same formula.
+    - p: order, a non-negative integer. p = 0: every term is 1; p = 1: 1 + 2 + 3 + … (jiaocao pile); p = 2: 1 + 3 + 6 + 10 + … (triangular pile, also called luoyi pile); p = 3: 1 + 4 + 10 + 20 + … (saxing pile).
+
+    Formula: S = n(n+1)(n+2)…(n+p) / (p+1)!
+    The result lists the first four terms, then the sum.
+
+    Example: n = 4, p = 2 gives 1 + 3 + 6 + 10 = 20; n = 4, p = 3 gives 1 + 4 + 10 + 20 = 35.
+
+    Source: Zhu Shijie’s Jade Mirror of the Four Unknowns (Siyuan yujian, 1303) gives a series of triangular-pile formulas: the jiaocao, triangular (luoyi) and saxing piles, and others.
+  sn4: |-
+    Sum of p-th powers of the natural numbers: 1^p + 2^p + … + n^p. With p = 2 this is the square pyramidal pile (square pile): each layer is a square, the top layer has 1 item and each lower layer’s side is one longer.
+
+    - n: number of layers, a positive integer.
+    - p: power, a non-negative integer.
+
+    Method: the terms are added one by one. For p = 2 the sum equals n(n+1)(2n+1)/6, i.e. Yang Hui’s square-pile formula n(n+1)(n+½)/3.
+
+    Example: n = 4, p = 2 gives 1 + 4 + 9 + 16 = 30; n = 4, p = 3 gives 1 + 8 + 27 + 64 = 100.
+
+    Source: Yang Hui, Detailed Analysis of the Mathematical Methods in the Nine Chapters (Xiangjie jiuzhang suanfa), “Shanggong” chapter, on the square pile and other piles.
+  interpolate1: |-
+    Zhaocha (finite-difference) interpolation: from function values at equal intervals, use successive differences to find the value at any position (Newton’s forward-difference form). The second group of boxes below uses the same method, but takes the differences directly.
+
+    - n: the position sought. The first value of the sequence is at position 1, the second at 2, and so on; decimals and extrapolation outside the range are allowed.
+    - Sequence: f(1), f(2), …, at least two values, separated by commas, semicolons, full stops, vertical bars (full-width too) or spaces. The number of values minus 1 is the order of interpolation.
+
+    Method: first find the differences Δ¹, Δ², … of the first value, then
+    f(n) = f(1) + Δ¹·(n−1) + Δ²·(n−1)(n−2)/2! + … + Δ^p·(n−1)(n−2)…(n−p)/p!
+    The result lists the differences, the sum sum(n) (i.e. f(1) + … + f(n), extended by the same polynomial when n is not an integer) and f(n); when n is not an integer, sum and f at its integer part are also listed.
+
+    Second group (value from known differences):
+    - n: here f0 is at position 0 (one less than above).
+    - f0: the starting value.
+    - Differences: Δ¹, Δ², …, from lowest to highest order.
+    Formula: f(n) = f0 + Δ¹·n + Δ²·n(n−1)/2! + Δ³·n(n−1)(n−2)/3! + …
+
+    Example: the default sequence 289943, 308531, 331577, 361921, 403563, 461843 with n = 2.12345678 gives differences 18588, 4458, 2840, 1160, 180 and f(2.12345678) = 311087.47014016117. The second group with f0 = 289943, these differences and n = 1.12345678 gives the same result.
+
+    Source: Zhu Shijie’s Jade Mirror of the Four Unknowns uses zhaocha interpolation in the “Ruxiang zhaoshu” section to count recruited soldiers; the Yuan-dynasty Shoushi calendar also used it for the daily motion of the sun and moon.
+  interpolate3: |-
+    Lagrange interpolation: given points (x, y) at unequal intervals, find the value at x = n of the polynomial through them. The number of points minus 1 is the degree.
+
+    - n: the x sought.
+    - Sequence: the points as “x,y;x,y;…”: commas inside a point, semicolons between points (full-width also accepted). At least two points, all with different x.
+
+    Formula: y(n) = Σ yi·Li, Li = Π(j≠i) (n − xj)/(xi − xj)
+
+    Example: the five default points (1.124, 1.27), (2.5873, 4.38882), (3.93, 9.63882), (7.98, 64.899), (12.68, 565) with n = 11.36116 give f(11.36116) = 330.88825834476. A simpler example: the points (1, 2), (2, 4), (3, 8) with n = 2.5 give 5.75.
+  measureSols: |-
+    From gnomon shadow lengths on three days around the winter solstice, find the moment of the longest shadow, i.e. the winter solstice.
+
+    - Days, shadow lengths: six numbers d1,l1,d2,l2,d3,l3, where d is the day (from any common starting point) and l is that day’s shadow length. Separators as above.
+
+    Method: fit a quadratic curve through the three points (Lagrange interpolation at unequal intervals), then find its highest point between d1 and d3 by bisection. The result gives the day and shadow length of that point as f(day) = shadow length. This is not the linear method of intersecting two straight lines.
+
+    Note: this tool only finds the maximum (winter solstice, longest shadow). The middle day must have the longest shadow; if it has the shortest (summer solstice), the result just lands on an endpoint and is not usable.
+
+    Example: the default 14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455 gives f(18.337642585551333) = 7.9658416636678435, i.e. the winter solstice falls on day 18.3376… with a shadow of about 7.96584.
+  equa1: |-
+    Find one real root of a polynomial equation by bisection.
+
+    - Coefficients: from the highest degree down to the constant term, at least two; enter 0 for missing terms. For example -2,0,3,1 means −2x³ + 3x + 1 = 0. Separators as above.
+    - Root estimate: the search runs only between 0 and the estimate (which may be negative).
+
+    Method: start with 0 as the left end and the estimate as the right end, and take the midpoint; if the function values at the midpoint and the left end have opposite signs, move the right end to the midpoint, otherwise move the left end there; repeat until the interval is shorter than 10^−62. The result has 15 decimal places.
+    So the function values at 0 and at the estimate must have opposite signs; if the interval holds several roots, only one is found, and roots outside it cannot be found. If none is found, the tool reports that there is no solution and the estimate may be wrong.
+
+    Example: the default -2,0,3,1 with estimate 2 gives 1.366025403784439 (i.e. (1 + √3)/2); with estimate -0.5 it gives -0.366025403784439; with estimate 1 it reports no solution, because the function has the same sign at x = 0 and x = 1.

@@ -1,66 +1,57 @@
-import React from 'react'
-import { Cycle2Node } from '../../Cal/astronomy/astr_const.mjs'
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Cycle2Node } from "engine/astronomy.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: '404/465',
-      b: '659/1242'
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function EcliRange() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [cycle, setCycle] = useState("404/465");
+  const [lunar, setLunar] = useState("659/1242");
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>交食週期 5.</span>
-        <input className='width3'
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.required(cycle, i18n.translate("cycleCycle"));
+      check.required(lunar, i18n.translate("lunar"));
+      return Cycle2Node(cycle, lunar);
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("cycleTitle")} help="cycle" />
+      <span className="year-select">
+        <Field
+          label={i18n.translate("cycleCycle")}
+          suffix={i18n.translate("cycleMonthUnit")}
+          className="width3"
+          value={cycle}
+          onChange={(e) => setCycle(e.currentTarget.value)}
         />
-        <span>月　朔望月 29.</span>
-        <input className='width3'
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("lunar")}
+          suffix={i18n.translate("dayUnit")}
+          className="width3"
+          value={lunar}
+          onChange={(e) => setLunar(e.currentTarget.value)}
         />
-        <span>日</span>
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Cycle2Node(this.state.a, this.state.b)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans'>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>交點月 ⇌ 交食週期</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-7'>cycle2node</button><span className="Deci64">n/d</span><span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-7">
+        {i18n.translate("cycleButton")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans">
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

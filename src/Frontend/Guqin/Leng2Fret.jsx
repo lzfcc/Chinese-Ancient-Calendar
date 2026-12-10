@@ -1,56 +1,48 @@
-import React from 'react'
-import { Leng2Fret } from '../../Cal/guqin/guqin.mjs'
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Leng2Fret as leng2Fret } from "engine/guqin.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { parseRatio } from "./common";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Leng2Fret() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [a, setA] = useState("");
 
-  input() {
-    return (
-      <span className='year-select width3'>
-        <span>弦長</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const handle = () =>
+    tool.run(() => {
+      check.required(a, i18n.translate("stringLength"));
+      const value = parseRatio(a);
+      if (!(value >= 0 && value <= 1))
+        check.fail(i18n.translate("lengthOutOfRange"));
+      return leng2Fret(a);
+    });
+
+  return (
+    <div>
+      <p className="note">{i18n.translate("lengthNote")}</p>
+      <span className="year-select width3">
+        <Field
+          label={i18n.translate("stringLength")}
+          value={a}
+          onChange={(e) => setA(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Leng2Fret(this.state.a)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output} 徽</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <p className='note'>輸入 0—1 之間的小數或分數</p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>leng2fret</button><span className='Deci64'>n/d</span>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={handle} className="button4-1">
+        {i18n.translate("btnLeng2Fret")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={tool.error} />
+      {tool.output !== null ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{i18n.translate("huiUnit", { n: tool.output })}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

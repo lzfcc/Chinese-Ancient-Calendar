@@ -1,191 +1,115 @@
-import React from 'react'
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
-import { TuningOptions, GenList } from "Cal/parameter/constants.mjs";
-import { FretPitch } from '../../Cal/guqin/guqin.mjs'
+import {
+  TuningOptions,
+  GenList,
+  FretPitch as fretPitch
+} from "engine/guqin.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { checkString } from "./common";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      mode: '1',
-      temp: '5',
-    }
-    this.handle = this.handle.bind(this)
-  }
+const FRETS = ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"];
+const FRETS_TAIL = ["2", "1", "卜"];
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>弦法
+export default function FretPitch() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [mode, setMode] = useState("1");
+  const [temp, setTemp] = useState("5");
+  const [n, setN] = useState("");
+
+  const handle = () =>
+    tool.run(() => {
+      checkString(check, n, i18n.translate("gongString"));
+      // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
+      const result = fretPitch(mode, temp, n === "" ? undefined : n);
+      // 不支持的组合返回提示文字（"無此律制"）
+      if (typeof result === "string")
+        check.fail(
+          i18n.translate("noSuchTemperament", { temperament: GenList[temp] })
+        );
+      return result;
+    });
+
+  const stoppedHeaders = [
+    "",
+    i18n.translate("open"),
+    "卜卜",
+    "卜",
+    ...FRETS,
+    ...FRETS_TAIL
+  ];
+  const harmonicHeaders = ["", "卜卜", "卜", ...FRETS, ...FRETS_TAIL];
+  const sevenLimitHeaders = ["", "◆6", "◆5", "◆4", "◆3", "◆2", "◆1"];
+  const output = tool.output;
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("fretPitchTitle")} help="fretPitch" />
+      <p className="note"></p>
+      <span className="year-select">
+        <span>
+          {i18n.translate("tuningMode")}
           <SingleSelectMenu
             Calendars={TuningOptions}
-            onSelect={(selected) => {
-              this.setState({ mode: selected });
-            }}
-            selected={this.state.mode}
+            onSelect={setMode}
+            selected={mode}
           />
         </span>
-        <span>律制
+        <span>
+          {i18n.translate("temperament")}
           <SingleSelectMenu
             Calendars={GenList}
-            onSelect={(selected) => {
-              this.setState({ temp: selected });
-            }}
-            selected={this.state.temp}
+            onSelect={setTemp}
+            selected={temp}
           />
         </span>
-        <span> 宮弦</span>
-        <input
-          className='width1'
-          value={this.state.n}
-          onChange={e => {
-            this.setState({ n: e.currentTarget.value });
-          }}
+        <Field
+          label={` ${i18n.translate("gongString")}`}
+          className="width1"
+          value={n}
+          onChange={(e) => setN(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print1, Print2, Print3, Name1Print, Name2Print } = FretPitch(this.state.mode, this.state.temp, this.state.n)
-      this.setState({ output1: Print1, output2: Name1Print, output3: Print2, output4: Name2Print, output5: Print3 })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output1) {
-      return null
-    }
-    return (
-      <div className='ans table2' style={{ whiteSpace: "nowrap" }}>
-        <div className='rowline'>
-          <h3>按音</h3>
-          <table>
-            <tr>
-              <th></th>
-              <th>散</th>
-              <th>卜卜</th>
-              <th>卜</th>
-              <th>13</th>
-              <th>12</th>
-              <th>11</th>
-              <th>10</th>
-              <th>9</th>
-              <th>8</th>
-              <th>7</th>
-              <th>6</th>
-              <th>5</th>
-              <th>4</th>
-              <th>3</th>
-              <th>2</th>
-              <th>1</th>
-              <th>卜</th>
-            </tr>
-            {(this.state.output1 || []).map(row => {
-              return (
-                <tr>
-                  <td className='RowTitle'>{row.title}</td>
-                  {row.data.map(d => <td dangerouslySetInnerHTML={{ __html: d }}></td>)}
-                </tr>
-              )
-            })}
-          </table>
+      <button onClick={handle} className="button4-1">
+        {i18n.translate("btnFretPitch")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={tool.error} />
+      {output?.Print1 ? (
+        <div className="ans table2" style={{ whiteSpace: "nowrap" }}>
+          <div className="rowline">
+            <h3>{i18n.translate("stopped")}</h3>
+            <ResultTable headers={stoppedHeaders} rows={output.Print1} html />
+          </div>
+          <div className="table-narrow">
+            <ResultTable rows={output.Name1Print} html showTitle={false} />
+          </div>
+          <div className="rowline">
+            <h3>{i18n.translate("harmonics")}</h3>
+            <ResultTable headers={harmonicHeaders} rows={output.Print2} html />
+          </div>
+          <div className="table-narrow">
+            <ResultTable rows={output.Name2Print} html showTitle={false} />
+          </div>
+          <div className="rowline">
+            <h3>{i18n.translate("sevenLimit")}</h3>
+            <ResultTable
+              headers={sevenLimitHeaders}
+              rows={output.Print3}
+              html
+            />
+          </div>
         </div>
-        <div className='table-narrow'>
-          <table>
-            {(this.state.output2 || []).map(row => {
-              return (
-                <tr>
-                  {row.data.map(d => <td dangerouslySetInnerHTML={{ __html: d }}></td>)}
-                </tr>
-              )
-            })}
-          </table>
-        </div>
-        <div className='rowline'>
-          <h3>泛音</h3>
-          <table>
-            <tr>
-              <th></th>
-              <th>卜卜</th>
-              <th>卜</th>
-              <th>13</th>
-              <th>12</th>
-              <th>11</th>
-              <th>10</th>
-              <th>9</th>
-              <th>8</th>
-              <th>7</th>
-              <th>6</th>
-              <th>5</th>
-              <th>4</th>
-              <th>3</th>
-              <th>2</th>
-              <th>1</th>
-              <th>卜</th>
-            </tr>
-            {(this.state.output3 || []).map(row => {
-              return (
-                <tr>
-                  <td className='RowTitle'>{row.title}</td>
-                  {row.data.map(d => <td dangerouslySetInnerHTML={{ __html: d }}></td>)}
-                </tr>
-              )
-            })}
-          </table>
-        </div>
-        <div className='table-narrow'>
-          <table>
-            {(this.state.output4 || []).map(row => {
-              return (
-                <tr>
-                  {row.data.map(d => <td dangerouslySetInnerHTML={{ __html: d }}></td>)}
-                </tr>
-              )
-            })}
-          </table>
-        </div>
-
-        <div className='rowline'>
-          <h3>七限純律</h3>
-          <table>
-            <tr>
-              <th></th>
-              <th>◆6</th>
-              <th>◆5</th>
-              <th>◆4</th>
-              <th>◆3</th>
-              <th>◆2</th>
-              <th>◆1</th>
-            </tr>
-            {(this.state.output5 || []).map(row => {
-              return (
-                <tr>
-                  <td className='RowTitle'>{row.title}</td>
-                  {row.data.map(d => <td dangerouslySetInnerHTML={{ __html: d }}></td>)}
-                </tr>
-              )
-            })}
-          </table>
-        </div>
-      </div>
-
-
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>徽位音</h3>
-        <p className='note'></p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>算算算</button><span className='Deci64'>n/d</span>
-        {this.result()}
-      </div>
-    )
-  }
+      ) : null}
+    </div>
+  );
 }

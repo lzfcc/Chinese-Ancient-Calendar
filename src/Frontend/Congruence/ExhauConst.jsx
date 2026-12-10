@@ -1,116 +1,118 @@
-import React from "react"
-import { ExhauConst } from "../../Cal/congruence/exhaustion.mjs"
-export default class Exhau extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      SolarNumer: 1714,
-      Denom: 7060,
-      year: 73147137,
-      xx: 27.21222,
-      range: 0.01,
-      lower: 23.578,
-      upper: 23.581,
-      step: 0.0001
-    };
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useComputeTool } from "../ui/hooks";
+import { useI18n } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-  input() {
-    return (
+export default function ExhaustConst() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useComputeTool();
+  const [solarNumer, setSolarNumer] = useState("1714");
+  const [denom, setDenom] = useState("7060");
+  const [year, setYear] = useState("73147137");
+  const [xx, setXx] = useState("27.21222");
+  const [range, setRange] = useState("0.01");
+  const [lower, setLower] = useState("23.578");
+  const [upper, setUpper] = useState("23.581");
+  const [step, setStep] = useState("0.0001");
+
+  const handle = () =>
+    tool.run(async (call) => {
+      check.number(solarNumer, i18n.translate("fieldSolarFrac"));
+      check.integer(denom, i18n.translate("fieldDenom"));
+      check.integer(year, i18n.translate("fieldAccumYears"));
+      check.number(xx, i18n.translate("fieldReference"));
+      // 计算函数按小数点拆分整数与小数部分，没有小数部分会得 NaN（frontend-audit C7）
+      if (!/^\s*\d+\.\d+\s*$/.test(xx))
+        check.fail(i18n.translate("referenceNeedsDecimal"));
+      check.number(range, i18n.translate("fieldRange"));
+      check.number(lower, i18n.translate("fieldAccumLower"));
+      check.number(upper, i18n.translate("fieldAccumUpper"));
+      check.number(step, i18n.translate("fieldStep"));
+      return call(
+        "congruence.ExhauConst",
+        solarNumer,
+        denom,
+        year,
+        xx,
+        range,
+        lower,
+        upper,
+        step
+      );
+    });
+
+  return (
+    <div>
+      <ToolHeading
+        title={i18n.translate("exhauConstTitle")}
+        help="exhauConst"
+      />
       <span className="year-select width3">
-        <span>年 365+</span>
-        <input
-          value={this.state.SolarNumer}
-          onChange={e => {
-            this.setState({ SolarNumer: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("year365")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldSolarFrac"))}
+          value={solarNumer}
+          onChange={(e) => setSolarNumer(e.target.value)}
         />
-        <span>/</span>
-        <input
-          value={this.state.Denom}
-          onChange={e => {
-            this.setState({ Denom: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("slash")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldDenom"))}
+          value={denom}
+          onChange={(e) => setDenom(e.target.value)}
         />
-        <span> 積年</span>
-        <input
-          value={this.state.year}
-          onChange={e => {
-            this.setState({ year: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("accumYearsLabel")}
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
         />
         <p></p>
-        <span> 參照參數</span>
-        <input
-          value={this.state.xx}
-          onChange={e => {
-            this.setState({ xx: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("referenceLabel")}
+          value={xx}
+          onChange={(e) => setXx(e.target.value)}
         />
-        <span>±</span>
-        <input
-          value={this.state.range}
-          onChange={e => {
-            this.setState({ range: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("plusMinus")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldRange"))}
+          value={range}
+          onChange={(e) => setRange(e.target.value)}
         />
-        <span> 參數積日 ∈ (</span>
-        <input
-          value={this.state.lower}
-          onChange={e => {
-            this.setState({ lower: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("accumRange")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldAccumLower"))}
+          value={lower}
+          onChange={(e) => setLower(e.target.value)}
         />
-        <span>,</span>
-        <input
-          value={this.state.upper}
-          onChange={e => {
-            this.setState({ upper: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("comma")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldAccumUpper"))}
+          value={upper}
+          onChange={(e) => setUpper(e.target.value)}
         />
-        <span>)</span>
-        <span> 步長</span>
-        <input
-          value={this.state.step}
-          onChange={e => {
-            this.setState({ step: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("closeParen")}</span>
+        <Field
+          label={i18n.translate("stepLabel")}
+          value={step}
+          onChange={(e) => setStep(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = ExhauConst(this.state.SolarNumer, this.state.Denom, this.state.year, this.state.xx, this.state.range, this.state.lower, this.state.upper, this.state.step);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>第三步、窮舉參數</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-7">
-          暴力
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-7" disabled={tool.loading}>
+        {i18n.translate("exhauButton")}
+      </button>
+      <Status
+        loading={tool.loading}
+        error={tool.error}
+        onCancel={tool.cancel}
+      />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

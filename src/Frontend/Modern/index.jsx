@@ -1,27 +1,29 @@
-import React from 'react'
-import Newm_DE from './Newm_DE'
-import Eph from './Eph'
-import Position from './Position'
+import Newm_DE from "./Newm_DE";
+import Eph from "./Eph";
+import Position from "./Position";
+import { TabText } from "../ui/i18n";
 
-export default class Astronomy extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-    };
-  }
-  render() {
-    return (
-      <>
-        <section>
-          <Newm_DE />
-        </section>
-        <section className='modulo'>
-          <Position />
-        </section>
-        <section >
-          <Eph />
-        </section>
-      </>
-    )
-  }
+function ModernTools() {
+  return (
+    <>
+      <section>
+        <Newm_DE />
+      </section>
+      <section className="modulo">
+        <Position />
+      </section>
+      <section>
+        <Eph />
+      </section>
+    </>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/modern.yaml
+export default function Modern() {
+  return (
+    <TabText namespace="modern">
+      <ModernTools />
+    </TabText>
+  );
 }

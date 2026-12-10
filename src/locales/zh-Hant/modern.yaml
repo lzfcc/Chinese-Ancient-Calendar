@@ -1,0 +1,99 @@
+# 現代曆表页的界面文字。计算结果（干支、宿名、天体名等）来自 src/Cal，保持中文。
+
+text:
+  # DE440/1 朔閏表
+  newmTitle: DE440/1 朔閏表
+  startYear: 起始年
+  endYear: 終止年
+  yearUnit: "年\u00a0\u00a0"
+  longitude: 地理經度
+  newmCompute: 密合天行
+  newmNote: 此處提供現代天文學朔閏表，採用的模型是：DE441（-2499–1599）440（1600–2499）曆表、Vondrak 等歲差模型、IAU2000A 章動模型、Stephenson, Morrison 等 ΔT 公式。
+  newmYearRange: 年份範圍爲 -2498 至 2499
+  newmTooMany: 內容過多，爲避免瀏覽器展示性能問題，請減少年數
+  startMustBeInteger: 起始年須爲整數。
+  endMustBeInteger: 終止年須爲整數。
+  rowNewmSc: 定朔
+  rowMmdd: 公曆
+  rowUT1: UT1
+  rowEqua: 赤道
+  rowEclp: 黃道
+  rowSyzygySc: 定望
+  rowTermName: 節氣
+  rowTermAcrSc: 定氣
+  # VSOP87 ELP2000 曆表
+  posTitle: VSOP87 ELP2000 曆表
+  jd: UT1+0儒略日
+  latitude: 緯度
+  height: 海拔
+  km: km
+  posCompute: 七政黃赤經緯
+  colEquaLon: 視赤經
+  colEquaLat: 視赤緯
+  colCecLon: 視極黃經
+  colCecLat: 視極黃緯
+  colEclpLon: 視黃經
+  colEclpLat: 視黃緯
+  colHoriLon: 地平經
+  colHoriLat: 地平緯
+  # VSOP87 ELP2000 年曆
+  ephTitle: VSOP87 ELP2000 年曆
+  year: 年份
+  ephYearUnit: 年
+  ephLongitude: " 地理經度"
+  kmMansSystem: km 宿度體系
+  ephCompute: 七政黃赤經緯
+  ephYearRange: 年份範圍爲 -2000 至 2500。
+  yearMustBeInteger: 年份須爲整數，公元前用負數表示（0 爲公元前 1 年）。
+  legendHori: 灰色：地平座標
+  legendEqua: 紅色：赤道
+  legendCec: 黑色：極黃
+  legendEclp: 黃色：黃道
+  legendMorning: 綠色：晨昏矇影、昏旦中星、日出日入
+  siteNanjing: 南京 [N32.061°, E118.791°, 100m] 雞鳴山北極閣
+  siteChangan: 長安 [N34.282°, E108.964°, 405m] 假設在大明宮南門
+  siteYangcheng: 陽城縣 [N34.404°, E113.141°, 265m] 登封告成鎭周公測景臺
+  siteLuoyang: 洛陽靈臺 [N34.696°, E112.626°, 154m] 偃师县岗上村与大郊寨之間
+  siteYuetai: 浚儀縣岳臺 [N34.813°, E114.295°, 75m] 開封演武莊
+  siteDadu: 大都 [N39.906, E116.428, 60m] 建國門觀象臺
+  sideSun: 日
+  sideMoon: 月
+  sideSaturn: 土
+  sideJupiter: 木
+  sideMars: 火
+  sideVenus: 金
+  sideMercury: 水
+  sideDawn: 旦
+  sideDusk: 昏
+  # 共用的校验提示
+  longitudeName: 地理經度
+  latitudeName: 緯度
+  heightName: 海拔
+  jdName: 儒略日
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  newmDE: |-
+    用現代曆表推算各年的定朔、定望與二十四節氣，作爲檢驗古曆的參照。
+
+    - 年份：公元前用負數（0 爲公元前 1 年），範圍 -2498 至 2499，一次最多 200 年。只填一框只算一年，起止顛倒會自動交換，兩框都空則算今年。
+    - 地理經度：東經爲正，用來把時刻換成當地平太陽時；默認 116.428 爲北京建國門觀象臺。
+
+    表中「UT1」一行的時刻爲 UT1 加上經度 ÷ 360 日，卽當地平太陽時。「公曆」爲對應的儒略曆（1582 年 10 月 4 日以前）或格里曆日期。
+
+    朔望節氣時刻事先用 DE441（-2499–1599）、DE440（1600–2499）曆表算出，網頁只負責按經度換算並編排朔閏；歲差、章動、ΔT 所用模型見結果上方的說明。
+  position: |-
+    按儒略日計算日、月與五星在某時某地的視位置。
+
+    - UT1+0儒略日：世界時 UT1 的儒略日（格林尼治時刻），可帶小數。
+    - 地理經度、緯度、海拔：觀測地點，用於計算地平座標；海拔以公里計。
+
+    結果分別給出視赤經緯、視極黃經緯、視黃經緯與地平經緯（度）。位置由完整的 VSOP87（行星）與 ELP2000-82（月亮）半分析曆表算出，爲視位置。
+  eph: |-
+    按現代曆表編算一年的逐日天象，格式仿古代曆書。
+
+    - 年份：公元前用負數（0 爲公元前 1 年），範圍 -2000 至 2500。
+    - 地理經度、緯度、海拔：觀測地點（海拔以公里計）；下方列出若干古代觀測地的座標可供參考。
+    - 宿度體系：二十八宿距星與宿度所依據的體系，決定位置換算成宿度的方式。
+
+    每日列出當地夜半日、月與土、木、火、金、水五星的位置，以及晨昏矇影、昏旦中星、日出日入。顏色含義見下方圖例。位置由 VSOP87 與 ELP2000-82 曆表算出；計算在後台進行，可隨時取消。

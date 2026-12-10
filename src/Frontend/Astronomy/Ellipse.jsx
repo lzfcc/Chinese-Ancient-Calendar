@@ -1,82 +1,62 @@
-import React from 'react'
-import { bindCorrEllipse } from '../../Cal/astronomy/bind.mjs'
+import { useState } from "react";
+import { bindCorrEllipse } from "engine/astronomy.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      Orb: 30,
-      cRaw: 0
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Ellipse() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [orb, setOrb] = useState(30);
+  const [cRaw, setCRaw] = useState(0);
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>引數</span>
-        <input className='width3'
-          value={this.state.Orb}
-          onChange={e => {
-            this.setState({ Orb: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.number(orb, i18n.translate("ellipseOrb"));
+      check.number(cRaw, i18n.translate("ellipseEcc"));
+      return bindCorrEllipse(orb, cRaw);
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("ellipseTitle")} help="ellipse" />
+      <p className="note">{i18n.translate("ellipseNote")}</p>
+      <span className="year-select">
+        <Field
+          label={i18n.translate("ellipseOrb")}
+          className="width3"
+          value={orb}
+          onChange={(e) => setOrb(e.currentTarget.value)}
         />
-        <span> 偏心率</span>
-        <input className='width3'
-          value={this.state.cRaw}
-          onChange={e => {
-            this.setState({ cRaw: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("ellipseEcc")}
+          className="width3"
+          value={cRaw}
+          onChange={(e) => setCRaw(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = bindCorrEllipse(this.state.Orb, this.state.cRaw)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans table2 right' style={{ whiteSpace: "pre-wrap" }}>
-        <table>
-          <tr>
-            <th></th>
-            <th>均數</th>
-            <th>牛頓迭代</th>
-            <th>Δ‱</th>
-          </tr>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>幾何模型均數</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-3'>日月之行</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-3">
+        {i18n.translate("ellipseButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans table2 right" style={{ whiteSpace: "pre-wrap" }}>
+          <ResultTable
+            headers={[
+              "",
+              i18n.translate("ellipseEquation"),
+              i18n.translate("ellipseNewton"),
+              i18n.translate("deltaPerMyriad")
+            ]}
+            rows={output}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }

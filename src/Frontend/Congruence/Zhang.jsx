@@ -1,87 +1,71 @@
-import React from "react"
-import { ZhangModulo } from "../../Cal/congruence/origin.mjs"
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      SolarFrac2: 9589,
-      SolarDenom2: 39491,
-      LunarFrac2: 2090,
-      Denom2: 3939,
-    }
-    this.handle = this.handle.bind(this)
-  }
-  input() {
-    return (
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { ZhangModulo } from "engine/congruence.js";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useI18n } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
+
+export default function Zhang() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [solarFrac, setSolarFrac] = useState("9589");
+  const [solarDenom, setSolarDenom] = useState("39491");
+  const [lunarFrac, setLunarFrac] = useState("2090");
+  const [denom, setDenom] = useState("3939");
+
+  const handle = () =>
+    tool.run(() => {
+      check.number(solarFrac, i18n.translate("fieldSolarFrac"));
+      check.number(solarDenom, i18n.translate("fieldSolarDenom"));
+      check.number(lunarFrac, i18n.translate("fieldLunarFrac"));
+      check.number(denom, i18n.translate("fieldDenom"));
+      return ZhangModulo(solarFrac, solarDenom, lunarFrac, denom).Print;
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("zhangTitle")} help="zhang" />
       <span className="year-select width3">
-        <span>年 365+</span>
-        <input
-          value={this.state.SolarFrac2}
-          onChange={e => {
-            this.setState({ SolarFrac2: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("year365")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldSolarFrac"))}
+          value={solarFrac}
+          onChange={(e) => setSolarFrac(e.target.value)}
         />
-        <span>/</span>
-        <input
-          value={this.state.SolarDenom2}
-          onChange={e => {
-            this.setState({ SolarDenom2: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("slash")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldSolarDenom"))}
+          value={solarDenom}
+          onChange={(e) => setSolarDenom(e.target.value)}
         />
-        <span>　月 29+</span>
-        <input
-          value={this.state.LunarFrac2}
-          onChange={e => {
-            this.setState({ LunarFrac2: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("month29")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldLunarFrac"))}
+          value={lunarFrac}
+          onChange={(e) => setLunarFrac(e.target.value)}
         />
-        <span>/</span>
-        <input
-          value={this.state.Denom2}
-          onChange={e => {
-            this.setState({ Denom2: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("slash")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldDenom"))}
+          value={denom}
+          onChange={(e) => setDenom(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = ZhangModulo(
-        this.state.SolarFrac2,
-        this.state.SolarDenom2,
-        this.state.LunarFrac2,
-        this.state.Denom2
-      );
-      this.setState({ outputZhang: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.outputZhang) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>依次輸入斗分、歲實分母、朔餘、日法，計算相應的章法、蔀法、紀法、元法，可以用來復原一些失傳魏晉南北曆法的參數</p>
-        <p>{this.state.outputZhang}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>章蔀紀元法</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          祖沖之變法
-        </button><span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {i18n.translate("zhangButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{i18n.translate("zhangNote")}</p>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

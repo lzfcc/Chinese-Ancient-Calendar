@@ -1,0 +1,188 @@
+/* 表单：按钮、输入框、勾选框、工具区块 */
+
+button {
+  margin: auto .75em;
+  font-size: 1em;
+  padding: .3em .6em;
+  border-radius: .4em;
+  font-weight: bold;
+  color: var(--red);
+  -webkit-transition: .3s;
+  transition: .3s;
+}
+
+button:hover {
+  background: var(--red);
+  color: var(--bg);
+}
+
+button.button1 {
+  color: var(--red);
+  background: var(--yellow);
+  border: none;
+}
+
+button.button1:hover {
+  color: var(--bg);
+  background: var(--red)
+}
+
+button.button2 {
+  color: var(--bg);
+  background: var(--red);
+  border: none;
+}
+
+button.button2:hover {
+  color: var(--red);
+  background: var(--yellow)
+}
+
+button.button4-1 {
+  color: var(--bg);
+  background: var(--darkyellow);
+  border: none;
+}
+
+button.button4-1:hover {
+  color: var(--darkyellow);
+  background: none;
+}
+
+button.button4-2 {
+  color: var(--bg);
+  background: var(--blue);
+  border: none;
+}
+
+button.button4-2:hover {
+  color: var(--blue);
+  background: none;
+}
+
+button.button4-3 {
+  color: var(--bg);
+  background: var(--shallowgray);
+  border: none;
+}
+
+button.button4-3:hover {
+  color: var(--shallowgray);
+  background: none;
+}
+
+button.button4-5 {
+  color: var(--bg);
+  background: var(--letterpurple);
+  border: none;
+}
+
+button.button4-5:hover {
+  color: var(--letterpurple);
+  background: none;
+}
+
+button.button4-6 {
+  color: var(--bg);
+  background: var(--cyan);
+  border: none;
+}
+
+button.button4-6:hover {
+  color: var(--cyan);
+  background: none;
+}
+
+button.button4-7 {
+  color: var(--bg);
+  background: var(--green);
+  border: none;
+}
+
+button.button4-7:hover {
+  color: var(--green);
+  background: none;
+}
+
+button.button4-8 {
+  color: var(--bg);
+  background: var(--letterred);
+  border: none;
+}
+
+button.button4-8:hover {
+  color: var(--letterred);
+  background: none;
+}
+
+input {
+  background: none;
+  margin: 0 .3em;
+  padding: .1em .4em;
+  border-radius: .6em;
+  border: 2px solid var(--black);
+  -webkit-transition: .3s;
+  transition: .3s;
+  font-size: .8em;
+}
+
+.hidden-input {
+  display: none;
+}
+
+.custom-checkbox {
+  display: inline-block;
+  font-size: .9em;
+  border: 1px solid var(--shallowgray);
+  border-radius: .4em;
+  padding: 0 .2em;
+  margin-left: 1em;
+  position: relative;
+  color: var(--gray);
+}
+
+.hidden-input:checked+.custom-checkbox {
+  background: var(--shallowgray);
+  border-color: var(--shallowgray);
+  color: var(--bg);
+}
+
+/* .hidden-input:checked+.custom-checkbox::after {
+  content: "簡潔";
+  color: var(--darkyellow);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+} */
+
+/* .active .label-text {
+  color: var(--yellow);
+  font-weight: bold;
+} */
+
+.modulo {
+  margin: 5em auto;
+  max-width: 1200px;
+}
+
+.modulo h2 {
+  font-size: 1.8em;
+  color: var(--shallowgray);
+  letter-spacing: .2em;
+  margin: 4em auto 2em;
+  /* border-bottom: .1em solid var(--yellow); */
+  /* text-shadow: 1px 1px 4px var(--shallowgray); */
+}
+
+.modulo h3 {
+  font-family: var(--serif);
+  margin: 3em auto .7em;
+  font-size: 1.5em;
+}
+
+.modulo h4 {
+  font-family: var(--serif);
+  /* margin-top: -1.2em; */
+  color: var(--gray);
+}

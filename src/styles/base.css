@@ -1,0 +1,208 @@
+/* 变量、页面基础、正文排版与作者自定义的行内标记（v、bc、n 等） */
+
+:root {
+  --bg: #fffae8;
+  --bggray: #f8f8f8;
+  --shallowgray: #bcbcbc;
+  --gray: #787878;
+  --black: #2b2b2b;
+  --yellow: #ffda56;
+  --darkyellow: #ffcc00;
+  --letteryellow: #c68c00;
+  --bgpink: #feefe6;
+  --red: #f27144;
+  --letterred: #c11f1a;
+  --letterblue: #0088e8;
+  --letterpurple: #a1007e;
+  --blue: #2fa0ff;
+  --bgblue: #e1f3ff;
+  --cyan: #00e1d9;
+  --green: #00bf0d;
+  --lettergreen: #009a0b;
+  --serif: "Adobe Garamond Pro", Garamond, "Adobe Caslon Pro", Caslon, "Minion Pro", Minion, "Adobe Gurmukhi", "Palatino Linotype", "Adobe Garamond Pro", Garamond, "Adobe Caslon Pro", Caslon, "Minion Pro", Minion, "Adobe Gurmukhi", "Palatino Linotype", "Noto Serif CJK KR", "Source Han Serif K", "Noto Serif CJK SC", "Hiragino Mincho ProN", "Hiragino Mincho", "Yu Mincho", "Hana Mincho", "Ms Mincho";
+  --codeserif: "Source Code Pro", Menlo, Inconsolata, "Courier New", "Anonymous Pro", monospace, "Noto Serif CJK KR", "Source Han Serif K", "Noto Serif CJK SC", "Hiragino Mincho ProN", "Hiragino Mincho", "Yu Mincho", "Hana Mincho", "Ms Mincho";
+  --sans: Verdana, Trebuchet, muli, avenir, "helvetica neue", helvetica, ubuntu, roboto, noto, arial, "Noto Sans CJK Kr", "Noto Sans CJK SC", PingFang, "PingFang SC", Sans-serif;
+  --codesans: "Source Code Pro", Menlo, Inconsolata, "Courier New", "Anonymous Pro", monospace, "Noto Sans CJK Kr", NotoSansCJKKr, "Noto Sans CJK SC", NotoSansCJKSC, PingFang, PingFangSC, Sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--black);
+  font-size: 1.1em;
+  line-height: 1.9em;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: scroll;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  hyphens: auto;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  background: var(--bg);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.content {
+  text-align: center;
+}
+
+img {
+  max-width: 100%;
+  border-radius: .6em;
+  border: 1px solid var(--shallowgray);
+}
+
+article {
+  margin: 4em auto 0;
+  width: 850px;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  font-size: 1.1em;
+  line-height: 1.9;
+}
+
+article h2 {
+  font-size: 1.8em;
+}
+
+article h3 {
+  font-family: var(--serif);
+  font-size: 1.6em;
+}
+
+article h4 {
+  font-size: 1.3em;
+}
+
+article h5 {
+  font-size: 1.1em;
+}
+
+pre {
+  background: var(--bgblue);
+  border-radius: 1.5em;
+  padding: 1em;
+}
+
+pre code {
+  background: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-transition: .3s;
+  transition: .3s;
+}
+
+a:after {
+  /* font-size: 1em; */
+  content: "⟲";
+  color: var(--blue);
+}
+
+a:hover {
+  background: var(--bgblue);
+  border-radius: .2em
+}
+
+/* strong { */
+/* background: var(--red);
+  padding: .1em;
+  color: var(--bg); */
+/* font-weight: normal; */
+/* border-radius: .2em; */
+/* } */
+
+b {
+  font-weight: normal;
+  -webkit-text-emphasis-style: '◍';
+  text-emphasis-style: '◍';
+  -webkit-text-emphasis-position: over right;
+  text-emphasis-position: over right;
+}
+
+v {
+  border-bottom: .15em dashed var(--shallowgray);
+  margin: 0 .2em
+}
+
+bc {
+  background: var(--gray);
+  padding: .1em .2em;
+  margin: 0 .2em;
+  color: var(--bg);
+  font-weight: bold;
+  border-radius: .2em;
+}
+
+blockquote {
+  background: var(--bgpink);
+  margin: 0 0 0 1em;
+  padding: 0 .25em;
+  border-radius: .6em
+}
+
+q {
+  background: var(--bgpink);
+  border-radius: .2em;
+}
+
+q:before {
+  content: none
+}
+
+q:after {
+  content: none
+}
+
+n {
+  font-size: .85em;
+  padding: 0 .25em;
+  color: var(--gray);
+}
+
+u {
+  border-bottom: .15em solid var(--shallowgray);
+  text-decoration: none;
+  margin: 0 .1em
+}
+
+.upline1 {
+  border-top: 1px solid var(--black)
+}
+
+.upline2 {
+  border-top: 3px double var(--black)
+}
+
+.dnline1 {
+  border-bottom: 1px solid var(--black)
+}
+
+.dnline2 {
+  border-bottom: 3px double var(--black)
+}
+
+.updot1 {
+  text-emphasis: dot;
+  text-emphasis-position: over left;
+}
+
+.dndot1 {
+  text-emphasis: dot;
+  text-emphasis-position: under left;
+}
+
+p {
+  margin: 1.3em auto
+}

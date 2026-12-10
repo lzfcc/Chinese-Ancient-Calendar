@@ -1,57 +1,49 @@
-import React from 'react'
-import { Fret2LengPrint } from '../../Cal/guqin/guqin.mjs'
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Fret2LengPrint } from "engine/guqin.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Fret2Leng() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [a, setA] = useState("");
 
-  input() {
-    return (
-      <span className='year-select width3'>
-        <span>徽位</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const handle = () =>
+    tool.run(() => {
+      check.required(a, i18n.translate("huiPosition"));
+      const leng = Fret2LengPrint(a);
+      // 整数徽位直接查表，超出表的范围时得 undefined
+      if (leng === undefined) check.fail(i18n.translate("huiOutOfRange"));
+      return leng;
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("fretTitle")} help="fret" />
+      <p className="note">{i18n.translate("fretNote")}</p>
+      <span className="year-select width3">
+        <Field
+          label={i18n.translate("huiPosition")}
+          value={a}
+          onChange={(e) => setA(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Fret2LengPrint(this.state.a)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>徽位 ⇌ 弦長</h3>
-        <p className='note'>支持 13.111，13 1/9，118/9 等格式</p>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>fret2leng</button><span className='Deci64'>n/d</span>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={handle} className="button4-1">
+        {i18n.translate("btnFret2Leng")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={tool.error} />
+      {tool.output !== null ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

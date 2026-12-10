@@ -48,7 +48,12 @@ const PrintNewm = (result) => {
     TermUpAcrSc,
     TermUpAcrDeci
   } = result;
-  let Print = YearInfo;
+  // YearInfo 现为对象数组（网页端由 Newm.jsx 的 renderYearInfo 渲染），按同样方式拼成文字
+  let Print = Array.isArray(YearInfo)
+    ? YearInfo.filter(Boolean)
+        .map((item) => Object.values(item).join(" "))
+        .join(" ")
+    : YearInfo;
   Print += "\n**月** " + MonthPrint.join(" ") + "\n";
   if (NewmScPrint.length > 0) {
     Print += "**定朔** " + NewmScPrint.join(" ") + "\n";

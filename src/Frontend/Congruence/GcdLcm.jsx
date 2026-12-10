@@ -1,62 +1,54 @@
-import React from "react"
-import { GcdLcmGroup } from "../../Cal/congruence/gcdlcm.mjs"
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      GcdLcmIn: "4,6,8,18"
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { GcdLcmGroup } from "engine/congruence.js";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { SPACE_LIST_SEPARATOR } from "../ui/validate";
+import { useI18n } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-  input() {
-    return (
+const LIST_OPTIONS = { separator: SPACE_LIST_SEPARATOR, skipEmpty: true };
+
+export default function GcdLcm() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [gcdLcmIn, setGcdLcmIn] = useState("4,6,8,18");
+
+  const handle = () =>
+    tool.run(() => {
+      // 以字符串传入：先转 Number 会让超过 2^53 的整数失去精度，结果出错
+      const arr = check.list(
+        gcdLcmIn,
+        i18n.translate("fieldGcd"),
+        LIST_OPTIONS
+      );
+      return GcdLcmGroup(arr).Print;
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("gcdTitle")} help="gcd" />
       <span className="year-select width5">
-        <input
-          value={this.state.GcdLcmIn}
-          onChange={e => {
-            this.setState({ GcdLcmIn: e.currentTarget.value });
-          }}
+        <Field
+          aria-label={capitalize(i18n.translate("fieldGcd"))}
+          value={gcdLcmIn}
+          onChange={(e) => setGcdLcmIn(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      let arr = this.state.GcdLcmIn.split(/;|,|，|。|；|｜| /).filter(Boolean)
-      for (let i = 0; i < arr.length; i++) {
-        arr[i] = Number(arr[i])
-      }
-      const { Print } = GcdLcmGroup(arr);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>求多個整數或小數的最大公因數 gcd、最小公倍數 lcm</p>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>最大公因數　最小公倍數</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          try
-        </button><span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {i18n.translate("gcdButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{i18n.translate("gcdNote")}</p>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -1,0 +1,99 @@
+# 現代曆表页的界面文字。计算结果（干支、宿名、天体名等）来自 src/Cal，保持中文。
+
+text:
+  # DE440/1 朔閏表
+  newmTitle: DE440/1 new moons & leap months
+  startYear: Start year
+  endYear: End year
+  yearUnit: "\u00a0\u00a0"
+  longitude: Longitude
+  newmCompute: Compute
+  newmNote: "Modern astronomical table of new moons and leap months. Models: DE441 (-2499–1599) and DE440 (1600–2499) ephemerides, the Vondrák et al. precession model, the IAU 2000A nutation model, and the ΔT formulae of Stephenson, Morrison et al."
+  newmYearRange: Years must be between -2498 and 2499.
+  newmTooMany: Too much to display at once. Please reduce the number of years.
+  startMustBeInteger: The start year must be an integer.
+  endMustBeInteger: The end year must be an integer.
+  rowNewmSc: True new moon
+  rowMmdd: Gregorian
+  rowUT1: UT1
+  rowEqua: Equatorial
+  rowEclp: Ecliptic
+  rowSyzygySc: True full moon
+  rowTermName: Solar term
+  rowTermAcrSc: True solar term
+  # VSOP87 ELP2000 曆表
+  posTitle: VSOP87 ELP2000 ephemeris
+  jd: Julian Day (UT1+0)
+  latitude: Latitude
+  height: Elevation
+  km: km
+  posCompute: Compute
+  colEquaLon: Apparent RA
+  colEquaLat: Apparent Dec.
+  colCecLon: Apparent quasi-ecliptic lon. (jihuang)
+  colCecLat: Apparent quasi-ecliptic lat.
+  colEclpLon: Apparent ecliptic lon.
+  colEclpLat: Apparent ecliptic lat.
+  colHoriLon: Azimuth
+  colHoriLat: Altitude
+  # VSOP87 ELP2000 年曆
+  ephTitle: VSOP87 ELP2000 annual almanac
+  year: Year
+  ephYearUnit: ""
+  ephLongitude: " Longitude"
+  kmMansSystem: km Lodge-degree system
+  ephCompute: Compute
+  ephYearRange: The year must be between -2000 and 2500.
+  yearMustBeInteger: The year must be an integer. Use negative numbers for BCE (0 = 1 BCE).
+  legendHori: "Grey: horizontal coordinates"
+  legendEqua: "Red: equatorial"
+  legendCec: "Black: quasi-ecliptic (jihuang)"
+  legendEclp: "Yellow: ecliptic"
+  legendMorning: "Green: twilight, culminating stars at dusk and dawn, sunrise and sunset"
+  siteNanjing: "Nanjing [N32.061°, E118.791°, 100m]: Beijige (North Pole Pavilion) on Jiming Hill"
+  siteChangan: "Chang'an [N34.282°, E108.964°, 405m]: assumed at the south gate of the Daming Palace"
+  siteYangcheng: "Yangcheng County [N34.404°, E113.141°, 265m]: the Duke of Zhou's gnomon platform, Gaocheng, Dengfeng"
+  siteLuoyang: "Luoyang Lingtai observatory [N34.696°, E112.626°, 154m]: between Gangshang village and Dajiaozhai, Yanshi County"
+  siteYuetai: "Yuetai, Junyi County [N34.813°, E114.295°, 75m]: Yanwuzhuang, Kaifeng"
+  siteDadu: "Dadu [N39.906, E116.428, 60m]: Ancient Observatory at Jianguomen (Beijing)"
+  sideSun: Sun
+  sideMoon: Moon
+  sideSaturn: Saturn
+  sideJupiter: Jupiter
+  sideMars: Mars
+  sideVenus: Venus
+  sideMercury: Mercury
+  sideDawn: Dawn
+  sideDusk: Dusk
+  # 共用的校验提示
+  longitudeName: Longitude
+  latitudeName: Latitude
+  heightName: Elevation
+  jdName: Julian Day
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  newmDE: |-
+    Computes true new moons, full moons and the 24 solar terms for each year from a modern ephemeris, as a reference for checking the ancient calendars.
+
+    - Years: use negative numbers for BCE (0 is 1 BCE); the range is -2498 to 2499, at most 200 years at a time. Fill only one box for a single year; reversed years are swapped; leave both empty for the current year.
+    - Longitude: east positive; used to convert times to local mean solar time. The default 116.428 is the Beijing Ancient Observatory at Jianguomen.
+
+    Times in the “UT1” row are UT1 plus longitude ÷ 360 day, i.e. local mean solar time. “Western date” is the corresponding Julian (up to 4 October 1582) or Gregorian date.
+
+    The times of new moons, full moons and solar terms were precomputed with DE441 (-2499–1599) and DE440 (1600–2499); the page only converts them by longitude and arranges the months. The precession, nutation and ΔT models are listed in the note above the results.
+  position: |-
+    Computes the apparent positions of the Sun, the Moon and the five planets for a given moment and place.
+
+    - UT1+0 Julian Day: the Julian Day in UT1 (Greenwich time); decimals are allowed.
+    - Longitude, latitude, elevation: the observing site, used for horizontal coordinates; elevation in kilometres.
+
+    The results give apparent right ascension and declination, apparent polar-ecliptic, apparent ecliptic and horizontal coordinates, in degrees. Positions come from the full VSOP87 (planets) and ELP2000-82 (Moon) semi-analytical ephemerides and are apparent positions.
+  eph: |-
+    Computes day-by-day phenomena for one year from a modern ephemeris, laid out like an ancient almanac.
+
+    - Year: use negative numbers for BCE (0 is 1 BCE); the range is -2000 to 2500.
+    - Longitude, latitude, elevation: the observing site (elevation in kilometres); coordinates of several historical observatories are listed below for reference.
+    - Lunar lodge system: the system of determinative stars and lodge widths used to express positions in lodge degrees.
+
+    Each day lists the positions of the Sun, the Moon, Saturn, Jupiter, Mars, Venus and Mercury at local midnight, with twilight, the culminating lodges at dusk and dawn, and sunrise and sunset. The legend below explains the colours. Positions come from VSOP87 and ELP2000-82; the computation runs in the background and can be cancelled.

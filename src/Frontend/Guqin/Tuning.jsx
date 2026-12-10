@@ -1,108 +1,105 @@
-import React from 'react'
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
-import { TuningOptions } from "Cal/parameter/constants.mjs";
-import { Tuning } from '../../Cal/guqin/guqin.mjs'
+import { TuningOptions, Tuning as tuning } from "engine/guqin.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { checkString, parseRatio } from "./common";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      mode: '1',
-      Freq: '432'
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Tuning() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [mode, setMode] = useState("1");
+  const [freq, setFreq] = useState("432");
+  const [n, setN] = useState("");
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>弦法
+  const handle = () =>
+    tool.run(() => {
+      check.positive(freq, i18n.translate("baseFrequency"), {
+        parse: parseRatio,
+        allowFraction: true
+      });
+      checkString(check, n, i18n.translate("gongString"));
+      // 宮弦留空时传 undefined，让计算函数使用默认值；传空字符串会导致除以零
+      return tuning(mode, freq, n === "" ? undefined : n);
+    });
+
+  const headers = [
+    "",
+    <span key="zhun" className="bc">
+      {i18n.translate("zhunfa")}
+    </span>,
+    i18n.translate("pitchName"),
+    i18n.translate("solfegeName"),
+    i18n.translate("frequency"),
+    i18n.translate("adjacentCent"),
+    <span key="hui1" className="bc">
+      {i18n.translate("huifa1")}
+    </span>,
+    i18n.translate("pitchName"),
+    i18n.translate("solfegeName"),
+    i18n.translate("frequency"),
+    i18n.translate("adjacentCent"),
+    <span key="hui2" className="bc">
+      {i18n.translate("huifa2")}
+    </span>,
+    i18n.translate("solfegeName"),
+    <span key="hui3" className="bc">
+      {i18n.translate("huifa3")}
+    </span>,
+    i18n.translate("solfegeName"),
+    <span key="hui4" className="bc">
+      {i18n.translate("huifa4")}
+    </span>,
+    i18n.translate("solfegeName"),
+    <>
+      <span className="bc">{i18n.translate("xinfaMilu")}</span>
+      {i18n.translate("frequency")}
+    </>
+  ];
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("tuningTitle")} help="tuning" />
+      <span className="year-select">
+        <span>
+          {i18n.translate("tuningMode")}
           <SingleSelectMenu
             Calendars={TuningOptions}
-            onSelect={(selected) => {
-              this.setState({ mode: selected });
-            }}
-            selected={this.state.mode}
+            onSelect={setMode}
+            selected={mode}
           />
         </span>
-        <span> 基準頻率</span>
-        <input
-          className='width2'
-          value={this.state.Freq}
-          onChange={e => {
-            this.setState({ Freq: e.currentTarget.value });
-          }}
+        <Field
+          label={` ${i18n.translate("baseFrequency")}`}
+          className="width2"
+          value={freq}
+          onChange={(e) => setFreq(e.target.value)}
         />
-        <span> 宮弦</span>
-        <input
-          className='width1'
-          value={this.state.n}
-          onChange={e => {
-            this.setState({ n: e.currentTarget.value });
-          }}
+        <Field
+          label={` ${i18n.translate("gongString")}`}
+          className="width1"
+          value={n}
+          onChange={(e) => setN(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { TuneName, Print } = Tuning(this.state.mode, this.state.Freq, this.state.n)
-      this.setState({ output1: TuneName, output2: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output2) {
-      return null
-    }
-    return (
-      <div className='ans table2' style={{ whiteSpace: "nowrap" }}>
-        <h3>{this.state.output1}</h3>
-        <table>
-          <tr>
-            <th></th>
-            <th><bc>準法</bc></th>
-            <th>音名</th>
-            <th>唱名</th>
-            <th>頻率</th>
-            <th>鄰弦音分</th>
-            <th><bc>徽一</bc></th>
-            <th>音名</th>
-            <th>唱名</th>
-            <th>頻率</th>
-            <th>鄰弦音分</th>
-            <th><bc>徽二</bc></th>
-            <th>唱名</th>
-            <th><bc>徽三</bc></th>
-            <th>唱名</th>
-            <th><bc>徽四</bc></th>
-            <th>唱名</th>
-            <th><bc>新法密率</bc>頻率</th>
-          </tr>
-          {(this.state.output2 || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => <td dangerouslySetInnerHTML={{ __html: d }}></td>)}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>品弦法</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-1'>算</button><span className='Deci64'>n/d</span>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={handle} className="button4-1">
+        {i18n.translate("btnTuning")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={tool.error} />
+      {tool.output?.Print ? (
+        <div className="ans table2" style={{ whiteSpace: "nowrap" }}>
+          <h3>{tool.output.TuneName}</h3>
+          <ResultTable headers={headers} rows={tool.output.Print} html />
+        </div>
+      ) : null}
+    </div>
+  );
 }

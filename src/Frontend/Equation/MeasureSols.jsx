@@ -1,66 +1,59 @@
-import React from "react";
-import { MeasureSols } from "Cal";
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { MeasureSols } from "engine/equation.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { PADDED_LIST_SEPARATOR } from "../ui/validate";
+import { ToolHeading } from "../ui/Help";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      initial: "14.5,7.94855,21.5,7.9541,22.5,7.9455",
-    };
-    this.handle = this.handle.bind(this);
-  }
+const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR };
 
-  input() {
-    return (
+export default function MeasureSolsTool() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [initial, setInitial] = useState(
+    "14.5,7.94855,21.5,7.9541,22.5,7.9455"
+  );
+
+  const handle = () =>
+    run(() => {
+      const list = check
+        .list(initial, i18n.translate("daysAndShadows"), LIST_OPTIONS)
+        .map((x) => Number(x));
+      if (list.length !== 6) check.fail(i18n.translate("sixNumbers"));
+      return MeasureSols(list).Print;
+    });
+
+  return (
+    <div>
+      <ToolHeading
+        title={i18n.translate("measureSolsTitle")}
+        help="measureSols"
+      />
+      <h4>{i18n.translate("measureSolsSubtitle")}</h4>
       <span className="year-select">
-        <span> 日數,影長</span>
-        <input
+        {" "}
+        <Field
+          label={i18n.translate("daysAndShadows")}
           className="width5"
-          value={this.state.initial}
-          onChange={(e) => {
-            this.setState({ initial: e.currentTarget.value });
-          }}
+          value={initial}
+          onChange={(e) => setInitial(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const arr = this.state.initial
-        .split(/;|,|，|。|；|｜| /)
-        .filter(Boolean)
-        .map((x) => Number(x));
-      const Print = MeasureSols(arr).Print;
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>晷長 ⇒ 冬夏至時刻</h3>
-        <h4>不等間距二次內插求極值</h4>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          不是線性插值
-        </button>
-        <span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-6">
+        {i18n.translate("measureSolsButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

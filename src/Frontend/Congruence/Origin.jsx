@@ -1,89 +1,67 @@
-import React from "react"
-import { OriginModulo } from "../../Cal/congruence/origin.mjs"
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      Denom: 16900,
-      SolarFrac: 4108,
-      OriginConst: "12+7540/16900",
-      FirstConst: "10+11671/16900",
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import { OriginModulo } from "engine/congruence.js";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useI18n } from "../ui/i18n";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-  input() {
-    return (
+export default function Origin() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [denom, setDenom] = useState("16900");
+  const [solarFrac, setSolarFrac] = useState("4108");
+  const [originConst, setOriginConst] = useState("12+7540/16900");
+  const [firstConst, setFirstConst] = useState("10+11671/16900");
+
+  const handle = () =>
+    tool.run(() => {
+      check.number(solarFrac, i18n.translate("fieldSolarFrac"));
+      check.number(denom, i18n.translate("fieldDenom"));
+      check.required(originConst, i18n.translate("fieldSolsticeNumer"));
+      check.required(firstConst, i18n.translate("fieldFirstNumer"));
+      return OriginModulo(denom, solarFrac, originConst, firstConst)
+        .OriginPrint;
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("originTitle")} help="origin" />
       <span className="year-select width2">
-        <span> 斗分</span>
-        <input
-          value={this.state.SolarFrac}
-          onChange={e => {
-            this.setState({ SolarFrac: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("solarFracLabel")}
+          value={solarFrac}
+          onChange={(e) => setSolarFrac(e.target.value)}
         />
-        <span>日法</span>
-        <input
-          value={this.state.Denom}
-          onChange={e => {
-            this.setState({ Denom: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("denomPlainLabel")}
+          value={denom}
+          onChange={(e) => setDenom(e.target.value)}
         />
-        <span> 冬至分子</span>
-        <input
+        <Field
+          label={i18n.translate("solsticeNumerLabel")}
           className="width3"
-          value={this.state.OriginConst}
-          onChange={e => {
-            this.setState({ OriginConst: e.currentTarget.value });
-          }}
+          value={originConst}
+          onChange={(e) => setOriginConst(e.target.value)}
         />
-        <span> 天正朔分子</span>
-        <input
+        <Field
+          label={i18n.translate("firstNumerLabel")}
           className="width3"
-          value={this.state.FirstConst}
-          onChange={e => {
-            this.setState({ FirstConst: e.currentTarget.value });
-          }}
+          value={firstConst}
+          onChange={(e) => setFirstConst(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { OriginPrint } = OriginModulo(
-        this.state.Denom,
-        this.state.SolarFrac,
-        this.state.OriginConst,
-        this.state.FirstConst
-      );
-      this.setState({ outputOrigin: OriginPrint });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.outputOrigin) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.outputOrigin}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>唐宋演紀</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-5">
-          太史曰
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-5">
+        {i18n.translate("originButton")}
+      </button>
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

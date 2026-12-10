@@ -1,0 +1,48 @@
+# 全站共用的界面文字。各 tab 自己的文字在同目錄的 <命名空間>.yaml 中。
+
+text:
+  siteTitle: 曆藏
+  coverTitle: 曆藏
+  siteSubtitle: 中國古曆編製器
+  computing: 計算中……
+  cancel: 取消
+  calcError: 計算出錯：{message}
+  required: 請輸入{field}。
+  mustBeNumber: "{field}須爲數字。"
+  mustBeInteger: "{field}須爲整數。"
+  outOfRange: "{field}須在 {min} 至 {max} 之間。"
+  mustBePositive: "{field}須爲正數。"
+  mustBePositiveOrFraction: "{field}須爲正數（整數、小數或分數）。"
+  mustBeNonNegative: "{field}不能爲負數。"
+  mustBeNonNegativeInteger: "{field}須爲非負整數。"
+  mustBePositiveInteger: "{field}須爲正整數。"
+  digitsOnly: "{field}只填小數點後的數字，如 0.25 填 25。"
+  listRequired: 請輸入{field}。
+  emptyItem: "{field}中有空項，請檢查分隔符。"
+  itemNotNumber: "{field}中的每一項都須爲數字。"
+  tooFewItems: "{field}至少要有 {count} 個數。"
+  chooseCalendar: 請選擇曆法。
+  loadFailed: 此頁面載入失敗，可能是網絡問題或網站剛剛更新。
+  reload: 重新載入
+  loading: 載入中……
+  tabs: 功能
+  tabNewm: 朔閏表
+  tabNewmFull: 朔閏表
+  tabEphemeris: 曆書
+  tabEphemerisFull: 曆書
+  tabModern: 現代曆表
+  tabModernFull: 現代曆表
+  tabAstronomy: 天文
+  tabAstronomyFull: 天文
+  tabCongruence: 同餘
+  tabCongruenceFull: 同餘
+  tabEquation: 招差
+  tabEquationFull: 招差
+  tabTime: 時間
+  tabTimeFull: 時間
+  tabGuqin: 琴律
+  tabGuqinFull: 琴律
+  badgeDecimal: 高精度：以 Decimal.js 計算，保留 64 位有效數字
+  badgeFraction: 精確分數：以 fraction.js 按分數計算，無捨入誤差
+  helpFor: "{title}說明"
+  helpGeneric: 說明

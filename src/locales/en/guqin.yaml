@@ -1,0 +1,272 @@
+# 琴律页的界面文字。计算结果（行名、音名、唱名等）来自 src/Cal，保持中文。
+# 律名表头用 pitchHeader 组合：律名 + 西洋音名。
+
+text:
+  # 分组标题
+  basics: Basics
+  pitchGeneration: Pitch generation
+  justTuning: Just intonation
+  temperedTuning: Tempered tunings
+  equalTemperament: Equal temperament
+  tuningMethod: String tuning (pinxianfa)
+  huiPositions: Hui positions
+  transcription: Transcription, step one (dapu)
+  # 共用标签
+  tuningMode: Tuning
+  temperament: Temperament
+  gongString: Gong string
+  zhiString: Zhi string
+  baseFrequency: Reference frequency
+  outputMode: Output
+  huangzhongInput: Huangzhong
+  startingPitch: Starting pitch
+  simple: Compact
+  strict: Strict
+  huiUnit: hui {n}
+  tablatureInput: Jianzi tablature
+  noSuchTemperament: No data for “{temperament}” is available for this tuning.
+  lengthOutOfRange: The string length must be a decimal or fraction between 0 and 1.
+  listSep: ", "
+  # 按钮（作者的原文；英文一律用平实动词）
+  btnCent: Convert
+  btnFrequency: Convert
+  btnFret2Leng: Convert
+  btnLeng2Fret: Convert
+  btnPythagorean: Compute
+  btnJingfang: Compute
+  btnJust: Compute
+  btnHechengtian: Compute
+  btnMeantone4: Compute
+  btnMeantone3: Compute
+  btnEqual12: Compute
+  btnEqual19: Compute
+  btnTuning: Compute
+  btnFretPitch: Compute
+  btnBetweenFret: Compute
+  btnPosition2Pitch: Compute
+  # 頻率比 ⇌ 八度値、音分
+  centTitle: Frequency ratio ⇌ octaves, cents
+  centNote: Integers, fractions and decimals are accepted
+  frequency: Frequency
+  denominator: Denominator
+  cent: Cents
+  frequencyRatio: Frequency ratio
+  # 徽位 ⇌ 弦長
+  fretTitle: Hui position ⇌ string length
+  fretNote: Formats such as 13.111, 13 1/9 and 118/9 are accepted
+  huiPosition: Hui position
+  lengthNote: Enter a decimal or fraction between 0 and 1
+  stringLength: String length
+  huiOutOfRange: No such hui position. Enter a number from 0 to 16.
+  # 生律
+  pythagoreanTitle: Pythagorean tuning (cycle of fifths)
+  jingfangTitle: Jing Fang’s 60 pitches
+  justTitle: 5-limit just intonation
+  hechengtianTitle: He Chengtian’s new temperament (xinlü)
+  meantone4Title: Quarter-comma meantone
+  meantone3Title: Third-comma meantone
+  equal12Title: 12-tone equal temperament — Zhu Zaiyu’s new precise ratio (xinfa milü)
+  equal19Title: 19-tone equal temperament
+  pitchHeader: "{name} {note}"
+  numbered: "{n} {name}"
+  huangzhong: Huangzhong
+  dalu: Dalü
+  taicu: Taicu
+  jiazhong: Jiazhong
+  guxian: Guxian
+  zhonglu: Zhonglü
+  ruibin: Ruibin
+  linzhong: Linzhong
+  yize: Yize
+  nanlu: Nanlü
+  wuyi: Wuyi
+  yingzhong: Yingzhong
+  qingHuangzhong: Qing Huangzhong
+  shaoHuangzhong: Shao Huangzhong
+  beiHuangzhong: Bei Huangzhong
+  # 京房六十律第 13 至 60 律，以逗号分隔
+  jingfangNames: Zhishi,Qumie,Shixi,Jiegong,Xieyu,Chinei,Shengxie,Fenpi,Jiexing,Kaishi,Biyan,Nanzhong,Bingsheng,Andu,Quqi,Guiqi,Lushi,Weiyu,Ligong,Lingyin,Qunan,Zujia,Linqi,Neifu,Fendong,Guijia,Suiqi,Weimao,Xingshi,Chishi,Zhishi,Shaochu,Fenji,Zhengnan,Qibao,Wuying,Zhimo,Piyu,Xingjin,Yihan,Yixing,Seyu,Qiandai,Weizhi,Bailü,Nanshou,Fenniao,Nanshi
+  # 品弦法
+  tuningTitle: String tuning (pinxianfa)
+  zhunfa: Zhun method
+  huifa1: Hui method 1
+  huifa2: Hui method 2
+  huifa3: Hui method 3
+  huifa4: Hui method 4
+  xinfaMilu: 12-TET (xinfa milü)
+  pitchName: Pitch name
+  solfegeName: Solfège name
+  adjacentCent: Cents from adjacent string
+  # 徽位
+  fretPitchTitle: Pitches at the hui positions
+  betweenFretTitle: Pitches between the hui
+  stopped: Stopped notes
+  harmonics: Harmonics
+  sevenLimit: 7-limit just intonation
+  open: Open
+  # 打譜第一步
+  position2PitchTitle: Jianzi notation ⇒ solfège names, frequency ratios, frequencies
+  helpFormat: "[Format] “type,hui position,string;”. s = open string, e.g. “s,6;”. f = harmonic; wrap a long harmonic passage in “[]”, e.g. “[7,6;9,3];” = “f,7,6;f,9,3;”. l = slide (up or down), “7,7;l,7”; zh = zhuang (bump), “7,7;zh;”. qi = qi (pluck-off): “7,7;qi;” pluck off to the open string; “7,7;qi,7.6;” pluck off at hui 7.6. shang = slide up, xia = slide down, “9,1;shang” (fenkai = separate; suo3, suo7, suo9 = suo with three, seven, nine sounds, “s,7;suo7;”; dayuan = circling)."
+  helpGong: " [Gong string] The string that sounds the gong degree. Most pieces use the standard tuning with the gong on string 3. [Zhi string] For tunings with no open-string gong, enter the zhi string instead. If the zhi string is given, it overrides the gong string."
+  helpBaseFrequency: " [Reference frequency] The frequency of string 5 in standard tuning."
+  helpStrict: "[Strict mode] Off by default: the program snaps intonation to standard pitches (for example, stopped-note hui positions are mostly approximate and are adjusted automatically). With “Strict” ticked, output modes 1 and 2 show undefined; switch to output mode 3 to see the frequency ratios."
+  helpResultBefore: "[Results] ৹ harmonic; ◠ slide; ^ zhuang; a dot · on the left means one octave higher, on the right one octave lower; "
+  helpOverline: overline
+  helpUnderline: underline
+  helpOverlineMeaning: ": one or two syntonic commas higher; "
+  helpUnderlineMeaning: ": one or two syntonic commas lower. Syntonic comma = major whole tone − minor whole tone = 81/80 = 21.5 cents."
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  cent: |-
+    Converts between frequency ratios and octaves or cents. The first row gives the interval between two frequencies; the second row turns cents back into a frequency ratio.
+
+    - Frequency, Denominator: two frequencies (or proportional numbers), as integers, decimals, fractions (3/2) or mixed numbers (13 1/9). If you already have a frequency ratio, enter it as the frequency with denominator 1.
+    - Cents: an octave is 1200 cents; negative values are allowed.
+
+    Formula: octaves = log₂(frequency ÷ denominator), cents = 1200 × octaves; conversely, frequency ratio = 2^(cents ÷ 1200).
+
+    Example: frequency 3, denominator 2 (a pure fifth) gives 0.5849625007211562 octaves and 701.9550008653874 cents; 700 cents gives the frequency ratio 1.4983070768766815 (the fifth of 12-tone equal temperament).
+  fret: |-
+    Converts between hui positions and string lengths. String length is the distance from the stopping point to the yueshan (head bridge) as a fraction of the whole string; a stopped note has frequency ratio 1 ÷ string length.
+
+    - String lengths of the 13 hui: hui 1 1/8, 2 1/6, 3 1/5, 4 1/4, 5 1/3, 6 2/5, 7 1/2, 8 3/5, 9 2/3, 10 3/4, 11 4/5, 12 5/6, 13 7/8.
+    - Hui position ⇒ string length: whole-number positions are looked up in the table, which also has 0 (above hui 1, 1/9), 14 (8/9), 15 (9/10) and 16 (open string, 1). A position with a fractional part must lie between 0 and 14; it is first rounded to a nearby simple fraction (13.111 is read as 13 1/9), then the string length is interpolated linearly between the two neighbouring hui: length = length at this hui + fraction × (length at next hui − length at this hui).
+    - String length ⇒ hui position: enter a decimal or fraction from 0 up to (but not including) 1; the same interpolation is inverted and the result is rounded to three decimals.
+
+    Example: hui 9.5 ⇒ 17/24; hui 13 1/9 ⇒ 8/9. String length 11/20 ⇒ hui 7.5; string length 8/9 ⇒ hui 13.111.
+  pythagorean: |-
+    Pythagorean tuning (sanfen sunyi, “adding or subtracting one third”): the twelve pitches generated from Huangzhong by successive fifths.
+
+    - Huangzhong: the starting number, 81 by default. Integers, decimals, fractions and mixed numbers are accepted.
+    - Upward (shangsheng): each step multiplies the frequency by 3/2 (the string length by 2/3), folding back into one octave, giving Linzhong, Taicu, Nanlü … Zhonglü; the 13th pitch is Shao Huangzhong.
+    - Downward (xiasheng): each step multiplies the frequency by 4/3 (the string length by 3/4), giving the F, ♭B, ♭E … side.
+    - Cents: the interval of each pitch above Huangzhong.
+
+    Example: with Huangzhong 81 the upward string lengths are 81, 54, 72, 48, 64, 42 2/3, 56 8/9, 75 23/27, 50 46/81, 67 103/243, 44 692/729, 59 2039/2187, and one more step gives Shao Huangzhong, 79 5969/6561. Shao Huangzhong is 23.46 cents above Huangzhong, which is why the cycle never returns to Huangzhong.
+
+    Source: Records of the Grand Historian (Shiji), “Treatise on the Pitch Pipes”: nine nines, 81, is gong; subtract a third, 54 is zhi; add a third, 72 is shang; subtract a third, 48 is yu; add a third, 64 is jue.
+  jingfang: |-
+    Jing Fang’s 60 pitches: after reaching Zhonglü, the Pythagorean cycle continues instead of returning to Huangzhong, giving sixty pitches in all.
+
+    - Huangzhong: the starting number, 81 by default.
+    - Calculation: each step multiplies the frequency by 3/2 and the string length by 2/3, folding back into one octave; all values are exact fractions. The first 12 are the twelve Pythagorean pitches; from the 13th on they are Zhishi, Qumie … up to the 60th, Nanshi.
+    - Cents: the interval of each pitch above Huangzhong.
+
+    Example: with Huangzhong 81, the 13th pitch Zhishi is 23.46 cents above Huangzhong, while the 54th pitch Seyu is only 3.62 cents above it — closer than Zhishi.
+
+    Source: Book of the Later Han, “Treatise on Pitch Pipes and the Calendar” (part 1), on Jing Fang’s method: Zhonglü generates Zhishi upward, Zhishi generates Qumie downward, and so on until Nanshi, completing the sixty pitches.
+  just: |-
+    5-limit just intonation: twelve notes built only from the primes 2, 3 and 5.
+
+    - Huangzhong: the starting frequency (or ratio), 1 by default.
+    - Calculation: three successive fifths (× 3/2) give 1, 3/2, 9/8, 27/16; each of these four is then multiplied by 5/4 (just major third) and by 6/5 (just minor third), folding back into one octave.
+    - A “+” or “−” after a note name in the header means a syntonic comma (81/80) higher or lower than the Pythagorean note of the same name.
+
+    Example: Huangzhong 1 gives 1, 3/2, 9/8, 27/16, 5/4, 15/8, 45/32, 135/128, 6/5, 9/5, 27/20, 81/80. Here 5/4 is 386.31 cents, a syntonic comma below the Pythagorean major third 81/64 (407.82 cents).
+  hechengtian: |-
+    He Chengtian’s new temperament (xinlü): twelve Pythagorean steps overshoot Huangzhong slightly; He Chengtian spread the excess evenly over the twelve pitches so that the cycle returns to Huangzhong.
+
+    - Huangzhong: the starting number, 177147 by default (3 to the 11th power, so that every Pythagorean string length up to Zhonglü is an integer).
+    - Frequencies: twelve steps of × 3/2 give g₁ … g₁₂; with d = (g₁₂ − Huangzhong) ÷ 12, pitch i = gᵢ − i × d.
+    - String lengths: twelve steps of × 2/3 give l₁ … l₁₂; with d = (Huangzhong − l₁₂) ÷ 12, pitch i = lᵢ + i × d.
+    - Cents: computed from the frequency row; the 12th pitch returns to 0.
+
+    Example: with Huangzhong 177147 the string lengths of Linzhong, Taicu and Yingzhong are 118296 25/36, 157861 7/18 and 94305 17/36. Taking Huangzhong as 9 cun, these are about 6.0101, 8.0202 and 4.7912 cun, matching the recorded “Linzhong 6 cun 1 li, Taicu 8 cun 2 li, Yingzhong a little over 4 cun 7 fen 9 li”.
+
+    Source: Book of Sui, “Treatise on Pitch Pipes and the Calendar” (part 1), which gives He Chengtian’s new ratios: Huangzhong 9 cun, Taicu 8 cun 2 li, Linzhong 6 cun 1 li, Yingzhong a little over 4 cun 7 fen 9 li.
+  meantone4: |-
+    Quarter-comma meantone: each fifth is a quarter of a syntonic comma narrower than pure, so that four fifths stack to a just major third 5/4 (plus two octaves).
+
+    - Starting pitch: the starting frequency, 1 by default.
+    - Upward: each step multiplies by ⁴√5 (about 1.49535, 696.58 cents), folding back into one octave; 12 steps give G, D, A, E …
+    - Downward: each step multiplies by ⁴√(16/5) (about 1.33748, 503.42 cents); 12 steps give F, ♭B, ♭E …
+    - Results that are simple fractions are shown as fractions, others as decimals.
+
+    Example: starting pitch 1; the 4th upward step is 5/4 (386.31 cents), the 8th 25/16, the 12th 125/64 (1158.94 cents, 41.06 cents short of an octave).
+
+    Source: a tuning in common use in Renaissance Europe; Pietro Aron’s treatise of 1523 already gives an approximate description.
+  meantone3: |-
+    Third-comma meantone: each fifth is a third of a syntonic comma narrower than pure, so that three fourths stack to a just minor third 6/5 (plus one octave).
+
+    - Starting pitch: the starting frequency, 1 by default.
+    - Calculation: each step multiplies by ³√(12/5) (about 1.33887, 505.21 cents — a fourth), folding back into one octave, for 19 steps. The headers ① … ⑲ give the step number and the resulting solfège name.
+    - Results that are simple fractions are shown as fractions, others as decimals.
+
+    Example: starting pitch 1; the 3rd step is 6/5 (315.64 cents), the 6th 36/25; the 19th is 1199.06 cents, only 0.94 cents short of an octave, so these 19 notes are very close to 19-tone equal temperament.
+
+    Source: the Spanish theorist Francisco de Salinas discussed third-comma meantone in 1577 and proposed dividing the octave into 19 notes.
+  equal12: |-
+    12-tone equal temperament (Zhu Zaiyu’s new precise ratio, xinfa milü): the octave is divided into twelve equal frequency ratios, each semitone being ¹²√2.
+
+    - Huangzhong: the starting frequency, 1 by default. Integers, decimals and fractions are accepted.
+    - Calculation: pitch i = Huangzhong × 2^(i/12), computed at high precision and shown to 24 decimal places.
+    - Cents: pitch i is 100 × i cents.
+
+    Example: Huangzhong 1 gives Dalü 1.059463094359295264561825, Linzhong 1.498307076876681498799281 (700 cents) and Qing Huangzhong 2.
+
+    Source: Zhu Zaiyu first published the xinfa milü, computed to 25 digits, in A New Account of the Science of the Pitch Pipes (Lüxue xinshuo, preface dated 1584); see also his Lülü jingyi.
+  equal19: |-
+    19-tone equal temperament: the octave is divided into nineteen equal frequency ratios of ¹⁹√2, about 63.16 cents each.
+
+    - Starting pitch: the starting frequency, 1 by default.
+    - Calculation: pitch i = starting pitch × 2^(i/19), computed at high precision.
+    - The headers give the solfège names of each step; in 19-tone equal temperament ♯1 and ♭2, for example, are different notes.
+
+    Example: starting pitch 1; step 1 is 63.157894736842 cents; step 11 is 694.736842105263 cents, the fifth of this system, only about 0.05 cents below the third-comma meantone fifth (694.79 cents).
+  tuning: |-
+    String tuning (pinxianfa): tune the seven strings in a given tuning and find each string’s frequency ratio, pitch name, solfège name and frequency, comparing the Zhun method, Hui methods 1–4 and 12-TET (xinfa milü).
+
+    - Tuning: the standard tuning (gong tuning) and the variant tunings that raise (jin) or lower (man) particular strings.
+    - Reference frequency: the frequency of string 5 in standard tuning, 432 by default. In a variant tuning the strings left unchanged keep their standard-tuning pitch, and the others are derived from them.
+    - Gong string: the string taken as gong (frequency ratio 1), from 1 to 7; leave it empty to use the tuning’s default (string 3 in standard tuning). It affects only the frequency ratios and solfège names, not the frequencies.
+
+    Method: a note at some hui on one string is matched with a note at some hui on another, so the unknown string follows from the known one: unknown ratio = known ratio × string length at the unknown string’s hui ÷ string length at the known string’s hui (see “Hui position ⇌ string length”). The Zhun method and Hui methods 1–4 differ in tuning order and in the hui used: the Zhun method mostly yields Pythagorean ratios, the Hui methods mostly include just intervals such as 5/4. The 12-TET column gives frequencies computed in 12-tone equal temperament.
+
+    - Pitch names take string 1 of the standard tuning as C. An overline or underline on a pitch or solfège name means one or two syntonic commas (81/80) above or below the Pythagorean note of the same name.
+    - Cents from adjacent string: the interval from the previous string.
+    - Columns are left empty where a tuning has no data for that method.
+
+    Example: standard tuning, reference frequency 432, gong string empty. With the Zhun method strings 1–7 have ratios 3/4, 27/32, 1, 9/8, 81/64, 3/2, 27/16 and frequencies 256, 288, 341.3333, 384, 432, 512, 576; with Hui method 1 strings 2, 5 and 7 are 5/6, 5/4 and 5/3 (underlined), and string 1 is 259.2.
+  fretPitch: |-
+    Pitches at the hui positions: the stopped notes and harmonics of all seven strings at each hui.
+
+    - Tuning, Gong string: as in “String tuning”.
+    - Temperament: how the strings are tuned — Hui methods 1–4 or the Zhun method (default). Some tunings have no data for some methods, and a “No data …” message is shown: 徵調, 楚商 and 間弦二 lack Hui method 3; 羽調 lacks Hui methods 2 and 3; 徽法日傳平調, 徽法側商, 徽法側羽 and 徽法側楚 have only Hui method 1; 徽法側蜀 has only Hui method 1 and the Zhun method. 12-TET (xinfa milü) is not yet implemented in this tool — do not select it.
+
+    Method: frequency ratio of a note = frequency ratio of the string ÷ string length at the hui.
+
+    - Stopped notes: the open string, the positions below hui 13 marked “卜卜” (string length 9/10) and “卜” (8/9), hui 13 to hui 1, and “卜” above hui 1 (1/9). Each cell gives the frequency ratio to the gong string, the solfège name and the pitch name (string 1 of the standard tuning = C).
+    - Harmonics: symmetric about hui 7, so hui 13 sounds the same as hui 1, and so on; “卜卜” and “卜” at the left are the points at string lengths 1/10 and 1/9.
+    - The two rows under each table list every pitch name and solfège name that occurs in it.
+    - 7-limit just intonation: the notes stopped at string length k/7 (◆k, k = 1 to 6), folded into one octave, giving 7-limit intervals such as 7/4, 7/6 and 7/5.
+
+    Example: standard tuning, Zhun method, gong string empty. String 3 (gong) is 1 when open; at “卜” (8/9) it is 9/8 (solfège 2); at hui 13 8/7 (a 7-limit note with no solfège name); at hui 10 4/3 (4); at hui 9 3/2 (5); at hui 7 2 (1).
+  betweenFret: |-
+    Pitches between the hui: where on each string the notes of the chosen temperament are stopped.
+
+    - Tuning, Temperament, Gong string: as in “Pitches at the hui positions”. Combinations with no data (listed there) give an error; 12-TET (xinfa milü) is not yet implemented in this tool and gives an empty table.
+    - Compact: when ticked, only the eight notes 1, 2, 3, 4, ♯4, 5, 6, 7 are listed; otherwise all twelve.
+
+    Method: for each string and note, string length = frequency ratio of the string ÷ frequency ratio of the note, brought into one of three octaves (string length 1/2–1, 1/4–1/2 or 1/8–1/4) and converted to a hui position as in “Hui position ⇌ string length”; duplicates are removed, positions are sorted, and those higher than hui 2.5 (position below 2.5) are dropped.
+
+    - The first row gives the hui positions (three decimals). The seven rows below give the solfège and pitch name on each string at that position; a blank means the string does not sound a note of this temperament there.
+
+    Example: standard tuning, Zhun method, gong string empty, Compact not ticked. The positions run 13.594, 13.492, 13.111, 12.25, 11.027, 10.802, 10, 9.543, 9.428, 9 …; on string 3, hui 13.492 is ♯1 (♯F), hui 13.111 is 2 (G), hui 10 is 4 (♭B) and hui 9 is 5 (C).
+  position2Pitch: |-
+    Transcription, step one (dapu): turns jianzi notation, written in a short code, into pitch names, solfège names or frequency ratios.
+
+    - Jianzi tablature: each note is written “hui,string”, notes separated by “;”. “9,4” is a stopped note at hui 9 on string 4 (decimals such as 9.46 are allowed); “s,2” is open string 2; “f,7,6” is a harmonic at hui 7 on string 6, and a run of harmonics can be written “[7,6;9,3]”.
+    - “l,10.8” slides on the same string to hui 10.8; “qi” plucks off to the open string, “qi,7.6” plucks off at hui 7.6; “yin” (vibrato) and “nao” (wide vibrato) keep the previous pitch.
+    - “zh” (zhuang), “shang” (slide up) and “xia” (slide down) raise or lower the previous note by a whole tone (9/8 with Hui method 1, 10/9 with the other temperaments); they must follow a stopped note.
+    - Abbreviation: a single number means a new string at the same hui (or again open, or again a harmonic): “9,4;3” = “9,4;9,3”, and “s,2;1” = “s,2;s,1”.
+    - fenkai, suo3, suo7, suo9 and dayuan are not yet implemented and give an error.
+
+    - Tuning, Temperament, Gong string: as in “Pitches at the hui positions” (12-TET is not yet implemented). Zhi string: for tunings without an open-string gong, enter the zhi string; if given, the gong string is ignored.
+    - Reference frequency: not currently used in the calculation; the output does not include frequencies in hertz.
+    - Output: pitch names (string 1 of the standard tuning = C), solfège names, or frequency ratios to the gong string.
+    - Strict: when off, a note within 10 cents of a note in the table is snapped to it, and failing that the window widens to 21.5 cents (a syntonic comma); when on, only 0.95 cents is allowed, unmatched notes show undefined as pitch or solfège names, and frequency ratios are recovered from the cents.
+
+    Method: frequency ratio = frequency ratio of the string ÷ string length at the hui (for harmonics the hui is mirrored about hui 7); this is converted to cents, folded into one octave and matched to the nearest note in the table, with dots “·” marking the octave.
+
+    Example: the opening of the default piece, “9.46,3;9,4;s,2”, in standard tuning with the Zhun method gives the solfège names “♭5·”, “6·”, “6··” (♭5 with an overline, i.e. a syntonic comma higher), or the frequency ratios “64/45”, “27/16”, “27/32”.

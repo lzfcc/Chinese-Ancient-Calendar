@@ -1,69 +1,60 @@
-import React from "react"
-import { CongruenceModulo } from "../../Cal/congruence/qiuyi.mjs"
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      aRaw: 49,
-      bRaw: 26,
-    };
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { CongruenceModulo } from "engine/congruence.js";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useTool } from "../ui/hooks";
+import { useI18n } from "../ui/i18n";
+import { capitalize, useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-  input() {
-    return (
+export default function Qiuyi() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const tool = useTool();
+  const [aRaw, setARaw] = useState("49");
+  const [bRaw, setBRaw] = useState("26");
+
+  const handle = () =>
+    tool.run(() => {
+      check.integer(aRaw, i18n.translate("fieldYanshu"));
+      check.integer(bRaw, i18n.translate("fieldDingmu"));
+      return CongruenceModulo(aRaw, bRaw).Print;
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("qiuyiTitle")} help="qiuyi" />
       <span className="year-select width4">
-        <span>
-          泛用<n>用數</n> = 衍數
-        </span>
-        <input
-          value={this.state.aRaw}
-          onChange={e => {
-            this.setState({ aRaw: e.currentTarget.value });
-          }}
+        <Field
+          label={
+            <>
+              {i18n.translate("qiuyiLabelPre")}
+              <span className="n">{i18n.translate("qiuyiLabelSmall")}</span>
+              {i18n.translate("qiuyiLabelPost")}
+            </>
+          }
+          value={aRaw}
+          onChange={(e) => setARaw(e.target.value)}
         />
-        <span> × 乘率 ≡ 1 (mod 定母</span>
-        <input
-          value={this.state.bRaw}
-          onChange={e => {
-            this.setState({ bRaw: e.currentTarget.value });
-          }}
+        <span>{i18n.translate("qiuyiMiddle")}</span>
+        <Field
+          aria-label={capitalize(i18n.translate("fieldDingmu"))}
+          value={bRaw}
+          onChange={(e) => setBRaw(e.target.value)}
         />
         <span>)</span>
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = CongruenceModulo(this.state.aRaw, this.state.bRaw);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>大衍求一術</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-2">
-          秦九韶
-        </button><span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-2">
+        {i18n.translate("qiuyiButton")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={tool.error} />
+      {tool.output ? (
+        <div className="ans">
+          <p>{tool.output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

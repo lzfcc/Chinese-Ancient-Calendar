@@ -81,7 +81,8 @@ const Sn3_quick = (n, p) => {
 export const Sn3 = (n, p) => {
   let S = big(1);
   for (let i = 0; i <= p; i++) {
-    S = S.mul(big.add(n, i)).mul(big.div(1, big.add(i, 1)));
+    // 直接除以 (i+1)：乘以舍入后的倒数会让整数结果变成 9.999…
+    S = S.mul(big.add(n, i)).div(big.add(i, 1));
   }
   const tmp1 = Sn3Sub(1, p);
   const tmp2 = Sn3Sub(2, p);
@@ -200,7 +201,7 @@ const Interpolate2_big = (n, f0, delta) => {
   let y = 0;
   for (let i = 1; i < p; i++) {
     tmp[i] = big(tmp[i - 1])
-      .mul(n - i)
+      .mul(big.sub(n, i)) // 原生减法会引入浮点误差（2.3 - 1 = 1.2999999999999998）
       .div(i + 1);
   }
   for (let i = 0; i < p; i++) {
@@ -291,11 +292,9 @@ export const MeasureSols = (List) => {
     List[i] = +List[i];
   }
   // const d1 = List[0]
-  const l1 = List[1];
   // const d2 = List[2]
   // const l2 = List[3]
   // const d3 = List[4]
-  const l3 = List[5];
   // 先判斷冬至在哪個區間
   // if ([l1, l2, l3].indexOf((Math.max(...[l1, l2, l3]))) !== 1) {
   //     throw (new Error('最大影長應爲l2'))
@@ -305,20 +304,27 @@ export const MeasureSols = (List) => {
   // const k = isLeft ? -(l2 - l3) / (d2 - d3) : (l2 - l1) / (d2 - d1) // 斜率
   // const result = (isLeft ? (k * (d1 + d2) - (l1 - l2)) : (k * (d2 + d3) - (l2 - l3))) / k / 2
   // 算法学习笔记(62): 三分法 - Pecco的文章https://zhuanlan.zhihu.com/p/337752413
-  let Small = Math.min(l1, l3);
-  let Big = Math.max(l1, l3);
-  let l = List[List.indexOf(Small) - 1];
-  let r = List[List.indexOf(Big) - 1];
+  // Interpolate3_big 自 b86bdbc 起接收点对 [[x, y], ...]，不再接收一维数组
+  const points = [
+    [List[0], List[1]],
+    [List[2], List[3]],
+    [List[4], List[5]]
+  ];
+  // 下面的二分写法（fl < fr 时移动 r）要求 l 为较晚的日数、r 为较早的日数。原先按"短影一端、长影一端"
+  // 用 List.indexOf(晷长) 取两端：只有 l1 > l3 时方向正确，l1 < l3 时收敛到端点，l1 = l3 时区间退化报错，
+  // 日数与晷长数值相同时还会取错项。l1 > l3 的情形与原来完全相同。
+  let l = Math.max(List[0], List[4]);
+  let r = Math.min(List[0], List[4]);
   let mid = (l + r) / 2;
   const eps = ".00000000000000000001";
   while (big.sub(r, l).abs().gt(eps)) {
     mid = big.add(l, r).div(2);
-    let fl = Interpolate3_big(mid.sub(eps), List).f;
-    let fr = Interpolate3_big(mid.add(eps), List).f;
+    let fl = Interpolate3_big(mid.sub(eps), points).f;
+    let fr = Interpolate3_big(mid.add(eps), points).f;
     if (fl.lt(fr)) r = mid;
     else l = mid;
   }
-  const f = Interpolate3_big(mid, List).f.toNumber();
+  const f = Interpolate3_big(mid, points).f.toNumber();
   return {
     f,
     Print: `f (${mid.toNumber()}) = ${f}`

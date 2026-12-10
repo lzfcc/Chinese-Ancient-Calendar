@@ -1,0 +1,376 @@
+# 天文页的界面文字。计算结果（行名、数值）来自 src/Cal，保持中文。
+# 带前导空格的标签沿用原界面的排版（与前一个输入框之间的空隙）。
+
+text:
+  # 分组标题
+  groupTcorr: Tiao–nü correction
+  groupSun: Solar motion
+  groupMansTables: Lodge tables (qian)
+  groupShadow: Gnomon and clepsydra
+  groupMoon: Lunar motion
+  groupEclipse: Eclipses
+  groupConst: Astronomical constants
+  # 通用
+  chooseMansSystem: Please choose a lodge-degree system.
+  choose: Choose a calendar
+  chooseMansSystemPlaceholder: Choose a lodge-degree system
+  year: Year
+  yearUnit: (year)
+  julianDay: Julian Day
+  sun: Sun
+  moon: Moon
+  sunMoon: Sun & Moon
+  eccentricity: eccentricity
+  perigee: Anomalistic phase from perigee
+  apogee: Anomalistic phase from apogee
+  deltaPerMyriad: Δ‱
+  delta: Δ
+  equaToEclp: Equ. ⇒ ecl.
+  eclpToEqua: Ecl. ⇒ equ.
+  eclpMinusEqua: Ecl. − equ.
+  equaMinusEclp: Equ. − ecl.
+  spherical: Spherical trig.
+  declination: Declination
+  rightAscension: Right ascension
+  arc: Arc
+  chord: Chord
+  sagitta: Sagitta
+  obliquity: Obliquity
+  longitudeDeg: Longitude °
+  latitudeDeg: Latitude °
+  # 積日 ⇒ 日月盈縮修正
+  acrvTitle: Accumulated days ⇒ solar and lunar inequality corrections
+  acrvAno: Anomalistic phase (days)
+  acrvSd: " Days since winter solstice"
+  acrvButton: Compute
+  acrvSunDif: Solar equation (yingsuo)
+  acrvTimeCorr: Time corr.
+  acrvMoonDif: Lunar equation (chiji)
+  acrvTrueMotion: True motion
+  acrvTrueSpeed: True speed
+  acrvCorr: corr.
+  acrvNodeCorr: New moon–node corr.
+  # 幾何模型均數
+  ellipseTitle: Equation of center from geometric models
+  ellipseOrb: Anomaly
+  ellipseEcc: " Eccentricity"
+  ellipseNote: "With eccentricity 0, built-in values are used: 0.0169 for 卡西尼 to 借角求角, 0.0179208 for 對分圓 and 本輪均輪."
+  ellipseButton: Compute
+  ellipseEquation: Equation
+  ellipseNewton: Newton iteration
+  # 宿鈐
+  mansButton: Compute
+  mansModernButton: Compute
+  whiteButton: Compute
+  tableEclp: Ecliptic lodge table
+  tableCec: Quasi-ecliptic lodge table
+  tableEqua: Equatorial lodge table
+  tableWhite: Nine Roads lodge table
+  solsEclp: "Sun at winter solstice, ecliptic:"
+  solsCec: "Sun at winter solstice, quasi-ecliptic:"
+  solsEqua: "Sun at winter solstice, equator:"
+  solsWhite: "Sun at winter solstice, Nine Roads:"
+  whiteNote: "Mean ecliptic longitude of the lunar node from the IAU 2006 fundamental arguments; inclination of the lunar path: the ancient 6 du (5.91363627°); obliquity of the ecliptic: the ancient 23.9 or 24 du; conversion between the lunar path and the equator follows the section on the lunar path's nodal cycle in Qu Anjing, Zhongguo shuli tianwenxue (Chinese Mathematical Astronomy)."
+  whiteMoon: "Moon on the Nine Roads:"
+  whiteNode: " Mean new moon: draconic phase"
+  whiteAno: Anomalistic phase
+  whiteSd: Time since winter solstice
+  # 太陽赤經 ⇌ 黃經
+  equaEclpTitle: Solar right ascension ⇌ ecliptic longitude
+  equaEclpDeg: Degrees from winter solstice
+  equaEclpButton: Convert
+  eclpToDecl: Ecl. ⇒ decl.
+  # 黃道 ⇌ 赤道 ⇌ 極黃經緯
+  starTitle: Ecliptic ⇌ equatorial ⇌ quasi-ecliptic coordinates
+  starLon: " Longitude"
+  starLat: " Latitude"
+  starButton: Convert
+  starDEclpLon: Δ ecl. long.
+  starDEclpLat: Δ ecl. lat.
+  starDEquaLon: Δ RA
+  starDEquaLat: Δ decl.
+  starDCecLon: Δ quasi-ecl. long.
+  starDCecLat: Δ quasi-ecl. lat.
+  # 積日 ⇒ 赤緯、日出、晷長
+  lon2latTitle: Accumulated days ⇒ declination, sunrise, gnomon shadow length
+  lon2latSd: Days since winter solstice
+  lon2latSolsDeci: Winter solstice fraction 0.
+  lon2latButton: Compute
+  lon2latNote: "“Δ uncorr.”: difference from the theoretical value converted directly from the solar declination; “Δ corr.”: difference from the theoretical value allowing for atmospheric refraction and the Sun's apparent radius. Sunrise times from the formula methods are all uncorrected."
+  unitDu: du
+  epsilonDu: ε du
+  sunrise: Sunrise
+  unitKe: ke
+  deltaCorr: Δ corr.
+  deltaUncorr: Δ uncorr.
+  shadow: Shadow
+  unitChi: chi
+  deltaCorrPerMyriad: Δ corr. ‱
+  deltaUncorrPerMyriad: Δ uncorr. ‱
+  # 會圓術、弧矢割圓術
+  roundTitle: Huiyuan method
+  roundButton: Convert
+  round1Arc: " Arc"
+  round1Button: Convert
+  round2Chord: " Chord"
+  round2Button: Convert
+  hushiTitle: Arc–sagitta method
+  hushiDeg: Degrees
+  hushiButton: Compute
+  # 黃赤九道經緯
+  moonTitle: Moon's ecliptic, equatorial and Nine Roads coordinates
+  moonNode: "Preceding mean new moon: draconic phase"
+  moonAno: Anomalistic phase
+  moonSd: Time since winter solstice
+  moonDif: Time since the mean new moon
+  moonButton: Compute
+  moonWhiteLon: Quasi-lunar-path long.
+  moonCecLon: Quasi-ecl. long.
+  moonCecLat: Quasi-ecl. lat.
+  moonNodeLon: Quasi-ecl. long. of ascending node
+  moonWhiteEquaNode: RA of lunar path–equator node
+  # 日食、月食
+  sunEclipseTitle: Solar eclipse
+  sunEclipseNode: "Mean new moon: draconic phase"
+  sunEclipseButton: Compute
+  moonEclipseTitle: Lunar eclipse
+  moonEclipseNode: "Mean full moon: draconic phase"
+  moonEclipseButton: Compute
+  eclipseAno: " Anomalistic phase"
+  eclipseDeci: " Fraction 0."
+  eclipseSd: " Days since winter solstice"
+  eclipseSolsDeci: " Winter solstice fraction 0."
+  eclipseType: Type
+  eclipseMagnitude: Magnitude
+  eclipseFirstKe: First contact (ke)
+  eclipseAcrNewm: True new moon
+  eclipseAcrSyzygy: True full moon
+  eclipseMax: Maximum
+  eclipseLast: Last contact
+  # 交點月、交食週期
+  cycleTitle: Draconic month ⇌ eclipse cycle
+  cycleCycle: Eclipse cycle 5.
+  cycleMonthUnit: " months　"
+  lunar: Synodic month 29.
+  dayUnit: " days"
+  dayUnitGap: " days　"
+  cycleButton: Convert
+  nodeNode: Draconic month 27.
+  nodeButton: Convert
+  regressionTitle: Nodal regression and nodal ratios (jiaolü, jiaoshu)
+  regressionSidereal: Celestial circle 365.
+  regressionNode: " Draconic month 27."
+  regressionLunar: " Synodic month 29."
+  regressionButton: Compute
+  # 天文常數
+  solarChangeTitle: Secular change in the tropical year and synodic month
+  solarChangeYear: " Year (CE)"
+  solarChangeButton: Compute
+  solarChangeSolar: Tropical year
+  solarChangeProcess: Intermediate
+  solarChangeAccum: Accumulated
+  solarChangeLunar: Synodic month
+  constTitle: Modern astronomy
+  constButton: Compute
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  acrv: |-
+    Enter the Moon's anomalistic phase and the days since the winter solstice to list each calendar's solar and lunar inequality corrections, compared with an elliptical theory of the same eccentricity.
+
+    - Anomalistic phase: days into the anomalistic month.
+    - Days since winter solstice: must be between 0 and 365.2425.
+
+    There are two tables: for the calendars in the first, the anomalistic phase is treated as counted from perigee; for those in the second (Dayan and others), from apogee.
+
+    - Eccentricity: the eccentricity equivalent to the calendar's solar (lunar) table.
+    - Solar equation (yingsuo), lunar equation (chiji): the corrections (du) computed by each calendar's own procedure. Δ‱ = (calendar − ellipse) ÷ ellipse × 10000, where the ellipse value solves Kepler's equation with the same eccentricity.
+    - Time corr.: the equations converted to time (days). The Sun & Moon corr. is their sum, i.e. the correction from mean to true new moon; the new moon–node corr. corrects the draconic phase at the true new moon (days).
+    - True motion: the Moon's accumulated true motion since the start of the anomalistic month; true speed: its current speed (for Shoushi also per xian interval).
+
+    Example: anomalistic phase 1 day, 1 day after the solstice — Shoushi gives a solar equation of 0.05109 du, a lunar equation of 1.30719 du and a total correction of −0.0859 days.
+  ellipse: |-
+    Compares the equation of center for the Sun and Moon given by several geometric models with the exact value from solving Kepler's equation by Newton iteration.
+
+    - Anomaly: mean anomaly in degrees (360 to the circle), counted from perigee.
+    - Eccentricity: enter 0 to use the built-in values (see the note above).
+
+    - 卡西尼, 借積求積, 兩三角形, 借角求角: the elliptical methods of the Lixiang kaocheng houbian.
+    - 對分圓, 本輪均輪: the solar models of the Chongzhen lishu family of calendars.
+    - Newton iteration: solve E − e·sin E = M for the eccentric anomaly E, then tan v = √(1 − e²)·sin E ÷ (cos E − e) gives the true anomaly v; equation = v − M.
+    - Δ‱ = (model − exact) ÷ exact × 10000.
+
+    Example: anomaly 30, eccentricity 0 — Cassini's method gives 0.986281°, Newton iteration 0.9862810°; 對分圓 gives 1.042900°, about 39‱ below the exact 1.0470248° for e = 0.0179208.
+
+    References: Shi Yunli, on the equation-of-center methods of the Lixiang kaocheng houbian and the accuracy of its solar and lunar theories; Chu Longfei, “The theory of solar motion in the Chongzhen lishu series of calendars” (Studies in the History of Natural Sciences, 2012, no. 4).
+  mansAccum: |-
+    Lists the 28 lodge widths (lodge table) of a calendar for a given year, and the lodge position of the Sun at the winter solstice.
+
+    - Calendar: choose from the menu.
+    - Year: CE, an integer.
+
+    Each cell shows “lodge name, accumulated degrees from Jiao” and “number, lodge width”; after every seven lodges comes the total for that quarter. Qing calendars give ecliptic and equatorial tables (360° first, then traditional du below); the other calendars give quasi-ecliptic and equatorial tables in du.
+
+    Method: ancient calendars start from the equatorial lodge widths they record, convert them to the ecliptic (quasi-ecliptic) with the calendar's own conversion, and apply precession to place the winter solstice; Qing calendars derive the equatorial widths from the ecliptic ones.
+
+    Example: Shoushi, 1281 — Sun at winter solstice at Ji 10.000 du on the equator and Ji 9.221 du on the quasi-ecliptic; Jiao is 12.1 du equatorial and 12.871 du quasi-ecliptic.
+  mansModern: |-
+    Computes lodge tables for a lodge-degree system at a given moment from a modern star catalogue: equatorial, quasi-ecliptic, ecliptic and Nine Roads.
+
+    - Lodge-degree system: the set of determinative stars used (古度, 石氏, 崇禎曆書, etc.).
+    - Julian Day: the moment.
+
+    Method: take the determinative stars' positions and proper motions from the catalogue, apply precession and nutation to the date, and convert to each coordinate system; a lodge's width is the longitude difference between consecutive determinative stars. Each table is first in 360°, then after “下爲古度” in traditional du (365.25 to the circle). The solstice position is the lodge position of ecliptic longitude 270° (in 360°). The Nine Roads parameters are explained with the results.
+
+    Example: 石氏, Julian Day 2188944 (about 1281 CE) — winter solstice at Ji 10.065334° (equatorial), Ji 9.243151° (quasi-ecliptic), Ji 8.760877° (ecliptic), Ji 8.276595° (Nine Roads); Jiao is 11.81381° on the equator.
+  whiteAccum: |-
+    Computes the Nine Roads lodge table for a month (lodge widths along the Moon's path) and the Moon's Nine Roads position at the true new moon.
+
+    - Calendar, year: choose a calendar and enter the CE year.
+    - Mean new moon: draconic phase: days into the draconic month at the mean new moon.
+    - Anomalistic phase: days into the anomalistic month at the mean new moon.
+    - Time since winter solstice: days from the winter solstice to the mean new moon.
+
+    Method: the tiao–nü correction turns the mean new moon into the true new moon, and adding the solar equation gives the Sun's ecliptic position; the calendar's Nine Roads procedure (for Shoushi, its lunar-path method) converts the ecliptic lodge widths into the month's lunar-path widths.
+
+    Example: Dayan, 1281, draconic phase 3, anomalistic phase 19, 60 days — the Moon is at Wei 15.692 du on the Nine Roads, and Jiao is 12.234 du.
+  equaEclp: |-
+    Converts the Sun's equatorial and ecliptic degrees from the winter solstice into each other and finds the declination, compared with spherical trigonometry.
+
+    - Degrees from winter solstice: in traditional du, between 0 and 365.25.
+
+    The quadrant is shown above the results. For each calendar:
+    - Equ. ⇒ ecl.: the input taken as an equatorial degree and converted to the ecliptic; Ecl. − equ. is the difference.
+    - Ecl. ⇒ equ.: the input taken as an ecliptic degree and converted to the equator; Equ. − ecl. is the difference.
+    - Ecl. ⇒ decl.: declination from the ecliptic degree (Shoushi uses the arc–sagitta method; the others follow their own procedures).
+    - Spherical trig.: with the calendar's obliquity ε and ecliptic longitude λ (from the vernal equinox), tan α = cos ε·tan λ and sin δ = sin ε·sin λ; Δ‱ and Δ give the calendar's deviation from it.
+
+    Example: input 50 — Shoushi gives 47.703934 (equ. ⇒ ecl.), 52.271268 (ecl. ⇒ equ.) and declination −15.440949; spherical trigonometry gives 47.485960, 52.481731 and −15.332350.
+  star: |-
+    Converts between ecliptic, equatorial and quasi-ecliptic coordinates. The longitude and latitude entered are taken in turn as ecliptic, equatorial and quasi-ecliptic coordinates, one table each.
+
+    - Obliquity, longitude, latitude: all in degrees (360 to the circle).
+
+    - Ecliptic ⇌ equatorial: a rotation by the obliquity ε about the equinox direction.
+    - Quasi-ecliptic longitude (jihuang): the ecliptic longitude where the hour circle through the object meets the ecliptic, tan λ* = tan α ÷ cos ε; quasi-ecliptic latitude = δ − arctan(tan ε·sin α). Traditional lodge degrees and lunar positions were mostly measured this way.
+    - Δ: each coordinate minus the input. A line between the tables gives the extreme difference between quasi-ecliptic and ecliptic longitude at this latitude.
+
+    Example: obliquity 23.5, longitude 10, latitude 9 taken as ecliptic — RA 5.57285235°, declination 12.23075192°, quasi-ecliptic longitude 6.07325495°, latitude 9.81286193°; the longitude difference peaks at 3.94894° near 176° and 4°.
+  lon2lat: |-
+    From the days since the winter solstice, finds each calendar's solar declination, sunrise time and noon gnomon shadow length, compared with modern theory.
+
+    - Days since winter solstice: between 0 and 365.25.
+    - Winter solstice fraction: the day fraction of the solstice moment; enter only the digits after the decimal point, e.g. 5 for 0.5 day.
+
+    - Declination (du): from each calendar's procedure; Δ is the difference from spherical trigonometry sin δ = sin ε·sin λ, where ε is the calendar's obliquity (the ε du column) and λ is the days since the solstice plus the calendar's solar equation (early calendars without a solar correction use an elliptical correction with eccentricity 0.0174).
+    - Sunrise (ke, 100 ke to the day, from midnight): see the note above the results for Δ corr. and Δ uncorr. Uncorrected: cos H = −tan φ·tan δ; corrected: horizon at −0.83°.
+    - Shadow (chi, 8-chi gnomon): uncorrected 8·tan(φ − δ); the corrected value also allows for atmospheric refraction, the Sun's apparent radius and parallax.
+    - Latitude °: the observing latitude used for the calendar.
+
+    Example: 10 days after the solstice, fraction 5 — Dayan gives declination −23.4680 du, sunrise at 29.8913 ke and a shadow of 12.4971 chi, at latitude 34.402°.
+  round: |-
+    Huiyuan method: from the sagitta of a circular segment, find its arc length and chord. The next two rows work backwards: from the arc find the sagitta and chord, and from the chord find the arc and sagitta.
+
+    - Sagitta, arc, chord: in traditional du, with a circumference of 365.25 and π taken as 3, so the diameter d = 121.75 and radius r = 60.875.
+
+    - Sagitta ⇒ arc, chord: chord c = 2√(h(d − h)), arc s = c + 2h² ÷ d.
+    - Arc ⇒ sagitta, chord: eliminating c from these gives a quartic in h, solved by bisection; then c = s − 2h² ÷ d.
+    - Chord ⇒ arc, sagitta: h = r − √(r² − (c/2)²), s = c + 2h² ÷ d.
+    - The “三角函數” row gives reference values from trigonometric functions; Δ is the Huiyuan result minus the reference.
+
+    Example: sagitta 10 gives arc 68.500769 and chord 66.858059; entering 68.500769 as the arc or 66.858059 as the chord gives back sagitta 10.
+
+    Source: Shen Kuo, Dream Pool Essays (Mengxi bitan), “Arts and Techniques”.
+  hushi: |-
+    The arc–sagitta method of the Shoushi calendar: on the sphere, the Huiyuan method is applied repeatedly to pass between arcs, sagittas and chords, and similar right triangles give the ecliptic–equator conversion and the declination; the results are compared with spherical trigonometry.
+
+    - Degrees: degrees from the winter solstice, in traditional du, 0 to 365.25.
+    - Obliquity: in traditional du, default 24.
+
+    Three groups: Equ. ⇒ ecl. (input taken as an equatorial degree), Ecl. ⇒ equ. (taken as an ecliptic degree) and declination; Δ‱ is the relative difference from spherical trigonometry.
+
+    Example: degrees 50, obliquity 24 — the arc–sagitta method gives 47.703941 (equ. ⇒ ecl.), 52.271255 (ecl. ⇒ equ.) and declination −15.503944; spherical trigonometry gives 47.387056, 52.578071 and −15.611123.
+
+    Source: Guo Shoujing, Wang Xun and others used the Huiyuan method in the Shoushi calendar to compute equatorial degrees and declinations.
+  moonLonLat: |-
+    From the draconic phase, anomalistic phase and time since the winter solstice at the preceding mean new moon, finds the Moon's position on the lunar path (Nine Roads), ecliptic and equator at a later moment.
+
+    - Preceding mean new moon: draconic phase, anomalistic phase: days into each month at the mean new moon.
+    - Time since winter solstice: days from the solstice to the mean new moon, 0 to 365.246.
+    - Time since the mean new moon: days from the mean new moon to the moment sought.
+
+    Method: the tiao–nü correction gives the true new moon and the Sun's ecliptic position then; each calendar's Nine Roads procedure (for Shoushi, its lunar-path method) gives the Moon's degree on the lunar path, which is converted to the ecliptic and then the equator. The lunar ecliptic latitude plus the Sun's declination at the same longitude gives the declination (Shoushi works the other way). All longitudes are degrees from the winter solstice; N and S mark north and south latitude.
+
+    - Quasi-ecl. long. of ascending node: of the Moon's ascending node; the RA of the lunar path–equator node is given only for Shoushi.
+
+    Example: draconic phase 4, anomalistic phase 4, 54 days, 2 days after the mean new moon — Shoushi gives quasi-lunar-path longitude 84.3820, quasi-ecliptic longitude 86.8188, latitude S6.1720, RA 87.1750 and declination S7.9221.
+  sunEclipse: |-
+    From the draconic and anomalistic phases and other data at a mean new moon, computes each calendar's solar-eclipse type, magnitude and contact times.
+
+    - Mean new moon: draconic phase: days into the draconic month, at most 27.212215.
+    - Anomalistic phase: days into the anomalistic month, at most 27.5545.
+    - Fraction: the day fraction of the mean new moon; enter only the digits after the decimal point.
+    - Days since winter solstice: from the solstice to the mean new moon.
+    - Winter solstice fraction: the day fraction of the solstice moment; digits after the decimal point only.
+
+    Method: the tiao–nü correction gives the true new moon; each calendar's solar-eclipse procedure then gives the magnitude, first contact, maximum and last contact. Times are in ke (100 ke to the day, from midnight); magnitudes keep each calendar's own scale.
+
+    Example: draconic phase 14, anomalistic phase 10, fraction 5, 100 days, solstice fraction 5 — Shoushi: partial eclipse, magnitude 6.978, first contact 24.245 ke, true new moon 35.381 ke, maximum 29.993 ke, last contact 35.741 ke.
+  moonEclipse: |-
+    From the draconic and anomalistic phases and other data at a mean full moon, computes each calendar's lunar-eclipse type, magnitude and contact times.
+
+    - Mean full moon: draconic phase: days into the draconic month, at most 27.212215.
+    - Anomalistic phase: days into the anomalistic month, at most 27.5545.
+    - Fraction: the day fraction of the mean full moon; enter only the digits after the decimal point.
+    - Days since winter solstice: from the solstice to the mean full moon.
+    - Winter solstice fraction: the day fraction of the solstice moment; digits after the decimal point only.
+
+    Method: the tiao–nü correction gives the true full moon; each calendar's lunar-eclipse procedure then gives the magnitude, first contact, maximum and last contact. Times are in ke (100 ke to the day, from midnight); magnitudes keep each calendar's own scale.
+
+    Example: draconic phase 0.1, anomalistic phase 10, fraction 5, 100 days, solstice fraction 5 — Shoushi: total eclipse, magnitude 10.747, first contact 27.154 ke, true full moon 35.381 ke, maximum 35.828 ke, last contact 44.502 ke.
+  cycle: |-
+    Converts between the draconic month and the eclipse cycle (the number of synodic months between successive eclipse seasons). The first row finds the draconic month from the eclipse cycle; the second row does the reverse.
+
+    - The integer part (5., 27., 29.) is already shown before each box; enter only the rest, either the digits after the decimal point or a fraction, e.g. 404/465 for 5 and 404/465.
+
+    - Draconic month: N = L × C ÷ (C + ½), where C is the eclipse cycle (months) and L the synodic month (days).
+    - Eclipse cycle: C = ½ × N/L × L/(L − N) = N ÷ (2(L − N)).
+
+    Example: an eclipse cycle of 5 404/465 months and a synodic month of 29 659/1242 days (the Huangji calendar's value) give a draconic month of 27 780592/3678183 days. A draconic month of 27.212222176 and a synodic month of 29.5305958132 days give an eclipse cycle of 5.8688172043… months.
+  regression: |-
+    From the degrees of the celestial circle, the draconic month and the synodic month, finds the daily regression of the lunar nodes and the ratio of jiaolü to jiaoshu.
+
+    - The integer part (365., 27., 29.) is already shown before each box; enter only the rest. All three must be decimals or all fractions; a numerator may have decimals, e.g. 1875.2125/7290.
+
+    With a celestial circle of S du, draconic month N days and synodic month L days, the Sun moves 1 du a day and the Moon S/L + 1 du a day:
+    - Nodal regression v = S/N − S/L − 1 (du per day).
+    - jiaolü/jiaoshu = (1 + v) ÷ (S/L + 1 + v).
+
+    Example: the defaults are the Jiyuan calendar's values (day divisor 7290), giving v = 0.053768785865166 du per day and jiaolü/jiaoshu = 0.078507381153671.
+  solarChange: |-
+    Compares several rules for the secular change of the tropical year and the synodic month.
+
+    - Year (CE): the year sought.
+
+    With n₁ = year − 1194 (Tongtian epoch) and n₂ = year − 1281 (Shoushi epoch):
+    - Modern: tropical year = 365.2422393296 − 6.16×10⁻⁸·n₁; synodic month = 29.530587110428 + 2.162×10⁻⁹·n₁.
+    - Tongtian: tropical year = 365.2425 − 2 × 0.0127/12000 × n₁; accumulated = 0.0127/12000 × n₁², subtracted after the epoch; synodic month accumulated = −7/8000 × n₁.
+    - Shoushi: “decrease by one per century”, intermediate = −⌊n₂/100⌋ ÷ 10000, accumulated = intermediate × |n₂|; the tropical-year column spreads this as 2×10⁻⁶ per year.
+    - Shengshou wannian: tropical year = 365.2425 − 1.75×10⁻⁶·n₂, accumulated = 8.75×10⁻⁷ × n₂², subtracted after the epoch.
+    “Accumulated” is the total change relative to the epoch (days).
+
+    Example: 1981 — Tongtian tropical year 365.2408342, accumulated −0.6554988583; Shoushi tropical year 365.2411, intermediate −0.0007, accumulated −0.49.
+
+    Reference: Teng Yanhui, an analysis of the secular change of the tropical year and the solar-term and new-moon algorithms of the Tongtian calendar.
+  const: |-
+    Computes modern astronomical constants for a given Julian Day.
+
+    - Julian Day: the moment sought.
+
+    With T = (Julian Day − 2451545) ÷ 36525 (Julian centuries):
+    - Tropical year = 365.242189623 − 0.000061522T − 6.09×10⁻⁸T² + 2.6525×10⁻⁷T³ days.
+    - Synodic month = 29.530588853 + 2.162×10⁻⁷T; anomalistic month = 27.554549878 − 1.039×10⁻⁶T; draconic month = 27.21222082 + 3.8×10⁻⁷T days.
+    - Obliquity, mean anomalies of Sun and Moon, mean longitude of the lunar ascending node: IAU 2006 formulas.
+    - Eccentricity of Earth's orbit: interpolated from La2010 data; mean longitude of perihelion: from Gu li xin tan.
+
+    Example: Julian Day 2176525 (about 1247 CE) — mean longitude of perihelion 270.0136°, so perihelion falls at the winter solstice; tropical year 365.242536174 days.

@@ -1,43 +1,45 @@
-import React from "react"
-import Deci2Clock from './Deci2Clock'
-import Clock2Deci from './Clock2Deci'
-import NightClock from './NightClock'
-import Deci2Stage from './Deci2Stage'
-import Date from './Date'
-import JD from './JD'
-import SC from './SC'
-import Year from './Year'
-import HexaZhuxi from './HexaZhuxi'
-import HexaZhuxiB from './HexaZhuxiB'
-import HexaQinghua from './HexaQinghua'
+import { TabText, useI18n } from "../ui/i18n";
+import Deci2Clock from "./Deci2Clock";
+import Clock2Deci from "./Clock2Deci";
+import NightClock from "./NightClock";
+import Deci2Stage from "./Deci2Stage";
+import DateToJd from "./Date";
+import JD from "./JD";
+import SC from "./SC";
+import Year from "./Year";
+import HexaZhuxi from "./HexaZhuxi";
+import HexaZhuxiB from "./HexaZhuxiB";
+import HexaQinghua from "./HexaQinghua";
 
-export default class Time extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-    };
-  }
+function TimeTools() {
+  const i18n = useI18n();
+  return (
+    <section className="modulo">
+      <h2>{i18n.translate("timeHeading")}</h2>
+      <Deci2Clock />
+      <br />
+      <Clock2Deci />
+      <NightClock />
+      <Deci2Stage />
+      <JD />
+      <br />
+      <DateToJd />
+      <Year />
+      <br />
+      <SC />
+      <h2>{i18n.translate("divinationHeading")}</h2>
+      <HexaZhuxi />
+      <HexaZhuxiB />
+      <HexaQinghua />
+    </section>
+  );
+}
 
-  render() {
-    return (
-      <section className="modulo">
-        <h2>時間</h2>
-        <Deci2Clock />
-        <br />
-        <Clock2Deci />
-        <NightClock />
-        <Deci2Stage />
-        <JD />
-        <br />
-        <Date />
-        <Year />
-        <br />
-        <SC />
-        <h2>筮占</h2>
-        <HexaZhuxi />
-        <HexaZhuxiB />
-        <HexaQinghua />
-      </section>
-    );
-  }
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/time.yaml
+export default function Time() {
+  return (
+    <TabText namespace="time">
+      <TimeTools />
+    </TabText>
+  );
 }

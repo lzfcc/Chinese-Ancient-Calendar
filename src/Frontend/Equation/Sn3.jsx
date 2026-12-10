@@ -1,70 +1,52 @@
-import React from "react";
-import { Sn3 } from "Cal";
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Sn3 } from "engine/equation.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      Sn5N: 4,
-      Sn5P: 2,
-    };
-    this.handle = this.handle.bind(this);
-  }
+export default function Sn3Tool() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [n, setN] = useState(4);
+  const [p, setP] = useState(2);
 
-  input() {
-    return (
+  const handle = () =>
+    run(
+      () => Sn3(check.number(n, "n"), check.nonNegativeInteger(p, "p")).Print
+    );
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("sn3Title")} help="sn3" />
       <span className="year-select">
-        <span>n</span>
-        <input
+        <Field
+          label="n"
           className="width3"
-          value={this.state.Sn5N}
-          onChange={(e) => {
-            this.setState({ Sn5N: e.currentTarget.value });
-          }}
-        />
-        <span> p</span>
-        <input
+          value={n}
+          onChange={(e) => setN(e.currentTarget.value)}
+        />{" "}
+        <Field
+          label="p"
           className="width3"
-          value={this.state.Sn5P}
-          onChange={(e) => {
-            this.setState({ Sn5P: e.currentTarget.value });
-          }}
+          value={p}
+          onChange={(e) => setP(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Print } = Sn3(this.state.Sn5N, this.state.Sn5P);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>三角垛　落一形垛</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-3">
-          解
-        </button>
-        <span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-3">
+        {i18n.translate("solve")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans">
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

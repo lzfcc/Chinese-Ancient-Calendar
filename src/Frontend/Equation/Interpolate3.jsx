@@ -1,77 +1,77 @@
-import React from "react";
-import { Interpolate3 } from "Cal";
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Interpolate3 } from "engine/equation.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { isNumber } from "../ui/validate";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      n: 11.36116,
-      initial: "1.124,1.27;2.5873,4.38882;3.93,9.63882;7.98,64.899;12.68,565",
-    };
-    this.handle = this.handle.bind(this);
-  }
+export default function Interpolate3Tool() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [n, setN] = useState(11.36116);
+  const [initial, setInitial] = useState(
+    "1.124,1.27;2.5873,4.38882;3.93,9.63882;7.98,64.899;12.68,565"
+  );
 
-  input() {
-    return (
-      <span className="year-select">
-        <span>n</span>
-        <input
-          className="width4"
-          value={this.state.n}
-          onChange={(e) => {
-            this.setState({ n: e.currentTarget.value });
-          }}
-        />
-        <p></p>
-        <span> 數列</span>
-        <input
-          className="width5"
-          value={this.state.initial}
-          onChange={(e) => {
-            this.setState({ initial: e.currentTarget.value });
-          }}
-        />
-      </span>
-    );
-  }
-
-  handle() {
-    try {
-      const arr = this.state.initial.split(";").filter(Boolean); // TODO: no array length validation?
-      const points = arr.map((s) => s.split(",").map((x) => Number(x))); // "1.2,3.4" => ["1.2", "3.4"] => [1.2, 3.4]
+  const handle = () =>
+    run(() => {
+      check.number(n, "n");
+      check.required(initial, i18n.translate("sequence"));
+      // 接受全角分号、逗号：原来全角"；"会把两个点粘成一个，悄悄得到错误结果
+      const parts = initial
+        .split(/;|；/)
+        .filter((s) => s.trim())
+        .map((s) => s.split(/,|，/));
+      // 逐项检查原始文字：Number("") 为 0，空的 y 原来会被当作 0
+      if (parts.some((p) => p.length !== 2 || !p.every(isNumber)))
+        check.fail(i18n.translate("pointFormat"));
+      if (parts.length < 2) check.fail(i18n.translate("tooFewPoints"));
+      const points = parts.map((p) => p.map((x) => Number(x)));
+      if (new Set(points.map((p) => p[0])).size !== points.length)
+        check.fail(i18n.translate("duplicateX"));
       // TODO: Strictly speaking, Number(x) will lose precision, if you intend to calculate with high precision,
       // you should keep string and pass into Interpolate3, it will handle the conversion.
-      const { Print } = Interpolate3(this.state.n, points, true);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
+      return Interpolate3(n, points, true).Print;
+    });
 
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
-        <p>數列中依次輸入各組 x, y 値。拉格朗日不等間距內插公式：y = Σ(n,1) yiLi, Li = Π(n,j=1,j≠i) (x-xj)/(xi-xj)</p>
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>拉格朗日內插</h3>
-        <h4>不等間距高次內插</h4>
-        {this.input()}
-        <button onClick={this.handle} className="button4-6">
-          Lagrange
-        </button>
-        <span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+  return (
+    <div>
+      <ToolHeading
+        title={i18n.translate("interpolate3Title")}
+        help="interpolate3"
+      />
+      <h4>{i18n.translate("interpolate3Subtitle")}</h4>
+      <span className="year-select">
+        <Field
+          label="n"
+          className="width4"
+          value={n}
+          onChange={(e) => setN(e.currentTarget.value)}
+        />
+        <p></p>{" "}
+        <Field
+          label={i18n.translate("sequence")}
+          className="width5"
+          value={initial}
+          onChange={(e) => setInitial(e.currentTarget.value)}
+        />
+      </span>
+      <button onClick={handle} className="button4-6">
+        {i18n.translate("lagrange")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{i18n.translate("interpolate3Note")}</p>
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

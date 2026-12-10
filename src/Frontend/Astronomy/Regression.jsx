@@ -1,73 +1,65 @@
-import React from 'react'
-import { Regression } from '../../Cal/astronomy/astr_const.mjs'
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Regression as regression } from "engine/astronomy.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      a: '1875.2125/7290',
-      b: '1547.0880/7290',
-      c: '3868/7290'
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Regression() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [sidereal, setSidereal] = useState("1875.2125/7290");
+  const [node, setNode] = useState("1547.0880/7290");
+  const [lunar, setLunar] = useState("3868/7290");
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>週天度 365.</span>
-        <input className='width4'
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.required(sidereal, i18n.translate("regressionSidereal"));
+      check.required(node, i18n.translate("regressionNode"));
+      check.required(lunar, i18n.translate("regressionLunar"));
+      return regression(sidereal, node, lunar);
+    });
+
+  return (
+    <div>
+      <ToolHeading
+        title={i18n.translate("regressionTitle")}
+        help="regression"
+      />
+      <span className="year-select">
+        <Field
+          label={i18n.translate("regressionSidereal")}
+          className="width4"
+          value={sidereal}
+          onChange={(e) => setSidereal(e.currentTarget.value)}
         />
-        <span> 交點月 27.</span>
-        <input className='width4'
-          value={this.state.b}
-          onChange={e => {
-            this.setState({ b: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("regressionNode")}
+          className="width4"
+          value={node}
+          onChange={(e) => setNode(e.currentTarget.value)}
         />
-        <span> 朔望月 29.</span>
-        <input className='width3'
-          value={this.state.c}
-          onChange={e => {
-            this.setState({ c: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("regressionLunar")}
+          className="width3"
+          value={lunar}
+          onChange={(e) => setLunar(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Regression(this.state.a, this.state.b, this.state.c)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans' style={{ whiteSpace: "pre-wrap" }}>
-        <p>{this.state.output}</p>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>交點退行、交率交數</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-7'>regression</button><span className="Deci64">n/d</span>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-7">
+        {i18n.translate("regressionButton")}
+      </button>
+      <PrecisionBadge kind="n/d" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }

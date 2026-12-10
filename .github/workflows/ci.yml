@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, refactor, kujihhoe]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # CI 不需要安装 git 钩子
+  HUSKY: "0"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # lockfile 为大陆开发者固定在淘宝源；CI 在海外，临时切到 npm 官方源（只改 CI 机器上的副本）
+      - name: Use the npm registry
+        run: node scripts/lockfile-registry.js local https://registry.npmjs.org/
+
+      - run: npm ci
+
+      - name: Lint new code
+        run: npm run lint
+
+      - name: Test (unit, architecture, golden snapshots)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Bundle size report and budget
+        run: node scripts/bundle-report.js
+
+      # Ubuntu 运行器自带 Edge；CI=true 时 playwright 只启动预览服务器，复用上一步的构建
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+
+      # 旧代码只出报告，不阻断
+      - name: Legacy code report (non-blocking)
+        if: always()
+        continue-on-error: true
+        run: npm run lint:legacy

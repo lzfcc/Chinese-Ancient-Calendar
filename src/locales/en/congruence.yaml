@@ -1,0 +1,310 @@
+# 同餘页的界面文字。计算结果来自 src/Cal，保持中文。
+# 字段名（field*）用于无障碍标签与校验提示；英文用小写，出现在句首时由 ui/checks.js 的 capitalize 自动大写。
+
+text:
+  # 分组标题
+  groupDayan: Great Extension methods (dayan)
+  groupTiaorifa: Day-divisor fitting (tiaorifa)
+  groupZhangbu: Zhang–bu cycles
+  groupOrigin: Grand Epoch search
+  groupFromScratch: Building a Tang–Song calendar from scratch
+  # 大衍求一術
+  qiuyiTitle: Dayan qiuyi (modular inverse)
+  qiuyiLabelPre: Raw number (fanyong)
+  qiuyiLabelSmall: reduced (yongshu)
+  qiuyiLabelPost: " = multiplicand (yanshu)"
+  qiuyiMiddle: " × multiplier (chenglü) ≡ 1 (mod modulus (dingmu)"
+  qiuyiButton: Compute
+  fieldYanshu: multiplicand (yanshu)
+  fieldDingmu: modulus (dingmu)
+  # 一次同餘式
+  indeterm1Title: Linear congruence / linear Diophantine equation in two unknowns
+  indeterm1Note: ax - by = c is equivalent to ax ≡ c (mod b). It has a solution if and only if (a,b)|c, i.e. c is divisible by the greatest common divisor of a and b
+  indeterm1Button: Solve
+  fieldA: coefficient a
+  fieldB: coefficient b
+  fieldC: constant c
+  # 大衍總數術
+  sunziTitle: Dayan zongshu (Chinese remainder theorem)
+  sunziButton: Compute
+  fieldSunzi: remainder and modulus (yuanshu) pairs
+  pairsRequired: Enter remainders and moduli in pairs
+  # 擬秦九韶調日法
+  indetermTitle: Day-divisor fitting after Qin Jiushao
+  indetermButton: Solve
+  bigDenom: Strong denominator
+  smallDenomLabel: " Weak denominator"
+  denomLabel: " Day divisor (rifa)"
+  fieldBigDenom: strong denominator
+  fieldSmallDenom: weak denominator
+  fieldDenom: day divisor (rifa)
+  # 淸人調日法三種
+  denomTitle: Three Qing-dynasty methods of day-divisor fitting
+  denomSubtitle: Strong and weak ratios from the day divisor / Accumulating strong and weak counts / Gu Guanguang–Chen Jiujin
+  denomNote: Li Rui's method of finding strong and weak ratios from the day divisor needs no synodic remainder and can be combined with Qin Jiushao's method; the method of accumulating strong and weak counts can be combined with continued-fraction approximation
+  bigNumerLabel: " Strong numerator"
+  bigDenomLabel: " Strong denominator"
+  lunarFracLabel: " Synodic remainder (shuoyu)"
+  denomButton: Compute
+  headLunarFrac: Synodic remainder
+  headDenom: Day divisor
+  headReduced: Reduced remainder
+  fieldBigNumer: strong numerator
+  fieldLunarFrac: synodic remainder (shuoyu)
+  # 連分數
+  contFracTitle: Continued fraction / convergents
+  numerLabel: Numerator
+  denomOfFracLabel: " Denominator"
+  contFracButton: Compute
+  fieldNumer: numerator
+  fieldDenomOfFrac: denominator
+  denominatorZero: The denominator cannot be 0.
+  deciLabel: Decimal
+  contFrac1Button: Compute
+  fieldDeci: decimal
+  # 最大公因數、最小公倍數
+  gcdTitle: Greatest common divisor / least common multiple
+  gcdNote: Greatest common divisor (gcd) and least common multiple (lcm) of several integers or decimals
+  gcdButton: Compute
+  fieldGcd: integers or decimals
+  # 分數最小公倍數
+  fracLcmTitle: Least common multiple of fractions
+  fracLcmNote: Least common multiple (lcm) of several fractions. Enter the numerator and denominator of each fraction in turn (use 1 as the denominator of an integer)
+  fracLcmButton: Compute
+  fieldFracLcm: numerator and denominator pairs
+  fracPairsRequired: Enter numerators and denominators in pairs
+  # 章蔀紀元法
+  zhangTitle: Zhang, bu, ji and yuan cycles
+  zhangNote: Enter the year fraction (doufen), the year denominator, the synodic remainder (shuoyu) and the day divisor (rifa) in turn to compute the corresponding zhang, bu, ji and yuan cycles. This can be used to reconstruct the parameters of some lost calendars of the Wei, Jin and Northern and Southern dynasties
+  zhangButton: Compute
+  year365: Year 365+
+  month29: " Month 29+"
+  slash: /
+  fieldSolarFrac: year fraction (doufen)
+  fieldSolarDenom: year denominator
+  # 古曆入元
+  origin2Title: Years into the epoch cycle (ancient calendars)
+  origin2Button: Compute
+  month29Short: " Month 29+"
+  solsticeLabel: " Winter solstice"
+  firstLabel: " Tianzheng new moon"
+  fieldSolstice: winter solstice
+  fieldFirst: Tianzheng new moon
+  # 唐宋演紀
+  originTitle: Grand Epoch search (Tang–Song calendars)
+  originButton: Compute
+  solarFracLabel: " Year fraction (doufen)"
+  denomPlainLabel: " Day divisor (rifa)"
+  solsticeNumerLabel: " Winter solstice numerator"
+  firstNumerLabel: " Tianzheng new moon numerator"
+  fieldSolsticeNumer: winter solstice numerator
+  fieldFirstNumer: Tianzheng new moon numerator
+  # 窮舉
+  exhauButton: Search
+  lowerGreater: "{lower} cannot be greater than {upper}."
+  exhauDenomTitle: "Step 1: exhaustive search for the day divisor"
+  exhauDenomRange: Day divisor ∈ (
+  comma: ","
+  exhauDenomEnd: ) multiple of
+  noDenom: No day divisor matches the conditions
+  fieldDenomLower: day divisor lower bound
+  fieldDenomUpper: day divisor upper bound
+  fieldEnd: multiple of
+  endChoices: “Multiple of” must be 1, 10, 100 or 1000.
+  exhauOriginTitle: "Step 2: exhaustive search for the epoch"
+  year365Dot: Year 365.
+  solsticeRange: " Winter solstice ∈ ("
+  firstRange: ) Tianzheng mean new moon ∈ (
+  closeParen: )
+  fieldSolarDigits: decimal digits of the year length
+  solarDigitsOnly: For the year length, enter only the digits after the decimal point, e.g. 2427762.
+  fieldSolsticeLower: winter solstice lower bound
+  fieldSolsticeUpper: winter solstice upper bound
+  fieldFirstLower: Tianzheng mean new moon lower bound
+  fieldFirstUpper: Tianzheng mean new moon upper bound
+  exhauConstTitle: "Step 3: exhaustive search for the parameter"
+  accumYearsLabel: " Accumulated years"
+  referenceLabel: " Reference value"
+  plusMinus: ±
+  accumRange: " Days into parameter cycle ∈ ("
+  stepLabel: " Step"
+  fieldAccumYears: accumulated years
+  fieldReference: reference value
+  referenceNeedsDecimal: The reference value must have a decimal part, e.g. 27.21222.
+  fieldRange: reference value tolerance
+  fieldAccumLower: days into parameter cycle lower bound
+  fieldAccumUpper: days into parameter cycle upper bound
+  fieldStep: step
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  qiuyi: |-
+    Finds the multiplier in the linear congruence multiplicand × multiplier ≡ 1 (mod modulus), i.e. the modular inverse of the multiplicand.
+
+    - Multiplicand (yanshu): an integer. If it exceeds the modulus, it is first reduced modulo the modulus; the remainder is called the “odd number” (jishu).
+    - Modulus (dingmu): an integer. The two numbers must be coprime, otherwise an error is shown.
+    - Very large integers are supported.
+
+    Method (dayan qiuyi): put 1 at top left and 0 at bottom left, the odd number at top right and the modulus at bottom right. Divide the larger right-hand number by the smaller one alternately; multiply each quotient by the left number of one row and add it to the left number of the other row. Stop when the top right becomes 1; the top left is the multiplier. The result is shown as “multiplicand × multiplier = fanyong ≡ 1 (mod modulus)”.
+
+    Example: the default 49 × multiplier ≡ 1 (mod 26). 49 reduced modulo 26 gives the odd number 23, and the multiplier is 17: 49 × 17 = 833 ≡ 1 (mod 26).
+
+    Source: Qin Jiushao, Mathematical Treatise in Nine Sections (Shushu jiuzhang), chapter 1, “Dayan”. Dayan qiuyi is the step of the dayan zongshu method that finds the multipliers.
+  indeterm1: |-
+    Finds all integer solutions of the linear Diophantine equation ax + by = c. It is equivalent to the linear congruence ax ≡ c (mod b).
+
+    - Coefficient a, coefficient b, constant c: integers, entered in the three boxes of ax + by = c.
+    - The equation has a solution if and only if the greatest common divisor (a,b) divides c; otherwise an error is shown.
+
+    Method: divide a, b and c by (a,b); use dayan qiuyi to find u with a × u ≡ 1 (mod b); x₀ = the remainder of u × c divided by b, y₀ = (c − a × x₀) ÷ b. The general solution is x = x₀ + bn, y = y₀ − an (n any integer). When b = 1 the program swaps a and b to solve, but still labels x and y correctly in the output.
+
+    Example: the default 3x + 4y = 5 gives x = 3 + 4n, y = −1 − 3n. For n = 0, 3 × 3 + 4 × (−1) = 5.
+  sunzi: |-
+    Solves a system of linear congruences x ≡ r₁ (mod m₁), x ≡ r₂ (mod m₂), …, giving the smallest solution and the period. The moduli (yuanshu) need not be pairwise coprime.
+
+    - Input: remainder and modulus in pairs, one pair after another. For example, 2,3;3,5;2,7 means x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). Any character other than digits (comma, semicolon, space, etc.) works as a separator.
+    - Moduli must not repeat. The system must be solvable: the greatest common divisor of any two moduli divides the difference of their remainders.
+
+    Method (dayan zongshu):
+    - Reduce the moduli pairwise by their greatest common divisors into pairwise coprime moduli (dingmu); drop those equal to 1.
+    - Yanmu = the product of the dingmu (the least common multiple of the moduli); yanshu = yanmu ÷ dingmu.
+    - Find the multipliers by dayan qiuyi; yanshu × multiplier = yongshu.
+    - Sum each remainder × yongshu and reduce modulo yanmu to get x.
+    - The result is written x = smallest solution + yanmu × n, followed by the dingmu; “定母 = 元數” means the dingmu equal the moduli.
+
+    Example: 2,3;3,5;2,7 gives x = 23 + 105n. The default 60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20 gives x = 1230 + 85800n with dingmu 13,8,11,1,3,1,25,1.
+
+    Source: the “unknown number of things” problem in the Sunzi Suanjing, vol. 3; dayan zongshu in Qin Jiushao, Mathematical Treatise in Nine Sections, chapter 1, “Dayan”.
+  indeterm: |-
+    Finds the synodic remainder the way Qin Jiushao applied He Chengtian’s day-divisor fitting: given the strong and weak denominators and the day divisor, write the day divisor as strong denominator × strong count + weak denominator × weak count, then compute the synodic remainder.
+
+    - Strong and weak denominators: the denominators of the strong and weak ratios, e.g. He Chengtian’s 49 (strong ratio 26/49) and 17 (weak ratio 9/17).
+    - Day divisor (rifa): the day denominator of the calendar.
+
+    Method:
+    - From the strong denominator a and the weak denominator b, find the numerators: weak numerator = b − (multiplier of a modulo b), strong numerator = (1 + a × weak numerator) ÷ b, so that strong numerator × b − weak numerator × a = 1.
+    - Solve a × strong count + b × weak count = day divisor, taking the solution whose weak count lies between 0 and the strong denominator.
+    - Synodic remainder A = strong numerator × strong count + weak numerator × weak count; the synodic month is 29 + remainder / day divisor.
+    - Synodic remainder B is the neighbouring solution (strong count smaller by one weak denominator, weak count larger by one strong denominator); its strong count may be negative and is for reference only.
+
+    Example: the default strong denominator 49, weak denominator 17 and day divisor 752 give strong count 15 and weak count 1: 752 = 49 × 15 + 17 × 1, synodic remainder 399 = 26 × 15 + 9 × 1, i.e. He Chengtian’s 399/752. A day divisor of 16900 gives 339 strong and 17 weak with remainder 8967, as for the Kaixi calendar in the Mathematical Treatise in Nine Sections.
+
+    Source: History of Song, “Treatise on Harmonics and Calendars”: He Chengtian took 26/49 as the strong ratio and 9/17 as the weak ratio; Qin Jiushao, Mathematical Treatise in Nine Sections, chapter 3, “Making a calendar and deriving the epoch” (Zhili yanji).
+  denom: |-
+    Given a strong ratio and a calendar’s day divisor and synodic remainder, writes remainder / day divisor as (strong numerator × strong count + weak numerator × weak count) / (strong denominator × strong count + weak denominator × weak count) by three methods.
+
+    - Strong numerator and denominator: the strong ratio, integers, e.g. He Chengtian’s 26/49. The weak ratio is found by dayan qiuyi: the weak denominator is the multiplier of the strong numerator modulo the strong denominator, and weak numerator = (strong numerator × weak denominator − 1) ÷ strong denominator.
+    - Day divisor and synodic remainder: the calendar data to analyse. Remainder / day divisor must lie between the weak and strong ratios, otherwise there is no solution. The remainder may have one or two decimal places (the program multiplies by 10 or 100 first).
+
+    The three methods:
+    - Li Rui, strong and weak ratios from the day divisor: uses only the day divisor, solving day divisor = strong denominator × strong count + weak denominator × weak count by dayan qiuyi, then the remainder; the entered remainder is ignored.
+    - Gu Guanguang–Chen Jiujin: strong count = remainder × weak denominator − day divisor × weak numerator, weak count = day divisor × strong numerator − remainder × strong denominator.
+    - Li Rui, accumulating strong and weak counts: starting from the weak and strong ratios, repeatedly take the mediant (numerators added, denominators added); if it is below remainder / day divisor it replaces the weak ratio, otherwise the strong ratio, until the denominator reaches the day divisor. The steps are listed below the table.
+
+    Example: the default strong ratio 26/49, day divisor 752 and remainder 399 give the weak ratio 9/17. All three methods give 399 = 26×15 + 9×1 and 752 = 49×15 + 17×1, about 0.530585106383; the accumulating method takes 14 steps (61/115, 87/164 … 399/752).
+
+    Source: Li Rui, Rifa shuoyu qiangruo kao (in Li shi yishu).
+  contFrac: |-
+    Expands a fraction into a simple continued fraction [a₀, a₁, a₂, …] and lists its convergents. The “Decimal” box on the next line takes a decimal and expands it the same way. The convergents approach the number ever more closely, which helps find simple approximations of day divisors, synodic remainders and the like.
+
+    - Numerator and denominator: integers; the denominator cannot be 0.
+    - Decimal: e.g. 3.14159, expanded exactly as a terminating decimal. With too many decimal places (more than about 16) JavaScript precision is exceeded and the result is for reference only.
+
+    Method: the Euclidean algorithm. a₀ = the integer part of numerator ÷ denominator, then continue dividing the denominator by the remainder, and so on. Convergents pₙ/qₙ: pₙ = aₙ × pₙ₋₁ + pₙ₋₂, qₙ = aₙ × qₙ₋₁ + qₙ₋₂.
+
+    Example: the default 399/752 = [0,1,1,7,1,2,15] with convergents 1/1, 1/2, 8/15, 9/17, 26/49, 399/752; 9/17 and 26/49 are exactly He Chengtian’s weak and strong ratios. The decimal 3.14159 = [3,7,15,1,25,1,7,4], with convergents including 22/7, 333/106 and 355/113.
+  gcd: |-
+    Greatest common divisor (gcd) and least common multiple (lcm) of several integers or decimals, useful for finding common periods of a calendar.
+
+    - Input: separate the numbers with commas, semicolons, spaces, etc.
+    - Decimals are allowed: the gcd is the largest number that divides each of them. For example, 0.5, 0.75, 1.25 give gcd 0.25 and lcm 7.5.
+
+    Method: gcd(a, b) by the Euclidean algorithm; lcm(a, b) = a × b ÷ gcd(a, b); for more numbers, accumulate one by one. When the gcd is 1, “互質” (coprime) is shown.
+
+    Example: the default 4,6,8,18 gives gcd 2 and lcm 72.
+  fracLcm: |-
+    Least common multiple of several fractions: the smallest positive number that is an integer multiple of each fraction. For example, the common period of the year length, the synodic month (both in days) and the 60-day sexagenary cycle.
+
+    - Input: the numerator and denominator of each fraction in turn, in pairs; use 1 as the denominator of an integer; denominators cannot be 0. Separate with commas, semicolons, spaces, etc.
+
+    Method: bring to a common denominator S = the product of the denominators, turning each numerator into numerator × S ÷ denominator; find the least common multiple L of these numerators; L / S is reduced and shown as “integer + numerator / denominator”.
+
+    Example: 1461,4;27759,940;60,1 (Sifen calendar year 1461/4 days, synodic month 27759/940 days, 60 days) gives 555180 days, i.e. 1520 years. The default gives 62244.
+  zhang: |-
+    Computes the zhang, bu (ji) and yuan cycles from the year length and the synodic month. This can be used to reconstruct the parameters of some lost calendars of the Wei, Jin and Northern and Southern dynasties.
+
+    - Year 365+ year fraction (doufen) / year denominator: the tropical year length.
+    - Month 29+ synodic remainder (shuoyu) / day divisor (rifa): the synodic month.
+
+    Method:
+    - Zhang: the smallest number of years whose total length is a whole number of synodic months; zhang months = zhang × year ÷ synodic month; zhang leap months = zhang months − 12 × zhang.
+    - Bu (ji): the least common multiple of the year, the synodic month and 1 day (see “Least common multiple of fractions”) ÷ year, i.e. the years after which year, month and day restart together; bu months = zhang months × bu ÷ zhang.
+    - Yuan: the same with 60 days (one sexagenary cycle) instead of 1 day; yuan days = yuan × year.
+    - The last line gives how many bu make a yuan and how many zhang make a bu.
+
+    Example: the default Daming calendar (365+9589/39491, 29+2090/3939) gives zhang 391, zhang leap months 144, zhang months 4836, bu (ji) 39491, yuan 592365, 1 yuan = 15 bu, 1 bu = 101 zhang, matching the Daming calendar’s zhang of 391 years with 144 leap months, ji of 39491 and yuan of 592365.
+  origin2: |-
+    For ancient calendars whose year and synodic month are fractions, finds how many years (counted complete) a given year lies into the epoch cycle, from the sexagenary day and time of its winter solstice and Tianzheng new moon.
+
+    - Year 365+ year fraction / year denominator; month 29+ synodic remainder / day divisor.
+    - Winter solstice: written “integer+numerator/denominator”, with the year denominator, e.g. 34+3/4.
+    - Tianzheng new moon: written the same way, with the day divisor, e.g. 11+410/940.
+    - The integer part counts from 1 (jiazi = 1): the program turns a+b/c into (a − 1) × c + b.
+
+    Method: bring everything to the common denominator year denominator × day divisor, solve days ≡ winter solstice (mod 60 days) and days ≡ winter solstice − Tianzheng new moon (mod synodic month) by dayan zongshu, taking the smallest number of days; years = days ÷ year length.
+
+    Example: the default Sifen calendar (year 365+1/4, synodic month 29+499/940), winter solstice 34+3/4 and Tianzheng new moon 11+410/940 give “入元 1115 年（算外）” (1115 years into the epoch).
+  origin: |-
+    Following Qin Jiushao’s “Making a calendar and deriving the epoch”, finds the years since the Grand Epoch of a Tang–Song calendar from its day divisor, year fraction and the winter solstice and Tianzheng new moon of a given year. The algorithm is simplified.
+
+    - Year fraction (doufen): the fractional part of the year length × day divisor; the year length is 365 + doufen / day divisor.
+    - Day divisor (rifa): the synodic remainder is not entered; the program derives it by day-divisor fitting with 26/49 and 9/17 (remainder A of “Day-divisor fitting after Qin Jiushao”).
+    - Winter solstice numerator: the sexagenary day and time of that year’s winter solstice, written “integer+numerator/day divisor”, e.g. 12+7540/16900. The integer part counts from 1 (jiazi = 1); the program turns it into (integer − 1) × day divisor + numerator. A single number cannot be computed.
+    - Tianzheng new moon numerator: written the same way. With the default values, this is the interval from the Tianzheng mean new moon to the winter solstice (Qin Jiushao’s runfangu).
+
+    Method:
+    - Dengshu = the greatest common divisor of the year fraction, the day divisor and the winter solstice numerator; bu ratio = day divisor ÷ dengshu; yuan ratio = 60 × bu ratio.
+    - Years into the yuan: a multiple of 60 such that years × year length ≡ winter solstice (mod 60 days).
+    - Annual leap excess = year − 12 × synodic month; runyu = annual leap excess × years into the yuan, reduced modulo the synodic month; runsuo = synodic month + new moon numerator − runyu; yuan leap = annual leap excess × yuan ratio, reduced modulo the synodic month.
+    - Solve yuan leap × yuan count ≡ runsuo (mod synodic month) for the yuan count; years since the Grand Epoch = yuan ratio × yuan count + years into the yuan.
+
+    Example: the defaults come from the Kaixi calendar (day divisor 16900, year fraction 4108, winter solstice 12+7540/16900, runfangu 10+11671/16900) and give dengshu 52, bu ratio 325, yuan ratio 19500 and 9180 years into the yuan, as in the Mathematical Treatise in Nine Sections.
+
+    Source: Qin Jiushao, Mathematical Treatise in Nine Sections, chapter 3, “Making a calendar and deriving the epoch” (Zhili yanji).
+  exhauDenom: |-
+    Step 1 of building a Tang–Song calendar from scratch: search day divisors whose synodic remainder, fitted with He Chengtian’s strong and weak ratios (26/49, 9/17), gives a fractional synodic month within a given range.
+
+    - The two boxes of “Day divisor ∈ ( , )”: in fact the lower and upper bounds of the fractional part of the synodic month (remainder ÷ day divisor), endpoints excluded.
+    - Multiple of: keep only day divisors divisible by this number; it must be 1, 10, 100 or 1000 (e.g. 10 means the day divisor ends in 0).
+
+    Method: try day divisors from 500 to 39999, finding remainder A of each by “Day-divisor fitting after Qin Jiushao”; if lower < remainder ÷ day divisor < upper and the day divisor is a multiple of the given number, list “remainder/day divisor”. If none matches, a message says so.
+
+    Example: the default 0.5305949–0.53059491 with multiple 10 gives 11 results: 1873/3530, 3746/7060, 5619/10590 … 20603/38830.
+
+    Runs in the background and can be cancelled.
+  exhauOrigin: |-
+    Step 2: with the year length and synodic month fixed, search the years since the Grand Epoch so that the derived winter solstice and Tianzheng mean new moon of a year both fall within given sexagenary day ranges.
+
+    - Year 365.: the fractional part of the year length; enter only the digits after the decimal point, e.g. 2427762 for 365.2427762. The program rounds it to the nearest year fraction over the day divisor (7060 × 0.2427762 ≈ 1714).
+    - Month 29+ synodic remainder / day divisor: the synodic month.
+    - Winter solstice ∈ ( , ): days from midnight of a jiazi day, with jiazi = 0; e.g. the guichou day at mao zheng (6 a.m.) is 49.25.
+    - Tianzheng mean new moon ∈ ( , ): the same for the Tianzheng mean new moon.
+
+    Method: try years N from 100000 to 99999999. Days to the solstice = N × year length; winter solstice = those days reduced modulo 60; Tianzheng mean new moon = (days − days modulo synodic month) reduced modulo 60. If both lie within their ranges (endpoints excluded), N is listed.
+
+    Example: the default year 365+1714/7060, synodic month 29+3746/7060, winter solstice 49.248–49.252 and new moon 24.291–24.299 give 73147137 years.
+
+    Runs in the background (about 100 million trials, a few seconds) and can be cancelled.
+  exhauConst: |-
+    Step 3: with the year length and the years since the Grand Epoch fixed, search another period parameter (e.g. the draconic month) so that the days elapsed in that period at the winter solstice fall within a given range.
+
+    - Year 365+ year fraction / day divisor: the year length. Accumulated years: the result of step 2.
+    - Reference value ± tolerance: the approximate parameter and the allowed error, e.g. the draconic month 27.21222 ± 0.01. The reference value must have a decimal part.
+    - Days into parameter cycle ∈ ( , ): range of days elapsed in that cycle at the winter solstice (e.g. draconic phase), endpoints excluded.
+    - Step: the increment of the parameter’s numerator.
+
+    Method: days to the solstice = accumulated years × year length. Parameter = integer part + (integer part of day divisor × fractional part + i × step) ÷ day divisor, for i from 1 to 20000, so the numerator only grows by up to 20000 × step. If days to the solstice modulo the parameter lies in the range and the parameter is within reference ± tolerance, it is listed.
+
+    Example: the defaults (365+1714/7060, 73147137 years, 27.21222 ± 0.01, 23.578–23.581, step 0.0001) give days to the solstice 26716463389.2518 and three parameters, e.g. 27+1498.0051/7060 ≈ 27.21218203 with 23.5807 days elapsed.
+
+    Runs in the background and can be cancelled.

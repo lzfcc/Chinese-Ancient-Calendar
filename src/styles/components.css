@@ -1,0 +1,242 @@
+/* 重构后新增：表单行、提示、语言切换、下拉菜单、说明文档页、首页简介 */
+
+.one-row {
+  margin-top: 3em;
+}
+
+.form-status,
+.form-error {
+  margin: .5em 0 0;
+}
+
+.form-status {
+  color: var(--gray);
+}
+
+.form-error {
+  color: var(--letterred);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.section-select:focus-visible,
+.Deci64:focus-visible,
+.help-toggle:focus-visible {
+  outline: 2px solid var(--letterblue);
+  outline-offset: 2px;
+}
+
+.language-switch {
+  position: absolute;
+  top: 1em;
+  right: 1.5em;
+  z-index: 10;
+  padding: .2em .3em;
+  border-radius: .4em;
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+.language-switch button {
+  margin: 0 .1em;
+  padding: .1em .4em;
+  border: none;
+  background: none;
+  color: var(--gray);
+  font-weight: normal;
+}
+
+.language-switch button.active {
+  color: var(--black);
+  font-weight: bold;
+}
+
+.language-switch button:hover {
+  background: none;
+  color: var(--black);
+}
+
+.link-button {
+  margin: 0 0 0 .75em;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--letterblue);
+  font-weight: normal;
+}
+
+.link-button:hover {
+  background: none;
+  color: var(--letterblue);
+  text-decoration: underline;
+}
+
+.tl {
+  text-align: left;
+}
+
+/* 菜單組件 */
+.select-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-button {
+  padding: .3em .4em;
+  margin: 0 .75em 0 .25em;
+  background: var(--bg);
+  font-weight: normal;
+  color: var(--black);
+  border: 1px solid var(--shallowgray);
+  cursor: pointer;
+}
+
+.dropdown-list {
+  position: absolute;
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--gray);
+  width: 11em;
+  max-height: 35em;
+  z-index: 1000;
+  background: var(--bg);
+  border-radius: 1em;
+  overflow: scroll;
+}
+
+.dropdown-list li {
+  padding: 0 .75em;
+  cursor: pointer;
+  font-size: .9em;
+  text-align: left;
+}
+
+.dropdown-list li:hover,
+.dropdown-list li.selected {
+  background-color: var(--bgpink);
+}
+/* 说明文档页 */
+.docs-back {
+  margin: 4em auto 0;
+  width: 850px;
+}
+
+.docs-toc {
+  margin: 1em auto 0;
+  width: 850px;
+}
+
+.docs-toc ol ol {
+  font-size: .9em;
+}
+
+/* 首页简介 */
+.home-intro {
+  margin: 3em auto 0;
+  width: 850px;
+  max-width: 92vw;
+  text-align: justify;
+}
+
+.home-intro h2 {
+  font-size: 1.4em;
+}
+
+/* 原作者的自定义标签（<bc>、<n>、<v>）在 React 中改用 <span class="…">，样式照抄 base.css 中的标签规则 */
+.v {
+  border-bottom: .15em dashed var(--shallowgray);
+  margin: 0 .2em
+}
+
+.bc {
+  background: var(--gray);
+  padding: .1em .2em;
+  margin: 0 .2em;
+  color: var(--bg);
+  font-weight: bold;
+  border-radius: .2em;
+}
+
+.n {
+  font-size: .85em;
+  padding: 0 .25em;
+  color: var(--gray);
+}
+/* tab 栏：标签较长（英文）或屏幕较窄时整体换行，而不是在文字中间折断、边框断开 */
+.section-select-container {
+  display: inline-block;
+  max-width: calc(100% - 2em);
+  box-sizing: border-box;
+}
+
+.section-select-container > [role="tablist"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.section-select {
+  white-space: nowrap;
+}
+
+/* 英文界面的封面标题（Licang 曆藏）中的拼音以大写字母显示 */
+html[lang="en"] .cover h1 {
+  text-transform: uppercase;
+  letter-spacing: .15em;
+}
+/* 工具说明：标题后的「?」按钮与展开的说明 */
+button.help-toggle {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0 0 0 .5em;
+  padding: 0;
+  border: 1px solid var(--shallowgray);
+  border-radius: 50%;
+  background: none;
+  color: var(--gray);
+  font-family: var(--sans);
+  font-size: .55em;
+  font-weight: normal;
+  line-height: 1.4em;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+button.help-toggle:hover,
+button.help-toggle.active {
+  border-color: var(--gray);
+  background: var(--bgpink);
+  color: var(--black);
+}
+
+.tool-help {
+  box-sizing: border-box;
+  max-width: min(40em, calc(100% - 1.5em));
+  margin: -.2em auto 1em;
+  padding: .2em 1.2em;
+  border-radius: .6em;
+  background: var(--bgpink);
+  font-size: .9em;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.tool-help p,
+.tool-help ul {
+  margin: .6em 0;
+}
+
+.tool-help ul {
+  padding-left: 1.4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.help-toggle {
+    transition: none;
+  }
+}

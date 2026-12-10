@@ -1,0 +1,259 @@
+// 金标准用例矩阵：每个用例 = 引擎函数名 + 参数。用例 ID 由二者自动生成，修改参数即视为新用例。
+// 新增用例后运行 `npm run golden:update -- <group>` 生成快照，并在提交说明中写明原因。
+import Para from "../../src/Cal/parameter/calendars.mjs";
+import {
+  NameList,
+  NameDayList,
+  NameJiudaoList,
+  MansSystemList,
+  TuningOptions
+} from "../../src/Cal/parameter/constants.mjs";
+
+/**
+ * @typedef {object} GoldenCase
+ * @property {string} fn 引擎导出的函数名
+ * @property {unknown[]} args
+ * @property {number} [seed] 设定后，运行期间用该种子的确定性随机数替换 Math.random
+ */
+
+const call = (fn, ...args) => ({ fn, args });
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+// 各曆适用年代的首、次、中、末年；无适用年代的取三个代表年份
+const sampleYears = (name) => {
+  const ranges = Para[name]?.ApplyYear ?? [];
+  if (!ranges.length) return [-104, 500, 1100];
+  const start = ranges[0][0];
+  const end = ranges[ranges.length - 1][1];
+  return [...new Set([start, start + 1, Math.trunc((start + end) / 2), end])];
+};
+
+// 置閏、進朔等边界问题集中出现在连续年份中，挑各系代表曆法连续扫 10 年
+const SWEEP = {
+  EastHan: 100,
+  Jingchu: 300,
+  Yuanjia: 450,
+  Daming: 520,
+  Huangji: 600,
+  Linde: 670,
+  Dayan: 730,
+  Xuanming: 830,
+  Yingtian: 965,
+  Jiyuan: 1110,
+  Tongtian: 1200,
+  Shoushi: 1281,
+  Datong: 1500
+};
+
+const AUTO_YEARS = [
+  -721, -500, -104, 85, 237, 445, 559, 665, 729, 893, 1065, 1106, 1281, 1368,
+  1645, 1913
+];
+
+/** @type {Record<string, GoldenCase[]>} */
+export const groups = {
+  newm: [
+    ...Object.keys(NameList).flatMap((name) =>
+      sampleYears(name).map((y) => call("outputNewmWeb", y, y, false, [name]))
+    ),
+    ...Object.entries(SWEEP)
+      .filter(([name]) => name in NameList)
+      .flatMap(([name, y]) =>
+        range(y, y + 9).map((yy) =>
+          call("outputNewmWeb", yy, yy, false, [name])
+        )
+      ),
+    ...AUTO_YEARS.map((y) => call("outputNewmWeb", y, y, true, [])),
+    call("outputNewmWeb", 1281, 1283, false, ["Shoushi", "Datong", "Jiyuan"]),
+    call("outputFile", 1, 1281, 1282, false, ["Shoushi", "Dayan"]),
+    call("outputFile", 1, -104, -104, true, [])
+  ],
+
+  eph: [
+    ...Object.keys(NameDayList).map((name) =>
+      call("outputEphWeb", sampleYears(name)[0], name)
+    ),
+    call("outputEphWeb", 1282, "Shoushi"),
+    call("outputFile", 2, 1281, 1281, false, ["Shoushi"]),
+    call("outputFile", 2, 730, 730, false, ["Dayan"])
+  ],
+
+  modern: [
+    ...[-1000, 0, 1000, 2000].map((y) =>
+      call("outputNewmWeb_DE", y, y, 116.428)
+    ),
+    call("outputNewmWeb_DE", 1500, 1501, 0),
+    call("outputEphModernWeb", 2000, 116.428, 39.906, 0.06, "Shi"),
+    call("outputEphModernWeb", 1600, 116.428, 39.906, 0.06, "Chongzhen"),
+    call("bindPos_vsop_Print", 2421333, 116.428, 39.906, 0.06),
+    call("bindPos_vsop_Print", 2451545, 0, 0, 0)
+  ],
+
+  // 以下为各工具页的默认输入，以及默认值缺失时补充的典型输入
+  astronomy: [
+    call("bindTcorr", 1, 1),
+    call("bindTcorr", 12.5, 3.2),
+    call("modernConsts", 2176525),
+    call("Cycle2Node", "404/465", "659/1242"),
+    call("bindCorrEllipse", 30, 0),
+    call("bindEquaEclp", 50),
+    call("Hushigeyuan_Ex_Print", 30, 24),
+    call("bindLon2Lat", 10, 5),
+    ...["Shoushi", "Dayan", "Jiyuan"].map((n) =>
+      call("bindMansAccumList", n, 1281)
+    ),
+    ...Object.keys(MansSystemList).map((n) =>
+      call("bindMansAccumModernList", n, 2188944)
+    ),
+    call("bindMoonEclipse", 0.1, 5, 3, 14, 5),
+    call("bindSunEclipse", 14, 5, 3, 14, 5),
+    call("bindMoonLonLat", 4, 4, 54, 2),
+    call("Node2Cycle", 212222176, 5305958132),
+    call("Regression", "1875.2125/7290", "1547.0880/7290", "3868/7290"),
+    call("RoundH2LCPrint", 10),
+    call("RoundL2HPrint", 68.500769),
+    call("RoundC2LHPrint", 66.858059),
+    call("BindSolarChange", 1281),
+    call("bindStarEclp2Equa", 23.5, 10, 9),
+    ...Object.keys(NameJiudaoList).map((n) =>
+      call("bindWhiteAccumList", n, 1281, 3, 19, 60)
+    )
+  ],
+
+  congruence: [
+    call("ContinuedFrac", 399, 752),
+    call("ContinuedFrac1", 3.14159265358979),
+    call("DecomposePrimeFactor", 399, 752, 26, 49),
+    call(
+      "ExhauConst",
+      1714,
+      7060,
+      73147137,
+      27.21222,
+      0.01,
+      23.578,
+      23.581,
+      0.0001
+    ),
+    call("ExhauDenom", 0.5305949, 0.53059491, 10),
+    call("ExhauOrigin", 2427762, 3746, 7060, 49.248, 49.252, 24.291, 24.299),
+    call("FracLcm1", [
+      "13",
+      "145",
+      "114",
+      "7",
+      "14",
+      "57",
+      "9",
+      "13",
+      "8",
+      "10"
+    ]),
+    call("GcdLcmGroup", ["4", "6", "8", "18"]),
+    call("IndetermEqua", 49, 17, 752),
+    call("IndetermEqua1", 3, 4, 5),
+    call("OriginModulo", 16900, 4108, "12+7540/16900", "10+11671/16900"),
+    call("OriginModulo2", 1, 4, 499, 940, "34+3/4", "11+410/940"),
+    call("CongruenceModulo", 49, 26),
+    call("Sunzi", "60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20"),
+    call("ZhangModulo", 9589, 39491, 2090, 3939)
+  ],
+
+  equation: [
+    call("HighEqua1", 2, [-2, 0, 3, 1]),
+    call("SqrtA", 27, 3),
+    call("SqrtC", 2.357947691, 9),
+    call("Sn1", 1, 2, 10),
+    call("Sn3", 4, 2),
+    call("Sn3", "3", "2"), // 曾输出 9.999…（suspected-bugs #13）
+    call("Interpolate2", "2.3", 289943, [18588, 4458, 2840, 1160, 180], true), // 曾出现浮点误差
+    call("Sn4", 4, 2),
+    call("MeasureSols", [14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455]),
+    // 两端晷长相等、日数与晷长数值相同：曾因按数值查位置而报错或取错区间
+    call("MeasureSols", [14.5, 7.95, 21.5, 7.96, 22.5, 7.95]),
+    call("MeasureSols", [8, 8, 15, 9, 22, 7]),
+    call(
+      "Interpolate1",
+      2.12345678,
+      [289943, 308531, 331577, 361921, 403563, 461843],
+      true
+    ),
+    call(
+      "Interpolate2",
+      1.12345678,
+      289943,
+      [18588, 4458, 2840, 1160, 180],
+      true
+    ),
+    call(
+      "Interpolate3",
+      11.36116,
+      [
+        [1.124, 1.27],
+        [2.5873, 4.38882],
+        [3.93, 9.63882],
+        [7.98, 64.899],
+        [12.68, 565]
+      ],
+      true
+    )
+  ],
+
+  time: [
+    call("Clock2Deci", "子正四刻"),
+    call("date2Jd", "1281", "1", "1", "0", "0", "0", "000"),
+    call("date2Jd", "-104", "12", "25", "12", "30", "0", "000"),
+    call("BindClock1", 2345),
+    call("Deci2Stage", 2.88),
+    call("Jd2DatePrint", 2421321.8, 116.428),
+    // 负儒略日：星期曾为 undefined
+    call("Jd2DatePrint", -1000.3, 0),
+    call("eotPrint", 2421321.8, 116.428),
+    call("BindNightClock", 8, 25, 2.5),
+    call("YearScConvert", "辛丑"),
+    call("EraConvert", 1281),
+    call("EraConvert", -104)
+  ],
+
+  hexagram: [
+    { ...call("HexoQinghuaPrint"), seed: 1 },
+    { ...call("HexoZhuxiPrint"), seed: 2 },
+    { ...call("HexoZhuxiBPrint"), seed: 3 }
+  ],
+
+  guqin: [
+    call("OctaveCent", "3/2", "4/3"),
+    call("EqualTemp", 1),
+    call("EqualTemp", 1, 19),
+    call("Frequency", 702),
+    call("Fret2LengPrint", "13 1/9"),
+    call("Leng2Fret", "8/9"),
+    call("Hechengtian", 177147),
+    call("Justoni", 1),
+    call("Meantone", "1", 3),
+    call("Meantone", "1"),
+    call("Pythagorean", 81),
+    call("Pythagorean60", 81),
+    ...Object.keys(TuningOptions).map((mode) => call("Tuning", mode, "432", 7)),
+    ...Object.keys(TuningOptions).map((mode) =>
+      call("FretPitch", mode, "5", 7)
+    ),
+    ...Object.keys(TuningOptions).map((mode) =>
+      call("BetweenFret", mode, "5", 7, "0")
+    ),
+    call(
+      "Position2Pitch",
+      "9.46,3;9,4;s,2;9.46,3;l,10.8;zh;s,4;14,1;s,2;10.8,3;l,9;l,10.8;l,9;l,7.9;s,7;10,2",
+      "1",
+      "5",
+      "1",
+      "0",
+      "432",
+      "2",
+      "0"
+    )
+  ]
+};
+
+/** 用例 ID：函数名 + 参数，作为快照文件中的键 */
+export const caseId = (c) => `${c.fn}(${JSON.stringify(c.args).slice(1, -1)})`;

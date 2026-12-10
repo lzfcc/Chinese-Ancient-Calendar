@@ -1,75 +1,63 @@
-import React from "react";
-import { Sn1 } from "Cal";
+import { useState } from "react";
+import PrecisionBadge from "Frontend/PrecisionBadge";
+import { Sn1 } from "engine/equation.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ToolHeading } from "../ui/Help";
 
-export default class Equa extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = {};
-    this.handle = this.handle.bind(this);
-  }
+export default function Sn1Tool() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
+  const [n, setN] = useState("");
 
-  input() {
-    return (
+  const handle = () =>
+    run(() =>
+      Sn1(
+        check.number(a, i18n.translate("topWidth")),
+        check.number(b, i18n.translate("topLength")),
+        check.number(n, i18n.translate("layers"))
+      )
+    );
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("sn1Title")} help="sn1" />
       <span className="year-select">
-        <span>頂層寬</span>
-        <input
+        <Field
+          label={i18n.translate("topWidth")}
           className="width3"
-          value={this.state.Sn1a}
-          onChange={(e) => {
-            this.setState({ Sn1a: e.currentTarget.value });
-          }}
-        />
-        <span> 頂層長</span>
-        <input
+          value={a}
+          onChange={(e) => setA(e.currentTarget.value)}
+        />{" "}
+        <Field
+          label={i18n.translate("topLength")}
           className="width3"
-          value={this.state.Sn1b}
-          onChange={(e) => {
-            this.setState({ Sn1b: e.currentTarget.value });
-          }}
-        />
-        <span> 層數</span>
-        <input
+          value={b}
+          onChange={(e) => setB(e.currentTarget.value)}
+        />{" "}
+        <Field
+          label={i18n.translate("layers")}
           className="width3"
-          value={this.state.Sn1n}
-          onChange={(e) => {
-            this.setState({ Sn1n: e.currentTarget.value });
-          }}
+          value={n}
+          onChange={(e) => setN(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = Sn1(this.state.Sn1a, this.state.Sn1b, this.state.Sn1n);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans">
-        <p>{this.state.output}</p>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>隙積術　芻童垛</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-3">
-          沈括
-        </button>
-        <span className="Deci64">.64</span>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-3">
+        {i18n.translate("sn1Button")}
+      </button>
+      <PrecisionBadge kind=".64" />
+      <Status error={error} />
+      {output ? (
+        <div className="ans">
+          <p>{output}</p>
+        </div>
+      ) : null}
+    </div>
+  );
 }
