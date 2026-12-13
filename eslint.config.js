@@ -17,11 +17,11 @@ export default [
       "coverage/**",
       "public/**",
       "src/Cal/**",
-      // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入
+      // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入（须放在所有忽略规则之后）
       "src/Frontend/**/*.{js,jsx}",
-      ...MODERNIZED.map((pattern) => `!${pattern}`),
       "src/workers/**/*.{js,mjs}",
-      "src/documents/**"
+      "src/documents/**",
+      ...MODERNIZED.map((pattern) => `!${pattern}`)
     ]
   },
   js.configs.recommended,

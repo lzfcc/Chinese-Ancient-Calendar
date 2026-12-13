@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { ScList } from "../parameter/constants.mjs";
 import { AutoDifAccum, AutoTcorr } from "../astronomy/acrv.mjs";
@@ -45,7 +46,7 @@ export default (Name, Y) => {
   LunarRaw = LunarRaw || Lunar;
   FirstConst = FirstConst || 0;
   NodeConst = NodeConst || 0;
-  AnomaConst = Type === 11 ? AnomaConst : AnomaConst / Denom || 0;
+  AnomaConst = Type === CalendarType.Shoushi ? AnomaConst : AnomaConst / Denom || 0;
   SolsConst = SolsConst || 0;
   const ZhangMon = Math.round(ZhangRange * (12 + ZhangLeap / ZhangRange));
   // const JiMon = JiRange * ZhangMon / ZhangRange
@@ -95,7 +96,7 @@ export default (Name, Y) => {
     JiScOrder = (1 + JiOrder * JiSkip) % 60;
   }
   let fixed = 4; // 試出來的OriginAccum能保留幾位小數
-  if (Type === 11)
+  if (Type === CalendarType.Shoushi)
     fixed = 10; // 大統通軌最多有10位
   else if (OriginYear > 8.5 * 1e7) {
   } else if (OriginYear > 8.5 * 1e6) fixed = 5;
@@ -107,15 +108,15 @@ export default (Name, Y) => {
   // }
   const ZoneDif = Name === "Gengwu" ? (20000 * 0.04359) / Denom : 0; // 里差
   let SolsAccum =
-    Type < 11 ? OriginYear * Solar + SolsConst + ZoneDif + SolarChangeAccum : 0;
+    Type < CalendarType.Shoushi ? OriginYear * Solar + SolsConst + ZoneDif + SolarChangeAccum : 0;
   SolsAccum = +SolsAccum.toFixed(fixed);
   if (ZhangRange) {
     LeapSurAvg = (OriginYear * ZhangMon) % ZhangRange; // 今年閏餘
-  } else if (Type < 8) {
+  } else if (Type < CalendarType.Chongxuan) {
     LeapSurAvg = (OriginYear * SolarNumer) % LunarNumer; // OriginYear * SolarNumer爲期總
-  } else if (Type < 11) {
+  } else if (Type < CalendarType.Shoushi) {
     LeapSurAvg = fmod(SolsAccum + FirstConst, LunarRaw);
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     OriginAccum = CloseOriginYearAbs * Solar + SolarChangeAccum; // 「置所求距算，以岁实乘之，为中积。」SolarChangeAccum针对《圣寿万年》
     SolsAccum =
       Y >= CloseOriginAd ? OriginAccum + SolsConst : OriginAccum - SolsConst; // 通積：該年冬至積日。「加气应，为通积。满旬周去之，不尽，以日周约之为日，不满为分。其日命甲子算外，即所求天正冬至日辰及分。（如上考者，以气应减中积，满旬周去之，不尽，以减旬周。余同上。）」
@@ -133,33 +134,33 @@ export default (Name, Y) => {
     FirstNodeAccum = 0;
   if (ZhangRange) {
     FirstAccum = Math.floor((OriginYear * ZhangMon) / ZhangRange) * Lunar;
-  } else if (Type < 8) {
+  } else if (Type < CalendarType.Chongxuan) {
     FirstAccum = SolsAccum - LeapSurAvg / Denom;
   } else {
     FirstAccum = SolsAccum - LeapSurAvg + LunarChangeAccum; // 授時「以日周约之为日，不满为分，以减冬至日及分，不及减者，加纪法减之，命如上。」卽使FirstAccum是負數也不影響，因為正月已經加了兩個月了。
   }
   FirstAccum += ZoneDif;
   // 天正入交
-  if (Node && Type < 11) {
+  if (Node && Type < CalendarType.Shoushi) {
     FirstNodeAccum =
       (FirstAccum +
         NodeConst +
         (YinyangConst === -1 ? Node / 2 : 0) +
         ZoneDif / 18) %
       Node;
-  } else if (Type >= 11) {
+  } else if (Type >= CalendarType.Shoushi) {
     FirstNodeAccum =
       Y >= CloseOriginAd
         ? fmod(OriginAccum + NodeConst - LeapSurAvg, Node)
         : Node - fmod(OriginAccum - NodeConst + LeapSurAvg, Node);
   }
   // 天正入转
-  if (Type <= 10) {
+  if (Type <= CalendarType.ChongxiuDaming) {
     FirstAnoAccum = fmod(
       FirstAccum + AnomaConst + (Name === "Shenlong" ? Anoma / 2 : 0),
       Anoma
     );
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     FirstAnoAccum =
       Y >= CloseOriginAd
         ? fmod(OriginAccum + AnomaConst - LeapSurAvg, Anoma)
@@ -171,7 +172,7 @@ export default (Name, Y) => {
   let LeapLimit = 0;
   if (ZhangRange) {
     LeapLimit = ZhangRange - ZhangLeap;
-  } else if (Type <= 7) {
+  } else if (Type <= CalendarType.Dayan) {
     LeapLimit = 13 * LunarNumer - SolarNumer;
   } else {
     LeapLimit = 13 * Lunar - Solar;
@@ -241,13 +242,13 @@ export default (Name, Y) => {
         ).toFixed(fixed); // 上元積年幾千萬年，精度只有那麼多了，再多的話誤差更大
         AnoAccumMidn[i] = AnoAccum[i] - AvgDeci[i];
         const TcorrBindFunc = AutoTcorr(AnoAccum[i], Sd[i], Name);
-        if (Type <= 4) {
+        if (Type <= CalendarType.Yuanjia) {
           Tcorr[i] = TcorrBindFunc.Tcorr1;
           Tcorr1 = Tcorr[i];
-        } else if (Type < 11) {
+        } else if (Type < CalendarType.Shoushi) {
           Tcorr[i] = TcorrBindFunc.Tcorr2;
           Tcorr1 = TcorrBindFunc.Tcorr1;
-        } else Tcorr[i] = TcorrBindFunc.Tcorr2; // Type === 11
+        } else Tcorr[i] = TcorrBindFunc.Tcorr2; // Type === CalendarType.Shoushi
         AcrRaw[i] = AvgRaw[i] + Tcorr[i];
         if (Math.floor(AcrRaw[i]) > Math.floor(AvgRaw[i])) {
           // 定朔入轉同經朔，若定朔大餘有變化，則加減一整日。變的應該是夜半，而非加時
@@ -256,14 +257,14 @@ export default (Name, Y) => {
           AnoAccumMidn[i]--;
         }
         AcrInt[i] = Math.floor(AcrRaw[i]); // 看了下所有的AcrInt，之後用在了曆書方面，沒有用於交食
-        if (Type <= 4) {
+        if (Type <= CalendarType.Yuanjia) {
           Deci[i] = deci(AcrRaw[i]);
           Deci1[i] = Deci[i];
-        } else if (Type < 11) {
+        } else if (Type < CalendarType.Shoushi) {
           Deci[i] = deci(AcrRaw[i]);
           Deci2[i] = Deci[i];
           if (Tcorr1) Deci1[i] = deci(AvgRaw[i] + Tcorr1);
-        } else if (Type === 11) {
+        } else if (Type === CalendarType.Shoushi) {
           Deci[i] = deci(AcrRaw[i]);
           Deci3[i] = Deci[i];
         }
@@ -294,7 +295,7 @@ export default (Name, Y) => {
         const tmp1 = fm60(Term1AvgRaw[i] + 1 + ScConst + 1e-7);
         Term1Sc[i] = ScList[Math.trunc(tmp1)];
         Term1Deci[i] = fix(deci(tmp1));
-        if (Type >= 5 && AcrTermList) {
+        if (Type >= CalendarType.Jiuzhi && AcrTermList) {
           // 定中氣
           const TermNum3 = 2 * (i + FirstEpochDif - 1);
           let Plus = 0;
@@ -337,13 +338,14 @@ export default (Name, Y) => {
       AnoAccumMidn[i] += NewmPlus;
       AcrSd[i] += NewmPlus;
       Sd[i] += NewmPlus;
+      // 改正恰爲 0 也是有定朔（suspected-bugs #41）；沒有月離表的曆 Tcorr[i] 爲 undefined
       if (isNewm) {
-        if (Tcorr[i]) {
+        if (Tcorr[i] !== undefined) {
           Sc[i] =
             ScList[fm60(AcrInt[i] + ScConst + 1)] + (NewmPlus === 1 ? "+" : "");
         }
       } else {
-        if (Tcorr[i]) {
+        if (Tcorr[i] !== undefined) {
           Sc[i] =
             ScList[fm60(AcrInt[i] + ScConst + 1)] +
             (SyzygySub === -1 ? "-" : "");

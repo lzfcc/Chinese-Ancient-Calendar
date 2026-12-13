@@ -65,6 +65,8 @@ export const groups = {
       ),
     ...AUTO_YEARS.map((y) => call("outputNewmWeb", y, y, true, [])),
     call("outputNewmWeb", 1281, 1283, false, ["Shoushi", "Datong", "Jiyuan"]),
+    // 定朔改正恰爲 0 時定朔干支曾留空（suspected-bugs #41）
+    call("outputNewmWeb", 242, 242, false, ["Jingchu"]),
     call("outputFile", 1, 1281, 1282, false, ["Shoushi", "Dayan"]),
     call("outputFile", 1, -104, -104, true, [])
   ],
@@ -73,7 +75,9 @@ export const groups = {
     ...Object.keys(NameDayList).map((name) =>
       call("outputEphWeb", sampleYears(name)[0], name)
     ),
-    call("outputEphWeb", 1282, "Shoushi")
+    call("outputEphWeb", 1282, "Shoushi"),
+    // 曾因計算代碼中的 alert 在 worker 中報錯（suspected-bugs #40）
+    call("outputEphWeb", 564, "Daming")
   ],
 
   modern: [
@@ -157,11 +161,15 @@ export const groups = {
     call("OriginModulo2", 1, 4, 499, 940, "34+3/4", "11+410/940"),
     call("CongruenceModulo", 49, 26),
     call("Sunzi", "60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20"),
+    // 同餘式組無解：曾不報錯，仍給出解（suspected-bugs #28）
+    call("Sunzi", "1,2;0,4"),
     call("ZhangModulo", 9589, 39491, 2090, 3939)
   ],
 
   equation: [
     call("HighEqua1", 2, [-2, 0, 3, 1]),
+    // 根恰在估根處：曾得到另一個根（suspected-bugs #33）
+    call("HighEqua1", -1, [-2, 0, 3, 1]),
     call("SqrtA", 27, 3),
     call("SqrtC", 2.357947691, 9),
     call("Sn1", 1, 2, 10),
@@ -207,12 +215,19 @@ export const groups = {
     call("date2Jd", "1281", "1", "1", "0", "0", "0", "000"),
     call("date2Jd", "-104", "12", "25", "12", "30", "0", "000"),
     call("BindClock1", 2345),
+    // 方位制最後一段曾顯示「undefined時弱」（suspected-bugs #44）
+    call("BindClock1", "9966"),
     call("Deci2Stage", 2.88),
     call("Jd2DatePrint", 2421321.8, 116.428),
     // 世界時與當地時間跨日：星期曾按世界時計算，與日期不一致（author-review R12）
     call("Jd2DatePrint", 2421321.4, 116.428),
     // 负儒略日：星期曾为 undefined
     call("Jd2DatePrint", -1000.3, 0),
+    // 1582-10-15 夜半至正午：曾顯示爲不存在的 10 月 5 日（suspected-bugs #29）
+    call("Jd2DatePrint", 2299160.6, 0),
+    // 帶小數的儒略日曾得到 2 月 31 日之類不存在的日期（suspected-bugs #39）
+    call("Jd2DatePrint", 2451604.2, 0),
+    call("Jd2DatePrint", -100000, 0),
     call("eotPrint", 2421321.8, 116.428),
     call("BindNightClock", 8, 25, 2.5),
     call("YearScConvert", "辛丑"),

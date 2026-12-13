@@ -19,18 +19,17 @@
 
 **下一步**：
 
-1. 用户用个人账号推送 `refactor` 分支：确认 GitHub Actions 首次运行通过（见"阶段 7 记录"），并让作者在网页上填写 `docs/author-review.md`。
-2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。
+1. 作者在网页上填写 `docs/author-review.md` 的 R39–R49（`src/Cal` 审查的领域疑点）与 R33–R38；用 `npm run review:summary` 汇总后按结论修改。
+2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。生成脚本依赖作者在 R47 中说明的数据来源。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
-5. 作者回复的 R01–R31 已处理（2026-12-11，见下方「作者审阅处理记录」），只剩 R17（精度修正，需分批改计算并附前后对比）；R33–R38（工具说明核对）作者尚未回复。
+5. R17（精度修正，需分批改计算并附前后对比）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
+7. `docs/suspected-bugs.md` 第 48–56 条：工程问题，但修复要先定交互（如高纬度极昼时显示什么）或等 R44 补参数。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
 
 界面工程品质（样式约定、交互一致、可访问性、宽表格、按需加载外部依赖）的方向已写入 `docs/refactor-plan.md` 阶段 6 的"6+ 界面工程品质"，作为持续优化项，逐项小步推进。
-
-审查后补充待办：进入后续阶段前，先处理 `docs/suspected-bugs.md` 第 23–26 条已确认的工程问题（P2），无需等待作者作领域判断。当前仅记录，尚未修复。
 
 ## 已确定的决策
 
@@ -363,6 +362,20 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - 未做：R17（精度修正）。作者同意分批修改并附前后对比，留作下一步。
 - 新增共用部件：`useTuningSelection`（琴律弦法与律制联动）、`AvailableTemps`（引擎门面）、`check.atMost`、`check.list` 的 `integer` 选项。
 - 验证：824 项单元／金标准测试、79 项 Edge 端到端测试、lint、构建与包体积检查通过。
+
+## `src/Cal` 审查与原地整理（2026-12-13，阶段 3 前置）
+
+- **审查**：按 astronomy、newmoon+ephemeris、parameter、time+equation+congruence、modern+guqin+hexagram 五组分别审查，问题均实际运行复现。领域疑点写入 `docs/author-review.md` R39–R49，工程问题写入 `docs/suspected-bugs.md` 第 39–56 条。
+- **直接修复**（每条附金标准锁定用例）：第 23–26、28、29、33 条，第 36 条的提示文字，以及新发现的第 39–42、44–47 条。`jd2Date` 改按整数儒略日推算（第 39 条），用 `date2Jd` 往返在 -10000 至 10000 年验证全部一致。
+- **试修后撤回**：九道黄白差的两处恒真判断（第 43 条）。修改会使 26 个用例的曆法输出变化，交作者判断（R39）。
+- **原地整理**（逐类进行，金标准全部不变）：
+  1. 用 `CalendarType` 替换 `Type === 数字`：脚本 `scripts/cal-calendar-type.js`，可重复执行，跳过注释与筮法的 `Type`。
+  2. `prefer-const`：脚本 `scripts/cal-prefer-const.js`，只改 `let` 为 `const`，不重排版。
+  3. 删除未使用的 import 与界面已下线的 `bindDeg2Mans`、`bindMans2Deg`、`equation/polyfit.mjs`。其余未调用的函数多为作者的研究工具，是否删除见 R48；注释掉的代码未动（用户决定）。
+  4. 给移植代码补来源与许可注释（`vsop.mjs`、`elp2000.mjs`、`precession.mjs`、`nutation.mjs`、`delta-t.mjs`、`jd2date.mjs`）。GPL-3.0 来源与本仓库 MPL-2.0 的兼容问题见 R47；数据表的生成方法待作者补充，数据表文件头暂未加注释。
+- **合并上游的注意事项**：第 1、2 步改动行多。冲突时先取作者的版本，再重跑对应脚本。
+- **工具修正**：`eslint.config.js` 的忽略顺序（第 24 条，`tests/lint-scope.test.js` 锁定）；`eslint.legacy.config.js`、`lint-staged.config.js` 中残留的 `DEAD_FRONTEND` 引用。
+- **待验证**：本轮最后一步（补来源注释、写文档）时 shell 不可用，未能在这一步之后重跑测试。注释与文档不影响运行，提交前仍应跑一遍 `npm test`、`npm run lint`、`npm run lint:legacy`、`npm run test:e2e`。
 
 ## 发现的问题
 

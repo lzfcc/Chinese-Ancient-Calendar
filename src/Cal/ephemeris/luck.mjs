@@ -173,7 +173,7 @@ export const YearGodConvert = (a, b, YearScOrder, YuanYear) => {
 // 8   1   3                 6   8   1
 // 4   6   2                 2   4   9
 const YearColorConvert_BACKUP = (YuanYear) => {
-  let YearColor = [];
+  const YearColor = [];
   if (YuanYear > 0) {
     const row1an = fmod(8 - YuanYear, 9);
     const row1bn = fmod(4 - YuanYear, 9);

@@ -115,7 +115,7 @@ export const Interpolate1 = (n, initial, highPrecisionMode = false) => {
   }
   let S = 0,
     S4 = 0;
-  let delta = [];
+  const delta = [];
   for (let i = 0; i < initial.length; i++) {
     delta[i] = initial[i];
     for (let l = 0; l < i; l++) {
@@ -274,7 +274,7 @@ export const Interpolate3_big = (n, points) => {
   return { Print, f };
 };
 const Interpolate3_big_Pre = (n, initial) => {
-  let arr = initial.split(/;|,|，|。|；|｜| /).filter(Boolean);
+  const arr = initial.split(/;|,|，|。|；|｜| /).filter(Boolean);
   for (let i = 0; i < arr.length; i++) {
     arr[i] = Number(arr[i]);
   }
@@ -321,8 +321,8 @@ export const MeasureSols = (List) => {
   const eps = ".00000000000000000001";
   while (big.sub(r, l).abs().gt(eps)) {
     mid = big.add(l, r).div(2);
-    let fl = Interpolate3_big(mid.sub(eps), points).f;
-    let fr = Interpolate3_big(mid.add(eps), points).f;
+    const fl = Interpolate3_big(mid.sub(eps), points).f;
+    const fr = Interpolate3_big(mid.add(eps), points).f;
     if (isSummer ? fl.gt(fr) : fl.lt(fr)) r = mid;
     else l = mid;
   }

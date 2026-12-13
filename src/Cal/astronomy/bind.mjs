@@ -1,14 +1,14 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { Hushigeyuan } from "../equation/geometry.mjs";
 import { AutoTcorr, AutoDifAccum, anojour, ShoushiXianV } from "./acrv.mjs";
 import {
   NameList,
   MansNameList,
-  MansNameListQing,
-  NameJiudaoList
+  MansNameListQing
 } from "../parameter/constants.mjs";
 import { AutoEclipse } from "./eclipse.mjs";
-import { deg2Mans, mans2Deg, mans, mansQing, degAccumList } from "./mans.mjs";
+import { deg2Mans, mans, mansQing, degAccumList } from "./mans.mjs";
 import { AutoSolar } from "../parameter/auto_consts.mjs";
 import {
   corrEllipse,
@@ -468,7 +468,7 @@ export const bindStarEclp2Equa = (Sobliq, Lon, Lat) => {
 export const bindLon2Lat = (Sd, SolsDeci) => {
   Sd = +Sd;
   SolsDeci = +`.${SolsDeci}`;
-  if (Sd >= 365.25 || Sd < 0) throw new Error("請輸入一週天度內的度數");
+  if (Sd >= 365.25 || Sd < 0) throw new Error("請輸入一年（365.25 日）內的日數");
   let Print = [];
   Print = Print.concat(
     [
@@ -563,117 +563,6 @@ export const bindLon2Lat = (Sd, SolsDeci) => {
 };
 // console.log(bindLon2Lat(0, 2)[14].data[3])
 
-// bindDeg2Mans和bindMans2Deg经过DeepSeek修改，避免了使用eval
-const bindDeg2Mans = (Deg) => {
-  // 所有累加器列表集中到对象中
-  const accumulators = {
-    Taichu: degAccumList("Taichu", 300),
-    Huangji: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Huangji", 500).EclpAccumList
-    },
-    Linde: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Linde", 665).EclpAccumList
-    },
-    Dayan: degAccumList("Dayan", 729),
-    Yingtian: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Yingtian", 964).EclpAccumList
-    },
-    Mingtian: degAccumList("Mingtian", 1065),
-    Jiyuan: degAccumList("Jiyuan", 1106),
-    Daming3: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Daming3", 1180).EclpAccumList
-    },
-    Shoushi: degAccumList("Shoushi", 1281),
-    Jiazi: degAccumList("Jiazi", 1684)
-  };
-
-  const Print = [
-    "Taichu",
-    "Huangji",
-    "Linde",
-    "Dayan",
-    "Yingtian",
-    "Mingtian",
-    "Jiyuan",
-    "Daming3",
-    "Shoushi",
-    "Jiazi"
-  ].map((Name) => {
-    // 直接从对象中获取对应的累加器列表
-    const { EclpAccumList, EquaAccumList } = accumulators[Name];
-
-    // 处理可能存在的空 EquaAccumList
-    const EquaResult = EquaAccumList?.length
-      ? deg2Mans(Deg, EquaAccumList).Print
-      : ""; // 原逻辑中空数组返回空字符串
-
-    const EclpResult = deg2Mans(Deg, EclpAccumList).Print;
-
-    return {
-      title: NameList[Name],
-      data: [EquaResult, EclpResult]
-    };
-  });
-
-  return Print;
-};
-// console.log(bindDeg2Mans(23.1511, 'Jiazi'))
-
-const bindMans2Deg = (Mans) => {
-  // 将变量整合为一个对象
-  const accumulators = {
-    Taichu: degAccumList("Taichu", 300),
-    Huangji: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Huangji", 500).EclpAccumList
-    },
-    Linde: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Linde", 665).EclpAccumList
-    },
-    Dayan: degAccumList("Dayan", 729),
-    Yingtian: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Yingtian", 964).EclpAccumList
-    },
-    Mingtian: degAccumList("Mingtian", 1065),
-    Jiyuan: degAccumList("Jiyuan", 1106),
-    Daming3: {
-      EquaAccumList: [],
-      EclpAccumList: degAccumList("Daming3", 1180).EclpAccumList
-    },
-    Shoushi: degAccumList("Shoushi", 1281),
-    Jiazi: degAccumList("Jiazi", 1684)
-  };
-
-  const Print = [
-    "Taichu",
-    "Huangji",
-    "Linde",
-    "Dayan",
-    "Yingtian",
-    "Mingtian",
-    "Jiyuan",
-    "Daming3",
-    "Shoushi",
-    "Jiazi"
-  ].map((Name) => {
-    const { EclpAccumList, EquaAccumList } = accumulators[Name];
-    const Eclp = +mans2Deg(Mans, EclpAccumList).toFixed(3);
-    const Equa = +mans2Deg(Mans, EquaAccumList || []).toFixed(3); // 处理空数组
-    return {
-      title: NameList[Name],
-      data: [Equa || "", Eclp]
-    };
-  });
-
-  return Print;
-};
-// console.log(bindMans2Deg('氐1'))
 const DirList = ["東青龍", "北玄武", "西白虎", "南朱雀"];
 const NumList = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘";
 
@@ -682,17 +571,17 @@ export const bindMansAccumList = (Name, Y) => {
   Y = parseInt(Y);
   const { Type, Solar } = Para[Name];
   const { EclpAccumList, EquaAccumList } = degAccumList(Name, Y);
-  const p = Type === 13 ? 360 / Solar : undefined;
+  const p = Type === CalendarType.Shixian ? 360 / Solar : undefined;
   const EclpList = [];
   const EquaList = [];
-  const NameList = Type === 13 ? MansNameListQing : MansNameList;
+  const NameList = Type === CalendarType.Shixian ? MansNameListQing : MansNameList;
   let Func = {};
-  if (Type === 13) Func = mansQing(Name, Y, 0);
+  if (Type === CalendarType.Shixian) Func = mansQing(Name, Y, 0);
   else Func = mans(Name, Y, 0);
   const { SolsEclpMans, SolsEquaMans } = Func;
   let SolsEclpPrint = "";
   let SolsEquaPrint = "";
-  if (Type === 13) {
+  if (Type === CalendarType.Shixian) {
     SolsEclpPrint = `${SolsEclpMans}°${(+SolsEclpMans.slice(1) / p).toFixed(2)}度`;
     SolsEquaPrint = `${SolsEquaMans}°${(+SolsEquaMans.slice(1) / p).toFixed(2)}度`;
   } else {
@@ -723,7 +612,7 @@ export const bindMansAccumList = (Name, Y) => {
   }
   const EclpAccumPrint = [];
   const EquaAccumPrint = [];
-  if (Type === 13) {
+  if (Type === CalendarType.Shixian) {
     for (let i = 0; i < 4; i++) {
       EclpAccumPrint.push([]);
       EquaAccumPrint.push([]);
@@ -825,7 +714,7 @@ export const bindWhiteAccumList = (Name, Y, NodeAccum, AnoAccum, AvgNewmSd) => {
   const NewmEclpGong =
     AcrNewmSd + AutoDifAccum(undefined, AcrNewmSd, Name).SunDifAccum;
   const { WhiteAccumList, NewmWhiteDeg } =
-    Type === 11
+    Type === CalendarType.Shoushi
       ? moonShoushi(NodeAccum, AvgNewmSd, NewmEclpGong, Y)
       : moonJiudao(NodeAccum, AnoAccum, AvgNewmSd, NewmEclpGong, Name, Y);
   const WhiteList = [];
@@ -1097,7 +986,7 @@ export const bindMoonLonLat = (
           Sidereal) %
         Sidereal;
       let NowEclpGong, NowEquaGong, EclpLat, EquaLat;
-      if (Type === 11) {
+      if (Type === CalendarType.Shoushi) {
         const FuncNewm = moonShoushi(
           AvgNewmNodeAccum,
           AvgNewmSd,
@@ -1110,7 +999,7 @@ export const bindMoonLonLat = (
         WhEq_WhiteGong = FuncNewm.WhEq_WhiteGong;
         WhEqGong = FuncNewm.WhEqGong;
         EquaLat = FuncNewm.EquaLat;
-      } else if (Type >= 6) {
+      } else if (Type >= CalendarType.Huangji) {
         const FuncNewm = moonJiudao(
           AvgNewmNodeAccum,
           AvgNewmAnoAccum,
@@ -1129,7 +1018,7 @@ export const bindMoonLonLat = (
         ? (NewmWhiteGong + NowNewm_WhiteDif) % Sidereal
         : undefined;
       const Now_WhEq_WhiteDif = (NowWhiteGong - WhEq_WhiteGong + Solar) % Solar;
-      if (Type === 11) {
+      if (Type === CalendarType.Shoushi) {
         const Now_WhEq_EquaDif =
           Now_WhEq_WhiteDif - equa2WhiteDif(Dingxian, Now_WhEq_WhiteDif);
         NowEquaGong = (WhEqGong + Now_WhEq_EquaDif) % Solar;
@@ -1144,7 +1033,7 @@ export const bindMoonLonLat = (
         NowEquaGong = equaEclp(NowEclpGong, Name).Eclp2Equa;
       }
       const Moon2SunEquaLat = autoLat(NowEclpGong, Name, true); // 月亮所在黃道度對應的太陽的赤緯
-      if (Type === 11) {
+      if (Type === CalendarType.Shoushi) {
         EclpLat = EquaLat - Moon2SunEquaLat;
       } else {
         EquaLat = EclpLat + Moon2SunEquaLat;

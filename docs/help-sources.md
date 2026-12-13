@@ -85,7 +85,7 @@
 ### eph — VSOP87 ELP2000 年曆
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Frontend/Modern/Eph.jsx`（年份 -2000–2500、側欄日月五星與旦昏行）；`src/Cal/ephemeris/eph_modern.mjs:113`（以當地夜半 `LocalMidnUT1Jd` 計算）。
+- 計算依據：`src/Frontend/Modern/Eph.jsx`（年份 -2000–2497、側欄日月五星與旦昏行）；`src/Cal/ephemeris/eph_modern.mjs:113`（以當地夜半 `LocalMidnUT1Jd` 計算）。
 - 沿用本倉庫原有文字：`src/Frontend/Modern/messages.js` 的圖例（地平、赤道、極黃、黃道、晨昏矇影、昏旦中星、日出日入）與古觀測地列表（`site*`）。
 - 外部來源：無。
 - 由代碼推導：「宿度體系決定位置換算成宿度的方式」是對選項作用的概括，未逐行核對。

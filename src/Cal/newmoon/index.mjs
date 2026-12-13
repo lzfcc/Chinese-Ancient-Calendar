@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import N1 from "./newm_quar.mjs";
 import N2 from "./newm.mjs";
 // import N3 from './newm_huihui.mjs'
@@ -20,8 +21,8 @@ import terms from "./terms.mjs";
 export default (Name, YearStart, YearEnd) => {
   const Bind = (Name) => {
     const type = Para[Name].Type;
-    if (type === 1) return N1;
-    else if (type === 13) return N4;
+    if (type === CalendarType.Sifen) return N1;
+    else if (type === CalendarType.Shixian) return N4;
     else return N2;
   };
   const AutoNewm = Bind(Name);
@@ -127,7 +128,7 @@ export default (Name, YearStart, YearEnd) => {
     NewmInt = NewmInt.slice(1 + NewmStart);
     let ZhengGreatSur = 0,
       ZhengSmallSur = 0;
-    if (Type === 1) {
+    if (Type === CalendarType.Sifen) {
       ZhengGreatSur = (NewmInt[0] - ThisYear.BuScOrder + 60) % 60;
       ZhengSmallSur = parseFloat(
         ((ThisYear.NewmAvgRaw[1 + NewmStart] - NewmInt[0]) * Denom).toPrecision(
@@ -140,20 +141,20 @@ export default (Name, YearStart, YearEnd) => {
       NewmDeci2Print = [],
       NewmDeci1Print = [],
       NewmAcrDeciPrint = [];
-    if (Type >= 2) {
+    if (Type >= CalendarType.Qianxiang) {
       NewmScPrint = NewmSlice(ThisYear.NewmSc);
-      if (Type <= 10 && ThisYear.NewmDeci1) {
+      if (Type <= CalendarType.ChongxiuDaming && ThisYear.NewmDeci1) {
         // 線性內插
         NewmDeci1Print = NewmSlice(ThisYear.NewmDeci1);
-      } else if (Type === 11) {
+      } else if (Type === CalendarType.Shoushi) {
         // 三次內插
         NewmDeci3Print = NewmSlice(ThisYear.NewmDeci3);
-      } else if (Type === 13) {
+      } else if (Type === CalendarType.Shixian) {
         // 實朔實時
         NewmAcrDeciPrint = NewmSlice(ThisYear.NewmDeci);
       }
     }
-    if (Type >= 5 && Type <= 10 && ThisYear.NewmDeci2) {
+    if (Type >= CalendarType.Jiuzhi && Type <= CalendarType.ChongxiuDaming && ThisYear.NewmDeci2) {
       NewmDeci2Print = NewmSlice(ThisYear.NewmDeci2);
     }
     const NewmEquaPrint = NewmEqua ? NewmSlice(NewmEqua) : undefined;
@@ -221,7 +222,7 @@ export default (Name, YearStart, YearEnd) => {
       SyzygyAnoAccumPrint = [],
       SyzygySdPrint = [],
       SyzygyAcrSdPrint = [];
-    if (Type > 1 && Type <= 11) {
+    if (Type > CalendarType.Sifen && Type <= CalendarType.Shoushi) {
       NewmDeciPrint = NewmSlice(ThisYear.NewmDeci);
       const SyzygyAvgDeciPrint = NewmSlice(ThisYear.SyzygyAvgDeci);
       if (Node) {
@@ -359,7 +360,7 @@ export default (Name, YearStart, YearEnd) => {
         NewmAvgDeciPrint[i] = fix(NewmAvgDeciPrint[i]);
         SyzygyDeciPrint[i] = fix(SyzygyDeciPrint[i], 3);
       }
-    } else if (Type === 13) {
+    } else if (Type === CalendarType.Shixian) {
       SunEcli = ThisYear.SunEcli;
       MoonEcli = ThisYear.MoonEcli;
     }
@@ -373,7 +374,7 @@ export default (Name, YearStart, YearEnd) => {
         OriginYear: `距曆元${Y - (OriginAd || CloseOriginAd)}年`
       }
     ];
-    if (Type === 1) {
+    if (Type === CalendarType.Sifen) {
       const LeapSur = ThisYear.LeapSurAvg;
       if (Name === "Taichu") {
         YearInfo.push({
@@ -393,26 +394,26 @@ export default (Name, YearStart, YearEnd) => {
           LeapMon: `閏${ThisYear.LeapNumOriginLeapSur - NewmStart}`
         });
       }
-    } else if (Type === 13) {
+    } else if (Type === CalendarType.Shixian) {
       YearInfo.push({
         LeapSur: `年根${fm360(ThisYear.SunRoot).toFixed(6)} 太陽最卑${fm360(ThisYear.SperiRoot).toFixed(6)} 太陰${fm360(ThisYear.MoonRoot).toFixed(6)} 太陰最高${fm360(ThisYear.MapoRoot).toFixed(6)} 正交${fm360(ThisYear.NodeRoot).toFixed(6)}`
       });
     } else {
       if (JiScOrder)
         YearInfo.push({ BuYear: `${ScList[JiScOrder]}紀${ThisYear.JiYear}` });
-      if (Type === 2)
+      if (Type === CalendarType.Qianxiang)
         YearInfo.push({
           LeapSur: `平閏餘${ThisYear.LeapSurAvg}定閏餘${ThisYear.LeapSurAcr.toFixed(2)}閏準${LeapLimit}`
         });
-      else if (Type === 3)
+      else if (Type === CalendarType.Xuanshi)
         YearInfo.push({
           LeapSur: `平閏餘${Math.round(ThisYear.LeapSurAvg * ZhangRange)}定閏餘${(ThisYear.LeapSurAcr * ZhangRange).toFixed(2)}閏準${Math.round(LeapLimit * ZhangRange)}`
         });
-      else if (Type <= 7)
+      else if (Type <= CalendarType.Dayan)
         YearInfo.push({
           LeapSur: `平閏餘${parseFloat(ThisYear.LeapSurAvg.toPrecision(8))}定閏餘${ThisYear.LeapSurAcr.toFixed(2)}閏準${LeapLimit}`
         });
-      else if (Type <= 11)
+      else if (Type <= CalendarType.Shoushi)
         YearInfo.push({
           LeapSur: `平閏餘${ThisYear.LeapSurAvg.toFixed(2)}定閏餘${ThisYear.LeapSurAcr.toFixed(2)}閏準${LeapLimit.toFixed(2)}`
         });
@@ -424,7 +425,7 @@ export default (Name, YearStart, YearEnd) => {
     ];
     const EcliInfo = [...SunEcli, ...MoonEcli].filter((x) => x != null);
     // 每個月交轉盈縮曆詳情
-    if (Type === 13) {
+    if (Type === CalendarType.Shixian) {
       for (let i = 0; i < MonthPrint.length; i++) {
         MonthInfo[i] = [
           MonthPrint[i],
@@ -436,7 +437,7 @@ export default (Name, YearStart, YearEnd) => {
           ""
         ];
       }
-    } else if (Type > 1 && Node) {
+    } else if (Type > CalendarType.Sifen && Node) {
       for (let i = 0; i < MonthPrint.length; i++) {
         MonthInfo[i] = [
           MonthPrint[i],
@@ -449,7 +450,7 @@ export default (Name, YearStart, YearEnd) => {
         ];
       }
     }
-    if (Type < 13) {
+    if (Type < CalendarType.Shixian) {
       const step = [];
       let NewmIntLong = NewmInt.concat(NextYear.NewmInt);
       NewmIntLong = Array.from(new Set(NewmIntLong));
@@ -521,26 +522,26 @@ export default (Name, YearStart, YearEnd) => {
       Sols,
       NewmInt, // 結尾就不切了，因爲最後一個月還要看下個月的情況
       NewmRaw:
-        Type === 1
+        Type === CalendarType.Sifen
           ? NewmSlice(ThisYear.NewmAvgRaw)
-          : Type >= 13
+          : Type >= CalendarType.Shixian
             ? []
             : NewmSlice(ThisYear.NewmRaw),
       NewmAcrRaw: ThisYear.NewmAcrRaw ? NewmSlice(ThisYear.NewmAcrRaw) : [], // 這個是給南系月亮位置用的，平朔注曆，但是月亮位置是定朔
       NewmAvgRaw: ThisYear.NewmAvgRaw ? NewmSlice(ThisYear.NewmAvgRaw) : [],
-      NewmNodeAccumPrint, // : (Type === 1 ? [] : NewmNodeAccumPrint.slice(NewmStart)), // 為什麼還要切一遍？？
+      NewmNodeAccumPrint, // : (Type === CalendarType.Sifen ? [] : NewmNodeAccumPrint.slice(NewmStart)), // 為什麼還要切一遍？？
       NewmNodeAccumMidnPrint,
-      NewmAnoAccumPrint, //: (Type === 1 ? [] : NewmAnoAccumPrint.slice(NewmStart))
+      NewmAnoAccumPrint, //: (Type === CalendarType.Sifen ? [] : NewmAnoAccumPrint.slice(NewmStart))
       NewmAnoAccumMidnPrint,
       // 時憲曆曆書
-      SolsmorScOrder: Type === 13 ? ThisYear.SolsmorScOrder : undefined,
-      MansDaySolsmor: Type === 13 ? ThisYear.MansDaySolsmor : undefined,
-      SunRoot: Type === 13 ? ThisYear.SunRoot : undefined,
-      SperiRoot: Type === 13 ? ThisYear.SperiRoot : undefined,
-      MoonRoot: Type === 13 ? ThisYear.MoonRoot : undefined,
-      MapoRoot: Type === 13 ? ThisYear.MapoRoot : undefined,
-      NodeRoot: Type === 13 ? ThisYear.NodeRoot : undefined,
-      NewmSmd: Type === 13 ? ThisYear.NewmSmd.slice(1 + NewmStart) : undefined
+      SolsmorScOrder: Type === CalendarType.Shixian ? ThisYear.SolsmorScOrder : undefined,
+      MansDaySolsmor: Type === CalendarType.Shixian ? ThisYear.MansDaySolsmor : undefined,
+      SunRoot: Type === CalendarType.Shixian ? ThisYear.SunRoot : undefined,
+      SperiRoot: Type === CalendarType.Shixian ? ThisYear.SperiRoot : undefined,
+      MoonRoot: Type === CalendarType.Shixian ? ThisYear.MoonRoot : undefined,
+      MapoRoot: Type === CalendarType.Shixian ? ThisYear.MapoRoot : undefined,
+      NodeRoot: Type === CalendarType.Shixian ? ThisYear.NodeRoot : undefined,
+      NewmSmd: Type === CalendarType.Shixian ? ThisYear.NewmSmd.slice(1 + NewmStart) : undefined
     };
   };
   Memo[0] = AutoNewm(Name, YearStart - 1); // 去年

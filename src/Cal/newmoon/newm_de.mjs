@@ -12,7 +12,7 @@ function findClosest(a, list) {
     closestIndex = 0;
   let smallestDifference = Math.abs(a - closest);
   for (let i = 1; i < list.length; i++) {
-    let currentDifference = Math.abs(a - list[i]);
+    const currentDifference = Math.abs(a - list[i]);
     if (currentDifference < smallestDifference) {
       smallestDifference = currentDifference;
       closest = list[i];
@@ -23,7 +23,8 @@ function findClosest(a, list) {
 }
 // 安排DE曆表的朔望節氣
 export const N6 = (Y, Longitude) => {
-  Longitude = Longitude || 116.428;
+  // 用 ?? 而非 ||：經度 0（格林尼治）是合法輸入，曾被換成北京經度（suspected-bugs #42）
+  Longitude = Longitude ?? 116.428;
   if (Y > 2499 || Y < -2499)
     throw new Error("Year range of DE440/1: -2499 to 2499");
   const EpoSolsJd = 2451534.749; // 取癸卯曆1999年12月22日平冬至時間儒略日

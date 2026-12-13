@@ -16,13 +16,13 @@ export const Sunzi = (InputRaw) => {
       "[大衍總數] 參數數量應爲偶數！" + Input[0] + ", " + Input[1]
     );
   }
-  let Yuan = []; // 從輸入中拆分出元數、餘數
+  const Yuan = []; // 從輸入中拆分出元數、餘數
   const rRaw = [];
   for (let j = 0; j <= i / 2 - 1; j++) {
     Yuan.push(Input[2 * j + 1]);
     rRaw.push(Input[2 * j]);
   }
-  let YuanCheck = Yuan.slice();
+  const YuanCheck = Yuan.slice();
   const check = YuanCheck.sort(); // 這會莫名其妙顛倒順序，所以來一個臨時變量
   for (let ci = 0; ci < check.length; ci++) {
     if (check[ci] === check[ci + 1]) {
@@ -45,7 +45,7 @@ export const Sunzi = (InputRaw) => {
   //     }
   //     Num1++
   // }
-  let DingRaw = Yuan.slice(); // 定母
+  const DingRaw = Yuan.slice(); // 定母
   let BianNum = 0;
   // 《秦九韶“历家虽用, 用而不知”解》提出正確的解釋，但是下面的程序依然是把「奇」當作第一個數的老解釋。此外，該文「“通其率”既非约分, 亦非渐近分数算法, 而是《晋书·律历志》和《宋书·律历志》中的“通分相约, 终而率之”。简单地说, “通其率”等于《后汉书·律历志》中的“通率”」通分和通其率的區別是是否互質。
   // while (BianNum < Yuan.length) {
@@ -87,34 +87,25 @@ export const Sunzi = (InputRaw) => {
     }
     BianNum++;
   }
-  let Ding = []; // 把定母爲1的全部捨去，不影響結果
-  let r = [];
+  const Ding = []; // 把定母爲1的全部捨去，不影響結果
+  const r = [];
   for (let j = 0; j <= i / 2 - 1; j++) {
     if (DingRaw[j] > 1) {
       Ding.push(DingRaw[j]);
       r.push(rRaw[j]);
     }
   }
-  let Num1 = 0;
-  while (Num1 < Ding.length) {
-    for (let ci = Ding.length - 1 - Num1; ci >= 1; ci--) {
-      let Num2 = 0;
-      while (ci - 1 - Num2 >= 0) {
-        const gcd = GcdLcm(Ding[ci], Ding[ci - 1 - Num2]).gcd;
-        const rRawDif = Math.abs(rRaw[ci] - rRaw[ci - 1 - Num2]);
-        if (rRawDif / gcd !== Math.trunc(rRawDif / gcd)) {
-          throw new Error(
-            "【大衍總數｜定母】" +
-              Ding[ci] +
-              "," +
-              Ding[ci - 1 - Num2] +
-              "不滿足 (a,b)|c，無解！"
-          );
-        }
-        Num2++;
+  // 有解的充要條件：任兩個元數的最大公因數整除相應兩餘數之差。須用約化前的元數檢查：
+  // 定母已兩兩互質，在定母上檢查永遠成立（suspected-bugs #28）
+  for (let a = 0; a < Yuan.length; a++) {
+    for (let b = a + 1; b < Yuan.length; b++) {
+      const gcd = Number(GcdLcm(Yuan[a], Yuan[b]).gcd);
+      if ((rRaw[a] - rRaw[b]) % gcd !== 0) {
+        throw new Error(
+          "【大衍總數｜元數】" + Yuan[a] + "," + Yuan[b] + "不滿足 (a,b)|c，無解！"
+        );
       }
     }
-    Num1++;
   }
   ///////////////// 孫子定理
   let S = 1; // 定母相乘爲衍母，是元數的最小公倍數
@@ -122,8 +113,8 @@ export const Sunzi = (InputRaw) => {
     S = big.mul(S, Ding[k]);
   }
   S = S.toString();
-  let M = []; // 衍數
-  let Yong = []; // 泛用、用數
+  const M = []; // 衍數
+  const Yong = []; // 泛用、用數
   for (let k = 0; k < Ding.length; k++) {
     // bk=Input[2*(k-1)]，mk=Input[2*k-1]
     M[k] = big.div(S, Ding[k]);
@@ -176,8 +167,8 @@ export const IndetermEqua1 = (a, b, z) => {
     isExchange = 1;
   }
   const u = Math.trunc(CongruenceModulo(a, b).Result);
-  let x = [];
-  let y = [];
+  const x = [];
+  const y = [];
   x[0] = (u * z) % b; // x≡ u * z(mod b)
   y[0] = -((x * a - z) / b); // * gcd
   // x[0] *= gcd
@@ -223,8 +214,8 @@ export const IndetermEqua = (a, b, z) => {
     throw new Error("【秦調日法】不滿足有解的充要條件！");
   }
   const u = Math.trunc(CongruenceModulo(a, b).Result);
-  let x = [];
-  let y = [];
+  const x = [];
+  const y = [];
   x[0] = (u * z) % b; // x≡ u * z(mod b)
   y[0] = -((x * a - z) / b) * gcd;
   x[0] *= gcd;

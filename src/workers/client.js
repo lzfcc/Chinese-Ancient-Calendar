@@ -57,7 +57,14 @@ export function createComputeClient(createWorker = createDefaultWorker) {
       return new Promise((resolve, reject) => {
         const id = nextId++;
         pending.set(id, { resolve, reject });
-        ensureWorker().postMessage({ id, fn, args });
+        try {
+          ensureWorker().postMessage({ id, fn, args });
+        } catch (error) {
+          // 创建 worker 或发送消息同步失败（如参数无法结构化克隆）：撤销这个请求，丢弃可能失效的 worker
+          pending.delete(id);
+          stop();
+          reject(error);
+        }
       });
     },
     get busy() {

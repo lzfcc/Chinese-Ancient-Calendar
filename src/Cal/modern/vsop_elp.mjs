@@ -11,7 +11,7 @@ import {
   xyz2lonlat,
   rr1
 } from "../astronomy/pos_functions.mjs";
-import { R2D, cDay, pi2 } from "../parameter/functions.mjs";
+import { cDay, pi2 } from "../parameter/functions.mjs";
 
 // 計算位置、速度
 export const calXV_vsop = (Planet, Jd) => {

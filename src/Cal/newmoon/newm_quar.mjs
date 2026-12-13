@@ -37,7 +37,7 @@ export default (Name, Y) => {
     ? 365.25 * BuRange
     : Solar * BuRange;
   const TermLeng = Solar / 12; // 每個中氣相隔的日數
-  let OriginYear = Y - OriginAd; // 上元積年
+  const OriginYear = Y - OriginAd; // 上元積年
   const JupiterSc =
     Name === "Taichu"
       ? ScList[
@@ -56,8 +56,8 @@ export default (Name, Y) => {
   const SolsAccumMod = fm60(SolsAccumRaw);
   const SolsAccum = fmod(SolsAccumRaw + (EpochSolsDif || 0) * TermLeng, BuDays); // 曆元積日
   const LeapSurAvg = ((BuYear - 1) * 235) % 19; // 今年閏餘
-  let isLeapAvg = LeapSurAvg >= 12; // 是否有閏月
-  let LeapNumAvg = isLeapAvg ? Math.trunc(((19 - LeapSurAvg) * 12) / 7) : 0; // 閏餘法今年閏月
+  const isLeapAvg = LeapSurAvg >= 12; // 是否有閏月
+  const LeapNumAvg = isLeapAvg ? Math.trunc(((19 - LeapSurAvg) * 12) / 7) : 0; // 閏餘法今年閏月
   // 閏餘法閏月
   const LeapNumOriginLeapSur = LeapNumAvg
     ? fmod1(LeapNumAvg + FirstZhengDif - FirstEpochDif, 12) // 0->12
@@ -75,8 +75,8 @@ export default (Name, Y) => {
     SyzygyOrderMod = [],
     SyzygyDeci = [],
     TermRaw = [];
-  let SyzygySc = [];
-  let TermInt = [],
+  const SyzygySc = [];
+  const TermInt = [],
     TermSc = [],
     TermDeci = [],
     TermEqua = [],

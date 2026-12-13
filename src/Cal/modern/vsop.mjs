@@ -1,3 +1,8 @@
+/**
+ * 來源：orbits.js（vsr83），https://github.com/vsr83/orbits.js ；VSOP87A 曆表（Bretagnon & Francou 1988）。
+ * 許可：orbits.js 爲 MIT 許可。
+ * 改動：移植爲本倉庫的函數接口。
+ */
 import { multiply } from "mathjs";
 import VsopList from "./vsop87a_list.mjs";
 
@@ -6,7 +11,7 @@ const AU = 149597870.7; // km
 const PlanetList = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn"];
 export const vsop87XV = (target, Jd) => {
   const List = VsopList[target];
-  let pos = [0, 0, 0],
+  const pos = [0, 0, 0],
     vel = [0, 0, 0];
   const T = (Jd - 2451545) / 365250; // 居然是儒略千年？？？orbit.js就这样
   for (let indDim = 0; indDim < 3; indDim++) {
@@ -37,7 +42,7 @@ export const vsop87XV = (target, Jd) => {
 // 只計算位置不計算速度
 export const vsop87X = (target, Jd) => {
   const List = VsopList[target];
-  let pos = [0, 0, 0];
+  const pos = [0, 0, 0];
   const T = (Jd - 2451545) / 365250;
   for (let indDim = 0; indDim < 3; indDim++) {
     for (let indPower = 0; indPower < 6; indPower++) {

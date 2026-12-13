@@ -32,7 +32,7 @@ export default function Pythagorean() {
       precisionNote="precisionRatioCent"
       html
       compute={(a) => [
-        { headers: pitchHeaders(i18n, HEADERS), rows: pythagorean(a) }
+        { headers: (lang) => pitchHeaders(lang, HEADERS), rows: pythagorean(a) }
       ]}
     />
   );

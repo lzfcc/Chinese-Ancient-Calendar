@@ -46,7 +46,7 @@ export const FracLcm1 = (Input) => {
     Numer.push(Input[2 * j]);
     Denom.push(Input[2 * j + 1]);
   }
-  let InputPrint = [];
+  const InputPrint = [];
   for (let j = 0; j <= i / 2 - 1; j++) {
     InputPrint.push(Numer[j] + "/" + Denom[j]);
   }
@@ -54,7 +54,7 @@ export const FracLcm1 = (Input) => {
   for (let k = 0; k < Denom.length; k++) {
     S = big.mul(S, Denom[k]).toString();
   }
-  let NumerComm = [];
+  const NumerComm = [];
   for (let k = 0; k < Denom.length; k++) {
     const Portion = big.div(S, Denom[k]);
     NumerComm[k] = big.mul(Numer[k], Portion).toString();

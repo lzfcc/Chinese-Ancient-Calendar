@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { MansNameList, MansNameListQing } from "../parameter/constants.mjs";
 import { AutoLightRange } from "../parameter/auto_consts.mjs";
@@ -551,7 +552,7 @@ export const degAccumList = (Name, Y) => {
   let EquaAccumList = [];
   let EclpAccumList = [];
   // 古曆是由赤道宿度算黃道，西曆是由黃道宿度算赤道
-  if (Type === 13) {
+  if (Type === CalendarType.Shixian) {
     (EquaAccumList = {}), (EclpAccumList = {});
     const EquaAccumListArr = [];
     let EclpAccumListArr = [];
@@ -583,7 +584,7 @@ export const degAccumList = (Name, Y) => {
     else if (Y >= 729) EquaListRaw = EquaDegDayan;
     else EquaListRaw = EquaDegTaichu;
     EquaAccumList = raw2Accum(EquaListRaw);
-    if (Type >= 7) {
+    if (Type >= CalendarType.Dayan) {
       const OriginDeg = EquaAccumList[MansRaw[0]] + MansRaw[1]; // 曆元宿度積度
       const Accum = OriginYear1 * Solar + (MansConst || 0);
       const SolsDeg = fmod(Accum + OriginDeg, Sidereal);
@@ -633,9 +634,7 @@ export const mans2Deg = (Mans, AccumList) => {
 // console.log(mans2Deg('心2', degAccumList('Guimao', 900).EquaAccumList))
 export const deg2Mans = (Deg, AccumList, fixed) => {
   Deg = +Deg + 1e-12;
-  if (Deg > 365.2575) {
-    alert("Deg > 365.2575");
-  }
+  // 原有 alert("Deg > 365.2575") 只是調試提示：主線程中彈窗後照常計算，worker 中沒有 alert 會直接報錯，已刪除（suspected-bugs #40）
   let Print = "",
     Name = "";
   let MansDeg = 0;
@@ -821,10 +820,10 @@ export const midstar = (Name, Y, EclpGong, Sd, SolsDeci) => {
   const HalfLight = 0.5 - Rise + LightRange; // 半晝漏
   const HalfNight = Rise - LightRange;
   const MorningstarDeg =
-    (EquaDeg + Sidereal * (1 - HalfLight) + (Type === 7 ? 0 : HalfNight)) %
+    (EquaDeg + Sidereal * (1 - HalfLight) + (Type === CalendarType.Dayan ? 0 : HalfNight)) %
     Sidereal; // 大衍只考慮了昬時距午度
   const DuskstarDeg =
-    (EquaDeg + Sidereal * HalfLight + (Type === 7 ? 0 : 1 - HalfNight)) %
+    (EquaDeg + Sidereal * HalfLight + (Type === CalendarType.Dayan ? 0 : 1 - HalfNight)) %
     Sidereal;
   const Duskstar = deg2Mans(DuskstarDeg, EquaAccumList, 2).Print;
   const Morningstar = deg2Mans(MorningstarDeg, EquaAccumList, 2).Print;

@@ -1,3 +1,8 @@
+/**
+ * 來源：ΔT 擬合公式 Stephenson 等 (2016)、Morrison 等 (2021)；代碼由廖育棟 https://github.com/ytliu0/DeltaT
+ * 經 GPT 轉寫爲 JS。另保留 Morrison & Stephenson (2004) 的舊公式（TT2UT1_Old）。
+ * 許可：ytliu0/DeltaT 爲 GPL-3.0，本倉庫爲 MPL-2.0，是否兼容待作者決定（docs/author-review.md R47）。
+ */
 import { date2Jd, jd2Date } from "../time/jd2date.mjs";
 
 /**
@@ -166,7 +171,7 @@ export const deltaT = (Jd) => {
       -0.281, 0.193
     ];
     // 以下由GPT將這句話翻譯成JS  i = np.searchsorted(YList, y, 'right') - 1
-    let i = YList.indexOf(
+    const i = YList.indexOf(
       YList.reduce((prev, curr) => (curr < y ? curr : prev), YList[0])
     );
     const t = (y - YList[i]) / (YList[i + 1] - YList[i]);
@@ -206,7 +211,7 @@ export function deltaTError(y) {
     let high = arr.length;
 
     while (low < high) {
-      let mid = Math.floor((low + high) / 2);
+      const mid = Math.floor((low + high) / 2);
       if (arr[mid] < value) {
         low = mid + 1;
       } else {

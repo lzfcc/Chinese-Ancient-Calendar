@@ -2566,14 +2566,16 @@ export const BetweenFret = (TuningMode, TempMode, n, isSimple) => {
     data: Fret
   });
   for (let i = 1; i <= 7; i++) {
-    let String = [];
+    const String = [];
     for (let j = 0; j < Length.length; j++) {
       let tmp1 = frc(StringList[i]).div(Length[j]);
       tmp1 = IntoOctave(tmp1);
       if (FushionList.indexOf(tmp1) > -1) {
         String[j] = Portion2Name(tmp1, 2);
         String[j] =
-          String[j] + " " + Portion2Pitch(tmp1, StringList[1], OneDif || 1);
+          String[j] +
+          " " +
+          (Portion2Pitch(tmp1, StringList[1], OneDif || 1) || ""); // 沒有對應唱名時留空，同 FretPitch（suspected-bugs #46）
       } else {
         String[j] = " ";
       }
@@ -2762,7 +2764,10 @@ export const Position2Pitch = (
         }
       }
     }
-    if (OutputMode === 1) {
+    if (OutputMode <= 2 && Pitch[i] === undefined) {
+      // 嚴格模式下找不到對應的音：顯示「?」。原先傳 undefined 給 Portion2Pitch 會死循環，頁面卡死（suspected-bugs #45）
+      Pitch[i] = "?";
+    } else if (OutputMode === 1) {
       Pitch[i] = Portion2Pitch(Pitch[i], StringList[1], OneDif || 1);
     } else if (OutputMode === 3) {
       if (Pitch[i] === undefined) {
@@ -2809,7 +2814,7 @@ const Portion2Interval = (portion, one = 1, oneDif = 1) => {
 
 const FretPitch1 = (TuningMode, n) => {
   // 徽位音。弦法、宮弦
-  let { Zhun, Hui, OneDifHui, OneDifZhun } = eval("Tuning" + TuningMode)(
+  const { Zhun, Hui, OneDifHui, OneDifZhun } = eval("Tuning" + TuningMode)(
     432,
     +n
   );
@@ -2823,7 +2828,7 @@ const FretPitch1 = (TuningMode, n) => {
   const set2 = new Set();
   for (let i = 1; i <= 7; i++) {
     // 七弦
-    let ZhunPitch = [],
+    const ZhunPitch = [],
       HuiPitch = [],
       HuiNameTmp = [],
       ZhunNameTmp = [],

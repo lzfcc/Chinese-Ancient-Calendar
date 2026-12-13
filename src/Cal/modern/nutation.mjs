@@ -1,3 +1,8 @@
+/**
+ * 來源：IAU 2000A 章動模型；代碼由 python-novas（brandon-rhodes）的 Cdist/nutation.c（美國海軍天文臺 NOVAS）
+ * 經 GPT 轉寫爲 JS。本文件另保留作者自寫的 IAU2000。
+ * 許可：python-novas 倉庫未標許可證，待作者確認（docs/author-review.md R47）。
+ */
 import { MMS2R, S2R, pi2 } from "../parameter/functions.mjs";
 // import NutaList from './nutation_list.mjs'
 import NutaList1 from "./nutation_list1.mjs";

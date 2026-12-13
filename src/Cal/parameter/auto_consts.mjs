@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 
 export const AutoQuar = (Name, Type) => {
@@ -10,7 +11,7 @@ export const AutoQuar = (Name, Type) => {
   } else if (["Fengyuan", "Guantian", "Zhantian"].includes(Name)) {
     QuarA = 88 + 10958 / 12030;
     QuarB = 93 + 8552 / 12030;
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     QuarA = 88.909225;
     QuarB = 93.712025;
   } else {
@@ -80,16 +81,16 @@ export const AutoMoonAvgV = (Name) => {
     V = 401 / 30;
   } else if (Name === "Qintian") {
     V = 13 + 7 / 19;
-  } else if (Name === "Mingtian" || Type === 11) {
+  } else if (Name === "Mingtian" || Type === CalendarType.Shoushi) {
     V = 13.36875; // 約分後的精確值。13+29913000/81120000。但是明天又提到用1337
   } else if (["Guantian", "Fengyuan", "Zhantian"].includes(Name)) {
     V = 13.37;
   } else if (Name === "Chongtian") {
     V = 909 / 68; // 13.3676470588
-  } else if (Type === 9) {
+  } else if (Type === CalendarType.Jiyuan) {
     // 7290/545.3=13.3687878232，按照公式=13.3687753161
     V = 7290 / 545.3; // 紀元
-  } else if (Type === 10) {
+  } else if (Type === CalendarType.ChongxiuDaming) {
     V = 5230 / 391.21; // 13.3687789
   } else {
     const { Sidereal, Solar, Lunar, LunarRaw } = Para[Name];
@@ -188,7 +189,7 @@ export const AutoRangeEcli = (Name, Type) => {
   // 日出入前後多少不算日月食
   let RangeSunEcli = 0,
     RangeMoonEcli = 0;
-  if (Type === 11) {
+  if (Type === CalendarType.Shoushi) {
     RangeSunEcli = 0.002; // 大統是20分
   } else if (Name === "Daye") {
     RangeSunEcli = 2 / 12;
@@ -197,9 +198,9 @@ export const AutoRangeEcli = (Name, Type) => {
   } else {
     RangeSunEcli = 0.125; // 其他的瞎填一個
   }
-  if (Type <= 3 || ["Yuanjia", "Daming", "Yukuo"].includes(Name)) {
+  if (Type <= CalendarType.Xuanshi || ["Yuanjia", "Daming", "Yukuo"].includes(Name)) {
     RangeMoonEcli = 0.2; // 胡亂填，考慮到那時候沒有太陽修正，最多有0.2日差距
-  } else if (Type <= 6) {
+  } else if (Type <= CalendarType.Huangji) {
     RangeMoonEcli = 0.125; // 戊寅麟德
   } else {
     RangeMoonEcli = 0.082; // 大統月食八刻二十分，其他不知道

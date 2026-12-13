@@ -81,7 +81,7 @@ const Deci2Int_1 = function () {
   // 輸入字符串
   const Raw = arguments[0].split(/;|,|，|。|；|｜| /);
   let Portion = 1;
-  let Int = [];
+  const Int = [];
   for (let j = 0; j < Raw.length; j++) {
     Int[j] = +Raw[j];
     let i = 0;
@@ -190,7 +190,7 @@ export const SliceNum = (Input, num = 3) => {
     a[i] = parseInt(aString[i]);
   }
   const b = [];
-  let bString = [];
+  const bString = [];
   for (let i = 0; i < len2 / num; i++) {
     bString[i] = Suffix.slice(0, num);
     Suffix = Suffix.slice(num);

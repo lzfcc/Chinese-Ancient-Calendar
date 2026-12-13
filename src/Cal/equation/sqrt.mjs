@@ -6,7 +6,7 @@ export const SqrtA = (Input, Mode) => {
   if (Mode < 2 || Mode > 3) {
     throw new Error("[開方] 請輸入2或3！");
   }
-  let c = SliceNum(Input, Mode).cString;
+  const c = SliceNum(Input, Mode).cString;
   const z = SliceNum(Input, Mode).a;
   const LenAns = z.length;
   let a = 0;
@@ -85,7 +85,7 @@ export const SqrtC = (Input, Mode) => {
   if (![2, 3, 5, 7, 9].includes(Mode)) {
     throw new Error("[開方] 請輸入2、3、5、7、9！");
   }
-  let c = SliceNum(Input, Mode).cString;
+  const c = SliceNum(Input, Mode).cString;
   const z = SliceNum(Input, Mode).a;
   const LenAns = z.length;
   let a = 0;
@@ -137,7 +137,7 @@ export const SqrtC = (Input, Mode) => {
   a = a.toString();
   const tmp1 = a.slice(0, LenAns);
   const tmp2 = a.slice(LenAns);
-  let ans = parseFloat(Number(tmp1.concat(".").concat(tmp2)).toPrecision(14));
+  const ans = parseFloat(Number(tmp1.concat(".").concat(tmp2)).toPrecision(14));
   const Print =
     ans +
     " ^ " +

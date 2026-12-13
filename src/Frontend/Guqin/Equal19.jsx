@@ -37,6 +37,7 @@ export default function Equal19() {
       buttonText={i18n.translate("btnEqual19")}
       badges={[".64"]}
       precisionNote="precisionEqual"
+      exponent
       vertical
       compute={(a) => [{ headers: HEADERS, rows: EqualTemp(a, 19).Print }]}
     />

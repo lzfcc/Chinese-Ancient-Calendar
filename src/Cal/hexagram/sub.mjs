@@ -2,7 +2,7 @@
 const Random = (n, m) => Math.floor(Math.random() * (m - n + 1)) + n;
 
 const xxx = (n) => {
-  let result = [];
+  const result = [];
   for (let i = 0; i < n; i++) {
     result.push(Random(1, 100));
   }

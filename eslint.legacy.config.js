@@ -3,7 +3,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 import react from "eslint-plugin-react";
-import { DEAD_FRONTEND, MODERNIZED } from "./lint-scope.js";
+import { MODERNIZED } from "./lint-scope.js";
 
 export default [
   {
@@ -15,9 +15,7 @@ export default [
       "src/Cal/hexagram/test.mjs",
       "src/Cal/newmoon/test_chunqiu.mjs",
       // 已改写的前端文件按新代码规则检查
-      ...MODERNIZED,
-      // 无人引用的旧文件仍按旧规则报告
-      ...DEAD_FRONTEND.map((pattern) => `!${pattern}`)
+      ...MODERNIZED
     ]
   },
   {

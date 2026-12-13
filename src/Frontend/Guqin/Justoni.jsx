@@ -32,7 +32,7 @@ export default function Justoni() {
       precisionNote="precisionRatioCent"
       vertical
       compute={(a) => [
-        { headers: pitchHeaders(i18n, HEADERS), rows: justoni(a) }
+        { headers: (lang) => pitchHeaders(lang, HEADERS), rows: justoni(a) }
       ]}
     />
   );

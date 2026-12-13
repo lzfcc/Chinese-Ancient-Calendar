@@ -24,6 +24,8 @@ export const HighEqua1 = (upperRaw, Input) => {
     }
     return ans;
   };
+  // 根恰在估根處時，二分法不檢查端點，找不到該根，先單獨判斷（suspected-bugs #33）
+  if (equation(upper).eq(0)) return big(upper).toFixed(15);
   if (upper > 0) {
     while (big.sub(upper, lower).gt(1e-62)) {
       mid = big.add(lower, upper).div(2);

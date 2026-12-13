@@ -37,7 +37,7 @@ export default (YearStart, YearEnd, Longitude) => {
     } = terms(ThisYear, PrevYear, LeapNumTerm, "DE441"); // 必須要傳上面修改過後的LeapNumTerm
     // 月序
     const MonthName = [];
-    let MonNumList = MonNumList1;
+    const MonNumList = MonNumList1;
     if (LeapNumTerm) {
       for (let i = 1; i <= 13; i++) {
         if (i <= LeapNumTerm) {
@@ -67,7 +67,7 @@ export default (YearStart, YearEnd, Longitude) => {
     const SyzygyScPrint = NewmSlice(ThisYear.SyzygySc);
     const SyzygyMmddPrint = NewmSlice(ThisYear.SyzygyMmdd);
     const SyzygyUT1DeciPrint = NewmSlice(ThisYear.SyzygyDeci);
-    let TermNowDeciPrint = [],
+    const TermNowDeciPrint = [],
       TermUpNowDeciPrint = [];
     const TermDownNamePrint = TermSlice(TermDownName);
     const TermUpNamePrint = TermUpName[2] ? TermSlice(TermUpName) : [];

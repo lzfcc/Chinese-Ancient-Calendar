@@ -54,10 +54,10 @@ Fraction.prototype._validateArgument = function (frac) {
 Fraction.prototype.add = function (frac) {
   frac = this._validateArgument(frac);
   this.reduce();
-  let gcd = this._gcd(this.y, frac.y);
-  let numx = this.x * (frac.y / gcd);
-  let numy = frac.x * (this.y / gcd);
-  let deno = (frac.y / gcd) * this.y;
+  const gcd = this._gcd(this.y, frac.y);
+  const numx = this.x * (frac.y / gcd);
+  const numy = frac.x * (this.y / gcd);
+  const deno = (frac.y / gcd) * this.y;
   this.x = numx + numy;
   this.y = deno;
   return this;
@@ -124,12 +124,12 @@ BigFloat.prototype.Deciaml2ContinuedFrac = function () {
   const step = [];
   ans.push(parseInt(this.getInt()));
   step.push(this.getInt());
-  let float = this.getFloat();
+  const float = this.getFloat();
   let frac = new Fraction(parseInt(float), 10 ** float.length);
   let accurate = 0;
   let i = 0;
   while (frac.x) {
-    let k = frac.reduce().inverse().getInt();
+    const k = frac.reduce().inverse().getInt();
     frac = frac.sub(k);
     ans.push(k);
     const stepRes = this._getStepResult(ans);

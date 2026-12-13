@@ -1,5 +1,6 @@
 import { ScList, WeekList1 } from "../parameter/constants.mjs";
 import { deci2hms } from "./decimal2clock.mjs";
+// 許可：jd2Date、date2Jd 移植自廖育棟 Julian.js（ytliu0/ChineseCalendar，GPL-3.0）；本倉庫爲 MPL-2.0，是否兼容待作者決定（docs/author-review.md R47）
 /**
  * 把儒略日轉換成儒略曆或格里高利曆 ported from https://ytliu0.github.io/ChineseCalendar/Julian.js by 廖育棟
  * @param {array} Jd 儒略日
@@ -10,22 +11,23 @@ export const jd2Date = (Jd) => {
     d = 0,
     e = 0,
     f = 0;
-  if (Jd < 2299161) {
+  // 年月日由當日正午的整數儒略日 Z = floor(Jd + 0.5) 推出（Meeus）。直接用帶小數的 Jd，
+  // 每年有幾天會得到 6 月 31 日之類不存在的日期；Z 同時決定儒略曆／格里曆（suspected-bugs #29、#39）
+  const Z = Math.floor(Jd + 0.5);
+  if (Z < 2299161) {
     // Julian calendar
     b = 0;
-    c = Jd + 1524;
+    c = Z + 1524;
   } else {
     // Gregorian calendar
-    b = Math.floor((Jd - 1867216.25) / 36524.25);
-    c = Jd + b - Math.floor(b / 4) + 1525;
+    b = Math.floor((Z - 1867216.25) / 36524.25);
+    c = Z + b - Math.floor(b / 4) + 1525;
   }
   d = Math.floor((c - 122.1) / 365.25);
-  if (d < 0) d++;
   e = d * 365 + Math.floor(d / 4);
   f = Math.floor((c - e) / 30.6);
-  if (f < 0) f++;
   let mm = f - 1 - Math.floor(f / 14) * 12;
-  let year = d - 4715 - Math.floor((mm + 7) / 10);
+  const year = d - 4715 - Math.floor((mm + 7) / 10);
   let dd = c - e - Math.floor(f * 30.6);
   dd = Math.round(dd);
   if (dd === 0) {

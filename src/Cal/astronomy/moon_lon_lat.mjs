@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import { Hushigeyuan, RoundL2H } from "../equation/geometry.mjs";
 import { Interpolate1 } from "../equation/sn.mjs";
 import { AutoMoonAvgV, nodeQuar } from "../parameter/auto_consts.mjs";
@@ -50,7 +51,7 @@ const MoonLonTable = (NodeEclpGong, NowNodeDif, Name) => {
 
   let XianAccum = [];
   // 《古代曆法》改成一度弱，但大衍、應天都是一度強或一度少強，不太可能同時錯，欽天也是黃道分為八節九限。照理說應該用363.3，為什麼古曆都用回歸年？
-  if (Type === 6) {
+  if (Type === CalendarType.Huangji) {
     XianAccum = [
       0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 47.31, 51.31, 55.31, 59.31,
       63.31, 67.31, 71.31, 75.31, 79.31, 83.31, 87.31, 91.31
@@ -73,13 +74,13 @@ const MoonLonTable = (NodeEclpGong, NowNodeDif, Name) => {
   }
   let XianDifInitial = 0;
   let XianDifChange = 0;
-  if (Type === 6) {
+  if (Type === CalendarType.Huangji) {
     XianDifInitial = 11 / 45; // ⋯⋯四度爲限，初十一，每限損一，以終於一
     XianDifChange = -1 / 45;
   } else if (Name === "Qintian") {
     XianDifInitial = 40 / 72;
     XianDifChange = -5 / 72;
-  } else if (Type === 7 || Name === "Chongxuan") {
+  } else if (Type === CalendarType.Dayan || Name === "Chongxuan") {
     XianDifInitial = 12 / 48;
     XianDifChange = -1 / 48;
   } else if (Name === "Yingtian") {
@@ -214,7 +215,7 @@ export const eclp2WhiteDif = (NodeEclpGong, NowNodeDif, Name) => {
     }
     Dif1 = ToBoundary * sign1 * EclpWhiteDif;
     Dif2 = ToBoundary * sign2 * EquaWhiteDif;
-  } else if ((Type >= 6) & (Type <= 8)) {
+  } else if ((Type >= CalendarType.Huangji) & (Type <= CalendarType.Chongxuan)) {
     // 大衍、崇玄曆按大衍，崇天明天觀天
     EquaWhiteDif = (NodeSolsDif * EclpWhiteDif) / Xian / 18; // 距二至之宿限數. 大衍：「計去冬至夏至以來候數，乘黃道所差，十八而一」按照欽天，其實應該是距離二至的距離。大衍曆用候數，所以常數是18，宋曆改用度數，所以是90=Xian*18。崇天：計去冬夏至以來度數，乘黃道所差，九十而一——和大衍一樣
     // sign1 = NodeDifHalf < NodeQuar ? 1 : -1; // 此處為公式法的思路，至後減分後加。最後也是只乘sign1，不乘ToBoundary
@@ -222,7 +223,7 @@ export const eclp2WhiteDif = (NodeEclpGong, NowNodeDif, Name) => {
     sign2 = sign1 * isYinSun * isYinMoon; // 赤白差符號。其在同名，以差數爲加者加之，減者減之；若在異名，以差數爲加者減之，減者加之
     Dif1 = ToBoundary * sign1 * EclpWhiteDif;
     Dif2 = ToBoundary * sign2 * EquaWhiteDif;
-  } else if (Type === 9 || Type === 10) {
+  } else if (Type === CalendarType.Jiyuan || Type === CalendarType.ChongxiuDaming) {
     // 紀元
     if (NodeEclpGong > SolarHalf) {
       // 夏至後同名黃白差較大
@@ -312,7 +313,7 @@ export const chooseNode = (
     const AcrNewmNodeAccum =
       AvgNewmNodeAccum + AutoTcorr(AvgNewmAnoAccum, AvgNewmSd, Name).Tcorr;
     NodeEclp = (NewmEclpGong - MoonAvgVd * AcrNewmNodeAccum + Solar) % Solar;
-  } else if (Type === 6 || Type === 7) {
+  } else if (Type === CalendarType.Huangji || Type === CalendarType.Dayan) {
     // 大衍
     const AvgNodeEclpGong = AvgNewmSd - S_NodeDif; // 朔前平交
     NodeEclp =
@@ -387,7 +388,7 @@ export const MoonLatTable = (NodeAccum, Name) => {
   const { MoonLatDifList } = Para[Name];
   /// 預處理陰陽曆////////
   let Portion = 10;
-  if (Type <= 4) Portion = 12;
+  if (Type <= CalendarType.Yuanjia) Portion = 12;
   else if (Name === "Dayan") Portion = 120;
   else if (Name === "Wuji")
     Portion = 50 / 3; // 交率交數61、777，去交度乘數十一，除數千一百六十五
@@ -395,12 +396,12 @@ export const MoonLatTable = (NodeAccum, Name) => {
   const NodeAccumHalf = NodeAccum % (Node / 2);
   const NodeAccumHalfInt = Math.trunc(NodeAccumHalf);
   let Lat = 0;
-  if (Type <= 4) {
+  if (Type <= CalendarType.Yuanjia) {
     Lat =
       MoonLatAccumList[NodeAccumHalfInt] +
       ((NodeAccumHalf - NodeAccumHalfInt) * MoonLatDifList[NodeAccumHalfInt]) /
         Portion;
-  } else if (Type === 6 || ["Wuji", "Tsrengyuan"].includes(Name)) {
+  } else if (Type === CalendarType.Huangji || ["Wuji", "Tsrengyuan"].includes(Name)) {
     // 二次
     let Initial = [
       MoonLatAccumList[NodeAccumHalfInt],
@@ -518,19 +519,19 @@ export const moonEclpLat = (NodeAccum, AnoAccum, Sd, Name) => {
     NodeAccum += AutoTcorr(AnoAccum, undefined, Name).MoonTcorr; // 紀元的算法看起來跟之前不一樣，其實是一樣的
   }
   let EclpLat = 0;
-  if (Type <= 3) {
+  if (Type <= CalendarType.Xuanshi) {
     EclpLat = MoonLatTable(NodeAccum, "Qianxiang");
   } else if (Name === "Yuanjia") {
     EclpLat = MoonLatTable(NodeAccum, Name);
-  } else if (Type === 4) {
+  } else if (Type === CalendarType.Yuanjia) {
     EclpLat = MoonLatTable(NodeAccum, "Daming");
-  } else if (Type === 6) {
+  } else if (Type === CalendarType.Huangji) {
     EclpLat = MoonLatTable(NodeAccum, "Huangji");
   } else if (["Xuanming", "Zhide"].includes(Name)) {
     EclpLat = MoonLatTable(NodeAccum, "Dayan");
   } else if (Name === "Qintian") {
     EclpLat = MoonLatFormula(NodeAccum, Name);
-  } else if (Type === 7) {
+  } else if (Type === CalendarType.Dayan) {
     EclpLat = MoonLatTable(NodeAccum, Name);
   } else if (["Chongxuan", "Yingtian", "Qianyuan", "Yitian"].includes(Name)) {
     EclpLat = MoonLatFormula(NodeAccum, "Chongxuan");
@@ -538,7 +539,7 @@ export const moonEclpLat = (NodeAccum, AnoAccum, Sd, Name) => {
     EclpLat = MoonLatFormula(NodeAccum, Name);
   } else if (["Guantian", "Mingtian", "Fengyuan", "Zhantian"].includes(Name)) {
     EclpLat = MoonLatFormula(NodeAccum, "Guantian");
-  } else if (Type === 9 || Type === 10) {
+  } else if (Type === CalendarType.Jiyuan || Type === CalendarType.ChongxiuDaming) {
     EclpLat = MoonLatFormula(NodeAccum, "Jiyuan");
   }
   return EclpLat;

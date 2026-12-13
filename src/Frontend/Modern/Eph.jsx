@@ -9,7 +9,8 @@ import { isBlank, isInteger, isNumber } from "../ui/validate";
 import { ToolHeading } from "../ui/Help";
 
 const MIN_YEAR = -2000;
-const MAX_YEAR = 2500;
+// 年曆的朔閏用 DE 曆表，算一年要用到下一年的資料，資料止於 2500-01-01（suspected-bugs #47）
+const MAX_YEAR = 2497;
 
 // 日格两侧的标签列，逐行对齐日格中的各段文字；null 为空行
 const SIDE_LABELS = {

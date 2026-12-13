@@ -1,3 +1,8 @@
+/**
+ * 來源：orbits.js（vsr83），https://github.com/vsr83/orbits.js ；ELP 2000-82B（Chapront-Touzé & Chapront）。
+ * 許可：orbits.js 爲 MIT 許可。
+ * 改動：移植爲本倉庫的函數接口。
+ */
 import Elp2000List from "./elp2000-82b_list.mjs";
 const S2R = 4.848136811095359935899141e-6;
 
@@ -92,7 +97,7 @@ export const elp2000 = (Jd) => {
     return delArguments;
   }
   function evaluatePlanetaryArguments(t) {
-    let planetaryArguments = [];
+    const planetaryArguments = [];
     for (let i = 0; i < planetaryPolynomialCoefficients.length; i++) {
       planetaryArguments.push(
         planetaryPolynomialCoefficients[i][0] +
@@ -115,7 +120,7 @@ export const elp2000 = (Jd) => {
     let sum = 0.0;
     for (let i = 0; i < data.length; i++) {
       // Constants fitted to DE200/LE200.
-      let A =
+      const A =
         data[i].A +
         (data[i].B1 + dtasm * data[i].B5) *
           (corrections.deltanp - am * corrections.deltanu) +
@@ -147,7 +152,7 @@ export const elp2000 = (Jd) => {
     let sum = 0.0;
     for (let i = 0; i < data.length; i++) {
       // Constants fitted to DE200/LE200.
-      let A =
+      const A =
         data[i].A -
         (2.0 / 3.0) * data[i].A * corrections.deltanu +
         (data[i].B1 + dtasm * data[i].B5) *
