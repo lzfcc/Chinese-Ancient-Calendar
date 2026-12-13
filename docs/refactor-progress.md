@@ -19,7 +19,7 @@
 
 **下一步**：
 
-1. 作者在网页上填写 `docs/author-review.md` 的 R39–R49（`src/Cal` 审查的领域疑点）与 R33–R38；用 `npm run review:summary` 汇总后按结论修改。
+1. 作者在网页上填写 `docs/author-review.md` 的 R39–R50（`src/Cal` 审查与移植代码对照的领域疑点）与 R33–R38；用 `npm run review:summary` 汇总后按结论修改。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。生成脚本依赖作者在 R47 中说明的数据来源。
 3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
@@ -375,7 +375,8 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
   4. 给移植代码补来源与许可注释（`vsop.mjs`、`elp2000.mjs`、`precession.mjs`、`nutation.mjs`、`delta-t.mjs`、`jd2date.mjs`）。GPL-3.0 来源与本仓库 MPL-2.0 的兼容问题见 R47；数据表的生成方法待作者补充，数据表文件头暂未加注释。
 - **合并上游的注意事项**：第 1、2 步改动行多。冲突时先取作者的版本，再重跑对应脚本。
 - **工具修正**：`eslint.config.js` 的忽略顺序（第 24 条，`tests/lint-scope.test.js` 锁定）；`eslint.legacy.config.js`、`lint-staged.config.js` 中残留的 `DEAD_FRONTEND` 引用。
-- **待验证**：本轮最后一步（补来源注释、写文档）时 shell 不可用，未能在这一步之后重跑测试。注释与文档不影响运行，提交前仍应跑一遍 `npm test`、`npm run lint`、`npm run lint:legacy`、`npm run test:e2e`。
+- **移植代码对照**（同日稍后）：下载原始代码（Julian.js、DeltaT、vondrak、python-novas、orbits.js 与 IMCCE 官方数据），逐行与全量系数表比对并实际运行比较。移植本身均正确；发现的差异记为第 57–62 条，需作者决定的写入 R45（补充验证与第 3 处）、R50。比对脚本留在会话目录，未入仓库。
+- **已验证**：上一条「待验证」中的四项命令已在提交 `53080d0` 前全部通过（840 项单元／金标准、81 项端到端）。
 
 ## 发现的问题
 
