@@ -367,7 +367,9 @@ export const bindEquaEclp = (GongRaw) => {
 };
 // console.log(bindEquaEclp(3))
 export const bindStarEclp2Equa = (Sobliq, Lon, Lat) => {
-  (Sobliq = +Sobliq), (Lon = +Lon), (Lat = +Lat);
+  Sobliq = +Sobliq;
+  Lon = +Lon;
+  Lat = +Lat;
   const { CecLon, CecLat, EquaLon, EquaLat } = eclp2Cec(Sobliq, Lon, Lat);
   const DifMax = testEclpEclpDif(Sobliq, Lat);
   let CecLonDif = CecLon - Lon;
@@ -568,7 +570,7 @@ const NumList = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑
 
 export const bindMansAccumList = (Name, Y) => {
   Name = Name.toString();
-  Y = parseInt(Y);
+  Y = parseInt(Y, 10);
   const { Type, Solar } = Para[Name];
   const { EclpAccumList, EquaAccumList } = degAccumList(Name, Y);
   const p = Type === CalendarType.Shixian ? 360 / Solar : undefined;
@@ -635,7 +637,8 @@ export const bindMansAccumList = (Name, Y) => {
       EclpAccumPrint[i][8] = DirList[i] + EclpSum.toFixed(3);
       EquaAccumPrint[i][8] = DirList[i] + EquaSum.toFixed(3);
     }
-    (EclpAccumPrint[4] = ["下爲古度"]), (EquaAccumPrint[4] = ["下爲古度"]);
+    EclpAccumPrint[4] = ["下爲古度"];
+    EquaAccumPrint[4] = ["下爲古度"];
     for (let i = 5; i < 9; i++) {
       EclpAccumPrint.push([]);
       EquaAccumPrint.push([]);
@@ -705,7 +708,7 @@ export const bindMansAccumList = (Name, Y) => {
  * @returns
  */
 export const bindWhiteAccumList = (Name, Y, NodeAccum, AnoAccum, AvgNewmSd) => {
-  Y = parseInt(Y);
+  Y = parseInt(Y, 10);
   NodeAccum = +NodeAccum;
   AvgNewmSd = +AvgNewmSd;
   AnoAccum = +AnoAccum;
@@ -848,10 +851,10 @@ export const bindMansAccumModernList = (Name, Jd) => {
     CecAccumPrint[i][8] = DirList[i] + CecSum.toFixed(3);
     CwhAccumPrint[i][8] = DirList[i] + CwhSum.toFixed(3);
   }
-  (EclpAccumPrint[4] = ["下爲古度"]),
-    (EquaAccumPrint[4] = ["下爲古度"]),
-    (CecAccumPrint[4] = ["下爲古度"]),
-    (CwhAccumPrint[4] = ["下爲古度"]);
+  EclpAccumPrint[4] = ["下爲古度"];
+  EquaAccumPrint[4] = ["下爲古度"];
+  CecAccumPrint[4] = ["下爲古度"];
+  CwhAccumPrint[4] = ["下爲古度"];
   const p = 360 / 365.25;
   for (let i = 5; i < 9; i++) {
     EclpAccumPrint.push([]);

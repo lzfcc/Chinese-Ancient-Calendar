@@ -220,7 +220,6 @@ export const latFormula = (XRaw, Name) => {
   if (Name === "Yitian") {
     if (XRaw >= 88.8811 && XRaw < SolarHalf + 93.7411) {
       // 冬至後次象// 946785.5 / 10100=93.7411
-      SolarHalf;
       const Lon = Math.abs(SolarHalf - XRaw);
       g =
         (1261875 / 20126347) * Lon ** 2 -
@@ -267,15 +266,19 @@ export const latFormula = (XRaw, Name) => {
       let b = 784000 / (346290367 * 29109);
       let e1 = 24.0041;
       let e2 = 23.9959; //  'Guantian', 'Fengyuan', 'Zhantian'
-      if (["Chongxuan", "Qintian"].includes(Name))
-        (a = 184 / 50025),
-          (b = 16 / (50025 * 3335)),
-          (e1 = 23.9141),
-          (e2 = 23.8859);
-      if (Name === "Chongtian")
-        (a = 460720 / 130620943), (b = 80000 / (130620943 * 7873));
-      else if (Name === "Mingtian")
-        (a = 84800 / 24039561), (b = 20000 / (24039561 * 10689));
+      if (["Chongxuan", "Qintian"].includes(Name)) {
+        a = 184 / 50025;
+        b = 16 / (50025 * 3335);
+        e1 = 23.9141;
+        e2 = 23.8859;
+      }
+      if (Name === "Chongtian") {
+        a = 460720 / 130620943;
+        b = 80000 / (130620943 * 7873);
+      } else if (Name === "Mingtian") {
+        a = 84800 / 24039561;
+        b = 20000 / (24039561 * 10689);
+      }
       g = a * Lon ** 2 - b * Lon ** 4;
       if (XRaw >= SolarQuar && XRaw < 3 * SolarQuar) Lat = e1 - g;
       else Lat = -e2 + g;
@@ -318,9 +321,17 @@ export const dialFormula = (DegRaw, Name, SolsDeci) => {
     let b1 = 15.05;
     let a2 = 4881.67;
     let b2 = 4.01; // 崇天
-    if (Name === "Chongxuan" || Name === "Qintian")
-      (a1 = 2195), (b1 = 15), (a2 = 4880), (b2 = 4);
-    else if (Name === "Yitian") (a1 = 2130), (b1 = 14), (a2 = 4812), (b2 = 3.5);
+    if (Name === "Chongxuan" || Name === "Qintian") {
+      a1 = 2195;
+      b1 = 15;
+      a2 = 4880;
+      b2 = 4;
+    } else if (Name === "Yitian") {
+      a1 = 2130;
+      b1 = 14;
+      a2 = 4812;
+      b2 = 3.5;
+    }
     if (DegRaw < xian || DegRaw >= Solar - xian) {
       Dial = 12.715 - 1e-6 * (a1 - b1 * Deg1) * Deg1 ** 2;
     } else Dial = 1.478 + 1e-7 * (a2 - b2 * Deg2) * Deg2 ** 2;

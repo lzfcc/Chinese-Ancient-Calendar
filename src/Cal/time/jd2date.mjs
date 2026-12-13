@@ -79,19 +79,19 @@ export const Jd2DatePrint = (Jd, Longitude) => {
   );
 };
 export const date2Jd = (yy, mm, dd, h, m, s, ms) => {
-  (yy = parseInt(yy)),
-    (mm = parseInt(mm)),
-    (dd = parseInt(dd)),
-    (h = parseInt(h)),
-    (m = parseInt(m)),
-    (s = parseInt(s)),
-    (ms = parseInt(ms));
-  (mm = mm || 1),
-    (dd = dd || 1),
-    (h = h || 0),
-    (m = m || 0),
-    (s = s || 0),
-    (ms = ms || 0);
+  yy = parseInt(yy, 10);
+  mm = parseInt(mm, 10);
+  dd = parseInt(dd, 10);
+  h = parseInt(h, 10);
+  m = parseInt(m, 10);
+  s = parseInt(s, 10);
+  ms = parseInt(ms, 10);
+  mm = mm || 1;
+  dd = dd || 1;
+  h = h || 0;
+  m = m || 0;
+  s = s || 0;
+  ms = ms || 0;
   if (mm > 12 || dd > 31 || h > 23 || s > 59 || ms > 999) {
     throw new Error("invalid value!");
   } else if (mm <= 0 || dd <= 0 || h < 0 || s < 0 || ms < 0) {
