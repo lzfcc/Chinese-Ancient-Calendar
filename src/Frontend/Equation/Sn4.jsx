@@ -14,10 +14,13 @@ export default function Sn4Tool() {
   const [n, setN] = useState(4);
   const [p, setP] = useState(2);
 
-  // Sn4 內部用 parseInt 取整，原來輸入 4.5 會被悄悄當作 4，改爲提示
+  // Sn4 內部用 parseInt 取整，原來輸入 4.5 會被悄悄當作 4，改爲提示。上限由作者定（author-review R25）
   const handle = () =>
     run(() =>
-      Sn4(check.positiveInteger(n, "n"), check.nonNegativeInteger(p, "p"))
+      Sn4(
+        check.integer(n, "n", { min: 1, max: 1000 }),
+        check.integer(p, "p", { min: 0, max: 5 })
+      )
     );
 
   return (

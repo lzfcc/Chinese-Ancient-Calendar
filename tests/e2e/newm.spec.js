@@ -113,6 +113,6 @@ test("切换到英文后界面文字改变，并在刷新后保持", async ({ pa
   ).toBeVisible();
   await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(computeButton(page)).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "ko-KR");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   await expect(page.locator(".cover h1")).toHaveText("曆藏");
 });

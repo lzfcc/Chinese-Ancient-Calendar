@@ -31,8 +31,9 @@ const TableRowNameMap = {
   TermDownEclpPrint: "rowEclp"
 };
 
+// 每算一年都要用到前後兩年的曆表：DE 資料自公元前 2500 年（-2499）起，至公元 2500 年 1 月 1 日止
 const MIN_YEAR = -2498;
-const MAX_YEAR = 2499;
+const MAX_YEAR = 2497;
 const MAX_YEARS = 200;
 
 function YearInfo({ items }) {

@@ -50,14 +50,16 @@ export const jd2Date = (Jd) => {
  */
 export const Jd2DatePrint = (Jd, Longitude) => {
   Jd = +Jd;
-  const { year, mm, dd, ScOrder } = jd2Date(Jd + Longitude / 360);
+  // 日期、星期都按當地時間（author-review R12）
+  const LocalJd = Jd + Longitude / 360;
+  const { year, mm, dd, ScOrder } = jd2Date(LocalJd);
   let yy = year;
   if (year <= 0) {
     yy = Math.abs(year) + 1;
     yy = "前 " + yy;
   }
   // 负儒略日取余为负数，须转为 0–6，否则星期为 undefined
-  const Week = ((Math.round(Jd) % 7) + 7) % 7;
+  const Week = ((Math.round(LocalJd) % 7) + 7) % 7;
   const WeekName = WeekList1[Week];
   const Sc = ScList[ScOrder] + "(" + ScOrder + ")";
   return (

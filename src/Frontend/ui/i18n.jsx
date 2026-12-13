@@ -37,7 +37,7 @@ const readSavedLanguage = () => {
   }
 };
 
-// 中文模式沿用 index.html 原有的 lang 声明（作者有意设为 ko-KR，见 docs/author-review.md R18）
+// 中文模式沿用 index.html 的 lang 声明（zh-Hant；韩国字形由 CSS 的 font-language-override 保留，见 docs/author-review.md R18）
 const originalHtmlLang =
   typeof document === "undefined" ? "" : document.documentElement.lang;
 

@@ -29,6 +29,7 @@ export default function Justoni() {
       initial={1}
       buttonText={i18n.translate("btnJust")}
       badges={["n/d"]}
+      precisionNote="precisionRatioCent"
       vertical
       compute={(a) => [
         { headers: pitchHeaders(i18n, HEADERS), rows: justoni(a) }

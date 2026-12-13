@@ -30,6 +30,7 @@ export default function Hechengtian() {
       inputClass="width3"
       buttonText={i18n.translate("btnHechengtian")}
       badges={["n/d"]}
+      precisionNote="precisionRatioCent"
       html
       compute={(a) => [
         { headers: pitchHeaders(i18n, HEADERS), rows: hechengtian(a) }

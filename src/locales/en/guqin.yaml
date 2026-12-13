@@ -25,7 +25,8 @@ text:
   huiUnit: hui {n}
   tablatureInput: Jianzi tablature
   noSuchTemperament: No data for “{temperament}” is available for this tuning.
-  lengthOutOfRange: The string length must be a decimal or fraction between 0 and 1.
+  lengthOutOfRange: The string length must be a decimal or fraction greater than 0 and less than 1.
+  slideAfterOpen: "Note {n}: zh, shang and xia cannot directly follow an open string; they must follow a stopped note."
   listSep: ", "
   # 按钮（作者的原文；英文一律用平实动词）
   btnCent: Convert
@@ -55,7 +56,7 @@ text:
   fretTitle: Hui position ⇌ string length
   fretNote: Formats such as 13.111, 13 1/9 and 118/9 are accepted
   huiPosition: Hui position
-  lengthNote: Enter a decimal or fraction between 0 and 1
+  lengthNote: Enter a decimal or fraction greater than 0 and less than 1
   stringLength: String length
   huiOutOfRange: No such hui position. Enter a number from 0 to 16.
   # 生律
@@ -108,13 +109,22 @@ text:
   position2PitchTitle: Jianzi notation ⇒ solfège names, frequency ratios, frequencies
   helpFormat: "[Format] “type,hui position,string;”. s = open string, e.g. “s,6;”. f = harmonic; wrap a long harmonic passage in “[]”, e.g. “[7,6;9,3];” = “f,7,6;f,9,3;”. l = slide (up or down), “7,7;l,7”; zh = zhuang (bump), “7,7;zh;”. qi = qi (pluck-off): “7,7;qi;” pluck off to the open string; “7,7;qi,7.6;” pluck off at hui 7.6. shang = slide up, xia = slide down, “9,1;shang” (fenkai = separate; suo3, suo7, suo9 = suo with three, seven, nine sounds, “s,7;suo7;”; dayuan = circling)."
   helpGong: " [Gong string] The string that sounds the gong degree. Most pieces use the standard tuning with the gong on string 3. [Zhi string] For tunings with no open-string gong, enter the zhi string instead. If the zhi string is given, it overrides the gong string."
-  helpBaseFrequency: " [Reference frequency] The frequency of string 5 in standard tuning."
   helpStrict: "[Strict mode] Off by default: the program snaps intonation to standard pitches (for example, stopped-note hui positions are mostly approximate and are adjusted automatically). With “Strict” ticked, output modes 1 and 2 show undefined; switch to output mode 3 to see the frequency ratios."
   helpResultBefore: "[Results] ৹ harmonic; ◠ slide; ^ zhuang; a dot · on the left means one octave higher, on the right one octave lower; "
   helpOverline: overline
   helpUnderline: underline
   helpOverlineMeaning: ": one or two syntonic commas higher; "
   helpUnderlineMeaning: ": one or two syntonic commas lower. Syntonic comma = major whole tone − minor whole tone = 81/80 = 21.5 cents."
+  # 精度標記的說明（PrecisionBadge 的 note）
+  precisionExactFraction: "Computed exactly as fractions throughout."
+  precisionLeng2Fret: "Computed exactly as fractions; the result is rounded to three decimal places."
+  precisionBetweenFret: "String lengths are exact fractions; hui positions are rounded to three decimal places."
+  precisionRatioCent: "Frequency ratios and string lengths are exact fractions; cents are floating point (about 15 significant digits)."
+  precisionEqual: "Frequencies are computed with Decimal and shown to 24 decimal places; cents are floating point."
+  precisionMeantone: "After the root is taken the values are floating point (about 15 significant digits); the fractions shown are approximations recovered from them, not exact values."
+  precisionPythagorean60: "Frequencies and string lengths are exact, computed as large integers with Decimal; cents are floating point."
+  precisionTuning: "Frequency ratios for the Zhun and Hui methods are exact fractions; frequencies keep 4 decimal places; the 12-TET column and cents are floating point."
+  precisionPosition2Pitch: "Each note is converted to floating-point cents and snapped, within a tolerance, to an exact fraction in the note table; in strict mode an unmatched note's fraction is recovered from the floating-point value."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -131,10 +141,10 @@ help:
     Converts between hui positions and string lengths. String length is the distance from the stopping point to the yueshan (head bridge) as a fraction of the whole string; a stopped note has frequency ratio 1 ÷ string length.
 
     - String lengths of the 13 hui: hui 1 1/8, 2 1/6, 3 1/5, 4 1/4, 5 1/3, 6 2/5, 7 1/2, 8 3/5, 9 2/3, 10 3/4, 11 4/5, 12 5/6, 13 7/8.
-    - Hui position ⇒ string length: whole-number positions are looked up in the table, which also has 0 (above hui 1, 1/9), 14 (8/9), 15 (9/10) and 16 (open string, 1). A position with a fractional part must lie between 0 and 14; it is first rounded to a nearby simple fraction (13.111 is read as 13 1/9), then the string length is interpolated linearly between the two neighbouring hui: length = length at this hui + fraction × (length at next hui − length at this hui).
-    - String length ⇒ hui position: enter a decimal or fraction from 0 up to (but not including) 1; the same interpolation is inverted and the result is rounded to three decimals.
+    - Hui position ⇒ string length: whole-number positions are looked up in the table, which also has 0 (above hui 1, 1/9), 14 (8/9), 15 (9/10) and 16 (open string, 1). A position with a fractional part must lie between 0 and 14; the string length is interpolated linearly between the two neighbouring hui: length = length at this hui + fraction × (length at next hui − length at this hui). Above hui 1 the interpolation starts from the yueshan (length 0); beyond hui 13 it ends at the open string (length 1). A fractional part written “.111” is read as 1/9 (13.111 = 13 1/9); other decimals are taken at face value.
+    - String length ⇒ hui position: enter a decimal or fraction greater than 0 and less than 1; the same interpolation is inverted and the result is rounded to three decimals.
 
-    Example: hui 9.5 ⇒ 17/24; hui 13 1/9 ⇒ 8/9. String length 11/20 ⇒ hui 7.5; string length 8/9 ⇒ hui 13.111.
+    Example: hui 9.5 ⇒ 17/24; hui 13.5 ⇒ 15/16; hui 13.111 and hui 13 1/9 ⇒ 8/9. String length 11/20 ⇒ hui 7.5; string length 8/9 ⇒ hui 13.111.
   pythagorean: |-
     Pythagorean tuning (sanfen sunyi, “adding or subtracting one third”): the twelve pitches generated from Huangzhong by successive fifths.
 
@@ -232,7 +242,7 @@ help:
     Pitches at the hui positions: the stopped notes and harmonics of all seven strings at each hui.
 
     - Tuning, Gong string: as in “String tuning”.
-    - Temperament: how the strings are tuned — Hui methods 1–4 or the Zhun method (default). Some tunings have no data for some methods, and a “No data …” message is shown: 徵調, 楚商 and 間弦二 lack Hui method 3; 羽調 lacks Hui methods 2 and 3; 徽法日傳平調, 徽法側商, 徽法側羽 and 徽法側楚 have only Hui method 1; 徽法側蜀 has only Hui method 1 and the Zhun method. 12-TET (xinfa milü) is not yet implemented in this tool — do not select it.
+    - Temperament: how the strings are tuned — Hui methods 1–4 or the Zhun method (default). The menu lists only the methods for which the chosen tuning has data: 徵調, 楚商 and 間弦二 lack Hui method 3; 羽調 lacks Hui methods 2 and 3; 徽法日傳平調, 徽法側商, 徽法側羽 and 徽法側楚 have only Hui method 1; 徽法側蜀 has only Hui method 1 and the Zhun method. When the tuning changes and the selected method is not available, the first available one is selected.
 
     Method: frequency ratio of a note = frequency ratio of the string ÷ string length at the hui.
 
@@ -245,7 +255,7 @@ help:
   betweenFret: |-
     Pitches between the hui: where on each string the notes of the chosen temperament are stopped.
 
-    - Tuning, Temperament, Gong string: as in “Pitches at the hui positions”. Combinations with no data (listed there) give an error; 12-TET (xinfa milü) is not yet implemented in this tool and gives an empty table.
+    - Tuning, Temperament, Gong string: as in “Pitches at the hui positions”; only the temperaments for which the chosen tuning has data are listed.
     - Compact: when ticked, only the eight notes 1, 2, 3, 4, ♯4, 5, 6, 7 are listed; otherwise all twelve.
 
     Method: for each string and note, string length = frequency ratio of the string ÷ frequency ratio of the note, brought into one of three octaves (string length 1/2–1, 1/4–1/2 or 1/8–1/4) and converted to a hui position as in “Hui position ⇌ string length”; duplicates are removed, positions are sorted, and those higher than hui 2.5 (position below 2.5) are dropped.
@@ -258,12 +268,11 @@ help:
 
     - Jianzi tablature: each note is written “hui,string”, notes separated by “;”. “9,4” is a stopped note at hui 9 on string 4 (decimals such as 9.46 are allowed); “s,2” is open string 2; “f,7,6” is a harmonic at hui 7 on string 6, and a run of harmonics can be written “[7,6;9,3]”.
     - “l,10.8” slides on the same string to hui 10.8; “qi” plucks off to the open string, “qi,7.6” plucks off at hui 7.6; “yin” (vibrato) and “nao” (wide vibrato) keep the previous pitch.
-    - “zh” (zhuang), “shang” (slide up) and “xia” (slide down) raise or lower the previous note by a whole tone (9/8 with Hui method 1, 10/9 with the other temperaments); they must follow a stopped note.
+    - “zh” (zhuang), “shang” (slide up) and “xia” (slide down) raise or lower the previous note by a whole tone (9/8 with Hui method 1, 10/9 with the other temperaments); they must follow a stopped note, and directly after an open string they give an error.
     - Abbreviation: a single number means a new string at the same hui (or again open, or again a harmonic): “9,4;3” = “9,4;9,3”, and “s,2;1” = “s,2;s,1”.
     - fenkai, suo3, suo7, suo9 and dayuan are not yet implemented and give an error.
 
-    - Tuning, Temperament, Gong string: as in “Pitches at the hui positions” (12-TET is not yet implemented). Zhi string: for tunings without an open-string gong, enter the zhi string; if given, the gong string is ignored.
-    - Reference frequency: not currently used in the calculation; the output does not include frequencies in hertz.
+    - Tuning, Temperament, Gong string: as in “Pitches at the hui positions”. Zhi string: for tunings without an open-string gong, enter the zhi string; gong is then a pure fourth (4/3) above it, so in standard tuning zhi string 1 gives the same result as gong string 3. If given, the gong string is ignored.
     - Output: pitch names (string 1 of the standard tuning = C), solfège names, or frequency ratios to the gong string.
     - Strict: when off, a note within 10 cents of a note in the table is snapped to it, and failing that the window widens to 21.5 cents (a syntonic comma); when on, only 0.95 cents is allowed, unmatched notes show undefined as pitch or solfège names, and frequency ratios are recovered from the cents.
 

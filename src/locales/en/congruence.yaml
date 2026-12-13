@@ -19,7 +19,7 @@ text:
   fieldDingmu: modulus (dingmu)
   # 一次同餘式
   indeterm1Title: Linear congruence / linear Diophantine equation in two unknowns
-  indeterm1Note: ax - by = c is equivalent to ax ≡ c (mod b). It has a solution if and only if (a,b)|c, i.e. c is divisible by the greatest common divisor of a and b
+  indeterm1Note: ax + by = c is equivalent to ax ≡ c (mod b). It has a solution if and only if (a,b)|c, i.e. c is divisible by the greatest common divisor of a and b
   indeterm1Button: Solve
   fieldA: coefficient a
   fieldB: coefficient b
@@ -29,6 +29,8 @@ text:
   sunziButton: Compute
   fieldSunzi: remainder and modulus (yuanshu) pairs
   pairsRequired: Enter remainders and moduli in pairs
+  mustNotBeZero: "{field} must not be 0."
+  allZero: The numbers must not all be 0.
   # 擬秦九韶調日法
   indetermTitle: Day-divisor fitting after Qin Jiushao
   indetermButton: Solve
@@ -103,12 +105,12 @@ text:
   exhauButton: Search
   lowerGreater: "{lower} cannot be greater than {upper}."
   exhauDenomTitle: "Step 1: exhaustive search for the day divisor"
-  exhauDenomRange: Day divisor ∈ (
+  exhauDenomRange: Fractional part of the synodic month ∈ (
   comma: ","
   exhauDenomEnd: ) multiple of
   noDenom: No day divisor matches the conditions
-  fieldDenomLower: day divisor lower bound
-  fieldDenomUpper: day divisor upper bound
+  fieldDenomLower: lower bound of the fractional part
+  fieldDenomUpper: upper bound of the fractional part
   fieldEnd: multiple of
   endChoices: “Multiple of” must be 1, 10, 100 or 1000.
   exhauOriginTitle: "Step 2: exhaustive search for the epoch"
@@ -135,6 +137,13 @@ text:
   fieldAccumLower: days into parameter cycle lower bound
   fieldAccumUpper: days into parameter cycle upper bound
   fieldStep: step
+  # 精度標記的說明（PrecisionBadge 的 note）
+  precisionContFrac: "Computed entirely with Decimal; exact within 64 significant digits."
+  precisionFracLcm: "Passed as text and computed entirely with Decimal; exact within 64 significant digits."
+  precisionGcd: "Passed as text and computed entirely with Decimal; exact within 64 significant digits."
+  precisionQiuyi: "The displayed results are computed entirely with Decimal; exact within 64 significant digits."
+  precisionSunzi: "Part of the calculation uses floating point: exact while all numbers stay below 2⁵³ (about 9×10¹⁵); larger numbers may give wrong results."
+  precisionZhang: "The bu and yuan periods use Decimal; the zhang period goes through floating point (about 15 significant digits)."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -163,7 +172,7 @@ help:
     Solves a system of linear congruences x ≡ r₁ (mod m₁), x ≡ r₂ (mod m₂), …, giving the smallest solution and the period. The moduli (yuanshu) need not be pairwise coprime.
 
     - Input: remainder and modulus in pairs, one pair after another. For example, 2,3;3,5;2,7 means x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). Any character other than digits (comma, semicolon, space, etc.) works as a separator.
-    - Moduli must not repeat. The system must be solvable: the greatest common divisor of any two moduli divides the difference of their remainders.
+    - Remainders and moduli must be integers. Moduli must not repeat. The system must be solvable: the greatest common divisor of any two moduli divides the difference of their remainders.
 
     Method (dayan zongshu):
     - Reduce the moduli pairwise by their greatest common divisors into pairwise coprime moduli (dingmu); drop those equal to 1.
@@ -179,7 +188,7 @@ help:
     Finds the synodic remainder the way Qin Jiushao applied He Chengtian’s day-divisor fitting: given the strong and weak denominators and the day divisor, write the day divisor as strong denominator × strong count + weak denominator × weak count, then compute the synodic remainder.
 
     - Strong and weak denominators: the denominators of the strong and weak ratios, e.g. He Chengtian’s 49 (strong ratio 26/49) and 17 (weak ratio 9/17).
-    - Day divisor (rifa): the day denominator of the calendar.
+    - Day divisor (rifa): the day denominator of the calendar; it cannot be 0.
 
     Method:
     - From the strong denominator a and the weak denominator b, find the numerators: weak numerator = b − (multiplier of a modulo b), strong numerator = (1 + a × weak numerator) ÷ b, so that strong numerator × b − weak numerator × a = 1.
@@ -216,7 +225,7 @@ help:
   gcd: |-
     Greatest common divisor (gcd) and least common multiple (lcm) of several integers or decimals, useful for finding common periods of a calendar.
 
-    - Input: separate the numbers with commas, semicolons, spaces, etc.
+    - Input: separate the numbers with commas, semicolons, spaces, etc. They cannot all be 0.
     - Decimals are allowed: the gcd is the largest number that divides each of them. For example, 0.5, 0.75, 1.25 give gcd 0.25 and lcm 7.5.
 
     Method: gcd(a, b) by the Euclidean algorithm; lcm(a, b) = a × b ÷ gcd(a, b); for more numbers, accumulate one by one. When the gcd is 1, “互質” (coprime) is shown.
@@ -274,7 +283,7 @@ help:
   exhauDenom: |-
     Step 1 of building a Tang–Song calendar from scratch: search day divisors whose synodic remainder, fitted with He Chengtian’s strong and weak ratios (26/49, 9/17), gives a fractional synodic month within a given range.
 
-    - The two boxes of “Day divisor ∈ ( , )”: in fact the lower and upper bounds of the fractional part of the synodic month (remainder ÷ day divisor), endpoints excluded.
+    - The two boxes of “Fractional part of the synodic month ∈ ( , )”: the lower and upper bounds of the fractional part of the synodic month (remainder ÷ day divisor), endpoints excluded.
     - Multiple of: keep only day divisors divisible by this number; it must be 1, 10, 100 or 1000 (e.g. 10 means the day divisor ends in 0).
 
     Method: try day divisors from 500 to 39999, finding remainder A of each by “Day-divisor fitting after Qin Jiushao”; if lower < remainder ÷ day divisor < upper and the day divisor is a multiple of the given number, list “remainder/day divisor”. If none matches, a message says so.

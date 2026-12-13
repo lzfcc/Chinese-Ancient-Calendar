@@ -53,7 +53,7 @@ export default function Regression() {
       <button onClick={compute} className="button4-7">
         {i18n.translate("regressionButton")}
       </button>
-      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind="n/d" note="precisionRegression" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

@@ -73,9 +73,7 @@ export const groups = {
     ...Object.keys(NameDayList).map((name) =>
       call("outputEphWeb", sampleYears(name)[0], name)
     ),
-    call("outputEphWeb", 1282, "Shoushi"),
-    call("outputFile", 2, 1281, 1281, false, ["Shoushi"]),
-    call("outputFile", 2, 730, 730, false, ["Dayan"])
+    call("outputEphWeb", 1282, "Shoushi")
   ],
 
   modern: [
@@ -107,6 +105,9 @@ export const groups = {
     ),
     call("bindMoonEclipse", 0.1, 5, 3, 14, 5),
     call("bindSunEclipse", 14, 5, 3, 14, 5),
+    // 經朔距冬至日數決定月份，曾只檢查第一箇月（author-review R02）
+    call("bindMoonEclipse", 0.1, 5, 3, 200, 5),
+    call("bindSunEclipse", 14, 5, 3, 200, 5),
     call("bindMoonLonLat", 4, 4, 54, 2),
     call("Node2Cycle", 212222176, 5305958132),
     call("Regression", "1875.2125/7290", "1547.0880/7290", "3868/7290"),
@@ -172,6 +173,8 @@ export const groups = {
     // 两端晷长相等、日数与晷长数值相同：曾因按数值查位置而报错或取错区间
     call("MeasureSols", [14.5, 7.95, 21.5, 7.96, 22.5, 7.95]),
     call("MeasureSols", [8, 8, 15, 9, 22, 7]),
+    // 中間晷長最短：求最小值（夏至）（author-review R23）
+    call("MeasureSols", [-1, 5, 2, 1, 4, 2]),
     call(
       "Interpolate1",
       2.12345678,
@@ -206,6 +209,8 @@ export const groups = {
     call("BindClock1", 2345),
     call("Deci2Stage", 2.88),
     call("Jd2DatePrint", 2421321.8, 116.428),
+    // 世界時與當地時間跨日：星期曾按世界時計算，與日期不一致（author-review R12）
+    call("Jd2DatePrint", 2421321.4, 116.428),
     // 负儒略日：星期曾为 undefined
     call("Jd2DatePrint", -1000.3, 0),
     call("eotPrint", 2421321.8, 116.428),
@@ -227,6 +232,9 @@ export const groups = {
     call("EqualTemp", 1, 19),
     call("Frequency", 702),
     call("Fret2LengPrint", "13 1/9"),
+    // 13.5 按十三徽與散音之間插值；13.111 按 13 1/9 計算（author-review R05）
+    call("Fret2LengPrint", "13.5"),
+    call("Fret2LengPrint", "13.111"),
     call("Leng2Fret", "8/9"),
     call("Hechengtian", 177147),
     call("Justoni", 1),
@@ -248,7 +256,27 @@ export const groups = {
       "5",
       "1",
       "0",
-      "432",
+      "2",
+      "0"
+    ),
+    // 徵弦 1 與宮弦 3 結果相同（曾因減浮點音分而八度點不同，suspected-bugs #32）；13.5 徽（R05）
+    call(
+      "Position2Pitch",
+      "s,1;s,2;s,3;s,4;s,5;9,3;13.5,1",
+      "1",
+      "5",
+      "0",
+      "1",
+      "2",
+      "0"
+    ),
+    call(
+      "Position2Pitch",
+      "s,1;s,2;s,3;s,4;s,5;9,3;13.5,1",
+      "1",
+      "5",
+      "3",
+      "0",
       "2",
       "0"
     )

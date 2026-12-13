@@ -29,6 +29,7 @@ export default function Pythagorean() {
       initial={81}
       buttonText={i18n.translate("btnPythagorean")}
       badges={["n/d"]}
+      precisionNote="precisionRatioCent"
       html
       compute={(a) => [
         { headers: pitchHeaders(i18n, HEADERS), rows: pythagorean(a) }

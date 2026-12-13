@@ -37,7 +37,7 @@ export default function Fret2Leng() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnFret2Leng")}
       </button>
-      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind="n/d" note="precisionExactFraction" />
       <Status error={tool.error} />
       {tool.output !== null ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

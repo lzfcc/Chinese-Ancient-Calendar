@@ -15,9 +15,14 @@ export default function Sn3Tool() {
   const [n, setN] = useState(4);
   const [p, setP] = useState(2);
 
+  // 上限由作者定（author-review R25），避免輸入過大時頁面卡死
   const handle = () =>
     run(
-      () => Sn3(check.number(n, "n"), check.nonNegativeInteger(p, "p")).Print
+      () =>
+        Sn3(
+          check.atMost(n, "n", 1000),
+          check.integer(p, "p", { min: 0, max: 5 })
+        ).Print
     );
 
   return (
@@ -40,7 +45,7 @@ export default function Sn3Tool() {
       <button onClick={handle} className="button4-3">
         {i18n.translate("solve")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionSn3" />
       <Status error={error} />
       {output ? (
         <div className="ans">

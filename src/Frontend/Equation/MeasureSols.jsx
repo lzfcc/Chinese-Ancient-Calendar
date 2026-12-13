@@ -47,7 +47,7 @@ export default function MeasureSolsTool() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("measureSolsButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionMeasureSols" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

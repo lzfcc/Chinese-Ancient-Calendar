@@ -60,7 +60,7 @@
 ### newmDE — DE440/1 朔閏表
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Frontend/Modern/Newm_DE.jsx`（年份 -2498–2499、最多 200 年）；`src/Cal/newmoon/newm_de.mjs:78`（`UT1Jd = AcrJd - deltaT(AcrJd) + Longitude / 360`，卽 UT1 加經度 ÷ 360 日）。
+- 計算依據：`src/Frontend/Modern/Newm_DE.jsx`（年份 -2498–2497、最多 200 年；每年要用前後一年的曆表，資料止於 2500-01-01）；`src/Cal/newmoon/newm_de.mjs:78`（`UT1Jd = AcrJd - deltaT(AcrJd) + Longitude / 360`，卽 UT1 加經度 ÷ 360 日）。
 - 沿用本倉庫原有文字：
   - `src/Frontend/Modern/messages.js` `newmNote`：「DE441（-2499–1599）440（1600–2499）曆表、Vondrak 等歲差模型、IAU2000A 章動模型、Stephenson, Morrison 等 ΔT 公式」。
   - `docs.html`：「DE440/1 曆表的朔望節氣時刻已在本地算出，網頁端的工作是編排朔閏」。

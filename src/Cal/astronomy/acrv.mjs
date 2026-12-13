@@ -959,7 +959,7 @@ export const AutoDifAccum = (AnoAccum, Sd, Name) => {
     } else if (Name === "Kaihuang") {
       MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Yuanjia").MoonDifAccum;
     } else if (Name === "Yukuo") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Yukuo").MoonDifAccum;
+      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Daming").MoonDifAccum;
     } else {
       if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
         DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Daye");

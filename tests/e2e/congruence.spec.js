@@ -134,15 +134,15 @@ test.describe("各工具计算示例", () => {
 
   test("窮舉日法（小范围）及无结果提示", async () => {
     const d = tool("exhauDenom");
-    await d.getByLabel("日法下限").fill("0.5305");
-    await d.getByLabel("日法上限").fill("0.5306");
+    await d.getByLabel("朔策小數部分下限").fill("0.5305");
+    await d.getByLabel("朔策小數部分上限").fill("0.5306");
     await d.getByLabel("結尾").fill("100");
     await compute("exhauDenom");
     await expect(answer("exhauDenom")).toContainText("902/1700, 955/1800", {
       timeout: 15000
     });
-    await d.getByLabel("日法下限").fill("0.1");
-    await d.getByLabel("日法上限").fill("0.2");
+    await d.getByLabel("朔策小數部分下限").fill("0.1");
+    await d.getByLabel("朔策小數部分上限").fill("0.2");
     await compute("exhauDenom");
     await expect(answer("exhauDenom")).toHaveText("沒有符合條件的日法", {
       timeout: 15000
@@ -238,6 +238,25 @@ test.describe("输入校验就地提示，不弹窗", () => {
       "計算出錯：不滿足有解的充要條件！"
     );
     await expect(answer("indeterm1")).toHaveCount(0);
+    expect(problems.dialogs).toEqual([]);
+  });
+
+  test("作者決定拒絕的輸入（author-review R04、R28）", async ({ problems }) => {
+    await tool("sunzi").getByLabel("各組餘數、元數").fill("1.07,3;2,5");
+    await compute("sunzi");
+    await expect(tool("sunzi").getByRole("alert")).toHaveText(
+      "各組餘數、元數中的每一項都須爲整數。"
+    );
+
+    await tool("gcd").getByRole("textbox").fill("0,0");
+    await compute("gcd");
+    await expect(tool("gcd").getByRole("alert")).toHaveText("輸入不能全爲 0。");
+
+    await tool("indeterm").getByLabel("日法").fill("0");
+    await compute("indeterm");
+    await expect(tool("indeterm").getByRole("alert")).toHaveText(
+      "日法不能爲 0。"
+    );
     expect(problems.dialogs).toEqual([]);
   });
 });

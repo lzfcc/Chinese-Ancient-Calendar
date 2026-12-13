@@ -8,7 +8,6 @@ import Interpolate2 from "./Interpolate2";
 import Interpolate3 from "./Interpolate3";
 import MeasureSols from "./MeasureSols";
 
-// 擬合（Polyfit）與開方（Sqrt1、Sqrt3）已下線，是否刪除待作者決定，見 docs/author-review.md R14
 function EquationTools() {
   const i18n = useI18n();
   return (

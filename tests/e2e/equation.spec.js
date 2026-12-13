@@ -122,6 +122,19 @@ test("非法输入就地提示，旧结果清除", async ({ problems }) => {
   await compute(panel, "解", 1);
   await expect(sn4.getByRole("alert")).toHaveText("n須爲整數。");
 
+  // 垛積的上限由作者定：n ≤ 1000、p ≤ 5（author-review R25）
+  await sn4.getByLabel("n", { exact: true }).fill("1001");
+  await compute(panel, "解", 1);
+  await expect(sn4.getByRole("alert")).toHaveText("n須在 1 至 1000 之間。");
+  const sn3 = tool(panel, "解", 0);
+  await sn3.getByLabel("n", { exact: true }).fill("1001");
+  await compute(panel, "解", 0);
+  await expect(sn3.getByRole("alert")).toHaveText("n不能大於 1000。");
+  await sn3.getByLabel("n", { exact: true }).fill("4");
+  await sn3.getByLabel("p", { exact: true }).fill("6");
+  await compute(panel, "解", 0);
+  await expect(sn3.getByRole("alert")).toHaveText("p須在 0 至 5 之間。");
+
   expect(problems.dialogs).toEqual([]);
 });
 

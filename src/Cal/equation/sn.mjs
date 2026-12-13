@@ -315,13 +315,15 @@ export const MeasureSols = (List) => {
   // 日数与晷长数值相同时还会取错项。l1 > l3 的情形与原来完全相同。
   let l = Math.max(List[0], List[4]);
   let r = Math.min(List[0], List[4]);
+  // 中間晷長比兩端都短：求最小值（夏至）；否則求最大值（冬至）
+  const isSummer = List[3] < List[1] && List[3] < List[5];
   let mid = (l + r) / 2;
   const eps = ".00000000000000000001";
   while (big.sub(r, l).abs().gt(eps)) {
     mid = big.add(l, r).div(2);
     let fl = Interpolate3_big(mid.sub(eps), points).f;
     let fr = Interpolate3_big(mid.add(eps), points).f;
-    if (fl.lt(fr)) r = mid;
+    if (isSummer ? fl.gt(fr) : fl.lt(fr)) r = mid;
     else l = mid;
   }
   const f = Interpolate3_big(mid, points).f.toNumber();

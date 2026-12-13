@@ -64,7 +64,7 @@ export default function Interpolate3Tool() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("lagrange")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionInterpolate3" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

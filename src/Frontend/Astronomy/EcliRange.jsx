@@ -44,8 +44,8 @@ export default function EcliRange() {
       <button onClick={compute} className="button4-7">
         {i18n.translate("cycleButton")}
       </button>
-      <PrecisionBadge kind="n/d" />
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind="n/d" note="precisionCycle" />
+      <PrecisionBadge kind=".64" note="precisionCycle" />
       <Status error={error} />
       {output ? (
         <div className="ans">

@@ -19,7 +19,7 @@ text:
   fieldDingmu: 定母
   # 一次同餘式
   indeterm1Title: 一次同餘式　二元一次不定方程
-  indeterm1Note: ax - by = c 等價於 ax ≡ c (mod b)，有解的充要條件：(a,b)|c，卽 c 能被 a、b 的最大公因數整除
+  indeterm1Note: ax + by = c 等價於 ax ≡ c (mod b)，有解的充要條件：(a,b)|c，卽 c 能被 a、b 的最大公因數整除
   indeterm1Button: ●○●○
   fieldA: 係數 a
   fieldB: 係數 b
@@ -29,6 +29,8 @@ text:
   sunziButton: 孫子
   fieldSunzi: 各組餘數、元數
   pairsRequired: 請成對輸入餘數、元數
+  mustNotBeZero: "{field}不能爲 0。"
+  allZero: 輸入不能全爲 0。
   # 擬秦九韶調日法
   indetermTitle: 擬秦九韶調日法
   indetermButton: 解同餘式
@@ -103,12 +105,12 @@ text:
   exhauButton: 暴力
   lowerGreater: "{lower}不能大於{upper}。"
   exhauDenomTitle: 第一步、窮舉日法
-  exhauDenomRange: 日法 ∈ (
+  exhauDenomRange: 朔策小數部分 ∈ (
   comma: ","
   exhauDenomEnd: ) 結尾
   noDenom: 沒有符合條件的日法
-  fieldDenomLower: 日法下限
-  fieldDenomUpper: 日法上限
+  fieldDenomLower: 朔策小數部分下限
+  fieldDenomUpper: 朔策小數部分上限
   fieldEnd: 結尾
   endChoices: 結尾須爲 1、10、100 或 1000。
   exhauOriginTitle: 第二步、窮舉演紀
@@ -135,6 +137,13 @@ text:
   fieldAccumLower: 參數積日下限
   fieldAccumUpper: 參數積日上限
   fieldStep: 步長
+  # 精度標記的說明（PrecisionBadge 的 note）
+  precisionContFrac: "全程以 Decimal 計算，64 位有效數字內精確。"
+  precisionFracLcm: "以字符串傳入，全程以 Decimal 計算，64 位有效數字內精確。"
+  precisionGcd: "以字符串傳入，全程以 Decimal 計算，64 位有效數字內精確。"
+  precisionQiuyi: "顯示的結果全程以 Decimal 計算，64 位有效數字內精確。"
+  precisionSunzi: "計算中有浮點運算：各數不超過 2⁵³（約 9×10¹⁵）時精確，更大的數可能出錯。"
+  precisionZhang: "蔀、元以 Decimal 計算；章經浮點運算，約 15 位有效數字。"
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -163,7 +172,7 @@ help:
     解一次同餘式組 x ≡ r₁ (mod m₁)，x ≡ r₂ (mod m₂)，……，求最小解與週期。元數（模數）不必兩兩互質。
 
     - 輸入：按「餘數,元數」成對依次填寫。如 2,3;3,5;2,7 表示 x ≡ 2 (mod 3)、x ≡ 3 (mod 5)、x ≡ 2 (mod 7)。數字以外的字符（逗號、分號、空格等）都可作分隔符。
-    - 元數不可重複。同餘式組須有解：任兩箇元數的最大公因數能整除相應兩餘數之差。
+    - 餘數、元數須爲整數。元數不可重複。同餘式組須有解：任兩箇元數的最大公因數能整除相應兩餘數之差。
 
     方法（大衍總數術）：
     - 元數兩兩求等（最大公因數）約之，化爲兩兩互質的定母；定母爲 1 者捨去。
@@ -179,7 +188,7 @@ help:
     仿秦九韶用何承天調日法求朔餘：已知彊母、弱母和日法，把日法拆成「彊母 × 彊數 + 弱母 × 弱數」，再求朔餘。
 
     - 彊母、弱母：彊率、弱率的分母，如何承天的 49（彊率 26/49）與 17（弱率 9/17）。
-    - 日法：曆法所用的日分母。
+    - 日法：曆法所用的日分母，不能爲 0。
 
     方法：
     - 由彊母 a、弱母 b 求彊子、弱子：弱子 = b − (a 對 b 的乘率)，彊子 = (1 + a × 弱子) ÷ b，二者滿足 彊子 × b − 弱子 × a = 1。
@@ -216,7 +225,7 @@ help:
   gcd: |-
     求多箇整數或小數的最大公因數 gcd 與最小公倍數 lcm，可用來求曆法的公共週期。
 
-    - 輸入：數字之間用逗號、分號、空格等分隔。
+    - 輸入：數字之間用逗號、分號、空格等分隔，不能全爲 0。
     - 小數也可以：gcd 是能整除各數的最大數。如 0.5, 0.75, 1.25 得 gcd 0.25、lcm 7.5。
 
     方法：輾轉相除求 gcd(a, b)；lcm(a, b) = a × b ÷ gcd(a, b)；多箇數逐一累求。gcd 爲 1 時顯示「互質」。
@@ -274,7 +283,7 @@ help:
   exhauDenom: |-
     「從零開始造唐宋曆」第一步：窮舉日法，找出用何承天彊弱率（26/49、9/17）調得的朔策小數部分落在指定範圍內的日法。
 
-    - 「日法 ∈ ( , )」兩格：實際限定的是朔策小數部分（朔餘 ÷ 日法）的下限、上限，不含端點。
+    - 「朔策小數部分 ∈ ( , )」兩格：朔策小數部分（朔餘 ÷ 日法）的下限、上限，不含端點。
     - 結尾：只保留能被它整除的日法，只能填 1、10、100 或 1000（如 10 卽日法末位爲 0）。
 
     方法：日法從 500 試到 39999，每箇日法用「擬秦九韶調日法」求朔餘A；若 下限 < 朔餘 ÷ 日法 < 上限，且日法是結尾的倍數，就列出「朔餘/日法」。沒有符合的則顯示「沒有符合條件的日法」。

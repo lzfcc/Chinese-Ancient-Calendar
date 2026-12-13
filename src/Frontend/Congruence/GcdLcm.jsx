@@ -25,6 +25,8 @@ export default function GcdLcm() {
         i18n.translate("fieldGcd"),
         LIST_OPTIONS
       );
+      if (arr.every((item) => +item === 0))
+        check.fail(i18n.translate("allZero"));
       return GcdLcmGroup(arr).Print;
     });
 
@@ -41,7 +43,7 @@ export default function GcdLcm() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("gcdButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionGcd" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

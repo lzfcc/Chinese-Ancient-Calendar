@@ -48,7 +48,7 @@ export default function Qiuyi() {
       <button onClick={handle} className="button4-2">
         {i18n.translate("qiuyiButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionQiuyi" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans">

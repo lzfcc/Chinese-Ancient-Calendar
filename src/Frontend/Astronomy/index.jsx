@@ -20,7 +20,6 @@ import Hushigeyuan from "./Hushigeyuan";
 import SolarChange from "./SolarChange";
 import { TabText, useI18n } from "../ui/i18n";
 
-// Deg2Mans.jsx、Mans2Deg.jsx 已下线（docs/suspected-bugs.md 第 7 条），不在此引用
 function AstronomyTools() {
   const i18n = useI18n();
   return (

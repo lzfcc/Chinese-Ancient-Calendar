@@ -1,26 +1,21 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
-import {
-  TuningOptions,
-  GenList,
-  BetweenFret as betweenFret
-} from "engine/guqin.js";
+import { TuningOptions, BetweenFret as betweenFret } from "engine/guqin.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import { checkString, ToggleBox } from "./common";
+import { checkString, ToggleBox, useTuningSelection } from "./common";
 import { ToolHeading } from "../ui/Help";
 
 export default function BetweenFret() {
   const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
-  const [mode, setMode] = useState("1");
-  const [temp, setTemp] = useState("5");
+  const { mode, setMode, temp, setTemp, temps } = useTuningSelection();
   const [n, setN] = useState("");
   const [isSimple, setIsSimple] = useState("0");
 
@@ -49,7 +44,7 @@ export default function BetweenFret() {
         <span>
           {i18n.translate("temperament")}
           <SingleSelectMenu
-            Calendars={GenList}
+            Calendars={temps}
             onSelect={setTemp}
             selected={temp}
           />
@@ -69,7 +64,7 @@ export default function BetweenFret() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnBetweenFret")}
       </button>
-      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind="n/d" note="precisionBetweenFret" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans table2" style={{ whiteSpace: "nowrap" }}>

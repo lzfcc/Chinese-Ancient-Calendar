@@ -92,7 +92,7 @@ export default function Tuning() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnTuning")}
       </button>
-      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind="n/d" note="precisionTuning" />
       <Status error={tool.error} />
       {tool.output?.Print ? (
         <div className="ans table2" style={{ whiteSpace: "nowrap" }}>

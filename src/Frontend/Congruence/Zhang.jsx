@@ -58,7 +58,7 @@ export default function Zhang() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("zhangButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionZhang" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

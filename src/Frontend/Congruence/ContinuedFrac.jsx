@@ -44,7 +44,7 @@ export default function ContinuedFraction() {
       <button onClick={handle} className="button4-3">
         {i18n.translate("contFracButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionContFrac" />
       <Status error={tool.error} />
       {output?.zPrint ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

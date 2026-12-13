@@ -1,6 +1,7 @@
 // 琴律页各工具共用的部件与校验。
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
+import { AvailableTemps, GenList } from "engine/guqin.js";
 import { useTool } from "../ui/hooks";
 import { useChecks } from "../ui/checks";
 import { Field } from "../ui/Field";
@@ -24,6 +25,28 @@ export const parseRatio = (value) => {
 export const checkString = (check, value, field) => {
   if (!isBlank(value)) check.integer(value, field, { min: 1, max: 7 });
 };
+
+/**
+ * 品弦法与律制下拉框：律制只列出该品弦法有资料的选项（如徽法日傳平調只有徽法一）。
+ * 换品弦法时，若原律制不可用，改选第一个可用的律制。
+ */
+export function useTuningSelection(initialMode = "1", initialTemp = "5") {
+  const [mode, setModeState] = useState(initialMode);
+  const [temp, setTemp] = useState(initialTemp);
+  const temps = useMemo(
+    () =>
+      Object.fromEntries(
+        AvailableTemps(mode).map((key) => [key, GenList[key]])
+      ),
+    [mode]
+  );
+  const setMode = (next) => {
+    setModeState(next);
+    const allowed = AvailableTemps(next);
+    if (!allowed.includes(temp)) setTemp(allowed[0]);
+  };
+  return { mode, setMode, temp, setTemp, temps };
+}
 // 带样式的复选框（簡潔、嚴格），沿用原有的 checkbox-label 结构；值为 "1"/"0"
 export function ToggleBox({ label, value, onChange }) {
   return (
@@ -53,6 +76,7 @@ export function GenerationTool({
   inputClass = "width2",
   buttonText,
   badges,
+  precisionNote,
   vertical = false,
   html = false,
   compute
@@ -85,7 +109,7 @@ export function GenerationTool({
         {buttonText}
       </button>
       {badges.map((kind) => (
-        <PrecisionBadge key={kind} kind={kind} />
+        <PrecisionBadge key={kind} kind={kind} note={precisionNote} />
       ))}
       <Status error={tool.error} />
       {tool.output ? (

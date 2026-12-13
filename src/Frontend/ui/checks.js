@@ -41,12 +41,13 @@ export function splitItems(text, separator, skipEmpty = false) {
  *   number: (value: unknown, field: string) => unknown,
  *   positive: (value: unknown, field: string, options?: { parse?: (value: unknown) => number, allowFraction?: boolean }) => unknown,
  *   nonNegative: (value: unknown, field: string) => unknown,
+ *   atMost: (value: unknown, field: string, max: number) => unknown,
  *   integer: (value: unknown, field: string, range?: { min: number, max: number }) => unknown,
  *   nonNegativeInteger: (value: unknown, field: string) => unknown,
  *   positiveInteger: (value: unknown, field: string) => unknown,
  *   digits: (value: unknown, field: string) => unknown,
  *   chosen: (value: unknown, message?: string) => unknown,
- *   list: (text: unknown, field: string, options?: { separator?: RegExp, skipEmpty?: boolean, min?: number }) => string[]
+ *   list: (text: unknown, field: string, options?: { separator?: RegExp, skipEmpty?: boolean, min?: number, integer?: boolean }) => string[]
  * }}
  */
 export function useChecks() {
@@ -97,6 +98,11 @@ export function useChecks() {
         if (+value < 0) report("mustBeNonNegative", field);
         return value;
       },
+      atMost(value, field, max) {
+        number(value, field);
+        if (+value > max) report("tooLarge", field, { max });
+        return value;
+      },
       nonNegativeInteger(value, field) {
         integer(value, field);
         if (+value < 0) report("mustBeNonNegativeInteger", field);
@@ -118,17 +124,23 @@ export function useChecks() {
         if (!value) fail(message);
         return value;
       },
-      // 数字列表，返回原文字项。skipEmpty 为假时，中间的空项（如 "1,,2"）报错
+      // 数字列表，返回原文字项。skipEmpty 为假时，中间的空项（如 "1,,2"）报错；integer 为真时每项须为整数
       list(
         text,
         field,
-        { separator = LIST_SEPARATOR, skipEmpty = false, min = 1 } = {}
+        {
+          separator = LIST_SEPARATOR,
+          skipEmpty = false,
+          min = 1,
+          integer = false
+        } = {}
       ) {
         if (isBlank(text)) report("listRequired", field);
         const items = splitItems(text, separator, skipEmpty);
         if (!items.length) report("itemNotNumber", field);
         if (items.includes("")) report("emptyItem", field);
         if (!items.every(isNumber)) report("itemNotNumber", field);
+        if (integer && !items.every(isInteger)) report("itemNotInteger", field);
         if (items.length < min) report("tooFewItems", field, { count: min });
         return items;
       }

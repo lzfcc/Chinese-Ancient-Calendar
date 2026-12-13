@@ -240,3 +240,8 @@ button.help-toggle.active {
     transition: none;
   }
 }
+
+/* 网页语言声明为繁体中文（zh-Hant）；已安装思源、Noto CJK 等泛 CJK 字体的用户仍用韩国字形（author-review R18） */
+:root {
+  font-language-override: "KOR";
+}

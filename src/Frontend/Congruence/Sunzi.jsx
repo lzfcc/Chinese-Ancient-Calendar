@@ -8,8 +8,8 @@ import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
 import { ToolHeading } from "../ui/Help";
 
-// 与计算函数相同的切分方式：数字、小数点、正负号以外的字符都是分隔符
-const LIST_OPTIONS = { separator: /[^0-9.+-]/, skipEmpty: true };
+// 与计算函数相同的切分方式：数字、小数点、正负号以外的字符都是分隔符。只接受整数（作者决定不支持小数，author-review R04）
+const LIST_OPTIONS = { separator: /[^0-9.+-]/, skipEmpty: true, integer: true };
 
 export default function SunziTool() {
   const i18n = useI18n();
@@ -44,7 +44,7 @@ export default function SunziTool() {
       <button onClick={handle} className="button4-7">
         {i18n.translate("sunziButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionSunzi" />
       <Status error={tool.error} />
       {tool.output?.Print ? (
         <div className="ans">

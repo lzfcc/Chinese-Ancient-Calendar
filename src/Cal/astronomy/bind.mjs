@@ -1230,16 +1230,16 @@ export const bindSunEclipse = (
   AvgSd = +AvgSd;
   SolsDeci = +`.${SolsDeci}`;
   const Solar = 365.24478;
-  const HalfTermLeng = Solar / 24;
+  const TermLeng = Solar / 12;
   if (NodeAccum > 27.212215) throw new Error("請輸入一交點月27.212215內的日數");
   if (AnoAccum > 27.5545) throw new Error("請輸入一近點月27.5545內的日數");
   // 隋系是要根據月份來判斷的，這裏爲了簡化輸入，我改爲用節氣判斷季節，這不準確
   let i = 0;
   for (let j = 0; j <= 11; j++) {
-    if (AvgSd >= j * HalfTermLeng && AvgSd < (j + 1) * HalfTermLeng) {
+    if (AvgSd >= j * TermLeng && AvgSd < (j + 1) * TermLeng) {
       i = (j - 2 + 12) % 12;
+      break;
     }
-    break;
   }
   let Print1 = [];
   Print1 = Print1.concat(
@@ -1387,17 +1387,17 @@ export const bindMoonEclipse = (
   AvgSd = +AvgSd;
   SolsDeci = +`.${SolsDeci}`;
   const Solar = 365.24478;
-  const HalfTermLeng = Solar / 24;
+  const TermLeng = Solar / 12;
   const StatusList = ["不食", "全食", "偏食", "微少"];
   if (NodeAccum > 27.212215) throw new Error("請輸入一交點月27.212215內的日數");
   if (AnoAccum > 27.5545) throw new Error("請輸入一近點月27.5545內的日數");
   // 隋系是要根據月份來判斷的，這裏爲了簡化輸入，我改爲用節氣判斷季節，這不準確
   let i = 0;
   for (let j = 0; j <= 11; j++) {
-    if (AvgSd >= j * HalfTermLeng && AvgSd < (j + 1) * HalfTermLeng) {
+    if (AvgSd >= j * TermLeng && AvgSd < (j + 1) * TermLeng) {
       i = (j - 2 + 12) % 12;
+      break;
     }
-    break;
   }
   let Print1 = [];
   Print1 = Print1.concat(

@@ -94,9 +94,9 @@ function DayDetail({ day }) {
           );
         return value.map((obj, index) => {
           if (!obj) return null;
-          // 值为 0 的项不显示（作者原有处理，待作者确认是否有意，见 docs/frontend-audit.md M6）
+          // 值为 0 的项也显示（作者确认，author-review R13）
           const spans = Object.entries(obj).filter(
-            ([, subValue]) => subValue !== 0 && subValue !== undefined
+            ([, subValue]) => subValue !== undefined
           );
           if (spans.length === 0) return null;
           return (

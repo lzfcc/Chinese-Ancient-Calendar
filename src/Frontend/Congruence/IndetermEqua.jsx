@@ -4,7 +4,7 @@ import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
 import { useI18n } from "../ui/i18n";
-import { useChecks } from "../ui/checks";
+import { capitalize, useChecks } from "../ui/checks";
 import { ToolHeading } from "../ui/Help";
 
 export default function IndetermEquation() {
@@ -20,6 +20,14 @@ export default function IndetermEquation() {
       check.integer(aa1, i18n.translate("fieldBigDenom"));
       check.integer(bb1, i18n.translate("fieldSmallDenom"));
       check.integer(zz1, i18n.translate("fieldDenom"));
+      if (+zz1 === 0)
+        check.fail(
+          capitalize(
+            i18n.translate("mustNotBeZero", {
+              field: i18n.translate("fieldDenom")
+            })
+          )
+        );
       const { xPrint, yPrint, Decompose } = IndetermEqua(aa1, bb1, zz1);
       return { xPrint, yPrint, Decompose };
     });

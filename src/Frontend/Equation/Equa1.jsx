@@ -51,7 +51,7 @@ export default function Equa1Tool() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("solve")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionEqua1" />
       <Status error={error} />
       {output ? (
         <div className="ans">

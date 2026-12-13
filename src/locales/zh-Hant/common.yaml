@@ -11,6 +11,7 @@ text:
   mustBeNumber: "{field}須爲數字。"
   mustBeInteger: "{field}須爲整數。"
   outOfRange: "{field}須在 {min} 至 {max} 之間。"
+  tooLarge: "{field}不能大於 {max}。"
   mustBePositive: "{field}須爲正數。"
   mustBePositiveOrFraction: "{field}須爲正數（整數、小數或分數）。"
   mustBeNonNegative: "{field}不能爲負數。"
@@ -20,6 +21,7 @@ text:
   listRequired: 請輸入{field}。
   emptyItem: "{field}中有空項，請檢查分隔符。"
   itemNotNumber: "{field}中的每一項都須爲數字。"
+  itemNotInteger: "{field}中的每一項都須爲整數。"
   tooFewItems: "{field}至少要有 {count} 個數。"
   chooseCalendar: 請選擇曆法。
   loadFailed: 此頁面載入失敗，可能是網絡問題或網站剛剛更新。
@@ -42,7 +44,7 @@ text:
   tabTimeFull: 時間
   tabGuqin: 琴律
   tabGuqinFull: 琴律
-  badgeDecimal: 高精度：以 Decimal.js 計算，保留 64 位有效數字
-  badgeFraction: 精確分數：以 fraction.js 按分數計算，無捨入誤差
+  badgeDecimal: 計算中使用 Decimal.js 高精度運算
+  badgeFraction: 計算中使用 fraction.js 分數運算
   helpFor: "{title}說明"
   helpGeneric: 說明

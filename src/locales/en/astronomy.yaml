@@ -172,6 +172,9 @@ text:
   solarChangeLunar: Synodic month
   constTitle: Modern astronomy
   constButton: Compute
+  # 精度標記的說明（PrecisionBadge 的 note）
+  precisionCycle: "With decimal input the calculation uses Decimal throughout and shows 32 decimal places; with fractions it uses fraction.js, which may overflow and give a wrong fraction when a numerator or denominator exceeds 2⁵³ (about 9×10¹⁵)."
+  precisionRegression: "With fractions it uses fraction.js, but decimals are first scaled in floating point, and denominators above 2⁵³ (about 9×10¹⁵) overflow — the default draconic ratio already does; with decimal input no high-precision arithmetic is used."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -315,6 +318,9 @@ help:
 
     Method: the tiao–nü correction gives the true new moon; each calendar's solar-eclipse procedure then gives the magnitude, first contact, maximum and last contact. Times are in ke (100 ke to the day, from midnight); magnitudes keep each calendar's own scale.
 
+    - In the Sui and Tang calendars the eclipse limits depend on the month. The month is derived from the days since the winter solstice, one month per 365.24478 ÷ 12 days (the solstice month is the 11th); this simplifies the input but is not exact.
+    - The upper table lists calendars that count the anomalistic phase from perigee; the lower table, those that count it from apogee (Dayan and others).
+
     Example: draconic phase 14, anomalistic phase 10, fraction 5, 100 days, solstice fraction 5 — Shoushi: partial eclipse, magnitude 6.978, first contact 24.245 ke, true new moon 35.381 ke, maximum 29.993 ke, last contact 35.741 ke.
   moonEclipse: |-
     From the draconic and anomalistic phases and other data at a mean full moon, computes each calendar's lunar-eclipse type, magnitude and contact times.
@@ -326,6 +332,9 @@ help:
     - Winter solstice fraction: the day fraction of the solstice moment; digits after the decimal point only.
 
     Method: the tiao–nü correction gives the true full moon; each calendar's lunar-eclipse procedure then gives the magnitude, first contact, maximum and last contact. Times are in ke (100 ke to the day, from midnight); magnitudes keep each calendar's own scale.
+
+    - In the Sui and Tang calendars the eclipse limits depend on the month. The month is derived from the days since the winter solstice, one month per 365.24478 ÷ 12 days (the solstice month is the 11th); this simplifies the input but is not exact.
+    - The upper table lists calendars that count the anomalistic phase from perigee; the lower table, those that count it from apogee (Dayan and others).
 
     Example: draconic phase 0.1, anomalistic phase 10, fraction 5, 100 days, solstice fraction 5 — Shoushi: total eclipse, magnitude 10.747, first contact 27.154 ke, true full moon 35.381 ke, maximum 35.828 ke, last contact 44.502 ke.
   cycle: |-

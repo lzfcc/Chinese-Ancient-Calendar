@@ -1,18 +1,14 @@
 import { useState } from "react";
 import PrecisionBadge from "Frontend/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
-import {
-  TuningOptions,
-  GenList,
-  FretPitch as fretPitch
-} from "engine/guqin.js";
+import { TuningOptions, FretPitch as fretPitch } from "engine/guqin.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
-import { checkString } from "./common";
+import { checkString, useTuningSelection } from "./common";
 import { ToolHeading } from "../ui/Help";
 
 const FRETS = ["13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3"];
@@ -22,8 +18,7 @@ export default function FretPitch() {
   const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
-  const [mode, setMode] = useState("1");
-  const [temp, setTemp] = useState("5");
+  const { mode, setMode, temp, setTemp, temps } = useTuningSelection();
   const [n, setN] = useState("");
 
   const handle = () =>
@@ -34,7 +29,7 @@ export default function FretPitch() {
       // 不支持的组合返回提示文字（"無此律制"）
       if (typeof result === "string")
         check.fail(
-          i18n.translate("noSuchTemperament", { temperament: GenList[temp] })
+          i18n.translate("noSuchTemperament", { temperament: temps[temp] })
         );
       return result;
     });
@@ -67,7 +62,7 @@ export default function FretPitch() {
         <span>
           {i18n.translate("temperament")}
           <SingleSelectMenu
-            Calendars={GenList}
+            Calendars={temps}
             onSelect={setTemp}
             selected={temp}
           />
@@ -82,7 +77,7 @@ export default function FretPitch() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnFretPitch")}
       </button>
-      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind="n/d" note="precisionExactFraction" />
       <Status error={tool.error} />
       {output?.Print1 ? (
         <div className="ans table2" style={{ whiteSpace: "nowrap" }}>

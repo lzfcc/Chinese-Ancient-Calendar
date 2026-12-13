@@ -34,15 +34,26 @@ test("基礎换算", async () => {
   await fret.getByLabel("徽位").fill("10.8");
   await compute(fret, "fret2leng");
   await expect(fret.locator(".ans")).toHaveText("79/100");
+  // 十三徽外按十三徽與散音之間插值；13.111 按 13 1/9 計算（author-review R05）
+  await fret.getByLabel("徽位").fill("13.5");
+  await compute(fret, "fret2leng");
+  await expect(fret.locator(".ans")).toHaveText("15/16");
+  await fret.getByLabel("徽位").fill("13.111");
+  await compute(fret, "fret2leng");
+  await expect(fret.locator(".ans")).toHaveText("8/9");
 
   const leng = tool(panel, "leng2fret");
   await leng.getByLabel("弦長").fill("11/20");
   await compute(leng, "leng2fret");
   await expect(leng.locator(".ans")).toHaveText("7.5 徽");
-  // 結果爲 0 時也要顯示
-  await leng.getByLabel("弦長").fill("0");
-  await compute(leng, "leng2fret");
-  await expect(leng.locator(".ans")).toHaveText("0 徽");
+  // 弦長須大於 0、小於 1（author-review R05）
+  for (const value of ["0", "1"]) {
+    await leng.getByLabel("弦長").fill(value);
+    await compute(leng, "leng2fret");
+    await expect(leng.getByRole("alert")).toHaveText(
+      "弦長須爲大於 0、小於 1 的小數或分數。"
+    );
+  }
 });
 
 test("生律各表以默认值计算", async () => {
@@ -127,22 +138,51 @@ test("空输入与不支持的组合就地提示，不弹窗", async ({ problems
   await compute(tuning, "算");
   await expect(tuning.getByRole("alert")).toHaveText("宮弦須在 1 至 7 之間。");
 
-  const fretPitch = tool(panel, "算算算", 0);
-  await fretPitch.locator(".select-menu .dropdown-button").first().click();
-  await fretPitch
-    .locator(".dropdown-list li", { hasText: "徽法日傳平調" })
-    .click();
-  await compute(fretPitch, "算算算");
-  await expect(fretPitch.getByRole("alert")).toHaveText(
-    "此弦法沒有「準法」的資料。"
-  );
-
   const p2p = tool(panel, "哇");
   await p2p.getByLabel("減字譜").fill("");
   await compute(p2p, "哇");
   await expect(p2p.getByRole("alert")).toHaveText("請輸入減字譜。");
+  // 散音後不能緊接 zh、shang、xia（author-review R07）
+  await p2p.getByLabel("減字譜").fill("9,4;s,2;1;zh");
+  await compute(p2p, "哇");
+  await expect(p2p.getByRole("alert")).toHaveText(
+    "第 4 音：散音之後不能緊接 zh、shang、xia，須接在按音之後。"
+  );
 
   expect(problems.dialogs).toEqual([]);
+});
+
+test("律制只列出所選弦法有資料的選項", async () => {
+  const fretPitch = tool(panel, "算算算", 0);
+  const [modeMenu, tempMenu] = [0, 1].map((i) =>
+    fretPitch.locator(".select-menu").nth(i)
+  );
+  await expect(tempMenu.locator(".dropdown-button")).toHaveText("準法");
+  await tempMenu.locator(".dropdown-button").click();
+  // 新法密率尚未實現，不列出（author-review R10）
+  await expect(tempMenu.locator(".dropdown-list li")).toHaveText([
+    "徽法一",
+    "徽法二",
+    "徽法三",
+    "徽法四",
+    "準法"
+  ]);
+  await tempMenu.locator(".dropdown-button").click();
+  // 徽法日傳平調只有徽法一的資料，改選後律制自動換成徽法一（author-review R09）
+  await modeMenu.locator(".dropdown-button").click();
+  await modeMenu
+    .locator(".dropdown-list li", { hasText: "徽法日傳平調" })
+    .click();
+  await expect(tempMenu.locator(".dropdown-button")).toHaveText("徽法一");
+  await tempMenu.locator(".dropdown-button").click();
+  await expect(tempMenu.locator(".dropdown-list li")).toHaveText(["徽法一"]);
+  await tempMenu.locator(".dropdown-button").click();
+  await compute(fretPitch, "算算算");
+  await expect(fretPitch.locator(".ans h3")).toHaveText([
+    "按音",
+    "泛音",
+    "七限純律"
+  ]);
 });
 
 test("切换到英文后标题与标签改为英文", async ({ page }) => {

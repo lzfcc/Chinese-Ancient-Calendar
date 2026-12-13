@@ -9,7 +9,7 @@ text:
   longitude: Longitude
   newmCompute: Compute
   newmNote: "Modern astronomical table of new moons and leap months. Models: DE441 (-2499–1599) and DE440 (1600–2499) ephemerides, the Vondrák et al. precession model, the IAU 2000A nutation model, and the ΔT formulae of Stephenson, Morrison et al."
-  newmYearRange: Years must be between -2498 and 2499.
+  newmYearRange: Years must be between -2498 (2499 BCE) and 2497.
   newmTooMany: Too much to display at once. Please reduce the number of years.
   startMustBeInteger: The start year must be an integer.
   endMustBeInteger: The end year must be an integer.
@@ -76,7 +76,7 @@ help:
   newmDE: |-
     Computes true new moons, full moons and the 24 solar terms for each year from a modern ephemeris, as a reference for checking the ancient calendars.
 
-    - Years: use negative numbers for BCE (0 is 1 BCE); the range is -2498 to 2499, at most 200 years at a time. Fill only one box for a single year; reversed years are swapped; leave both empty for the current year.
+    - Years: use negative numbers for BCE (0 is 1 BCE); the range is -2498 (2499 BCE) to 2497, at most 200 years at a time. Each year also needs the tables of the years before and after, so the range is one year shorter at each end than the tables. Fill only one box for a single year; reversed years are swapped; leave both empty for the current year.
     - Longitude: east positive; used to convert times to local mean solar time. The default 116.428 is the Beijing Ancient Observatory at Jianguomen.
 
     Times in the “UT1” row are UT1 plus longitude ÷ 360 day, i.e. local mean solar time. “Western date” is the corresponding Julian (up to 4 October 1582) or Gregorian date.

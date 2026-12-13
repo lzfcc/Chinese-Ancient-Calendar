@@ -48,7 +48,7 @@ test.describe("DE440/1 朔閏表", () => {
     await newm().getByLabel("起始年").fill("-2499");
     await button().click();
     await expect(newm().getByRole("alert")).toHaveText(
-      "年份範圍爲 -2498 至 2499"
+      "年份範圍爲 -2498（公元前 2499 年）至 2497"
     );
     await newm().getByLabel("起始年").fill("2000");
     await newm().getByLabel("地理經度").fill("abc");

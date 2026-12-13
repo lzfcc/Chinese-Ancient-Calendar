@@ -97,7 +97,7 @@ hr {
   border-radius: .6em;
   border: 2px solid var(--darkyellow);
   color: var(--darkyellow);
-  font-family: va(--codesans);
+  font-family: var(--codesans);
   font-size: .8em;
   cursor: help;
 }

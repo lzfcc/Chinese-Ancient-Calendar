@@ -15,15 +15,10 @@ export const MODERNIZED = [
   "src/Frontend/Astronomy/**",
   "src/Frontend/TabErrorBoundary.jsx",
   "src/Frontend/PrecisionBadge.jsx",
+  "src/Frontend/Mathjax.jsx",
   "src/locales/**",
   "src/workers/compute.js",
   "src/workers/compute.worker.js",
   "src/workers/client.js"
 ];
 
-// 无人引用、待作者决定是否删除的旧文件（suspected-bugs #7、author-review R14），不按新规则检查
-export const DEAD_FRONTEND = [
-  "src/Frontend/Astronomy/Deg2Mans.jsx",
-  "src/Frontend/Astronomy/Mans2Deg.jsx",
-  "src/Frontend/Equation/Polyfit.jsx"
-];

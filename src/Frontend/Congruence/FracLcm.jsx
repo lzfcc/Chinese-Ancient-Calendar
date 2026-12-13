@@ -44,7 +44,7 @@ export default function FracLcm() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("fracLcmButton")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionFracLcm" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans">

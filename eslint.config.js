@@ -6,9 +6,9 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import prettier from "eslint-config-prettier";
 
-import { DEAD_FRONTEND, MODERNIZED } from "./lint-scope.js";
+import { MODERNIZED } from "./lint-scope.js";
 
-export { DEAD_FRONTEND, MODERNIZED };
+export { MODERNIZED };
 
 export default [
   {
@@ -20,7 +20,6 @@ export default [
       // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入
       "src/Frontend/**/*.{js,jsx}",
       ...MODERNIZED.map((pattern) => `!${pattern}`),
-      ...DEAD_FRONTEND,
       "src/workers/**/*.{js,mjs}",
       "src/documents/**"
     ]

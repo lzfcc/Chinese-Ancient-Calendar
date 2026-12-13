@@ -70,7 +70,7 @@ export default function Interpolate1Tool() {
       <button onClick={handle} className="button4-5">
         {i18n.translate("zhuShijie")}
       </button>
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind=".64" note="precisionInterpolate1" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

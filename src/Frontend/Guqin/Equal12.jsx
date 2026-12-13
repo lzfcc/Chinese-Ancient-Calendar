@@ -29,6 +29,7 @@ export default function Equal12() {
       initial={1}
       buttonText={i18n.translate("btnEqual12")}
       badges={[".64"]}
+      precisionNote="precisionEqual"
       vertical
       compute={(a) => [
         { headers: pitchHeaders(i18n, HEADERS), rows: EqualTemp(a).Print }

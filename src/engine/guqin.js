@@ -18,5 +18,6 @@ export {
   Tuning,
   FretPitch,
   BetweenFret,
-  Position2Pitch
+  Position2Pitch,
+  AvailableTemps
 } from "../Cal/guqin/guqin.mjs";

@@ -43,8 +43,8 @@ export default function NodeCycle() {
       <button onClick={compute} className="button4-7">
         {i18n.translate("nodeButton")}
       </button>
-      <PrecisionBadge kind="n/d" />
-      <PrecisionBadge kind=".64" />
+      <PrecisionBadge kind="n/d" note="precisionCycle" />
+      <PrecisionBadge kind=".64" note="precisionCycle" />
       <Status error={error} />
       {output ? (
         <div className="ans">

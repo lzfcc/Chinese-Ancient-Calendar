@@ -18,7 +18,7 @@ export default function Leng2Fret() {
     tool.run(() => {
       check.required(a, i18n.translate("stringLength"));
       const value = parseRatio(a);
-      if (!(value >= 0 && value <= 1))
+      if (!(value > 0 && value < 1))
         check.fail(i18n.translate("lengthOutOfRange"));
       return leng2Fret(a);
     });
@@ -36,7 +36,7 @@ export default function Leng2Fret() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnLeng2Fret")}
       </button>
-      <PrecisionBadge kind="n/d" />
+      <PrecisionBadge kind="n/d" note="precisionLeng2Fret" />
       <Status error={tool.error} />
       {tool.output !== null ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
