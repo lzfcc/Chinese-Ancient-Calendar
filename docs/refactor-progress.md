@@ -375,7 +375,7 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
   4. 给移植代码补来源与许可注释（`vsop.mjs`、`elp2000.mjs`、`precession.mjs`、`nutation.mjs`、`delta-t.mjs`、`jd2date.mjs`）。GPL-3.0 来源与本仓库 MPL-2.0 的兼容问题见 R47；数据表的生成方法待作者补充，数据表文件头暂未加注释。
 - **合并上游的注意事项**：第 1、2 步改动行多。冲突时先取作者的版本，再重跑对应脚本。
 - **工具修正**：`eslint.config.js` 的忽略顺序（第 24 条，`tests/lint-scope.test.js` 锁定）；`eslint.legacy.config.js`、`lint-staged.config.js` 中残留的 `DEAD_FRONTEND` 引用。
-- **移植代码对照**（同日稍后）：下载原始代码（Julian.js、DeltaT、vondrak、python-novas、orbits.js 与 IMCCE 官方数据），逐行与全量系数表比对并实际运行比较。移植本身均正确；发现的差异记为第 57–62 条，需作者决定的写入 R45（补充验证与第 3 处）、R50。比对脚本留在会话目录，未入仓库。
+- **移植代码对照**（同日稍后）：下载原始代码（Julian.js、DeltaT、vondrak、python-novas、orbits.js 与 IMCCE 官方数据），逐行与全量系数表比对并实际运行比较。移植本身均正确；发现的差异记为第 57–62 条，需作者决定的写入 R45（补充验证与第 3 处）、R50。比对脚本留在会话目录，未入仓库。所有移植代码与外部数据的来源、许可、对照版本汇总到新文档 `docs/third-party-sources.md`（README 有链接）；`nutation_list1.mjs` 文件头更正为 NOVAS 来源，`mans.mjs` 补上 starCharts 的许可说明（仅注释）。
 - **已验证**：上一条「待验证」中的四项命令已在提交 `53080d0` 前全部通过（840 项单元／金标准、81 项端到端）。
 
 ## 发现的问题

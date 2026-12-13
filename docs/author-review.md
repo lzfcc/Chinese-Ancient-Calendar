@@ -668,14 +668,14 @@
 
 ## R47 移植代碼的許可與數據來源
 
-- **現狀**：已在移植文件開頭補上來源（見 `src/Cal/modern/vsop.mjs` 等）。有幾處需要您確認：
-  1. **許可兼容**：`jd2date.mjs`（廖育棟 Julian.js）、`delta-t.mjs`（廖育棟 DeltaT）的原倉庫是 GPL-3.0；本倉庫的 `LICENSE` 是 MPL-2.0，`package.json` 卻寫 `ISC`。GPL-3.0 的代碼放進 MPL-2.0 項目，整個項目分發時須滿足 GPL。
+- **現狀**：已在移植文件開頭補上來源（見 `src/Cal/modern/vsop.mjs` 等），全部來源與許可彙總在 `docs/third-party-sources.md`。有幾處需要您確認：
+  1. **許可兼容**：`jd2date.mjs`（廖育棟 Julian.js）、`delta-t.mjs`（廖育棟 DeltaT）、`mans.mjs` 的宿距星數據（廖育棟 starCharts `brightStars.js`）的原倉庫都是 GPL-3.0；本倉庫的 `LICENSE` 是 MPL-2.0，`package.json` 卻寫 `ISC`。GPL-3.0 的代碼放進 MPL-2.0 項目，整個項目分發時須滿足 GPL。
   2. **章動**：`nutation.mjs` 由 python-novas 的 `nutation.c` 轉寫，該倉庫未標許可證（NOVAS 由美國海軍天文臺發佈）。
   3. **數據表的生成方法**：DE 朔望節氣表（`*_de44_list.mjs`）、VSOP87、ELP2000 係數表是怎麼生成的、用了哪些參數？將來把數據表外置（階段 4）時要寫成可重跑的腳本。
 - **需要您決定**：
 
 - [ ] 本倉庫改用 GPL-3.0（並統一 `package.json`）
-- [ ] 請廖育棟授權以 MPL-2.0 使用，或重寫這兩個文件
+- [ ] 請廖育棟授權以 MPL-2.0 使用，或重寫這三處
 - [ ] 維持現狀，以後再處理
 
 回覆：（數據表的生成方法也請寫在這裏）

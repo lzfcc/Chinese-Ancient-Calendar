@@ -11,6 +11,7 @@ import { lonEqua2Cwh } from "../astronomy/pos_convert_modern.mjs";
 import { LonFlat2High } from "../astronomy/pos_convert.mjs";
 // [AT-HYG Subset v2.4](https://astronexus.com/hyg/) parsec
 // 由AT-HYG算出來的數據和廖育棟的有點點區別。以下直接取自廖育棟的starCharts/brightStars.js
+// 許可：ytliu0/starCharts 爲 GPL-3.0，AT-HYG 爲 CC BY-SA 4.0，見 docs/third-party-sources.md、docs/author-review.md R47
 // 獲取brightStars.js信息的代碼
 // function getInfoByName(arr, name) {
 //     const item = arr.find(obj => obj.hip == name);
