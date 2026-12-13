@@ -20,7 +20,7 @@ lastmod: 2026-10-15
       4. 時間：將萬分小數轉換爲辰刻，儒略日、日期轉換，恆星時，公元年、年干支轉換。
 3. 如您發現任何問題，可通過評論框或郵件向我反饋。若您在研究過程中發現程序結果與文獻不符，望不吝提供線索。這個工具是根據研究需要而開發的，如果您有任何功能需求，敬請與我聯繫，我會在力所能及的範圍內儘量實現。
 4. 本工具與以往的朔閏表工具書是相互補充的關係，古人算曆有可能不會完全依照術文，會根據實際情況適當調整，這種情況下計算程序就無能爲力。
-5. 本工具完全開源，如您需要査詢、核査各曆的詳細參數與算法，請前往源碼倉庫。如您不嫌麻煩，可以下載源碼，在本地運行程序。開發者說明及更新日誌見 github 倉庫 readme。**隱私聲明** 本站使用了 Google Analytics 進行流量分析；評論系統採用 Hyvor Talk；服務器託管在 Netlify 平臺。運算均在本地瀏覽器進行。
+5. 本工具完全開源，如您需要査詢、核査各曆的詳細參數與算法，請前往源碼倉庫。如您不嫌麻煩，可以下載源碼，在本地運行程序。開發者說明及更新日誌見 github 倉庫 readme。**隱私聲明** 本站不使用流量統計；評論系統採用 Hyvor Talk；服務器託管在 Netlify 平臺。運算均在本地瀏覽器進行。
 
 ## 开发者说明
 
@@ -29,16 +29,18 @@ lastmod: 2026-10-15
 - 计算程序采用 JS 编写
 - 前端框架采用 React
 - 朔闰表、历书采用 Web Worker，实现 UI 线程与计算线程分离
-- 采用 WebPack 打包
+- 采用 Vite 构建打包
 - ~~朔闰表采用懒加载，大幅压缩渲染时间~~
 - 采用 [Decimal.js](https://mikemcl.github.io/decimal.js/)<span classname="decimal64">.64</span> 进行小数点后 64 位大数字运算，采用 [fraction.js](https://www.npmjs.com/package/fraction.js)<span classname="decimal64">n/d</span> 进行分数运算，采用 [nzh](https://blog.whyoop.com/nzh/docs) 进行阿拉伯数字、汉字转换。~~采用 [react-markdown](https://www.npmjs.com/package/react-markdown) 进行文档渲染。~~
 
 ### 安裝
 
-1. 安裝 `node.js`
-2. `npm install`
-3. 我移動了前端的目錄，所以要在 `node_modules/react-scripts/config/path.js` 中先把 `src/index/` 改成 `src/Frontend/index`
-4. `npm run build`
+1. 安裝 `node.js`（版本見 `.nvmrc`，至少 22.22.1）
+2. `npm install`（會自動安裝 commit 前的格式化鉤子：只自動整理新代碼的格式，不檢查錯誤，也不會阻止提交）
+3. `npm start` 本地開發；`npm run build` 構建到 `dist/`，`npm run serve` 本地預覽構建結果（與原來相同）
+4. `npm test` 運行測試；`npm run lint` 檢查新代碼；`npm run lint:legacy` 列出舊代碼中可能的 bug
+
+重構期間的計劃與進度見 `docs/refactor-plan.md`、`docs/refactor-progress.md`。
 
 ### 文件功能
 
@@ -99,7 +101,6 @@ lastmod: 2026-10-15
   - `delta-t` DeltaT
   - `sidereal_time` 恆星時
 - `modern` 現代天文學
-
   - `elp2000-82b_list` ELP 曆表的週期項
   - `elp2000` ELP 曆表
   - `vsop87a_list` VSOP 曆表的週期項
@@ -615,7 +616,7 @@ a = [0, ...a]
 - 優化：避免使用`eval()`。
 - 修復：古曆曆書十二月的JD、日躔錯誤（以前是從新的冬至起算），給相關函數補 `fmod(…, solar)`
 - 修復：十月首顓頊曆蔀首負數。接著刪掉為了解決顓頊曆15、16年，建子雨夏30、31年的極特殊情況的判斷邏輯，否則每蔀75、76年銜接有問題。
-- 調整：古六曆名字、目錄。(擬) –>  *
+- 調整：古六曆名字、目錄。(擬) –> \*
 
 4-13 `2.18`
 

@@ -1,0 +1,173 @@
+# 時間頁的界面文字。計算結果（行名、干支、時刻等）來自 src/Cal，保持中文。
+
+text:
+  timeHeading: Time
+  divinationHeading: Divination
+  deci2ClockTitle: Time of day ⇌ double hours and ke
+  dayFraction: Day fraction 0.
+  deci2ClockButton: Convert
+  clockTime: Time in double hours and ke
+  clock2DeciButton: Convert
+  nightClockTitle: Time of day ⇒ night watches (geng–dian)
+  nightTime: Time 0.
+  sunrise: Sunrise 0.
+  twilight: Twilight (ke)
+  nightClockButton: Convert
+  deci2StageTitle: Decimal ⇒ ruo, ban, qiang (weak, half, strong)
+  decimal: Decimal
+  deci2StageButton: Convert
+  jdTitle: Julian Day ⇌ date, sidereal time, solar time
+  jdUt: Julian Day (UT1, UTC+0)
+  longitude: Geographic longitude
+  jdButton: Convert
+  dayScFormula: Day sexagenary index = mod(JD -11, 60) + 1
+  meanSolarTime: Local mean solar time
+  apparentSolarTime: Local apparent solar time
+  equationOfTime: Equation of time
+  ttJd: Julian Day (TT)
+  apparentSiderealTime: Local apparent sidereal time
+  year: Y
+  month: M
+  day: D
+  hourUnit: h
+  minuteUnit: m
+  secondUnit: s
+  msUnit: ms
+  hour: Hour
+  minute: Minute
+  second: Second
+  millisecond: Millisecond
+  yearName: Year
+  monthName: Month
+  dayName: Day
+  date2JdButton: Convert
+  julianDay: Julian Day
+  noSuchDay: Month {month} of year {year} has no day {day}.
+  gregorianGap: 5–14 October 1582 do not exist (the Julian calendar was replaced by the Gregorian here).
+  yearTitle: Year (CE) ⇌ sexagenary year
+  ceYear: Year (CE)
+  year2ScButton: Convert
+  yearScFormula: Year sexagenary index = ((year - 3) mod 60 + 60) mod 60
+  yearSc: Sexagenary year (ganzhi)
+  sc2YearButton: Convert
+  invalidSc: Enter a valid sexagenary (ganzhi) pair, e.g. 辛丑.
+  zhuxiTitle: Zhouyi yarrow-stalk divination
+  zhuxiButton: Compute
+  zhuxiNote: "Standard method: 6 and 9 are changing lines and switch between yin and yang."
+  zhuxiBTitle: Zhouyi yarrow-stalk divination B
+  zhuxiBButton: Compute
+  zhuxiBNote: Two hexagrams are cast independently; lines whose yin/yang differ are the changing lines.
+  qinghuaTitle: Tsinghua bamboo slips Shifa (Divination Method)
+  qinghuaButton: Compute
+  line: Line
+  primaryHexagram: Primary hexagram
+  resultingHexagram: Resulting hexagram
+  leftHexagram: Left hexagram
+  rightHexagram: Right hexagram
+  castCount: "Cast #{count}"
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  deci2Clock: |-
+    Converts a time of day given as a day fraction (counted from midnight) into the traditional double-hour and ke notation; the box below converts the other way.
+
+    - Day fraction 0.: enter only the digits after the decimal point, e.g. 3 means 0.3 day (07:12).
+    - Time in double hours and ke: one of five forms, e.g. 子正初刻, 辰初, 未初四刻, 巳時, 申時八刻. After 初/正 the ke run from 初 to 四; after 時 they run from 初 to 八.
+
+    The day has 12 double hours (two modern hours each) and 100 ke, so 8⅓ ke per double hour. The rows:
+    - 魏晉南北 and 戊寅曆: the double hour 子 begins at midnight; each double hour is split into twelfths named 彊, 少弱, 少, 少彊, 半弱, 半, 半彊, 太弱, 太, 太彊, 弱 (弱 belongs to the next double hour).
+    - 後漢四分曆 and 皇極曆: as above, but midnight is the middle of 子 (子 begins at 23:00); 皇極曆 uses names such as 小少, 小, 大.
+    - 唐北宋前期: ke counted from 初 to 八 within each double hour; ke 八 is only ⅓ ke long.
+    - 南宋元明: each double hour has an initial (初) and main (正) half of 4⅙ ke: ke 初 to 三 are one ke each, ke 四 is ⅙ ke; one ke has 60 fen.
+    - 清: 96 ke a day; each half double hour has four ke (初 to 三); one ke has 15 fen (15 modern minutes), followed by seconds.
+    - 南北朝方位制: the day is divided by the 24 directions (子癸丑艮寅甲…), one hour each from midnight, each split into twelfths.
+    - 96, 108 and 120 ke: assumes that many ke a day with 子 beginning at midnight, written as double hour plus ke.
+
+    Double hours and ke ⇒ day fraction: using 100 ke a day with 子 beginning at 23:00, gives the day-fraction range covered by that ke, e.g. 子正四刻 is 0.040000 — 0.041667.
+
+    Example: day fraction 0.3 is 07:12:00; 魏晉南北 卯時半彊, 後漢四分曆 辰時彊, 唐北宋前期 辰時初刻, 南宋元明 辰初初刻五十分, 清 辰初初刻十二分, 南北朝方位制 乙時少弱.
+  nightClock: |-
+    Finds the night watch (geng–dian) and tally (chou) of a night-time moment in the traditional night clepsydra.
+
+    - Time 0.: day fraction from midnight, digits after the decimal point only, e.g. 8 means 0.8 day; it must fall between dusk and dawn, otherwise the tool asks for a night-time moment.
+    - Sunrise 0.: sunrise as a day fraction, e.g. 25 means 0.25 day (06:00).
+    - Twilight (ke): how many ke (100 to a day) dawn precedes sunrise and dusk follows sunset, e.g. 2.5.
+
+    Calculation: dawn = sunrise − twilight; dusk = 1 − sunrise + twilight (sunset taken symmetric to sunrise about noon); night length = 2 × (sunrise − twilight). From dusk the night is divided into five watches, each split into five equal parts:
+    - 唐 (Tang): 甲夜 to 戊夜; the first part of each is written like 甲辰刻, then tallies 一籌 to 四籌.
+    - 宋以後 (Song and later): 初更 to 五更, each with points 一點 to 五點.
+    - 宋以後內中 (Song and later, palace): each watch is 2 ke shorter than above; after the fifth watch points are no longer counted and the time is given as 攢點後 n 刻, counted from 10 ke before sunrise.
+
+    Example (default inputs): time 0.8, sunrise 0.25, twilight 2.5 ke → 唐 甲夜一籌, 宋以後 初更二點, 宋以後內中 初更二點.
+  deci2Stage: |-
+    Rewrites a number with a fraction (e.g. degrees) in the traditional approximate terms 少, 半, 太, 彊 (strong) and 弱 (weak).
+
+    - Decimal: a non-negative number, e.g. 2.88.
+
+    The integer part is kept; the fraction is named by segment (truncated, not rounded):
+    - 十二段 (twelfths): segments of 1/12 named (nothing), 彊, 少弱, 少, 少彊, 半弱, 半, 半彊, 太弱, 太, 太彊, 弱. 少 = ¼, 半 = ½, 太 = ¾, 彊 = plus 1/12, 弱 = minus 1/12; the last segment 弱 belongs to the next integer, e.g. 2.95 is written 3 度弱.
+    - 三段A: the fraction in quarters; below ¼ nothing is written, then 半弱, 半, 半彊.
+    - 三段B: the nearest quarter: near 0 nothing, near ¼ 半弱, near ½ 半, near ¾ 半彊, near 1 carries to the next integer.
+
+    Example (default input): 2.88 → 十二段 2 度太彊, 三段A 2 度半彊, 三段B 3 度.
+  jd: |-
+    From a Julian Day, finds the date, weekday, day sexagenary (ganzhi), and the local mean and apparent solar time, equation of time and sidereal time; the box below converts a date to a Julian Day.
+
+    - Julian Day (UT1, UTC+0): Julian Day in Universal Time (UT1), may have decimals, e.g. 2421321.8.
+    - Geographic longitude: degrees, east positive, e.g. Beijing 116.428.
+
+    Method:
+    - Date: longitude ÷ 360 is first added to get local mean time; before 15 October 1582 (JD 2299161) the Julian calendar is used, afterwards the Gregorian; BCE years are written 前 n 年. The weekday is taken from the Universal Time Julian Day without the longitude.
+    - Day sexagenary index = mod(JD − 11, 60) + 1 on the local date, 1 being 甲子.
+    - Local mean solar time = Universal Time + longitude ÷ 15 (hours).
+    - Local apparent sidereal time = Earth rotation angle − accumulated precession + equation of the equinoxes (Δψ cos ε) + longitude.
+    - Local apparent solar time = 12 h + apparent sidereal time − the Sun’s right ascension; equation of time = apparent − mean solar time.
+    - ΔT = TT − UT1 (Yuk Tung Liu’s DeltaT code); Julian Day (TT) = Julian Day (UT) + ΔT.
+
+    Example (default inputs): JD 2421321.8, longitude 116.428 → 3 April 1917, Tuesday, 乙亥(12); mean solar time 14:57:42.71, apparent solar time 14:54:12.24, equation of time −00:03:30.47; ΔT = 19 ± 0.05 s; apparent sidereal time 03:41:54.14.
+
+    Date ⇒ Julian Day: enter year, month, day and the Universal Time hour, minute, second and millisecond (subtract 8 hours from Beijing time); blank month or day count as 1. Up to 4 October 1582 the Julian calendar is used, from 15 October 1582 the Gregorian; the ten days between do not exist. Years are astronomical: 0 is 1 BCE, −1 is 2 BCE. Example: 1 January 2000, 12 h → 2451545.
+  year: |-
+    Finds the sexagenary (ganzhi) name of a CE year; the box below finds the CE years of a sexagenary year.
+
+    - Year (CE): an integer; BCE years are astronomical, 0 being 1 BCE and −1 being 2 BCE.
+    - Sexagenary year (ganzhi): one stem and one branch of matching yin/yang, e.g. 辛丑.
+
+    Formula: year sexagenary index = ((year − 3) mod 60 + 60) mod 60, where 1 is 甲子 and 0 is the 60th, 癸亥. The result also gives the alternative suiyang/suiyin names (e.g. 辛丑 is 重光赤奮若). A sexagenary year starts at the Chinese new year, a month or two off from the CE year; this tool only matches year numbers.
+
+    Reverse lookup: lists the CE years of that sexagenary name, every 60 years going back from a year between 2643 and 2702, 86 in all (the earliest between astronomical years −2457 and −2398); the negative numbers after the line break are astronomical years (−19 is 20 BCE).
+
+    Example: 2021 → 辛丑 (重光赤奮若); −1 → 前 2 年 己未 (2 BCE). Looking up 辛丑 gives 2681, 2621, …, 2021, …, 41, −19 and so on.
+  zhuxi: |-
+    Simulates the Zhouyi yarrow-stalk (dayan) method, producing six lines and the primary and resulting hexagrams. No input; each click casts again at random.
+
+    Each change:
+    - Take 49 stalks (“the number of the great expansion is fifty, of which forty-nine are used”) and split them at random into two piles.
+    - Hang one stalk from one pile.
+    - Count each pile off by fours; the remainder of 1 to 4 (4 when it divides evenly) is removed together with the hung stalk.
+
+    After three changes the remaining stalks ÷ 4 give 6, 7, 8 or 9, which is one line: odd is yang, even is yin; 6 (old yin) and 9 (old yang) are changing lines and switch yin/yang in the resulting hexagram (shown as 6 → 9 and 9 → 6). Eighteen changes from the bottom line to the top make a hexagram.
+
+    The table lists the lines from top to bottom, primary hexagram on the left and resulting hexagram on the right; the last row lists the changing lines.
+
+    Sources: Zhouyi, Xici I, the “great expansion” section; Zhu Xi, Zhouyi benyi, “Shiyi” (divination ritual).
+  zhuxiB: |-
+    Another way to fix the changing lines: cast two hexagrams independently with the dayan method of “Zhouyi yarrow-stalk divination”, using only yin/yang (odd yang, even yin) and ignoring 6 and 9; lines whose yin/yang differ between the two are the changing lines. No input; each click casts again at random.
+
+    - The left column is the first hexagram (primary), the right column the second (resulting), each with the numbers of its six lines from top to bottom.
+    - The last row lists the changing lines.
+
+    This differs from Zhu Xi’s “Shiyi”, where 6 and 9 are the changing lines.
+  qinghua: |-
+    Simulates the numerical hexagrams of the Tsinghua bamboo-slip Shifa: one cast gives two six-line hexagrams side by side, i.e. four trigrams (the “four positions” of the text). No input; each click casts again at random.
+
+    Each number:
+    - Take 56 stalks and make five changes; in each, split at random into two piles, hang one stalk, count each pile off by fours, and remove the remainders and the hung stalk.
+    - After five changes the remaining stalks ÷ 4 give a number from 4 to 9; odd (5, 7, 9) is yang, even (4, 6, 8) is yin.
+    - Twelve numbers in all; every three make a trigram, in the order lower right, upper right, lower left, upper left.
+
+    In the table each group of three numbers reads from bottom to top, with its trigram below. The text does not distinguish primary and resulting hexagrams but reads the four trigrams together.
+
+    The text does not record the stalk procedure in detail. The 56 stalks and five changes are not in the text; this site adopts the reconstruction of Yang Shengnan and Wang Chenglüe, “A further study of the dayan stalk-counting method and the stalk-counting method of the Tsinghua slips Shifa”, Zhouyi Studies 2021, no. 3.
+
+    Sources: Tsinghua University Warring States bamboo slips, vol. 4, Shifa; Li Xueqin, “Tsinghua bamboo-slip Shifa and the question of numerical hexagrams”, Wenwu 2013, no. 8.

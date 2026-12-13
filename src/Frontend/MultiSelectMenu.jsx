@@ -55,7 +55,7 @@ class MultiSelectMenu extends Component {
                 <button onClick={this.toggleDropDown} className="dropdown-button">
                     {selected.length > 0
                         ? `${selected.map(key => Calendars[key]).join(', ')}`
-                        : '請選擇曆法'}
+                        : (this.props.placeholder ?? '請選擇曆法')}
                 </button>
                 {dropDownVisible && (
                     <ul className="dropdown-list">

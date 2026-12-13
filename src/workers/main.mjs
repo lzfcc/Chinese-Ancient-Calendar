@@ -48,7 +48,12 @@ const PrintNewm = (result) => {
     TermUpAcrSc,
     TermUpAcrDeci
   } = result;
-  let Print = YearInfo;
+  // YearInfo 现为对象数组（网页端由 Newm.jsx 的 renderYearInfo 渲染），按同样方式拼成文字
+  let Print = Array.isArray(YearInfo)
+    ? YearInfo.filter(Boolean)
+        .map((item) => Object.values(item).join(" "))
+        .join(" ")
+    : YearInfo;
   Print += "\n**月** " + MonthPrint.join(" ") + "\n";
   if (NewmScPrint.length > 0) {
     Print += "**定朔** " + NewmScPrint.join(" ") + "\n";
@@ -130,205 +135,31 @@ const PrintNewm = (result) => {
   return Print + "\n";
 };
 
-const PrintEph = (result) => {
-  const {
-    Era,
-    YearGod,
-    YearColor,
-    MonInfo,
-    MonColor,
-    DayAccum,
-    MonName,
-    Sc,
-    Jd,
-    Nayin,
-    Week,
-    Equa,
-    Eclp,
-    Lat,
-    Rise,
-    Duskstar,
-    Dial,
-    MoonEclp,
-    MoonEclpLat,
-    HouName,
-    FiveName,
-    HexagramName,
-    ManGod,
-    Luck
-  } = result;
-  let Print =
-    Era +
-    "\n" +
-    DayAccum +
-    "\n" +
-    YearGod +
-    "\n" +
-    YearColor +
-    "\n" +
-    MonInfo +
-    "\n" +
-    MonColor +
-    "\n";
-  Print += "\n**干支**\n";
-  for (let i = 1; i < Sc.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Sc[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  Print += "\n**儒略日**\n";
-  for (let i = 1; i < Jd.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Jd[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  Print += "\n**納音建除**\n";
-  for (let i = 1; i < Nayin.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Nayin[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  if ((Week || []).length > 0) {
-    Print += "\n**値日**\n";
-    for (let i = 1; i < Week.length; i++) {
-      Print += MonName[i] + "\n";
-      Print += Week[i].slice(1).join(" ");
-      Print += "\n";
-    }
-  }
-  Print += "**日赤經**\n";
-  for (let i = 1; i < Equa.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Equa[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  // if ((Equa || []).length > 0) {
-  Print += "**日黃經**\n";
-  for (let i = 1; i < Equa.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Eclp[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  // }
-  // if ((Lat || []).length > 0) {
-  Print += "\n**日赤緯**\n";
-  for (let i = 1; i < Lat.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Lat[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  // }
-  Print += "\n**日出**\n";
-  for (let i = 1; i < Rise.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += Rise[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  if (Duskstar) {
-    Print += "\n**昏中星**\n";
-    for (let i = 1; i < Duskstar.length; i++) {
-      Print += MonName[i] + "\n";
-      Print += Duskstar[i].slice(1).join(" "); // 一定注意，這是兩個坑
-      Print += "\n";
-    }
-  }
-  if ((Dial || []).length > 0) {
-    Print += "\n**晷長**\n";
-    for (let i = 1; i < Dial.length; i++) {
-      Print += MonName[i] + "\n";
-      Print += Dial[i].slice(1).join(" ");
-      Print += "\n";
-    }
-  }
-
-  if ((MoonEclp || []).length > 0) {
-    Print += "**月黃經**\n";
-    for (let i = 1; i < MoonEclp.length; i++) {
-      Print += MonName[i] + "\n";
-      Print += MoonEclp[i].slice(1).join(" ");
-      Print += "\n";
-    }
-  }
-  if ((MoonEclpLat || []).length > 0) {
-    Print += "**月黃緯**\n";
-    for (let i = 1; i < MoonEclpLat.length; i++) {
-      Print += MonName[i] + "\n";
-      Print += MoonEclpLat[i].slice(1).join(" ");
-      Print += "\n";
-    }
-  }
-  // if ((HouName || []).length > 0) {
-  Print += "**候**\n";
-  for (let i = 1; i < HouName.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += HouName[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  // }
-  // if ((HexagramName || []).length > 0) {
-  Print += "**卦**\n";
-  for (let i = 1; i < HexagramName.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += HexagramName[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  Print += "**土王用事**\n";
-  for (let i = 1; i < FiveName.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += FiveName[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  // }
-  Print += "**人神**\n";
-  for (let i = 1; i < ManGod.length; i++) {
-    Print += MonName[i] + "\n";
-    Print += ManGod[i].slice(1).join(" ");
-    Print += "\n";
-  }
-  if ((Luck || []).length > 0) {
-    Print += "**日神**\n";
-    for (let i = 1; i < Luck.length; i++) {
-      Print += MonName[i] + "\n";
-      Print += Luck[i].slice(1).join(" ");
-      Print += "\n";
-    }
-  }
-  return Print + "\n";
-};
-
 /**
- * 格式化字符串，用于输入文件
+ * 格式化字符串，用于输入文件。只有模式 1（朔閏表）；曆書打印（模式 2）已刪除（author-review R15）
+ * @param {*} mode
  * @param {*} start
  * @param {*} end
  * @param {*} isAuto
  * @param {*} list
  */
 export const outputFile = (mode, start, end, isAuto, listRaw) => {
+  if (mode !== 1) throw new Error("outputFile 只支持模式 1（朔閏表）");
   const printData = [];
   start = Math.trunc(start);
   end = Math.trunc(end);
-  if (mode === 1) {
-    // 朔望氣
-    let k = 0;
-    for (let Year = start; Year <= end; Year++) {
-      const AutoCals = isAuto ? AutoCal(Year) : [];
-      let list = listRaw.concat(AutoCals);
-      list = Array.from(new Set(list));
-      for (let i = 0; i < list.length; i++) {
-        const result = CalNewm(list[i], Year);
-        const Era = result[0].Era;
-        printData[k] = printData[k] || [Era];
-        printData[k].push(PrintNewm(result[0]));
-        k++;
-      }
+  let k = 0;
+  for (let Year = start; Year <= end; Year++) {
+    const AutoCals = isAuto ? AutoCal(Year) : [];
+    let list = listRaw.concat(AutoCals);
+    list = Array.from(new Set(list));
+    for (let i = 0; i < list.length; i++) {
+      const result = CalNewm(list[i], Year);
+      const Era = result[0].Era;
+      printData[k] = printData[k] || [Era];
+      printData[k].push(PrintNewm(result[0]));
+      k++;
     }
-  } else {
-    listRaw.forEach((Name) => {
-      CalEph(Name, start, end).forEach((result, k) => {
-        printData[k] = printData[k] || [];
-        printData[k].push(PrintEph(result));
-      });
-    });
   }
   return printData;
 };

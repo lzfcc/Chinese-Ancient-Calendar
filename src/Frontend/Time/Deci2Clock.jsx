@@ -1,66 +1,47 @@
-import React from "react"
-import { BindClock1 } from "../../Cal/time/decimal2clock.mjs"
-export default class a extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+import { useState } from "react";
+import { BindClock1 } from "engine/time.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { ToolHeading } from "../ui/Help";
 
-  input() {
-    return (
+export default function Deci2Clock() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [deci, setDeci] = useState("");
+
+  const handle = () =>
+    run(() => {
+      return BindClock1(check.digits(deci, i18n.translate("dayFraction")));
+    });
+
+  return (
+    <div>
+      <ToolHeading
+        title={i18n.translate("deci2ClockTitle")}
+        help="deci2Clock"
+      />
       <span className="year-select width3">
-        <span>日分 0.</span>
-        <input
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+        <Field
+          label={i18n.translate("dayFraction")}
+          value={deci}
+          inputMode="numeric"
+          onChange={(e) => setDeci(e.target.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = BindClock1(this.state.a);
-      this.setState({ output: Print });
-    } catch (e) {
-      alert(e.message);
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null;
-    }
-    return (
-      <div className="ans table2">
-        <table>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className="RowTitle">{row.title}</td>
-                <td>{row.data}</td>
-              </tr>
-            );
-          })}
-        </table>
-      </div>
-    );
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>時刻 ⇌ 辰刻加時</h3>
-        {this.input()}
-        <button onClick={this.handle} className="button4-1">
-          decimal2clock
-        </button>
-        {this.result()}
-      </div>
-    );
-  }
+      <button onClick={handle} className="button4-1">
+        {i18n.translate("deci2ClockButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans table2">
+          <ResultTable rows={output} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

@@ -1,112 +1,73 @@
-import React from 'react'
-import { NameDayList } from '../../Cal/parameter/constants.mjs'
-import { bindMansAccumList } from '../../Cal/astronomy/bind.mjs'
-import SingleSelectMenu from '../SingleSelectMenu'
-import Para from "Cal/parameter/calendars.mjs"
+import { useState } from "react";
+import { NameDayList, Para } from "engine/params.js";
+import { bindMansAccumList } from "engine/astronomy.js";
+import SingleSelectMenu from "../SingleSelectMenu";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { GridTable } from "../ui/tables";
+import { useHelp } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      calendars: '',
-      Year: 1281,
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function MansAccumList() {
+  const i18n = useI18n();
+  // 本工具沒有自己的標題，說明按鈕放在計算按鈕後
+  const { button: helpButton, panel: helpPanel } = useHelp("mansAccum");
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [calendar, setCalendar] = useState("");
+  const [year, setYear] = useState(1281);
 
-  renderTitle() {
-    const Name = this.state.calendars;
-    const { Type } = Para[Name]
-    let Title;
-    if (Type === 13) {
-      Title = "黃道"
-    } else {
-      Title = "極黃"
-    }
-    return Title;
-  }
+  const compute = () =>
+    run(() => {
+      check.chosen(calendar);
+      check.integer(year, i18n.translate("year"));
+      // 标题用结果所属的曆法，而不是当前选中的曆法
+      return {
+        ...bindMansAccumList(calendar, year),
+        isQing: Para[calendar].Type === 13
+      };
+    });
 
-  handle() {
-    try {
-      const { EclpAccumPrint, EquaAccumPrint, SolsEclpPrint, SolsEquaPrint } = bindMansAccumList(this.state.calendars, this.state.Year)
-      this.setState({ EclpAccumPrint, EquaAccumPrint, SolsEclpPrint, SolsEquaPrint })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.EclpAccumPrint) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <h3>{this.renderTitle()}宿鈐</h3>
-        <p>冬至日躔{this.renderTitle()} {(this.state.SolsEclpPrint)}</p>
-        <table>
-          {this.state.EclpAccumPrint.map(row => {
-            return (
-              <tr>
-                {row.map(d => {
-                  return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                })}
-              </tr>
-            );
-          })}
-        </table>
-        <h3>赤道宿鈐</h3>
-        <p>冬至日躔赤道 {(this.state.SolsEquaPrint)}</p >
-        <table>
-          {this.state.EquaAccumPrint.map(row => {
-            return (
-              <tr>
-                {row.map(d => {
-                  return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                })}
-              </tr>
-            );
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  renderCalendar() {
-    const Calendars = NameDayList
-    return (
+  return (
+    <div className="one-row">
       <span>
         <SingleSelectMenu
-          Calendars={Calendars}
-          onSelect={selected => {
-            this.setState({ calendars: selected })
-          }}
+          Calendars={NameDayList}
+          placeholder={i18n.translate("choose")}
+          onSelect={setCalendar}
         />
       </span>
-    );
-  }
-
-  renderInput() {
-    return (
-      <span className='year-select'>
-        <input
-          value={this.state.Year}
-          onChange={e => {
-            this.setState({ Year: e.currentTarget.value });
-          }}
+      <span className="year-select">
+        <Field
+          aria-label={i18n.translate("year")}
+          suffix={i18n.translate("yearUnit")}
+          value={year}
+          onChange={(e) => setYear(e.currentTarget.value)}
         />
-        <span>年</span>
       </span>
-    );
-  }
-
-  render() {
-    return (
-      <div className='one-row'>
-        {this.renderCalendar()}
-        {this.renderInput()}
-        <button onClick={this.handle} className='button4-6'>黃赤宿鈐</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {i18n.translate("mansButton")}
+      </button>
+      {helpButton}
+      {helpPanel}
+      <Status error={error} />
+      {output?.EclpAccumPrint ? (
+        <div className="ans table2">
+          <h3>{i18n.translate(output.isQing ? "tableEclp" : "tableCec")}</h3>
+          <p>
+            {i18n.translate(output.isQing ? "solsEclp" : "solsCec")}{" "}
+            {output.SolsEclpPrint}
+          </p>
+          <GridTable rows={output.EclpAccumPrint} />
+          <h3>{i18n.translate("tableEqua")}</h3>
+          <p>
+            {i18n.translate("solsEqua")} {output.SolsEquaPrint}
+          </p>
+          <GridTable rows={output.EquaAccumPrint} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

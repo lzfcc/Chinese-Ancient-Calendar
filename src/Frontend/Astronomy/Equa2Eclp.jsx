@@ -1,83 +1,68 @@
-import React from 'react'
-import { bindEquaEclp } from '../../Cal/astronomy/bind.mjs'
+import { useState } from "react";
+import { bindEquaEclp } from "engine/astronomy.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      Deg: 50,
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function Equa2Eclp() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [deg, setDeg] = useState(50);
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span>距冬至度數</span>
-        <input className='width3'
-          value={this.state.Deg}
-          onChange={e => {
-            this.setState({ Deg: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.number(deg, i18n.translate("equaEclpDeg"));
+      return bindEquaEclp(deg);
+    });
+
+  return (
+    <div>
+      <ToolHeading title={i18n.translate("equaEclpTitle")} help="equaEclp" />
+      <span className="year-select">
+        <Field
+          label={i18n.translate("equaEclpDeg")}
+          className="width3"
+          value={deg}
+          onChange={(e) => setDeg(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const { Range, Print } = bindEquaEclp(this.state.Deg)
-      this.setState({ outputEclp: Print, outputEclp1: Range })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.outputEclp) {
-      return null
-    }
-    return (
-      <div className='ans table2 right'>
-        <p>{this.state.outputEclp1}</p>
-        <table>
-          <tr>
-            <th></th>
-            <th><bc>赤 ⇒ 黃</bc></th>
-            <th>黃-赤</th>
-            <th>球面三角</th>
-            <th>Δ‱</th>
-            <th><bc>黃 ⇒ 赤</bc></th>
-            <th>赤-黃</th>
-            <th>球面三角</th>
-            <th>Δ‱</th>
-            <th><bc>黃 ⇒ 赤緯</bc></th>
-            <th>球面三角</th>
-            <th>Δ</th>
-          </tr>
-          {(this.state.outputEclp || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>太陽赤經 ⇌ 黃經</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-6'>Eclp&Equa</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {i18n.translate("equaEclpButton")}
+      </button>
+      <Status error={error} />
+      {output?.Print ? (
+        <div className="ans table2 right">
+          <p>{output.Range}</p>
+          <ResultTable
+            headers={[
+              "",
+              <span key="a" className="bc">
+                {i18n.translate("equaToEclp")}
+              </span>,
+              i18n.translate("eclpMinusEqua"),
+              i18n.translate("spherical"),
+              i18n.translate("deltaPerMyriad"),
+              <span key="b" className="bc">
+                {i18n.translate("eclpToEqua")}
+              </span>,
+              i18n.translate("equaMinusEclp"),
+              i18n.translate("spherical"),
+              i18n.translate("deltaPerMyriad"),
+              <span key="c" className="bc">
+                {i18n.translate("eclpToDecl")}
+              </span>,
+              i18n.translate("spherical"),
+              i18n.translate("delta")
+            ]}
+            rows={output.Print}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }

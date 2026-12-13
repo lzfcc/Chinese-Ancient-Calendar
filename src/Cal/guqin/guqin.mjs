@@ -642,27 +642,30 @@ const FretList = [
   1
 ]; // 0, 14是徽外13.111(大全音)，15是外外13.2（小全音）。五度律的三個徽外：8/9（大全音204）, 243/256（90音分13.492）, 2048/2187（82音分13.594）
 
+// 「13.111」表示 13 1/9（徽外大全音），按 13 1/9 計算
+const parseFret = (x) => {
+  const m = String(x)
+    .trim()
+    .match(/^(\d+)\.111$/);
+  return m ? frc(m[1]).add("1/9") : frc(x);
+};
+
 export const Fret2LengPrint = (x) => {
   // 徽位轉弦長. 支持 13.111，13 1/9，118/9
   if (Math.floor(+x) === +x) {
     return FretList[+x];
   }
-  x = frc(x).simplify();
+  x = parseFret(x).simplify();
   if (x.compare(14) >= 0 || x.compare(0) < 0) {
     throw new Error("請輸入13徽以內的數字");
   }
-  const Fret = x.floor();
-  const Frac = x.sub(Fret);
-  const Leng = frc(FretListA[Fret]).add(
-    Frac.mul(frc(FretListA[Fret + 1]).sub(FretListA[Fret]))
-  );
-  return Leng.toFraction();
+  return Fret2Leng(x);
 };
 // console.log(Fret2Leng('13.111'))
 
 const Fret2Leng = (x) => {
-  // 徽位轉弦長 支持 13.111，13 1/9，118/9
-  x = frc(x).simplify();
+  // 徽位轉弦長 支持 13.111，13 1/9，118/9。整數徽位查 FretList，非整數徽位在 FretListA 相鄰兩徽之間線性插值
+  x = parseFret(x).simplify();
   const xNum = Number(x);
   const Fret = x.floor();
   if (Number(Fret) === xNum) {
@@ -672,8 +675,8 @@ const Fret2Leng = (x) => {
     return FretList[xNum];
   }
   const Frac = x.sub(Fret);
-  const Leng = frc(FretList[Fret]).add(
-    Frac.mul(frc(FretList[Fret + 1]).sub(FretList[Fret]))
+  const Leng = frc(FretListA[Fret]).add(
+    Frac.mul(frc(FretListA[Fret + 1]).sub(FretListA[Fret]))
   );
   return Leng.toFraction();
 };
@@ -2354,6 +2357,15 @@ export const Tuning = (TuningMode, Freq = 432, n) => {
 };
 // console.log(Tuning('9'))
 
+// 某品弦法有資料的律制（GenList 的鍵）。「新法密率」（6）尚未實現，不在其內
+export const AvailableTemps = (TuningMode) => {
+  const { Hui, Hui2, Hui3, Hui4, Zhun } =
+    TuningFunctions[`Tuning${TuningMode}`](432);
+  return [Hui, Hui2, Hui3, Hui4, Zhun].flatMap((list, i) =>
+    list ? [String(i + 1)] : []
+  );
+};
+
 // 徽位音。弦法、律制、宮弦
 export const FretPitch = (TuningMode, TempMode, n) => {
   const funcName = `Tuning${TuningMode}`;
@@ -2602,15 +2614,13 @@ export const Position2Pitch = (
   TempMode,
   GongString,
   ZhiString,
-  BaseFreq,
   OutputMode,
   isStrict
 ) => {
-  // ；品弦法；律制；是否是混合律制；宮弦；徵弦（宮弦徵弦只能二選一，另一個爲0）；宮弦頻率；輸出模式 1 唱名 2音名 3 與宮弦頻率比 4 頻率；
+  // ；品弦法；律制；宮弦；徵弦（宮弦徵弦只能二選一，另一個爲0）；輸出模式 1 音名 2 唱名 3 與宮弦頻率比；是否嚴格匹配
   TempMode = +TempMode;
   TuningMode = +TuningMode;
   OutputMode = +OutputMode;
-  BaseFreq = +BaseFreq;
   isStrict = +isStrict;
   GongString = +GongString;
   ZhiString = +ZhiString;
@@ -2724,7 +2734,10 @@ export const Position2Pitch = (
       const Leng = Fret2Leng(Fret[i]);
       Scale[i] = frc(1).div(Leng).mul(StringList[String[i]]);
     }
-    Cent[i] = Math.log2(Number(frc(Scale[i]))) * 1200 - (isZhi ? 498.045 : 0); // 若用徵弦作為基準，減純五度
+    // 若用徵弦作為基準：宮在徵弦上方純四度（4/3，約 498.045 音分），即減純四度。以分數相除，避免減浮點音分帶來的八度點錯誤
+    Cent[i] =
+      Math.log2(Number(isZhi ? frc(Scale[i]).div("4/3") : frc(Scale[i]))) *
+      1200;
     floor = Math.floor(Cent[i] / 1200); // 超出一個八度
     Cent[i] = ((Cent[i] % 1200) + 1200) % 1200;
     // 下面是處理模糊徽位
@@ -2783,9 +2796,7 @@ export const Position2Pitch = (
   }
   return PitchPrint.join("　");
 };
-// console.log(Position2Pitch('8.4,7;s,5;s,1', '1', '1', '4', '0', '347.654321', '3'))
-// console.log(Position2Pitch('s,1;9.9,2;s,1;9.9,2;l,14;s,2;1;2;2;1;2;14,2;3;3;2;3;s,5;4;10,2;s,4;8,2;s,5;11,1;9,1;2;1;2;8,2;l,7.6;s,2;1;10,4', '1', '2', '1', '347.654321', '2'))
-// console.log(Position2Pitch('s,5', '1', '1', '3', '0', '347.654321', '2', '0'))
+// console.log(Position2Pitch('s,5', '1', '1', '3', '0', '2', '0'))
 // console.log(test('2,1;[3;5,4;2];2;4;[9,5];3,4;6'))
 
 const Portion2Interval = (portion, one = 1, oneDif = 1) => {

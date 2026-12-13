@@ -1,0 +1,76 @@
+// 计算 worker 的调用端：client.call("congruence.ExhauDenom", ...args) 返回 Promise。
+// 每个 client 管理一个 worker，首次调用时才创建。cancel() 终止 worker 并让所有未完成的调用以 CancelledError 结束，
+// 下次调用时再重建 worker。
+
+export class CancelledError extends Error {
+  constructor() {
+    super("cancelled");
+    this.name = "CancelledError";
+  }
+}
+
+const createDefaultWorker = () =>
+  new Worker(new URL("./compute.worker.js", import.meta.url), {
+    type: "module"
+  });
+
+/**
+ * @param {() => Worker} [createWorker]
+ */
+export function createComputeClient(createWorker = createDefaultWorker) {
+  let worker = null;
+  let nextId = 1;
+  const pending = new Map();
+
+  const rejectAll = (error) => {
+    for (const { reject } of pending.values()) reject(error);
+    pending.clear();
+  };
+
+  const stop = () => {
+    worker?.terminate();
+    worker = null;
+  };
+
+  const ensureWorker = () => {
+    if (worker) return worker;
+    worker = createWorker();
+    worker.onmessage = ({ data }) => {
+      const request = pending.get(data.id);
+      if (!request) return;
+      pending.delete(data.id);
+      if (data.ok) request.resolve(data.result);
+      else request.reject(new Error(data.error));
+    };
+    // 脚本加载失败或未捕获的异常：worker 已不可靠，丢弃并让调用方结束等待
+    worker.onerror = (event) => {
+      event.preventDefault?.();
+      stop();
+      rejectAll(new Error(event.message || "worker error"));
+    };
+    return worker;
+  };
+
+  return {
+    /** @returns {Promise<any>} */
+    call(fn, ...args) {
+      return new Promise((resolve, reject) => {
+        const id = nextId++;
+        pending.set(id, { resolve, reject });
+        ensureWorker().postMessage({ id, fn, args });
+      });
+    },
+    get busy() {
+      return pending.size > 0;
+    },
+    cancel() {
+      if (!pending.size) return;
+      stop();
+      rejectAll(new CancelledError());
+    },
+    dispose() {
+      stop();
+      rejectAll(new CancelledError());
+    }
+  };
+}

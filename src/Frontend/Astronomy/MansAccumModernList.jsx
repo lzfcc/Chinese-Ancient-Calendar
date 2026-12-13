@@ -1,133 +1,79 @@
-import React from 'react';
-import SingleSelectMenu from '../SingleSelectMenu';
-import { MansSystemList } from '../../Cal/parameter/constants.mjs'
-import { bindMansAccumModernList } from '../../Cal/astronomy/bind.mjs'
+import { useState } from "react";
+import { MansSystemList } from "engine/params.js";
+import { bindMansAccumModernList } from "engine/astronomy.js";
+import SingleSelectMenu from "../SingleSelectMenu";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { GridTable } from "../ui/tables";
+import { useHelp } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      calendars: '',
-      Jd: 2188944,
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function MansAccumModernList() {
+  const i18n = useI18n();
+  // 本工具沒有自己的標題，說明按鈕放在計算按鈕後
+  const { button: helpButton, panel: helpPanel } = useHelp("mansModern");
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [system, setSystem] = useState("");
+  const [jd, setJd] = useState(2188944);
 
-  handle() {
-    try {
-      const { EclpAccumPrint, EquaAccumPrint, CecAccumPrint, CwhAccumPrint, SolsEclpPrint, SolsEquaPrint, SolsCecPrint, SolsCwhPrint } = bindMansAccumModernList(this.state.calendars, this.state.Jd)
-      this.setState({ EclpAccumPrint, EquaAccumPrint, CecAccumPrint, CwhAccumPrint, SolsEclpPrint, SolsEquaPrint, SolsCecPrint, SolsCwhPrint })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
+  const compute = () =>
+    run(() => {
+      check.chosen(system, i18n.translate("chooseMansSystem"));
+      check.number(jd, i18n.translate("julianDay"));
+      return bindMansAccumModernList(system, jd);
+    });
 
-  result() {
-    if (!this.state.EclpAccumPrint) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <h3>赤道宿鈐</h3>
-        <p>冬至日躔赤道 {(this.state.SolsEquaPrint)}</p >
-        <table>
-          <tbody>
-            {this.state.EquaAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <h3>極黃宿鈐</h3>
-        <p>冬至日躔極黃 {(this.state.SolsCecPrint)}</p>
-        <table>
-          <tbody>
-            {this.state.CecAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <h3>黃道宿鈐</h3>
-        <p>冬至日躔黃道 {(this.state.SolsEclpPrint)}</p>
-        <table>
-          <tbody>
-            {this.state.EclpAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <h3>九道宿鈐</h3>
-        <p>平黃白交點黃經用IAU2006的基本輻角公式，黃白大距用古曆的6度5.91363627°，黃赤大距用古曆23.9度或24度，白赤轉換見曲安京《中國數理天文學》白道交周部分</p>
-        <p>冬至日躔九道 {(this.state.SolsCwhPrint)}</p>
-        <table>
-          <tbody>
-            {this.state.CwhAccumPrint.map(row => {
-              return (
-                <tr>
-                  {row.map(d => {
-                    return <td style={{ whiteSpace: 'pre-wrap' }}>{d}</td>
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    )
-  }
-
-  renderCalendar() {
-    const Calendars = MansSystemList
-    return (
+  return (
+    <div className="one-row">
       <span>
         <SingleSelectMenu
-          Calendars={Calendars}
-          onSelect={selected => {
-            this.setState({ calendars: selected })
-          }}
+          Calendars={MansSystemList}
+          placeholder={i18n.translate("chooseMansSystemPlaceholder")}
+          onSelect={setSystem}
         />
       </span>
-    );
-  }
-  renderInput() {
-    return (
-      <span className='year-select'>
-        <span>儒略日</span>
-        <input className='width4'
-          value={this.state.Jd}
-          onChange={e => {
-            this.setState({ Jd: e.currentTarget.value });
-          }}
+      <span className="year-select">
+        <Field
+          label={i18n.translate("julianDay")}
+          className="width4"
+          value={jd}
+          onChange={(e) => setJd(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  render() {
-    return (
-      <div className='one-row'>
-        {this.renderCalendar()}
-        {this.renderInput()}
-        <button onClick={this.handle} className='button4-6'>現代宿鈐</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {i18n.translate("mansModernButton")}
+      </button>
+      {helpButton}
+      {helpPanel}
+      <Status error={error} />
+      {output?.EclpAccumPrint ? (
+        <div className="ans table2">
+          <h3>{i18n.translate("tableEqua")}</h3>
+          <p>
+            {i18n.translate("solsEqua")} {output.SolsEquaPrint}
+          </p>
+          <GridTable rows={output.EquaAccumPrint} />
+          <h3>{i18n.translate("tableCec")}</h3>
+          <p>
+            {i18n.translate("solsCec")} {output.SolsCecPrint}
+          </p>
+          <GridTable rows={output.CecAccumPrint} />
+          <h3>{i18n.translate("tableEclp")}</h3>
+          <p>
+            {i18n.translate("solsEclp")} {output.SolsEclpPrint}
+          </p>
+          <GridTable rows={output.EclpAccumPrint} />
+          <h3>{i18n.translate("tableWhite")}</h3>
+          <p>{i18n.translate("whiteNote")}</p>
+          <p>
+            {i18n.translate("solsWhite")} {output.SolsCwhPrint}
+          </p>
+          <GridTable rows={output.CwhAccumPrint} />
+        </div>
+      ) : null}
+    </div>
+  );
 }

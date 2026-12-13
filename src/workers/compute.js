@@ -1,0 +1,46 @@
+// 通用计算 worker 的消息处理（与 Worker 环境无关，便于测试）。
+// 请求：{ id, fn: "领域.函数名", args }；回复：{ id, ok: true, result } 或 { id, ok: false, error }。
+// 可调用的函数 = src/engine/<领域>.js 导出的函数（白名单）；领域模块首次用到时才加载。
+// 参数与结果须可结构化克隆（不能含函数、Decimal 等类实例）。
+
+export const DOMAINS = {
+  calendar: () => import("../engine/calendar.js"),
+  modern: () => import("../engine/modern.js"),
+  astronomy: () => import("../engine/astronomy.js"),
+  congruence: () => import("../engine/congruence.js"),
+  equation: () => import("../engine/equation.js"),
+  time: () => import("../engine/time.js"),
+  guqin: () => import("../engine/guqin.js"),
+  hexagram: () => import("../engine/hexagram.js")
+};
+
+/**
+ * 按名称找到引擎函数。
+ * @param {string} fn 形如 "congruence.ExhauDenom"
+ * @param {Record<string, () => Promise<object>>} [domains]
+ */
+export async function resolveFunction(fn, domains = DOMAINS) {
+  const [domain, name, ...rest] = String(fn).split(".");
+  if (rest.length || !Object.hasOwn(domains, domain)) {
+    throw new Error(`unknown function "${fn}"`);
+  }
+  const module = await domains[domain]();
+  if (!Object.hasOwn(module, name) || typeof module[name] !== "function") {
+    throw new Error(`unknown function "${fn}"`);
+  }
+  return module[name];
+}
+
+/**
+ * 处理一条请求，返回要回传的消息。
+ * @param {{ id: number, fn: string, args?: unknown[] }} request
+ * @param {Record<string, () => Promise<object>>} [domains]
+ */
+export async function handleRequest({ id, fn, args = [] }, domains = DOMAINS) {
+  try {
+    const run = await resolveFunction(fn, domains);
+    return { id, ok: true, result: await run(...args) };
+  } catch (error) {
+    return { id, ok: false, error: String(error?.message ?? error) };
+  }
+}

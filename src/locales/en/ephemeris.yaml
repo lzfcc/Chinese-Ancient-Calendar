@@ -1,0 +1,39 @@
+# 曆書页的界面文字。计算结果（干支、宿名、神煞等）来自 src/Cal，保持中文。
+
+text:
+  calendarPlaceholder: Choose a calendar
+  year: Year
+  yearUnit: ""
+  compute: Compute
+  yearRequired: Please enter a year.
+  yearMustBeInteger: The year must be an integer. Use negative numbers for BCE (0 = 1 BCE).
+  yearRange: The year must be between -3807 and 9999.
+  sideSun: Sun
+  sideMoon: Moon
+  sideDawn: Dawn
+  sideDusk: Dusk
+  sideGods: Spirits
+  legendJd: "Grey: Julian Day; Julian or Gregorian calendar date"
+  legendNayin: "Black: nayin (sound of the sexagenary pair), jianchu (twelve day officers), yellow-road and black-road days; ruling luminary of the day (seven luminaries), ruling lodge of the day (28 lunar lodges), ruling animal of the day (28 lodge animals)"
+  legendEqua: "Red: equatorial longitude and latitude in lodge degrees"
+  legendCec: "Black: quasi-ecliptic (jihuang) longitude and latitude in lodge degrees"
+  legendEclp: "Yellow: ecliptic longitude and latitude in lodge degrees"
+  legendWhite: "[Moon] Blue: Nine Roads longitude"
+  legendMoonRise: "[Moon] Green: moonrise and moonset times"
+  legendMapo: "[Moon] Grey: Luohou (ascending node), Yuebei (lunar apogee)"
+  legendRise: "Green: civil twilight times, sunrise/sunset in ke, culminating stars at dusk and dawn"
+  legendHou: "Black: mo and mie days, 24 solar terms, 72 pentads (hou), ruling hexagrams, earth-ruling periods (tuwang yongshi)"
+  legendManGod: "Grey: body spirit (renshen), xuezhi and xueji days, wandering day spirit (riyoushen)"
+  legendLuck: "Red: various day spirits"
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  ephemeris: |-
+    Computes the almanac of one calendar for one year, in two parts: an astronomical almanac and an annotated almanac (juzhuli).
+
+    - Calendar: choose exactly one.
+    - Year: use negative numbers for BCE (0 is 1 BCE); the range is -3807 to 9999.
+
+    Astronomical almanac: the daily midnight positions of the Sun and Moon in degrees and lunar lodges, gnomon shadow length, sunrise and sunset, and the culminating lodges at dusk and dawn. Annotated almanac: each year’s divinatory accumulated years, nine palaces, year stem-branch element, nayin and year spirits; each month’s month branch, month spirits and auspicious hours; each day’s stem-branch, Julian Day, Western date, jianchu officer, yellow/black path days, seven luminaries and 28 lodges on duty, solar terms and 72 pentads, mo/mie days, hexagram duty, human spirit, roaming spirit and more.
+
+    The colours and meanings of the text in each day cell are given in the legend below; the side columns label the Sun, Moon, dawn, dusk and spirits rows. The computation runs in the background and can be cancelled.

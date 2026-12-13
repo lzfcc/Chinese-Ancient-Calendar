@@ -35,7 +35,7 @@ class SingleSelectMenu extends Component {
         return (
             <div className="select-menu">
                 <button onClick={this.toggleDropDown} className="dropdown-button">
-                    {selected ? Calendars[selected] : '請選擇'}
+                    {selected ? Calendars[selected] : (this.props.placeholder ?? '請選擇')}
                 </button>
                 {dropDownVisible && (
                     <ul className="dropdown-list">

@@ -1,0 +1,61 @@
+# 朔閏表页的界面文字。表头、行名与计算结果来自 src/Cal 或属历法术语，保持中文。
+
+text:
+  calendarPlaceholder: 請選擇曆法
+  autoCalendar: 自動選擇當年曆法
+  detail: 詳細信息
+  startYear: 起始年
+  endYear: 終止年
+  yearUnit: 年
+  compute: 天霝〻地霝〻
+  saveMarkdown: 保存爲.md文件
+  chooseCalendarOrAuto: 請選擇曆法，或勾選「自動選擇當年曆法」。
+  autoRange: 自動選擇曆法時，年份範圍爲 -721 至 1913。
+  yearRange: 年份範圍爲 -3807 至 9999。
+  startMustBeInteger: 起始年須爲整數。
+  endMustBeInteger: 終止年須爲整數。
+  tooMany: 內容過多，爲避免瀏覽器卡頓，請勾選「保存爲.md文件」後再計算。
+  rowMeanNewMoon: 經朔
+  rowTrueNewMoon: 定朔
+  rowAlmanac: 注曆
+  rowEclipse: 交食
+  rowCubic: 三次
+  rowQuadratic: 二次
+  rowLinear: 線性
+  rowEquator: 赤道
+  rowEcliptic: 黃道
+  rowFullMoon: 望
+  rowSolarTerm: 節氣
+  rowMeanTerm: 平氣
+  rowConstantTerm: 恆氣
+  rowTrueTerm: 定氣
+  rowIterative: 迭代
+  colMeanNewMoonFromSolstice: 經朔 距冬至
+  colMeanFullMoonFromSolstice: 經望 距冬至
+  colAnomaly: 入轉
+  colDraconic: 入交
+  colMagnitude: 食分
+  colSunriseSunset: 日出入
+  colFirstContact: 初虧
+  colMaximum: 食甚
+  colLastContact: 復圓
+  colLongitudeAtMaximum: 食甚日或月黃經
+  colEclipticLatitude: 黃緯
+  colRightAscension: 赤經
+  colDeclination: 赤緯
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  newm: |-
+    按所選曆法推算各年朔閏表：每年的積年、冬至大小餘、閏餘；各月平朔、定朔、望，平氣、定氣，以及日月食。
+
+    - 曆法：可多選；或勾選「自動選擇當年曆法」，按該年實際行用的曆法計算（年份 -721 至 1913）。
+    - 年份：公元前用負數（0 爲公元前 1 年），範圍 -3807 至 9999。只填一框只算一年，起止顛倒會自動交換，兩框都空則算今年。
+    - 詳細信息：另列各月經朔、經望距冬至的日數，以及入轉、入交。
+    - 保存爲.md文件：曆法數 × 年數超過 200 時，須勾選此項改爲下載。
+
+    讀表：「平朔」「平氣」未考慮日月速度變化，「定朔」「定氣」加上了速度改正。干支下的數字爲小分，卽十進制小數，如 8184 爲 0.8184 日。「一次」「二次」「三次」分別爲線性、二次差、三次差內插所得的小分，「交食」爲迭代法。
+
+    符號：干支後的「+」表示進朔（干支加 1，小分不變）；「-」表示干支減 1（如月食在黎明前屬上日），小分不變；● ◐ ◔ 分別表示全食、偏食、光影相接虧蝕微少。隋代以前只能據交食週期判斷是否可能有食。
+
+    平朔注曆的時代用平朔排閏月；定朔時代用二次差內插排閏月、進朔。古人未必完全依術文行事，若與文獻不合，可據小分自行調整進朔與置閏。詳見首頁連結的說明文檔。

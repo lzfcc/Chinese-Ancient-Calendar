@@ -1,8 +1,10 @@
 // build-markdown.js
-const fs = require('fs');
-const path = require('path');
-const marked = require('marked').marked
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { marked } from 'marked';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const markdownDir = path.join(__dirname, '', 'markdown');
 const outputDir = path.join(__dirname, '', 'generated');
 

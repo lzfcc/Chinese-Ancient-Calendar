@@ -1,444 +1,365 @@
-import React from "react";
-import { NameList } from "Cal/parameter/constants.mjs";
+import { useState } from "react";
+import { NameList } from "engine/params.js";
 import MultiSelectMenu from "./MultiSelectMenu";
-import MyWorker from "workers/worker_ancient.mjs?worker";
+import { TabText, useI18n } from "./ui/i18n";
+import { useCompute } from "./ui/hooks";
+import { Checkbox, Field } from "./ui/Field";
+import { Status } from "./ui/Status";
+import { isBlank, isInteger } from "./ui/validate";
+import { useHelp } from "./ui/Help";
 
+// 曆表各行的行名（messages 中的键）；空白行名表示与上一行同属一组
 const TableRowNameMap = {
-  MonthPrint: " ",
-  NewmAvgScPrint: "經朔",
-  NewmAvgDeciPrint: " ",
-  NewmScPrint: "定朔",
-  NewmNowlineDeciPrint: "注曆",
-  NewmAcrDeciPrint: "交食",
-  NewmDeci3Print: "三次",
-  NewmDeci2Print: "二次",
-  NewmDeci1Print: "線性",
-  NewmEquaPrint: "赤道",
-  NewmEclpPrint: "黃道",
-  SyzygyScPrint: "望",
-  SyzygyNowlineDeciPrint: "注曆",
-  SyzygyDeciPrint: " ",
-  TermUpNamePrint: "節氣",
-  TermUpScPrint: "平氣",
-  TermUpDeciPrint: " ",
-  TermUpAcrScPrint: "定氣",
-  TermUpAcrDeciPrint: " ",
-  TermUpNowDeciPrint: "迭代",
-  TermUpEquaPrint: "赤道",
-  TermUpEclpPrint: "黃道",
-  TermDownNamePrint: "節氣",
-  TermDownScPrint: "恆氣",
-  TermDownDeciPrint: " ",
-  TermDownAcrScPrint: "定氣",
-  TermDownAcrDeciPrint: " ",
-  TermDownNowDeciPrint: "迭代",
-  TermDownEquaPrint: "赤道",
-  TermDownEclpPrint: "黃道"
+  MonthPrint: "",
+  NewmAvgScPrint: "rowMeanNewMoon",
+  NewmAvgDeciPrint: "",
+  NewmScPrint: "rowTrueNewMoon",
+  NewmNowlineDeciPrint: "rowAlmanac",
+  NewmAcrDeciPrint: "rowEclipse",
+  NewmDeci3Print: "rowCubic",
+  NewmDeci2Print: "rowQuadratic",
+  NewmDeci1Print: "rowLinear",
+  NewmEquaPrint: "rowEquator",
+  NewmEclpPrint: "rowEcliptic",
+  SyzygyScPrint: "rowFullMoon",
+  SyzygyNowlineDeciPrint: "rowAlmanac",
+  SyzygyDeciPrint: "",
+  TermUpNamePrint: "rowSolarTerm",
+  TermUpScPrint: "rowMeanTerm",
+  TermUpDeciPrint: "",
+  TermUpAcrScPrint: "rowTrueTerm",
+  TermUpAcrDeciPrint: "",
+  TermUpNowDeciPrint: "rowIterative",
+  TermUpEquaPrint: "rowEquator",
+  TermUpEclpPrint: "rowEcliptic",
+  TermDownNamePrint: "rowSolarTerm",
+  TermDownScPrint: "rowConstantTerm",
+  TermDownDeciPrint: "",
+  TermDownAcrScPrint: "rowTrueTerm",
+  TermDownAcrDeciPrint: "",
+  TermDownNowDeciPrint: "rowIterative",
+  TermDownEquaPrint: "rowEquator",
+  TermDownEclpPrint: "rowEcliptic"
 };
 
-export default class Newm extends React.Component {
-  constructor(props) {
-    super(props);
-    this.handleRetrieve = this.handleRetrieve.bind(this);
-    this.state = {
-      calendars: [],
-      YearStart: "",
-      YearEnd: "",
-      output: "",
-      showTableList: false,
-    };
-  }
+// 超过此数量（曆法数 × 年数）时不在页面上展示，改为下载 .md 文件
+const MAX_DISPLAY_UNITS = 200;
 
-  componentDidMount() {
-    this.worker = new MyWorker();
-    this.worker.addEventListener("message", ({ data }) => {
-      if (data instanceof Blob) {
-        // 约定：存为文件时 web worker 发送 Blob 对象
-        this.setState({ output: [] });
-        var fileName = `calendar_${this._getFileName()}.md`;
-        var a = document.createElement("a");
-        a.download = fileName;
-        a.href = URL.createObjectURL(data);
-        a.click();
-        URL.revokeObjectURL(a.href);
-        a = null;
-      } else {
-        // 约定：页面展示时 web worker 发送 Object 对象
-        this.setState({ output: data });
-      }
-      this.setState({ loading: false });
-    });
-  }
+const SYMBOL_CLASSES = {
+  "+": "NewmPlus",
+  "-": "SyzygySub",
+  "●": "eclipse-symbol",
+  "◐": "eclipse-symbol",
+  "◔": "eclipse-symbol"
+};
 
-  componentWillUnmount() {
-    this.worker.terminate();
-  }
-
-  _getFileName() {
-    let calString = `${this.state.calendars}_${this.state.YearStart}`;
-    if (this.state.YearEnd) {
-      calString += `_${this.state.YearEnd}`;
-    }
-    calString += "_";
-    const date = new Date();
-    let dateString = date.getFullYear().toString();
-    [
-      date.getMonth() + 1,
-      date.getDate(),
-      date.getHours(),
-      date.getMinutes(),
-    ].forEach((num) => {
-      dateString = dateString + num.toString().padStart(2, "0");
-    });
-    return calString + dateString;
-  }
-
-  renderCalendar() {
-    return (
-      <span>
-        <MultiSelectMenu
-          Calendars={NameList}
-          onSelect={(selected) => {
-            this.setState({ calendars: selected });
-          }}
-        />
-      </span>
-    );
-  }
-
-  renderInput() {
-    return (
-      <span className="year-select">
-        <input
-          value={this.state.YearStart}
-          onChange={(e) => {
-            this.setState({ YearStart: e.currentTarget.value });
-          }}
-        />
-        {/* {this.state.mode === '1' ? ( */}
-        <span className="year-end">
-          <span>—</span>
-          <input
-            value={this.state.YearEnd}
-            onChange={(e) => {
-              this.setState({ YearEnd: e.currentTarget.value });
-            }}
-          />
-          <span>年</span>
+// 计算结果中的进朔"+"、退望"-"、交食符号加上样式，如"10+"变成"10<span>+</span>"
+const wrapSymbols = (text) =>
+  String(text)
+    .split(/(\+|-|●|◐|◔)/g)
+    .map((part, index) =>
+      SYMBOL_CLASSES[part] ? (
+        <span key={index} className={SYMBOL_CLASSES[part]}>
+          {part}
         </span>
-        {/* ) : null} */}
-      </span>
+      ) : (
+        part
+      )
     );
-  }
 
-  handleRetrieve() {
-    const isAuto = (this.isAuto && this.isAuto.checked) || false;
-    const isDetail = (this.isDetail && this.isDetail.checked) || false;
-    if (this.state.calendars.length === 0 && isAuto === false) {
-      alert("Please choose a calendar");
-      return;
-    }
-    let YearStart = parseInt(this.state.YearStart);
-    let YearEnd = parseInt(this.state.YearEnd);
-    if (this.state.YearStart.length === 0 && this.state.YearEnd.length === 0) {
-      const date = new Date();
-      const year = date.getFullYear();
-      YearStart = year;
-      YearEnd = year;
-      this.setState({ YearStart });
-      this.setState({ YearEnd });
-      return;
-    }
-    if (isAuto) {
-      if (
-        YearStart < -721 ||
-        YearStart > 1913 ||
-        YearEnd < -721 ||
-        YearEnd > 1913
-      ) {
-        alert("Year range of AutoChoose mode: -721 to 1913");
-        return;
-      }
-    } else {
-      if (
-        YearStart < -3807 ||
-        YearStart > 9999 ||
-        YearEnd < -3807 ||
-        YearEnd > 9999
-      ) {
-        // -3808爲景初曆上元
-        alert("Year range: -3807 to 9999");
-        return;
-      }
-    }
-    if (Number.isNaN(YearStart) && Number.isNaN(YearEnd)) {
-      alert("illegal input!");
-      return;
-    }
-    if (Number.isNaN(YearEnd)) {
-      if (this.state.YearEnd.length === 0) {
-        YearEnd = YearStart;
-        this.setState({ YearEnd });
-      } else {
-        alert("illegal end year!");
-        return;
-      }
-    } else if (Number.isNaN(YearStart)) {
-      if (this.state.YearStart.length === 0) {
-        YearStart = YearEnd;
-        this.setState({ YearStart });
-      } else {
-        alert("illegal start year!");
-        return;
-      }
-    }
-    if (YearStart > YearEnd) {
-      [YearStart, YearEnd] = [YearEnd, YearStart];
-      this.setState({ YearStart });
-      this.setState({ YearEnd });
-    }
-    const callWorker = (eventName) => {
-      this.setState({ loading: true });
-      this.worker.postMessage({
-        eventName,
-        YearStart,
-        YearEnd,
-        isAuto,
-        isDetail,
-        ...this.state,
-      });
-    };
-    if (this.downloadRef && this.downloadRef.checked) {
-      callWorker("Print");
-      return;
-    }
-    if (this.state.calendars.length * (YearEnd - YearStart) > 200) {
-      alert("內容過多，爲避免瀏覽器展示性能問題，請下載.md文件到本地");
-      return;
-    }
-    callWorker("Newm");
-    this.setState({
-      showTableList: true,
-    });
-  }
+function YearInfo({ items }) {
+  if (!Array.isArray(items)) return null;
+  return items.filter(Boolean).flatMap((item, itemIndex) => {
+    const entries = Object.entries(item);
+    return entries.flatMap(([key, value], index) => [
+      <span key={`${key}-${itemIndex}`} className={key}>
+        {value}
+      </span>,
+      index < entries.length - 1 ? " " : null
+    ]);
+  });
+}
 
-  // renderLoading() {
-  //   return this.state.loading ? (
-  //     <div className="loading-view">
-  //       <p className="loading-text">计算中，请稍候...</p>
-  //     </div>
-  //   ) : null;
-  // }
-
-  renderDownload() {
-    return (
-      <span>
-        <input
-          type="checkbox"
-          name="download-file"
-          ref={(ref) => {
-            this.downloadRef = ref;
-          }}
-        />
-        <label>保存爲.md文件</label>
-      </span>
-    );
-  }
-
-  renderAutoCal() {
-    return (
-      <span>
-        <input
-          type="checkbox"
-          name="isAuto"
-          ref={(ref) => {
-            this.isAuto = ref;
-          }}
-        />
-        <label>自動選擇當年曆法</label>
-      </span>
-    );
-  }
-  renderDetail() {
-    return (
-      <span style={{ marginLeft: '10px' }}>
-        <input
-          type="checkbox"
-          name="isDetail"
-          ref={(ref) => {
-            this.isDetail = ref;
-          }}
-        />
-        <label>詳細信息</label>
-      </span>
-    );
-  }
-  renderTableList() {
-    // Only display the section if showTableList is true
-    if (!this.state.showTableList) {
-      return null;
-    }
-
-    // Helper function to render YearInfo as JSX
-    const renderYearInfo = (yearInfo) => {
-      // Check if yearInfo is an array and not null or undefined
-      if (Array.isArray(yearInfo)) {
-        // Initialize an array to hold all spans and line breaks
-        const elements = [];
-
-        // Process each object in the array
-        yearInfo.forEach((obj, objIndex) => {
-          if (obj) { // Make sure the object is not null or undefined
-            // Process each key-value pair in the object
-            Object.entries(obj).forEach(([key, value], keyIndex) => {
-              // Add the span for the key-value pair
-              elements.push(
-                <span key={`${key}-${objIndex}-${keyIndex}`} className={key}>
-                  {value}
-                </span>
-              );
-              // Add a space after the span (except after the last key-value pair)
-              if (keyIndex < Object.entries(obj).length - 1) {
-                elements.push(' ');
-              }
-            });
-          }
-        });
-        // Return the array of spans and line breaks
-        return elements;
-      }
-      // If yearInfo is not an array or is null/undefined, return an empty fragment
-      return <></>;
-    }
-    // renderMonthInfo函數由ChatGPT-4生成
-    const renderMonthInfo = (data) => {
-      const isDetail = (this.isDetail && this.isDetail.checked) || false;
-      if (isDetail === true) {
-        return (
-          <table style={{ border: 'none', textAlign: 'right' }}>
-            <thead><tr><td></td><td>經朔 距冬至</td><td>入轉</td><td>入交</td><td>經望 距冬至</td><td>入轉</td><td>入交</td></tr></thead>
-            <tbody>
-              {data.map((row, rowIndex) => (
-                <tr key={`row-${rowIndex}`}>
-                  {row.map((cell, cellIndex) => (
-                    <td key={`cell-${rowIndex}-${cellIndex}`}>{cell}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        );
-      } else {
-        return null;
-      }
-
-    };
-    const renderEcliInfo = (data) => {
-      if ((data || []).length) {
-        return (
-          <table style={{ border: 'none', textAlign: 'right' }}>
-            <thead><tr><td></td><td>食分</td><td>日出入</td><td>初虧</td><td>食甚</td><td>復圓</td><td>日出入</td><td>食甚日或月黃經</td><td>黃緯</td><td>赤經</td><td>赤緯</td></tr></thead>
-            <tbody>
-              {data.map((row, rowIndex) => (
-                <tr key={`row-${rowIndex}`}>
-                  {row.map((cell, cellIndex) => (
-                    <td key={`cell-${rowIndex}-${cellIndex}`}>{cell}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        );
-      } else {
-        return null;
-      }
-    };
-
-    return (
-      <section className="main-render">
-        {(this.state.output || []).map((CalData, index) => {
-          return CalData.map((calInfo, index2) => {
-            return (
-              <div key={`cal-${index}-${index2}`} className="single-cal">
-                <h3>{calInfo.Era}</h3>
-                <p>
-                  {renderYearInfo(calInfo.YearInfo)}
-                </p>
-                {renderEcliInfo(calInfo.EcliInfo)}
-                {renderMonthInfo(calInfo.MonthInfo)}
-                <table>
-                  <tbody>
-                    <tr>{this.RenderTableContent(calInfo)}</tr>
-                  </tbody>
-                </table>
-              </div>
-            );
-          });
-        })}
-      </section>
-    );
-  }
-
-  // GPT。後端輸入「10+」，變成「10<span>+</span>」
-  RenderTableContent(calInfo) {
-    // Helper function to wrap symbols with a span
-    const wrapSymbolsWithSpan = (text) => {
-      // Define the symbols to wrap and their corresponding class names
-      const symbols = {
-        '+': 'NewmPlus',
-        '-': 'SyzygySub',
-        "●": 'eclipse-symbol',
-        "◐": 'eclipse-symbol',
-        "◔": 'eclipse-symbol'
-      };
-      // Split the text into parts by symbols and keep the separators (symbols)
-      const parts = text.split(/(\+|\-|●|◐|◔)/g);
-      // Transform parts into an array of strings or JSX elements
-      return parts.map((part, index) => {
-        // If the part is a symbol, return a JSX span element
-        if (symbols[part]) {
-          return <span key={index} className={symbols[part]}>{part}</span>;
-        }
-        // Otherwise, return the string as is
-        return part;
-      });
-    }
-    return Object.entries(calInfo).map(([key, value], rowIdx) => {
-      if (Array.isArray(value) && value.length > 0 && TableRowNameMap[key]) {
-        return (
-          <tr key={rowIdx} className={key}>
-            <th>{TableRowNameMap[key]}</th>
-            {value.map((x, index) => (
-              <td key={`${key}-${index}`}>
-                {wrapSymbolsWithSpan(x)}
-              </td>
+function MonthInfo({ rows }) {
+  const i18n = useI18n();
+  return (
+    <table style={{ border: "none", textAlign: "right" }}>
+      <thead>
+        <tr>
+          <td></td>
+          <td>{i18n.translate("colMeanNewMoonFromSolstice")}</td>
+          <td>{i18n.translate("colAnomaly")}</td>
+          <td>{i18n.translate("colDraconic")}</td>
+          <td>{i18n.translate("colMeanFullMoonFromSolstice")}</td>
+          <td>{i18n.translate("colAnomaly")}</td>
+          <td>{i18n.translate("colDraconic")}</td>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, rowIndex) => (
+          <tr key={rowIndex}>
+            {row.map((cell, cellIndex) => (
+              <td key={cellIndex}>{cell}</td>
             ))}
           </tr>
-        );
-      }
-      return null;
-    });
-  }
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
-  render() {
-    return (
-      <>
-        <div className="one-row">
-          <div>
-            {this.renderCalendar()}
-            {this.renderAutoCal()}
-            {this.renderDetail()}
-          </div>
-          <div>
-            {this.renderInput()}
-            <button onClick={this.handleRetrieve} className="button1">
-              天霝〻地霝〻
-            </button>
-            {this.renderDownload()}
-          </div>
+function EclipseInfo({ rows }) {
+  const i18n = useI18n();
+  if (!(rows || []).length) return null;
+  return (
+    <table style={{ border: "none", textAlign: "right" }}>
+      <thead>
+        <tr>
+          <td></td>
+          <td>{i18n.translate("colMagnitude")}</td>
+          <td>{i18n.translate("colSunriseSunset")}</td>
+          <td>{i18n.translate("colFirstContact")}</td>
+          <td>{i18n.translate("colMaximum")}</td>
+          <td>{i18n.translate("colLastContact")}</td>
+          <td>{i18n.translate("colSunriseSunset")}</td>
+          <td>{i18n.translate("colLongitudeAtMaximum")}</td>
+          <td>{i18n.translate("colEclipticLatitude")}</td>
+          <td>{i18n.translate("colRightAscension")}</td>
+          <td>{i18n.translate("colDeclination")}</td>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, rowIndex) => (
+          <tr key={rowIndex}>
+            {row.map((cell, cellIndex) => (
+              <td key={cellIndex}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function CalendarTable({ info }) {
+  const i18n = useI18n();
+  return (
+    <table>
+      <tbody>
+        {Object.entries(info).map(([key, value]) =>
+          Array.isArray(value) && value.length > 0 && key in TableRowNameMap ? (
+            <tr key={key} className={key}>
+              <th>
+                {TableRowNameMap[key]
+                  ? i18n.translate(TableRowNameMap[key])
+                  : " "}
+              </th>
+              {value.map((cell, index) => (
+                <td key={index}>{wrapSymbols(cell)}</td>
+              ))}
+            </tr>
+          ) : null
+        )}
+      </tbody>
+    </table>
+  );
+}
+
+const fileTimestamp = () => {
+  const date = new Date();
+  return [
+    date.getFullYear(),
+    date.getMonth() + 1,
+    date.getDate(),
+    date.getHours(),
+    date.getMinutes()
+  ]
+    .map((n, i) => (i === 0 ? String(n) : String(n).padStart(2, "0")))
+    .join("");
+};
+
+const download = (blob, fileName) => {
+  const link = document.createElement("a");
+  link.download = fileName;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
+function NewmTool() {
+  const i18n = useI18n();
+  const helpToggle = useHelp("newm", i18n.translate("tabNewm"));
+  const worker = useCompute();
+  const [calendars, setCalendars] = useState([]);
+  const [yearStart, setYearStart] = useState("");
+  const [yearEnd, setYearEnd] = useState("");
+  const [isAuto, setIsAuto] = useState(false);
+  const [isDetail, setIsDetail] = useState(false);
+  const [saveFile, setSaveFile] = useState(false);
+  const [output, setOutput] = useState(null);
+  const [error, setError] = useState("");
+
+  // 校验并补全年份；返回 [起始年, 终止年]，不合法时返回错误提示
+  const resolveYears = () => {
+    if (isBlank(yearStart) && isBlank(yearEnd)) {
+      const year = new Date().getFullYear();
+      return { years: [year, year] };
+    }
+    if (!isBlank(yearStart) && !isInteger(yearStart))
+      return { error: i18n.translate("startMustBeInteger") };
+    if (!isBlank(yearEnd) && !isInteger(yearEnd))
+      return { error: i18n.translate("endMustBeInteger") };
+    // 只填一个年份时只算这一年；起止颠倒时自动交换
+    const start = parseInt(isBlank(yearStart) ? yearEnd : yearStart, 10);
+    const end = parseInt(isBlank(yearEnd) ? yearStart : yearEnd, 10);
+    return { years: [Math.min(start, end), Math.max(start, end)] };
+  };
+
+  const compute = async () => {
+    setError("");
+    if (calendars.length === 0 && !isAuto)
+      return setError(i18n.translate("chooseCalendarOrAuto"));
+    const { years, error: yearError } = resolveYears();
+    if (yearError) return setError(yearError);
+    const [start, end] = years;
+    const [min, max] = isAuto ? [-721, 1913] : [-3807, 9999]; // -3808 爲景初曆上元
+    if (start < min || end > max)
+      return setError(i18n.translate(isAuto ? "autoRange" : "yearRange"));
+    setYearStart(String(start));
+    setYearEnd(String(end));
+
+    // 自动模式下每年至少一部曆法，也要计入，否则全范围查询会一次渲染数千张表
+    const units = (calendars.length + (isAuto ? 1 : 0)) * (end - start);
+    if (!saveFile && units > MAX_DISPLAY_UNITS)
+      return setError(i18n.translate("tooMany"));
+
+    try {
+      const data = saveFile
+        ? await worker.call(
+            "calendar.outputFile",
+            1,
+            start,
+            end,
+            isAuto,
+            calendars
+          )
+        : await worker.call(
+            "calendar.outputNewmWeb",
+            start,
+            end,
+            isAuto,
+            calendars
+          );
+      if (saveFile) {
+        setOutput(null);
+        download(
+          new Blob([data]),
+          `calendar_${calendars}_${start}_${end}_${fileTimestamp()}.md`
+        );
+      } else {
+        setOutput(data);
+      }
+    } catch (err) {
+      setOutput(null);
+      setError(worker.describeError(err));
+    }
+  };
+
+  return (
+    <>
+      <div className="one-row">
+        <div>
+          <span>
+            <MultiSelectMenu
+              Calendars={NameList}
+              placeholder={i18n.translate("calendarPlaceholder")}
+              onSelect={setCalendars}
+            />
+          </span>
+          <Checkbox
+            label={i18n.translate("autoCalendar")}
+            name="isAuto"
+            checked={isAuto}
+            onChange={(e) => setIsAuto(e.target.checked)}
+          />
+          <span style={{ marginLeft: "10px" }}>
+            <Checkbox
+              label={i18n.translate("detail")}
+              name="isDetail"
+              checked={isDetail}
+              onChange={(e) => setIsDetail(e.target.checked)}
+            />
+          </span>
         </div>
-        {this.renderTableList()}
-      </>
-    );
-  }
+        <div>
+          <span className="year-select">
+            <Field
+              aria-label={i18n.translate("startYear")}
+              value={yearStart}
+              inputMode="numeric"
+              onChange={(e) => setYearStart(e.target.value)}
+            />
+            <span className="year-end">
+              <span>—</span>
+              <Field
+                aria-label={i18n.translate("endYear")}
+                value={yearEnd}
+                inputMode="numeric"
+                onChange={(e) => setYearEnd(e.target.value)}
+              />
+              {i18n.translate("yearUnit") ? (
+                <span>{i18n.translate("yearUnit")}</span>
+              ) : null}
+            </span>
+          </span>
+          <button
+            onClick={compute}
+            className="button1"
+            disabled={worker.loading}
+          >
+            {i18n.translate("compute")}
+          </button>
+          <Checkbox
+            label={i18n.translate("saveMarkdown")}
+            name="download-file"
+            checked={saveFile}
+            onChange={(e) => setSaveFile(e.target.checked)}
+          />
+          {helpToggle.button}
+        </div>
+        <Status
+          loading={worker.loading}
+          error={error}
+          onCancel={worker.cancel}
+        />
+      </div>
+      {helpToggle.panel}
+      {output ? (
+        <section className="main-render">
+          {output.map((yearData, index) =>
+            yearData.map((info, index2) => (
+              <div key={`cal-${index}-${index2}`} className="single-cal">
+                <h3>{info.Era}</h3>
+                <p>
+                  <YearInfo items={info.YearInfo} />
+                </p>
+                <EclipseInfo rows={info.EcliInfo} />
+                {isDetail ? <MonthInfo rows={info.MonthInfo} /> : null}
+                <CalendarTable info={info} />
+              </div>
+            ))
+          )}
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+// 本 tab 的命名空间：文字与说明在 src/locales/<语言>/newm.yaml
+export default function Newm() {
+  return (
+    <TabText namespace="newm">
+      <NewmTool />
+    </TabText>
+  );
 }

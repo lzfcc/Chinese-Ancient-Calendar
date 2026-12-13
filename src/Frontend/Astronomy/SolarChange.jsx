@@ -1,75 +1,58 @@
-import React from 'react'
-import { BindSolarChange } from '../../Cal/astronomy/astr_const.mjs'
+import { useState } from "react";
+import { BindSolarChange } from "engine/astronomy.js";
+import { useI18n } from "../ui/i18n";
+import { useTool } from "../ui/hooks";
+import { Field } from "../ui/Field";
+import { Status } from "../ui/Status";
+import { useChecks } from "../ui/checks";
+import { ResultTable } from "../ui/tables";
+import { ToolHeading } from "../ui/Help";
 
-export default class Converter extends React.Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-    }
-    this.handle = this.handle.bind(this)
-  }
+export default function SolarChange() {
+  const i18n = useI18n();
+  const check = useChecks();
+  const { output, error, run } = useTool();
+  const [year, setYear] = useState("");
 
-  input() {
-    return (
-      <span className='year-select'>
-        <span> 公元年</span>
-        <input className='width2'
-          value={this.state.a}
-          onChange={e => {
-            this.setState({ a: e.currentTarget.value });
-          }}
+  const compute = () =>
+    run(() => {
+      check.number(year, i18n.translate("solarChangeYear"));
+      return BindSolarChange(year);
+    });
+
+  return (
+    <div>
+      <ToolHeading
+        title={i18n.translate("solarChangeTitle")}
+        help="solarChange"
+      />
+      <span className="year-select">
+        <Field
+          label={i18n.translate("solarChangeYear")}
+          className="width2"
+          value={year}
+          onChange={(e) => setYear(e.currentTarget.value)}
         />
       </span>
-    );
-  }
-
-  handle() {
-    try {
-      const Print = BindSolarChange(this.state.a)
-      this.setState({ output: Print })
-    } catch (e) {
-      alert(e.message)
-    }
-  }
-
-  result() {
-    if (!this.state.output) {
-      return null
-    }
-    return (
-      <div className='ans table2'>
-        <table>
-          <tr>
-            <th></th>
-            <th>歲實</th>
-            <th>過程値</th>
-            <th>累積</th>
-            <th>朔實</th>
-            <th>累積</th>
-          </tr>
-          {(this.state.output || []).map(row => {
-            return (
-              <tr>
-                <td className='RowTitle'>{row.title}</td>
-                {row.data.map(d => {
-                  return (<td>{d}</td>)
-                })}
-              </tr>
-            )
-          })}
-        </table>
-      </div>
-    )
-  }
-
-  render() {
-    return (
-      <div>
-        <h3>歲實朔實消長</h3>
-        {this.input()}
-        <button onClick={this.handle} className='button4-6'>統天授時</button>
-        {this.result()}
-      </div>
-    )
-  }
+      <button onClick={compute} className="button4-6">
+        {i18n.translate("solarChangeButton")}
+      </button>
+      <Status error={error} />
+      {output ? (
+        <div className="ans table2">
+          <ResultTable
+            headers={[
+              "",
+              i18n.translate("solarChangeSolar"),
+              i18n.translate("solarChangeProcess"),
+              i18n.translate("solarChangeAccum"),
+              i18n.translate("solarChangeLunar"),
+              i18n.translate("solarChangeAccum")
+            ]}
+            rows={output}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
 }

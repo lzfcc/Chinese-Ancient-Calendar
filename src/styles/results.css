@@ -1,0 +1,333 @@
+/* 计算结果：答案区、曆表、表格、注释 */
+
+.ans {
+  margin: 1.5em auto;
+  padding: 2em 1em;
+  background: var(--bggray);
+  border-radius: 1.5em;
+  max-height: 90vh;
+  overflow: scroll;
+}
+
+.ans p {
+  margin: .25em auto;
+}
+
+.ans.table2.right h3 {
+  margin: 1em auto .5em;
+  font-size: 1.2em;
+}
+
+.single-cal p {
+  margin: 1em auto .3em;
+  font-size: 1em;
+  font-family: var(--codesans);
+  line-height: 1.7;
+}
+
+.single-cal h3 {
+  font-family: var(--serif);
+  font-size: 1.5em;
+  margin: 1.5em auto 0;
+  color: var(--red);
+}
+
+.CalName {
+  color: var(--red);
+  margin-right: .1em;
+  font-weight: bold;
+  font-size: 1.2em;
+  font-family: var(--serif);
+}
+
+.EclipseMon {
+  font-family: var(--codesans);
+  border: 1px solid var(--gray);
+  color: var(--gray);
+  border-radius: .4em;
+  padding: .2em .25em;
+  font-size: .85em;
+}
+
+.eclipse-symbol {
+  color: var(--red);
+  font-size: 1.2em;
+  margin-left: .2em;
+}
+
+.NewmPlus,
+.SyzygySub {
+  color: var(--blue);
+  font-size: 1.2em;
+  margin-left: .2em;
+}
+
+table {
+  border-collapse: collapse;
+  font-family: var(--codesans);
+  font-size: 1em;
+  line-height: 1.6em;
+  text-align: center;
+  margin: .6em auto 2em;
+  overflow: scroll;
+  z-index: 2;
+  border-bottom: 3.5px solid var(--gray);
+  border-top: 3.5px solid var(--gray);
+  border-collapse: collapse;
+  word-break: break-all;
+}
+
+table th {
+  padding: 0 .5em;
+  border-right: 1px solid var(--gray);
+  text-align: right;
+}
+
+table td {
+  /* min-width: 4em; */
+  width: fit-content;
+  padding: .1em .25em;
+}
+
+.year-select table {
+  min-width: 500px;
+  border: none;
+  font-size: 1em;
+  margin-bottom: .8em;
+}
+
+.year-select table th {
+  width: auto;
+  border: none;
+}
+
+.year-select table td {
+  width: auto;
+  padding: .5em 0;
+}
+
+.table2 p {
+  line-height: 1.75;
+}
+
+.table2 table {
+  margin: .25em auto;
+  border: none;
+}
+
+.table2 table td {
+  width: fit-content;
+  white-space: nowrap;
+  padding: .15em .4em;
+  text-align: left;
+}
+
+.table2.right table td {
+  text-align: right;
+}
+
+.table2 table th {
+  text-align: left;
+  padding: .15em .4em;
+  border: none;
+  /* border-bottom: 1px solid var(--gray); */
+}
+
+.table2 table .RowTitle {
+  font-weight: bold;
+  text-align: right;
+}
+
+.bigger {
+  font-size: 1.2em;
+}
+
+.rowline table td {
+  border-top: 1px solid var(--shallowgray);
+  margin-top: 1em;
+  vertical-align: top;
+  padding: .5em 1.2em;
+}
+
+.table-narrow table {
+  margin-top: 1em;
+}
+
+.table-narrow table td {
+  min-width: 0;
+  padding: .5em .4em;
+}
+
+/* .table-vertical table tr {
+  display: block;
+  float: left;
+}
+
+.table-vertical table th,
+td {
+  display: block;
+} */
+
+article table {
+  max-width: 95vw;
+  overflow: hidden;
+  font-size: .9em;
+  margin: .25em auto;
+}
+
+article table td {
+  width: auto;
+  padding: .2em .7em;
+  text-align: left;
+}
+
+article table th {
+  text-align: center;
+  padding: .15em 1em;
+  border: none;
+  border-bottom: 1px solid var(--gray);
+}
+
+tr.MonthPrint {
+  border-bottom: 2.5px solid var(--gray);
+  font-weight: bold;
+}
+
+tr.NewmScPrint,
+tr.TermDownNamePrint {
+  border-top: 1px solid var(--gray);
+}
+
+tr.TermDownNamePrint,
+tr.TermUpNamePrint {
+  color: var(--gray);
+}
+
+tr.NewmScPrint,
+tr.NewmAvgScPrint,
+tr.SyzygyScPrint,
+tr.TermDownScPrint,
+tr.TermDownAcrScPrint,
+tr.TermUpScPrint,
+tr.TermUpAcrScPrint {
+  font-weight: bold;
+}
+
+tr.TermUpEclpPrint,
+tr.TermUpEquaPrint,
+tr.TermDownEclpPrint,
+tr.TermDownEquaPrint {
+  color: var(--gray);
+  font-size: .8em;
+}
+
+
+tr.NewmEquaPrint,
+tr.NewmEclpPrint {
+  color: var(--gray);
+  font-size: .8em;
+}
+
+tr.NewmEquaPrint {
+  border-bottom: 2px solid var(--gray);
+}
+
+tr.SyzygyScPrint {
+  border-top: 2px solid var(--gray);
+}
+
+tr.SyzygyDeciPrint,
+tr.SyzygyUT1DeciPrint {
+  border-bottom: 2px solid var(--gray);
+}
+
+tr.NewmDeci1Print th,
+tr.NewmDeci2Print th,
+tr.NewmDeci3Print th,
+tr.NewmNowlineDeciPrint th,
+tr.NewmAcrDeciPrint th,
+tr.SyzygyNowlineDeciPrint th,
+tr.TermDownNowDeciPrint th,
+tr.TermUpNowDeciPrint th {
+  font-weight: normal;
+}
+
+.note {
+  font-size: .9em;
+  color: var(--gray);
+  margin: 0 auto .5em;
+  line-height: 1.6;
+}
+
+year-range {
+  font-size: 1em;
+
+}
+
+.year-select .note {
+  color: var(--gray);
+}
+
+.year-select input {
+  font-size: .9em;
+  font-family: var(--sans);
+  width: 3.3em;
+}
+
+.year-select.width4 input {
+  width: 12em;
+}
+
+.year-select input.width4 {
+  width: 12em;
+}
+
+.year-select.width5 input {
+  width: 45em;
+}
+
+.year-select textarea.width6 {
+  font-size: 1.1em;
+  width: 90%;
+  max-width: 50em;
+  height: 15em;
+  margin-bottom: 1em;
+  background: var(--bg);
+  border-radius: 1.5em;
+  border: .15em solid var(--black);
+  padding: .5em .8em;
+  line-height: 1.8;
+}
+
+.year-select.width3 input {
+  width: 7em;
+}
+
+.year-select input.width1 {
+  width: 1.5em;
+}
+
+.year-select input.width3 {
+  width: 7em;
+}
+
+.year-select input.width5 {
+  width: 45em;
+}
+
+.step30 {
+  background: var(--darkyellow);
+  color: var(--bg);
+  font-weight: bold;
+  border-radius: .6em;
+  padding: .25em .4em;
+  margin-left: .6em;
+}
+
+code {
+  font-family: var(--codesans);
+  font-size: .9em;
+  background: var(--bggray);
+  border-radius: .2em;
+  padding: .1em .2em;
+}

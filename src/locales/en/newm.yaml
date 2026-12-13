@@ -1,0 +1,61 @@
+# 朔閏表页的界面文字。表头、行名与计算结果来自 src/Cal 或属历法术语，保持中文。
+
+text:
+  calendarPlaceholder: Choose calendars
+  autoCalendar: Auto-select the calendar in use each year
+  detail: Details
+  startYear: Start year
+  endYear: End year
+  yearUnit: ""
+  compute: Compute
+  saveMarkdown: Save as .md file
+  chooseCalendarOrAuto: Choose a calendar, or tick "Auto-select the calendar in use each year".
+  autoRange: With auto-select, years must be between -721 and 1913.
+  yearRange: Years must be between -3807 and 9999.
+  startMustBeInteger: The start year must be an integer.
+  endMustBeInteger: The end year must be an integer.
+  tooMany: Too much to display at once. Tick "Save as .md file" and compute again.
+  rowMeanNewMoon: Mean new moon
+  rowTrueNewMoon: True new moon
+  rowAlmanac: Almanac
+  rowEclipse: Eclipse
+  rowCubic: Cubic
+  rowQuadratic: Quadratic
+  rowLinear: Linear
+  rowEquator: Equatorial
+  rowEcliptic: Ecliptic
+  rowFullMoon: Full moon
+  rowSolarTerm: Solar term
+  rowMeanTerm: Mean term
+  rowConstantTerm: Mean term (hengqi)
+  rowTrueTerm: True term
+  rowIterative: Iterative
+  colMeanNewMoonFromSolstice: Mean new moon, days after solstice
+  colMeanFullMoonFromSolstice: Mean full moon, days after solstice
+  colAnomaly: Anomalistic phase
+  colDraconic: Draconic phase
+  colMagnitude: Magnitude
+  colSunriseSunset: Sunrise/sunset
+  colFirstContact: First contact
+  colMaximum: Maximum
+  colLastContact: Last contact
+  colLongitudeAtMaximum: Sun/Moon ecliptic longitude at maximum
+  colEclipticLatitude: Ecliptic latitude
+  colRightAscension: Right ascension
+  colDeclination: Declination
+# 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
+# 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
+help:
+  newm: |-
+    Computes new-moon and leap-month tables for the chosen calendars and years: each year’s accumulated years, winter-solstice remainders and leap remainder; each month’s mean and true new moons, full moons, mean and true solar terms, and solar and lunar eclipses.
+
+    - Calendars: choose one or more, or tick “Auto-select the calendar in use each year” to use the calendar actually in force in each year (years -721 to 1913).
+    - Years: use negative numbers for BCE (0 is 1 BCE); the range is -3807 to 9999. Fill only one box for a single year; reversed years are swapped; leave both empty for the current year.
+    - Details: also lists the days from the winter solstice to each mean new and full moon, with the anomalistic and draconic phases.
+    - Save as .md file: required when calendars × years exceeds 200; the result is downloaded instead.
+
+    Reading the table: “mean” new moons and terms ignore the varying speeds of the Sun and Moon; “true” ones include the speed corrections. The number under each sexagenary day is the fractional day in decimal, e.g. 8184 means 0.8184 day. “Linear”, “Quadratic” and “Cubic” give the fraction by linear, second-difference and third-difference interpolation; “Eclipse” uses iteration.
+
+    Symbols: “+” after a day name means the new moon is moved to the next day (jinshuo; the day advances by one, the fraction is unchanged); “-” means the day is moved back by one (e.g. a lunar eclipse before dawn belongs to the previous day), fraction unchanged; ● ◐ ◔ mark total, partial and barely-touching eclipses. Before the Sui dynasty, eclipses can only be predicted from eclipse cycles.
+
+    In the era of mean new moons, leap months follow mean new moons; in the era of true new moons, leap months and jinshuo follow second-difference interpolation. Historical practice did not always follow the rules; where the results disagree with records, adjust using the fractions. See the documentation linked from the home page.
