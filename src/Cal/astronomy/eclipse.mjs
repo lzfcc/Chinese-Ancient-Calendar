@@ -205,7 +205,6 @@ const EcliStatus2 = (
   SolarQuar3,
   Solar,
   Lunar,
-  HalfTermLeng,
   SynodicNodeDif50,
   isYin,
   isBefore,
@@ -258,60 +257,52 @@ const EcliStatus2 = (
         Status = 3;
       }
     } else if (Name === "Huangji") {
+      //《古代曆法計算法》p567，《隋書》p257
       if (isYin) {
-        if (NoonDif < 0.125) {
-          // 加南三辰
-          if (
-            (SummsolsDif < 11 && NodeDif > 12.25 / 12) ||
-            (SummsolsDif < 21 && NodeDif >= 12.5 / 12) ||
-            (SummsolsDif <= Lunar && NodeDif >= 12.75 / 12) ||
-            ((Month === 6 || (Leap === 4 && Month === 4)) &&
-              NodeDif >= 13 / 12) ||
-            SummsolsDif < (Solar * 4) / 24
-          ) {
-            Status = 0;
-          }
-        } else if (NoonDif < 2 / 12 && NodeDif >= 13 / 12) {
-          if (SummsolsDif <= 20 || Month === 6 || (Leap === 4 && Month === 4)) {
-            Status = 0;
-          }
-        } else if (NoonDif < 1 / 12 && SummsolsDif < (Solar * 5) / 24)
-          Status = 0;
-        else if (NoonDif < 1 / 12 && SummsolsDif < SolarQuar) Status = 0;
-        else if (NodeDif > 13.5 / 12) Status = 0;
-      } else {
-        // 這塊沿用原來的
+        // 「推應食不食術：朔先後在夏至十日内，去交十二辰少；二十日内，十二辰半；一月内，十二辰大；閏四月、六月，十三辰以上，加南方三辰。若朔在夏至二十日内，去交十三辰，以加辰申半以南四辰。閏四月、六月，亦加四辰；穀雨後、處暑前，加三辰；清明後、白露前，加巳半以西、未半以東二辰；春分前，加午一辰；皆去交十三辰半以上者，並或不食。」
         if (
-          (SummsolsDif <= Lunar &&
-            NoonDif >= 1 / 24 &&
-            NoonDif < 1 / 12 &&
-            NodeDif <= 2 / 12) ||
-          (SummsolsDif <= Lunar &&
-            NoonDif >= 1 / 12 &&
-            NoonDif < 0.125 &&
-            NodeDif <= 1.5 / 12) ||
-          (SummsolsDif < 47 &&
-            NoonDif >= 1 / 24 &&
-            NoonDif < 1 / 12 &&
-            NodeDif <= 1.5 / 12) ||
-          (SummsolsDif < 47 &&
-            NoonDif >= 1 / 12 &&
-            NoonDif < 0.125 &&
-            NodeDif <= 1 / 12) ||
-          (Sd >= HalfTermLeng * 8 &&
-            Sd <= HalfTermLeng * 16 &&
-            NoonDif < 1.25 / 12 &&
-            NoonDif >= 1 / 12 &&
-            NodeDif <= 0.5 / 12) ||
-          (Sd >= HalfTermLeng * 7 &&
-            Sd <= HalfTermLeng * 17 &&
-            NoonDif < 1 / 12 &&
-            NoonDif >= 1 / 24 &&
-            NodeDif <= 0.5 / 12) ||
-          (Sd >= HalfTermLeng * 6 &&
-            Sd <= HalfTermLeng * 18 &&
+          (SummsolsDif < 11 && NodeDif > 12.25 / 12) ||
+          (SummsolsDif < 21 && NodeDif > 12.5 / 12) ||
+          (SummsolsDif < Lunar && NodeDif > 12.75 / 12) ||
+          (Month === 6 && NoonDif < 3 / 24 && NodeDif > 13 / 12) ||
+          (Leap === 4 &&
+            Month === 4 &&
+            NoonDif < 3 / 24 &&
+            NodeDif > 13 / 12) ||
+          (SummsolsDif < 21 && NoonDif < 4 / 24 && NodeDif > 13 / 12) ||
+          (Leap === 4 &&
+            Month === 4 &&
+            NoonDif < 4 / 24 &&
+            NodeDif > 13.5 / 12) ||
+          (Month === 6 && NoonDif < 4 / 24 && NodeDif > 13.5 / 12) ||
+          (SummsolsDif < (2 / 12) * Solar &&
+            NoonDif < 3 / 24 &&
+            NodeDif > 13.5 / 12) ||
+          (SummsolsDif < (2.5 / 12) * Solar &&
+            NoonDif < 2 / 24 &&
+            NodeDif > 13.5 / 12) ||
+          (SummsolsDif < (3 / 12) * Solar &&
             NoonDif < 1 / 24 &&
-            NodeDif <= 0.5 / 12)
+            NodeDif > 13.5 / 12)
+        ) {
+          Status = 0;
+        }
+      } else {
+        // 「推不應食而食術：朔在夏至前後一月内，去交二辰；四十六日内，一辰半，以加二辰；又一月内，亦一辰半，加三辰及加四辰，與四十六日内加三辰；穀雨後、處暑前，加巳少後、未太前；清明後、白露前，加二辰；春分後、秋分前，加一辰。皆去交半辰以下者，並得食。」
+        if (
+          (SummsolsDif < Lunar && NoonDif < 2 / 24 && NodeDif < 2 / 12) ||
+          (SummsolsDif < Lunar && NoonDif < 4 / 24 && NodeDif < 1.5 / 12) ||
+          (SummsolsDif < 47 && NoonDif < 2 / 24 && NodeDif < 1.5 / 12) ||
+          (SummsolsDif < 47 && NoonDif < 3 / 24 && NodeDif < 1.5 / 12) ||
+          (SummsolsDif < (2 / 12) * Solar &&
+            NoonDif < 2.5 / 24 &&
+            NodeDif < 0.5 / 12) ||
+          (SummsolsDif < (2.5 / 12) * Solar &&
+            NoonDif < 2 / 24 &&
+            NodeDif < 0.5 / 12) ||
+          (SummsolsDif < (3 / 12) * Solar &&
+            NoonDif < 1 / 24 &&
+            NodeDif < 0.5 / 12)
         ) {
           Status = 3;
         }
@@ -835,7 +826,10 @@ const EcliTcorr3 = (
     }
   } else if (Name === "Qintian") {
     Tcorr = ((1 - (Math.abs(Rise - 0.25) * Denom) / 313) * 245) / Denom;
-  } else if (Type === CalendarType.Jiyuan || Type === CalendarType.ChongxiuDaming) {
+  } else if (
+    Type === CalendarType.Jiyuan ||
+    Type === CalendarType.ChongxiuDaming
+  ) {
     const AvgGreatDeciHalfRev = 0.25 - Math.abs((AvgGreatDeci % 0.5) - 0.25); // 庚午卯酉前後分，距離0、.5、1的値
     if (Type === CalendarType.Jiyuan) {
       if (AvgGreatDeci > 0.5) {
@@ -868,7 +862,10 @@ const EcliTcorr3 = (
   if (Name === "Mingtian") {
     // 明天沒有時差，《數理》頁424
     GreatDeci = ((AvgDeci + AvgMoonTcorr) * 13.37) / MoonAcrVd + SunTcorr;
-  } else if (Type === CalendarType.Jiyuan || Type === CalendarType.ChongxiuDaming) {
+  } else if (
+    Type === CalendarType.Jiyuan ||
+    Type === CalendarType.ChongxiuDaming
+  ) {
     GreatDeci = AvgGreatDeci + Tcorr;
   } else {
     GreatDeci = AcrDeci + Tcorr;
@@ -1214,9 +1211,14 @@ const EcliMcorr3 = (
       McorrClock *= (TheGreatNoonDif * Denom) / 3700.5; // 單位 午前後分
     } else {
       // 崇天、紀元、遼金、授時
-      const Portion = Type === CalendarType.Shoushi ? 1870 : +((3.43 * 7290) / Denom).toFixed(2); // 3*SolarQuar**2 ，以紀元爲準。紀元3.43，崇天2.36，大明庚午4.78
+      const Portion =
+        Type === CalendarType.Shoushi
+          ? 1870
+          : +((3.43 * 7290) / Denom).toFixed(2); // 3*SolarQuar**2 ，以紀元爲準。紀元3.43，崇天2.36，大明庚午4.78
       const McorrTermMax =
-        Type === CalendarType.Shoushi ? 4.46 : Math.round(91.31 ** 2 / (Portion + 0.0005)); // 崇天3533，紀元2430，大明庚午1744
+        Type === CalendarType.Shoushi
+          ? 4.46
+          : Math.round(91.31 ** 2 / (Portion + 0.0005)); // 崇天3533，紀元2430，大明庚午1744
       McorrTerm = McorrTermMax - TheSdHalfRev ** 2 / Portion; // 氣差
       McorrTerm *= dd; // 氣差定數 置日食甚日行積度。紀元是午前後分，崇天是距午定分。紀元最後有「如半晝分而一，所得，在氣差已上者，即以氣差覆減之，余應加者為減，減者為加。」崇天「如不及減者，覆減爲定數，應加者減之⋯⋯」那就什麼都不用處理
       const McorrClockRaw = ((SolarHalf - TheSdHalf) * TheSdHalf) / Portion;
@@ -1767,7 +1769,8 @@ const Eclipse3 = (
   const SolarQuar3 = Solar * 0.75;
   const Solar875 = (Solar * 7) / 8;
   const HalfTermLeng = Solar / 24;
-  const NodeCycle25 = Name === "Chongxuan" || Type === CalendarType.Shoushi ? nodeQuar(Name) : 0;
+  const NodeCycle25 =
+    Name === "Chongxuan" || Type === CalendarType.Shoushi ? nodeQuar(Name) : 0;
   const NodeCycle50 = NodeCycle25 * 2;
   const {
     Tcorr2: AvgTcorr,
@@ -1959,7 +1962,10 @@ export const AutoEclipse = (
   // 這就不用%solar了，後面都模了的
   const { Type } = Para[Name];
   let Eclipse = {};
-  if (Type <= CalendarType.Xuanshi || ["Yuanjia", "Daming", "Yukuo"].includes(Name)) {
+  if (
+    Type <= CalendarType.Xuanshi ||
+    ["Yuanjia", "Daming", "Yukuo"].includes(Name)
+  ) {
     Eclipse = Eclipse1(NodeAccum, Name);
   } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
     NodeAccum += AutoTcorr(AnoAccum, AvgSd, "Daye", NodeAccum).NodeAccumCorrA;
