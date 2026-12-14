@@ -706,7 +706,6 @@ const Eclipse2 = (
     SolarQuar3,
     Solar,
     Lunar,
-    HalfTermLeng,
     SynodicNodeDif50,
     isYin,
     isBefore,

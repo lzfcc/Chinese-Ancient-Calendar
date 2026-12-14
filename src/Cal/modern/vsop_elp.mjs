@@ -1,6 +1,6 @@
 import { transpose, multiply, subtract, divide } from "mathjs";
 import { precessionMx } from "../modern/precession.mjs";
-import { nutaMx } from "../modern/nutation.mjs";
+import { nutaMx, Obliq2000 } from "../modern/nutation.mjs";
 import { vsop87XV } from "../modern/vsop.mjs";
 import { elp2000 } from "../modern/elp2000.mjs";
 import {
@@ -74,9 +74,11 @@ export const calPos_vsop = (Planet, Jd) => {
   const P = precessionMx(T); // 歲差矩陣 P(t)
   const NP = multiply(N, P);
   const R1Eps = rr1(Obliq);
+  const R1Eps0 = rr1(Obliq2000);
   // ⚠️分析曆表的座標是黃道，所以必須要先轉成赤道，與廖育棟文檔上的順序不太相同。排查了一個下午終於找到問題了
-  const Equa = multiply(NP, multiply(transpose(R1Eps), X2000)).toArray();
-  const Equa1 = multiply(NP, multiply(transpose(R1Eps), V2000)).toArray();
+  // J2000 黃道轉 J2000 赤道用 ε₀，不是當日黃赤交角（R45）
+  const Equa = multiply(NP, multiply(transpose(R1Eps0), X2000)).toArray();
+  const Equa1 = multiply(NP, multiply(transpose(R1Eps0), V2000)).toArray();
   const Eclp = multiply(R1Eps, Equa).toArray();
   const Eclp1 = multiply(R1Eps, Equa1).toArray();
   // X=[x, y, z]. Lon=atan2(y, x). derivativeLon =(xy'-yx')/(x^2+y^2). 欲求x', y', 求 X' ≈ R1(Ep t)N(t)P(t)Fbmx[v(tr)-vE(tr)]

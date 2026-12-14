@@ -99,6 +99,9 @@ export const groups = {
     call("Cycle2Node", "404/465", "659/1242"),
     call("bindCorrEllipse", 30, 0),
     call("bindEquaEclp", 50),
+    // 超過 MaxX「依平」；皇極二次係數 c = −1（author-review R41）
+    call("bindEquaEclp", 44),
+    call("bindEquaEclp", 45.6),
     call("Hushigeyuan_Ex_Print", 30, 24),
     call("bindLon2Lat", 10, 5),
     ...["Shoushi", "Dayan", "Jiyuan"].map((n) =>
@@ -163,13 +166,17 @@ export const groups = {
     call("Sunzi", "60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20"),
     // 同餘式組無解：曾不報錯，仍給出解（suspected-bugs #28）
     call("Sunzi", "1,2;0,4"),
-    call("ZhangModulo", 9589, 39491, 2090, 3939)
+    call("ZhangModulo", 9589, 39491, 2090, 3939),
+    // 四分曆：蔀 76、紀 1520、元 4560；曾把紀法稱爲元法（author-review R49-6）
+    call("ZhangModulo", 1, 4, 499, 940)
   ],
 
   equation: [
     call("HighEqua1", 2, [-2, 0, 3, 1]),
     // 根恰在估根處：曾得到另一個根（suspected-bugs #33）
     call("HighEqua1", -1, [-2, 0, 3, 1]),
+    // 常數項爲 0：曾報「無解」，作者定爲直接給出 0（author-review R49-16）
+    call("HighEqua1", 2, [1, -3, 0]),
     call("SqrtA", 27, 3),
     call("SqrtC", 2.357947691, 9),
     call("Sn1", 1, 2, 10),
@@ -214,9 +221,13 @@ export const groups = {
     call("Clock2Deci", "子正四刻"),
     call("date2Jd", "1281", "1", "1", "0", "0", "0", "000"),
     call("date2Jd", "-104", "12", "25", "12", "30", "0", "000"),
+    // 不存在的 1582-10-05 加 10 天，與 10-15 相同（author-review R50-3）
+    call("date2Jd", "1582", "10", "5", "12", "0", "0", "000"),
     call("BindClock1", 2345),
     // 方位制最後一段曾顯示「undefined時弱」（suspected-bugs #44）
     call("BindClock1", "9966"),
+    // 整點：方位制曾因偏移顯示上一時「弱」；戊寅曆未用自己的刻名（R49-9）
+    call("BindClock1", "2500"),
     call("Deci2Stage", 2.88),
     call("Jd2DatePrint", 2421321.8, 116.428),
     // 世界時與當地時間跨日：星期曾按世界時計算，與日期不一致（author-review R12）
@@ -230,6 +241,9 @@ export const groups = {
     call("Jd2DatePrint", -100000, 0),
     call("eotPrint", 2421321.8, 116.428),
     call("BindNightClock", 8, 25, 2.5),
+    // 恰在「明」時唐、宋兩行不顯示；內中在日出前 10 刻以前不顯示（R49-8）
+    call("BindNightClock", "225", 25, 2.5),
+    call("BindNightClock", 14, 25, 2.5),
     call("YearScConvert", "辛丑"),
     call("EraConvert", 1281),
     call("EraConvert", -104)

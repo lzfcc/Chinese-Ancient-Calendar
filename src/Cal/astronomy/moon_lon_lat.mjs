@@ -151,7 +151,7 @@ export const eclp2WhiteDif = (NodeEclpGong, NowNodeDif, Name) => {
     NodeDifQuar < NodeOcta ? NodeDifQuar : NodeQuar - NodeDifQuar; // 到正半交的前後距離。紀元：置黃道宿積度，滿交象度去之，在半交象已下爲初限；已上者，以減交象度，餘爲入末限。
   // 判斷在正交前後還是半交前後
   let OfBoundary = 1; // 交點前後1，半交前後-1
-  if (NodeDifHalf >= NodeOcta && NodeOcta < NodeOcta * 3) {
+  if (NodeDifHalf >= NodeOcta && NodeDifHalf < NodeOcta * 3) {
     OfBoundary = -1;
   }
   // 往前到交點或半交是1，往後是-1（右手）
@@ -185,7 +185,7 @@ export const eclp2WhiteDif = (NodeEclpGong, NowNodeDif, Name) => {
         // 秋分之宿後出黃道外
         sign1 = -1;
       }
-    } else if (NowNodeDif >= NodeOcta3 || NowNodeDif < NodeOcta * 5) {
+    } else if (NowNodeDif >= NodeOcta3 && NowNodeDif < NodeOcta * 5) {
       // 在中交
       if (NodeEclpGong >= SolarHalf) {
         sign1 = -1;
@@ -427,19 +427,28 @@ export const MoonLatTable = (NodeAccum, Name) => {
     const Lon = (LonRaw * 360) / NodeCycle;
     const k = Math.trunc(Lon / l); // 本爻
     const Frac = Lon - k * l;
-    // const D1 = MoonLatDifList[k + 1] - MoonLatDifList[k] // 前差
-    // const D2 = MoonLatDifList[k + 2] - MoonLatDifList[k + 1] // 後差
-    // const Dif1 = D2 - D1 // 中差
-    let End = (3 * MoonLatDifList[k] + MoonLatDifList[k + 2]) / (4 * l); // 本爻末率、後爻初率
-    let Start = (3 * MoonLatDifList[k - 1] + MoonLatDifList[k + 1]) / (4 * l); // 本爻初率
-    if (!Start) {
-      // 其四象初爻無初率，上爻無末率，皆倍本爻加減率，十五而一。所得，各以初、末率減之，皆互得其率
-      // 但問題是，即便如此，上爻依然不行，因為沒有MoonLatDifList[11 + 1]，我暫且只好補一個上去
-      Start = (MoonLatDifList[k] * 2) / l - End;
-    } else if (!End) {
-      End = (MoonLatDifList[k] * 2) / l - Start;
+    // 初率、末率（每度加減率）。少象（k = 0–5）照原式；老象（k = 6–11）與少象鏡像對稱：
+    // 第 k 爻的初率、末率等於第 11 − k 爻末率、初率的相反數。這樣老象各爻與少象一樣連續，
+    // 180° 處月緯歸零，不必在表末補數（2026-12 作者審閱 R40）。
+    // 「其四象初爻無初率，上爻無末率，皆倍本爻加減率，十五而一。所得，各以初、末率減之，皆互得其率」
+    const shaoRates = (j) => {
+      let End = (3 * MoonLatDifList[j] + MoonLatDifList[j + 2]) / (4 * l); // 本爻末率、後爻初率
+      let Start = (3 * MoonLatDifList[j - 1] + MoonLatDifList[j + 1]) / (4 * l); // 本爻初率
+      if (!Start) {
+        Start = (MoonLatDifList[j] * 2) / l - End;
+      } else if (!End) {
+        End = (MoonLatDifList[j] * 2) / l - Start;
+      }
+      return { Start, End };
+    };
+    let Start, End;
+    if (k < 6) ({ Start, End } = shaoRates(k));
+    else {
+      const mirror = shaoRates(11 - k);
+      Start = -mirror.End;
+      End = -mirror.Start;
     }
-    const D = (Lon < 90 ? -1 : 1) * Math.abs((End - Start) / l); // 度差
+    const D = (End - Start) / l; // 度差。少象率漸減（以差減），老象率的絕對值漸增（以差加）
     const G1 = Start + D / 2; // 定初率。「以加減初率（少象減之，老象加之）」
     const Gn = G1 + (Frac - 1) * D; // 「以度差累加減之（少象以差減，老象以差加）」
     const G = ((G1 + Gn) * Frac) / 2;

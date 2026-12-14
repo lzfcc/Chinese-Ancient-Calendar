@@ -375,7 +375,7 @@ export const ZhangModulo = (SolarFrac, SolarDenom, LunarFrac, Denom) => {
     1,
     1
   ]).lcmResult;
-  const YuanRangeRaw = FracLcm1([
+  const JiRangeRaw = FracLcm1([
     SolarNumerRaw,
     SolarDenom,
     LunarNumerRaw,
@@ -383,15 +383,19 @@ export const ZhangModulo = (SolarFrac, SolarDenom, LunarFrac, Denom) => {
     60,
     1
   ]).lcmResult;
+  // 蔀：歲、月、日同時復始；紀：日干支亦復始；元：歲干支亦復始（紀法與 60 年的最小公倍數）。
+  // 各曆稱呼不一：四分曆蔀 76、紀 1520、元 4560；大明曆所稱「紀法、元法」相當於此處的蔀法、紀法（2026-12 作者審閱 R49-6）
   const BuRange = big
     .mul(big(BuRangeRaw).div(SolarNumerRaw), SolarDenom)
     .toString();
-  const YuanRange = big
-    .mul(big(YuanRangeRaw).div(SolarNumerRaw), SolarDenom)
+  const JiRange = big
+    .mul(big(JiRangeRaw).div(SolarNumerRaw), SolarDenom)
     .toString();
+  const YuanRange = GcdLcm(JiRange, 60).lcm;
   const BuMon = big(ZhangMon).mul(BuRange).div(ZhangRange);
-  const YuanDay = big(YuanRange).mul(SolarNumerRaw).div(SolarDenom);
-  const YuanBuNum = big(YuanRange).div(BuRange);
+  const JiDay = big(JiRange).mul(SolarNumerRaw).div(SolarDenom);
+  const YuanJiNum = big(YuanRange).div(JiRange);
+  const JiBuNum = big(JiRange).div(BuRange);
   const BuZhangNum = big(BuRange).div(ZhangRange);
   const Print =
     "章法 " +
@@ -400,20 +404,24 @@ export const ZhangModulo = (SolarFrac, SolarDenom, LunarFrac, Denom) => {
     ZhangLeap +
     "，章月 " +
     ZhangMon +
-    "\n蔀（紀）法 " +
+    "\n蔀法 " +
     BuRange +
-    "，蔀（紀）月 " +
+    "，蔀月 " +
     BuMon.toString() +
+    "\n紀法 " +
+    JiRange +
+    "，紀日 " +
+    JiDay.toString() +
     "\n元法 " +
     YuanRange +
-    "，元日 " +
-    YuanDay.toString() +
     "\n1 元 = " +
-    YuanBuNum.toString() +
+    YuanJiNum.toString() +
+    " 紀，1 紀 = " +
+    JiBuNum.toString() +
     " 蔀，1 蔀 = " +
     BuZhangNum.toString() +
     " 章";
-  return { ZhangRange, YuanRange, Print };
+  return { ZhangRange, BuRange, JiRange, YuanRange, Print };
 };
 // console.log(ZhangModulo(1, 4, 499, 940).Print) // 四分
 // console.log(ZhangModulo(145, 589, 773, 1457).Print) // 乾象

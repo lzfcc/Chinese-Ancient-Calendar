@@ -17,6 +17,8 @@ export const obliqAvg = (T) =>
   0.0020034 * T ** 3 -
   0.000000576 * T ** 4 -
   0.0000000434 * T ** 5;
+// J2000 平黃赤交角 ε₀。VSOP87A、ELP2000 給出 J2000 黃道坐標，須先以 ε₀ 轉到 J2000 赤道，再乘歲差、章動（2026-12 作者審閱 R45）
+export const Obliq2000 = obliqAvg(0) * S2R;
 const rr1 = (a) =>
   matrix([
     [1, 0, 0],

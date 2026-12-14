@@ -240,18 +240,20 @@ help:
 
     Example: 1461,4;27759,940;60,1 (Sifen calendar year 1461/4 days, synodic month 27759/940 days, 60 days) gives 555180 days, i.e. 1520 years. The default gives 62244.
   zhang: |-
-    Computes the zhang, bu (ji) and yuan cycles from the year length and the synodic month. This can be used to reconstruct the parameters of some lost calendars of the Wei, Jin and Northern and Southern dynasties.
+    Computes the zhang, bu, ji and yuan cycles from the year length and the synodic month. This can be used to reconstruct the parameters of some lost calendars of the Wei, Jin and Northern and Southern dynasties.
 
     - Year 365+ year fraction (doufen) / year denominator: the tropical year length.
     - Month 29+ synodic remainder (shuoyu) / day divisor (rifa): the synodic month.
 
     Method:
     - Zhang: the smallest number of years whose total length is a whole number of synodic months; zhang months = zhang × year ÷ synodic month; zhang leap months = zhang months − 12 × zhang.
-    - Bu (ji): the least common multiple of the year, the synodic month and 1 day (see “Least common multiple of fractions”) ÷ year, i.e. the years after which year, month and day restart together; bu months = zhang months × bu ÷ zhang.
-    - Yuan: the same with 60 days (one sexagenary cycle) instead of 1 day; yuan days = yuan × year.
-    - The last line gives how many bu make a yuan and how many zhang make a bu.
+    - Bu: the least common multiple of the year, the synodic month and 1 day (see “Least common multiple of fractions”) ÷ year, i.e. the years after which year, month and day restart together; bu months = zhang months × bu ÷ zhang.
+    - Ji: the same with 60 days (one sexagenary cycle) instead of 1 day, i.e. the sexagenary day also restarts; ji days = ji × year.
+    - Yuan: the least common multiple of ji and 60 years, i.e. the sexagenary year also restarts.
+    - The last line gives how many ji make a yuan, how many bu make a ji and how many zhang make a bu.
+    - Calendars name these cycles differently. The Sifen calendar has bu 76, ji 1520 and yuan 4560, as here; what the Daming and Qianxiang calendars call ji is this tool’s bu, and the Daming calendar’s yuan is this tool’s ji.
 
-    Example: the default Daming calendar (365+9589/39491, 29+2090/3939) gives zhang 391, zhang leap months 144, zhang months 4836, bu (ji) 39491, yuan 592365, 1 yuan = 15 bu, 1 bu = 101 zhang, matching the Daming calendar’s zhang of 391 years with 144 leap months, ji of 39491 and yuan of 592365.
+    Example: the default Daming calendar (365+9589/39491, 29+2090/3939) gives zhang 391, zhang leap months 144, zhang months 4836, bu 39491, ji 592365, yuan 2369460, 1 yuan = 4 ji, 1 ji = 15 bu, 1 bu = 101 zhang. The Daming calendar itself gives zhang 391 years with 144 leap months, ji 39491 and yuan 592365, which correspond to zhang, zhang leap months, bu and ji here. The Sifen calendar (year fraction 1, year denominator 4, synodic remainder 499, day divisor 940) gives bu 76, ji 1520 and yuan 4560.
   origin2: |-
     For ancient calendars whose year and synodic month are fractions, finds how many years (counted complete) a given year lies into the epoch cycle, from the sexagenary day and time of its winter solstice and Tianzheng new moon.
 

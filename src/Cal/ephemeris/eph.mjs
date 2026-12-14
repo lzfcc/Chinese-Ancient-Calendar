@@ -289,7 +289,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
       } else {
         const AcrNewmAnoAccum =
           (NewmAnoAccumPrint[i - 1] +
-            AutoTcorr(NewmAnoAccumPrint[i - 1], NewmRaw[i - 1], Name).Tcorr +
+            AutoTcorr(NewmAnoAccumPrint[i - 1], NewmSd, Name).Tcorr +
             Anoma) %
           Anoma;
         NewmAnojour = anojour(AcrNewmAnoAccum, Name).Anojour; // 定朔加時入轉度

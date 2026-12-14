@@ -260,6 +260,13 @@ function EphemerisTool() {
     const YearStart = parseInt(year, 10);
     if (YearStart < -3807 || YearStart > 9999)
       return setError(i18n.translate("yearRange"));
+    if (Para[calendar]?.YearMin > YearStart)
+      return setError(
+        i18n.translate("calendarYearMin", {
+          calendar: NameDayList[calendar],
+          year: Para[calendar].YearMin
+        })
+      );
     try {
       const data = await worker.call(
         "calendar.outputEphWeb",

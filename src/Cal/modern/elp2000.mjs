@@ -1,7 +1,8 @@
 /**
  * 來源：orbits.js（vsr83），https://github.com/vsr83/orbits.js ；ELP 2000-82B（Chapront-Touzé & Chapront）。
  * 許可：orbits.js 爲 MIT 許可。
- * 改動：移植爲本倉庫的函數接口。
+ * 改動：移植爲本倉庫的函數接口。2026-12 作者審閱 R50-4：參數改用官方 ELP2000-82B（IMCCE elp82b_2.f），
+ * 見下方 argumentPolynomialCoefficients 處的說明。
  */
 import Elp2000List from "./elp2000-82b_list.mjs";
 const S2R = 4.848136811095359935899141e-6;
@@ -13,24 +14,30 @@ const S2R = 4.848136811095359935899141e-6;
 // as well as the reference Fortran implementation available from:
 // http://cdsarc.u-strasbg.fr/viz-bin/ftp-index?/ftp/pub/ftp/ftp/ftp/catv/6/79/example.f
 
-// The following table contains the complete expressions for the arguments W_1, W_2, W_3,
-// T, ϖ', which are computed as 4th order polynomials of Julian centuries after Epoch.
-// J. Chapront, M. Chapront-Touze, G.Francou - A new determination of lunar
-// orbital parameters, precession constant and tidal acceleration from LLR measurements,
-// Astronomy Astrophysics, March 2002.
+// 算法（與官方 Fortran elp82b_2 逐項一致）：
+// 1. 由 W1（月平黃經）、W2（近地點）、W3（升交點）、T（地月質心平黃經）、ϖ′（地月質心近日點）
+//    的四次多項式得 Delaunay 角 D = W1 − T + 180°、l′ = T − ϖ′、l = W1 − W2、F = W1 − W3；
+//    ELP04–36 只用一次項，ζ = W1 + (W1 的一次項 + 歲差常數 p)·t。
+// 2. 主問題（ELP01–03）的振幅按 DE200/LE200 擬合常數修正：
+//    A′ = A + (B1 + Δtasm·B5)(Δn′ − m·Δν) + B2·Δγ + B3·ΔE + B4·Δe′，距離另減 2A·Δν/3。
+// 3. 36 個級數求和得平黃經、黃緯、距離（ELP07–09、13–15、19–21、25–27 乘 t，ELP34–36 乘 t²），
+//    黃經加 W1；距離乘 a0/ath（官方：把擬合所用的 a0 換回理論值）。
+// 4. 用 Laskar 的 P、Q 級數把當日黃道坐標轉到 J2000 平黃道、平春分點。
+// orbits.js 原用 Chapront 2002 按激光測月擬合的 W1–ϖ′ 與 p − 0.0316，Δν、Δn′ 多除了一次弧秒換算，距離未乘 a0/ath；
+// 1900–2100 年較準，但越往古代偏差越大（前 2000 年月亮位置差可達 0.47°），故改回官方值。
 export const elp2000 = (Jd) => {
   const argumentPolynomialCoefficients = [
     // W_1 : Polynomial coefficients for mean mean longitude of the Moon.
-    [785939.8782, 1732559343.3328, -6.87, 0.006604, -0.00003169],
+    [785939.95571, 1732559343.73604, -5.8883, 0.006604, -0.00003169],
     // W_2 : Polynomial coefficients for mean longitude of the lunar perigee
-    [300071.6518, 14643420.3304, -38.2639, -0.045047, 0.00021301],
+    [300071.67475, 14643420.2632, -38.2776, -0.045047, 0.00021301],
     // W_3 : Polynomial coefficients for the mean longitude of the lunar ascending node.
-    [450160.3265, -6967919.8851, 6.3593, 0.007625, -0.00003586],
+    [450160.39816, -6967919.3622, 6.3622, 0.007625, -0.00003586],
     // T : Polynomial coefficients for the mean longitude of the Earth-Moon barycenter.
-    [361679.188, 129597742.3016, -0.0202, 0.000009, 0.00000015],
+    [361679.22059, 129597742.2758, -0.0202, 0.000009, 0.00000015],
     // ϖ' : Polynomial coefficients for the mean longitude of the perihelion of the
     // Earth-Moon barycenter.
-    [370574.4136, 1161.2283, 0.5327, -0.000138, 0.0]
+    [370574.42753, 1161.2283, 0.5327, -0.000138, 0.0]
   ];
 
   // Table F - Planetary longitudes in J2000 and mean motions ("/cy) from VSOP82.
@@ -46,15 +53,16 @@ export const elp2000 = (Jd) => {
   ];
   // Section 7 - Constants fitted to DE200/LE200:
   const corrections = {
-    deltanu: (0.55604 * S2R) / argumentPolynomialCoefficients[0][1],
+    deltanu: 0.55604 / argumentPolynomialCoefficients[0][1], // 無量綱：0.55604″ ÷ W1 一次項（″/世紀）
     deltaE: 0.01789 * S2R,
     deltaGamma: -0.08066 * S2R,
-    deltanp: (-0.06424 * S2R) / argumentPolynomialCoefficients[0][1],
+    deltanp: -0.06424 / argumentPolynomialCoefficients[0][1],
     deltaep: -0.12879 * S2R
   };
   const dtasm = (2.0 * 0.002571881335) / (3.0 * 0.074801329518);
   const am = 0.074801329518;
-  const precessionConstant = 5029.0966 - 0.0316;
+  const precessionConstant = 5029.0966;
+  const a0Ath = 384747.9806448954 / 384747.9806743165;
   /**
    * Evaluate polynomials for W_1, W_2, W_3, T and OBP.
    *
@@ -359,6 +367,7 @@ export const elp2000 = (Jd) => {
     latitude += computeNonPlanetary(0.0, delArgsLin, Elp2000List.ELP35) * T * T;
     distance += computeNonPlanetary(0.0, delArgsLin, Elp2000List.ELP36) * T * T;
     longitude += elpArgumentsFull.W1;
+    distance *= a0Ath;
     // Convert longitude and latitude from arcseconds to radians:
     longitude *= Math.PI / 648000.0;
     latitude *= Math.PI / 648000.0;

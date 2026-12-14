@@ -293,7 +293,8 @@ export default (Name, YearStart, YearEnd) => {
             const NewmEndDeci = SunEcliFunc.EndDeci
               ? fix(SunEcliFunc.EndDeci)
               : 0;
-            if (SunEcliStatus) {
+            // 缺食限參數的曆（至道甲乙、乾興）食分爲 NaN，不輸出（2026-12 作者審閱 R44）
+            if (SunEcliStatus && Number.isFinite(SunEcliFunc.Magni)) {
               NewmMagni = SunEcliFunc.Magni.toFixed(2);
               SunEcli[i] = [
                 MonthPrint[i] + " 日食",
@@ -333,7 +334,7 @@ export default (Name, YearStart, YearEnd) => {
             const SyzygyEndDeci = MoonEcliFunc.EndDeci
               ? fix(MoonEcliFunc.EndDeci)
               : 0;
-            if (MoonEcliStatus) {
+            if (MoonEcliStatus && Number.isFinite(MoonEcliFunc.Magni)) {
               SyzygyMagni = MoonEcliFunc.Magni.toFixed(2);
               MoonEcli[i] = [
                 MonthPrint[i] + " 月食",
@@ -401,21 +402,23 @@ export default (Name, YearStart, YearEnd) => {
     } else {
       if (JiScOrder)
         YearInfo.push({ BuYear: `${ScList[JiScOrder]}紀${ThisYear.JiYear}` });
+      // 沒有月離表的曆（乙巳、開元太乙、景祐太乙）定閏餘爲 NaN，不顯示（2026-12 作者審閱 R44）
+      const acrLeapSur = (Str) => (Str === "NaN" ? "" : `定閏餘${Str}`);
       if (Type === CalendarType.Qianxiang)
         YearInfo.push({
-          LeapSur: `平閏餘${ThisYear.LeapSurAvg}定閏餘${ThisYear.LeapSurAcr.toFixed(2)}閏準${LeapLimit}`
+          LeapSur: `平閏餘${ThisYear.LeapSurAvg}${acrLeapSur(ThisYear.LeapSurAcr.toFixed(2))}閏準${LeapLimit}`
         });
       else if (Type === CalendarType.Xuanshi)
         YearInfo.push({
-          LeapSur: `平閏餘${Math.round(ThisYear.LeapSurAvg * ZhangRange)}定閏餘${(ThisYear.LeapSurAcr * ZhangRange).toFixed(2)}閏準${Math.round(LeapLimit * ZhangRange)}`
+          LeapSur: `平閏餘${Math.round(ThisYear.LeapSurAvg * ZhangRange)}${acrLeapSur((ThisYear.LeapSurAcr * ZhangRange).toFixed(2))}閏準${Math.round(LeapLimit * ZhangRange)}`
         });
       else if (Type <= CalendarType.Dayan)
         YearInfo.push({
-          LeapSur: `平閏餘${parseFloat(ThisYear.LeapSurAvg.toPrecision(8))}定閏餘${ThisYear.LeapSurAcr.toFixed(2)}閏準${LeapLimit}`
+          LeapSur: `平閏餘${parseFloat(ThisYear.LeapSurAvg.toPrecision(8))}${acrLeapSur(ThisYear.LeapSurAcr.toFixed(2))}閏準${LeapLimit}`
         });
       else if (Type <= CalendarType.Shoushi)
         YearInfo.push({
-          LeapSur: `平閏餘${ThisYear.LeapSurAvg.toFixed(2)}定閏餘${ThisYear.LeapSurAcr.toFixed(2)}閏準${LeapLimit.toFixed(2)}`
+          LeapSur: `平閏餘${ThisYear.LeapSurAvg.toFixed(2)}${acrLeapSur(ThisYear.LeapSurAcr.toFixed(2))}閏準${LeapLimit.toFixed(2)}`
         });
     }
     YearInfo = [

@@ -535,7 +535,7 @@ export const degAccumList = (Name, Y) => {
   const OriginYear1 = OriginYear + 1;
   if (Name === "Shoushi" || Name === "Shoushi2") {
     Sidereal += +(Math.trunc(OriginYear1 / 100) * 0.0001).toFixed(4); // 方向和歲實消長反的
-    Solar = +(SolarRaw - Math.trunc(OriginYear / 100) / 10000).toFixed(4);
+    Solar = +(SolarRaw - Math.trunc(OriginYear1 / 100) * 0.0001).toFixed(4); // 與 solsMans、mans 一致，用 OriginYear1（2026-12 作者審閱 R49-13）
   }
   const raw2Accum = (ListRaw) => {
     let DegList = [];

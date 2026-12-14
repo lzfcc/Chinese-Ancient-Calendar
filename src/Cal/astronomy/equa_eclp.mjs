@@ -18,13 +18,18 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
   const LonQuar = LonHalf % SolarQuar; // 滿象限去之
   const Lon = SolarOcta - Math.abs(LonQuar - SolarOcta); // 觀天：若在四十五度六十五分、秒五十四半已下爲初限；已上，用減象限，餘爲末限。
   const main = (Lon, a, b, c) => {
-    c = Math.abs(c) || 1;
+    c = c || 1;
     const Equa2EclpDif = (Lon * (a - c * Lon)) / b;
+    // h 是 x − x(a − cx)/b 的反函數，卽 c·h² + (b − a)·h − b·Lon = 0 取小根。
+    // c > 0 時沿用原寫法（結果逐位不變）；皇極 c = −1（2026-12 作者審閱 R41）
     const h =
-      Math.sqrt(((b - a) / c / 2) ** 2 + (b / c) * Lon) - (b - a) / c / 2; //  x - x(a - x) / b 的反函數
+      c > 0
+        ? Math.sqrt(((b - a) / c / 2) ** 2 + (b / c) * Lon) - (b - a) / c / 2
+        : ((b - a) - Math.sqrt((b - a) ** 2 + 4 * c * b * Lon)) / (-2 * c);
     return { Equa2EclpDif, h };
   };
   let h = 0;
+  let LonFlat = Lon; // 超過 MaxX 後「依平」，黃赤差都取 MaxX 處的值
   let Eclp2EquaDif = 0;
   let Equa2EclpDif = 0;
   // 公式法《中國古曆通解》p215：
@@ -115,6 +120,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
     }
     if (MaxX <= 45) {
       if (Lon > MaxX) {
+        LonFlat = MaxX;
         const Func = main(MaxX, a, b, c);
         Equa2EclpDif = Func.Equa2EclpDif;
         h = Func.h;
@@ -130,7 +136,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
     }
   }
   // 曲安京《中国古代的二次求根公式与反函数》，西北大学学报(自然科学版). 1997(01)。曆法中二次反函數僅有的例子是大衍行星行度、紀元黃赤。我把其他幾個曆法補出來了
-  Eclp2EquaDif = Math.abs(Lon - h);
+  Eclp2EquaDif = Math.abs(LonFlat - h);
   return { Equa2EclpDif, Eclp2EquaDif };
 };
 

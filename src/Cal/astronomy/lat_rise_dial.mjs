@@ -186,7 +186,7 @@ export const dialTable3 = (Lat1) => {
   } else if (Z <= 46) {
     Dial = Interpolate2(Z - 43, 73361, [2490, 74, 6]);
   } else if (Z <= 50) {
-    Dial = Interpolate2(Z - 47, 83581, [3212, -118, 272]);
+    Dial = Interpolate2(Z - 47, 83581, [2942, 152, 2]); // 原作 [3212, -118, 272]，在 Z = 46 處跳變，2026-12 作者審閱 R49-14 改
   } else if (Z <= 57) {
     Dial = Interpolate2(Z - 51, 96539, [3562, 165, 7]);
   } else if (Z <= 61) {

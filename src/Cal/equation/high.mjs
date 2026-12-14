@@ -24,6 +24,8 @@ export const HighEqua1 = (upperRaw, Input) => {
     }
     return ans;
   };
+  // 常數項爲 0（x = 0 是根）時直接給出 0（2026-12 作者審閱 R49-16）
+  if (equation(0).eq(0)) return big(0).toFixed(15);
   // 根恰在估根處時，二分法不檢查端點，找不到該根，先單獨判斷（suspected-bugs #33）
   if (equation(upper).eq(0)) return big(upper).toFixed(15);
   if (upper > 0) {

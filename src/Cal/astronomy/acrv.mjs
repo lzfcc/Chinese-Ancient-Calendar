@@ -66,7 +66,7 @@ export const SunDifAccumTable = (Sd, Name) => {
       if (Sd < 6 * HalfTermLeng || Sd >= 18 * HalfTermLeng)
         TermRange = TermRangeA; // 秋分後
       else TermRange = TermRangeS; // 春分後
-    } else TermRange = HalfTermLeng - SunAcrAvgDifListList[TermNum1] / SunDenom;
+    } else TermRange = HalfTermLeng - SunAcrAvgDifListList[TermNum1]; // 定氣長度。原作多除一次 SunDenom，實爲平氣長度，2026-12 作者審閱 R49-15 改
     // 招差術和精確公式算出來結果一樣
     const n = (Sd - TermNum1 * HalfTermLeng) / TermRange;
     SunDifAccum2 = Interpolate1(n + 1, [
