@@ -1,3 +1,4 @@
+// 來源：brandon-rhodes/python-novas Cdist/nutation.c 的 nals_t、cls_t、napl_t、cpl_t（IAU 2000A，與 NOVAS 逐項一致）；倉庫未標許可，見 docs/third-party-sources.md
 // EclpNutaList: ftp://tai.bipm.org/iers/conv2010/convupdt/chapter5/tab5.3a.txt
 // ObliqNutaList: ftp://tai.bipm.org/iers/conv2010/convupdt/chapter5/tab5.3b.txt
 export default {

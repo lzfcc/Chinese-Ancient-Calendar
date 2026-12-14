@@ -171,7 +171,7 @@ export const SliceNum = (Input, num = 3) => {
   // a：小數點前，b：小數點後，c：并之
   Input = Input.toString();
   Input = Input.split(".");
-  num = parseInt(num);
+  num = parseInt(num, 10);
   let Front = Input[0];
   let Suffix = [];
   if (Input.length > 1) {
@@ -187,7 +187,7 @@ export const SliceNum = (Input, num = 3) => {
   }
   aString = aString.reverse();
   for (let i = 0; i < aString.length; i++) {
-    a[i] = parseInt(aString[i]);
+    a[i] = parseInt(aString[i], 10);
   }
   const b = [];
   const bString = [];
@@ -196,7 +196,7 @@ export const SliceNum = (Input, num = 3) => {
     Suffix = Suffix.slice(num);
   }
   for (let i = 0; i < bString.length; i++) {
-    b[i] = parseInt(bString[i]);
+    b[i] = parseInt(bString[i], 10);
   }
   const cString = aString.concat(bString);
   return { a, cString };

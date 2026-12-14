@@ -467,8 +467,8 @@ export const D1 = (Name, YearStart, YearEnd) => {
         }
         Pos[i][k] = [
           { SunEquaLon: SunEquaLon.toFixed(4), SunEquaLat: lat2NS(SunEquaLat) },
-          { SunCecLon: SunLon.toFixed(4), Dial: Dial },
-          { SunEqua: SunEqua, SunCec: SunEclp },
+          { SunCecLon: SunLon.toFixed(4), Dial },
+          { SunEqua, SunCec: SunEclp },
           {
             MoonEquaLon: MoonEquaLon ? MoonEquaLon.toFixed(4) : undefined,
             MoonEquaLat: lat2NS(MoonEquaLat)
@@ -477,11 +477,11 @@ export const D1 = (Name, YearStart, YearEnd) => {
             MoonCecLon: MoonEclpLon ? MoonEclpLon.toFixed(4) : undefined,
             MoonCecLat: lat2NS(MoonEclpLat)
           },
-          { MoonEqua: MoonEqua, MoonCec: MoonEclp },
+          { MoonEqua, MoonCec: MoonEclp },
           {
             MoonWhiteLon: MoonWhiteLon ? MoonWhiteLon.toFixed(4) : undefined,
-            MoonWhite: MoonWhite,
-            OrbColor: OrbColor
+            MoonWhite,
+            OrbColor
           }
         ];
         const FuncDusk = midstar(Name, Y, SunLon, SdMidn, SolsDeci);
@@ -661,7 +661,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
                 {
                   HexagramName: Hexagram64List[HexagramOrder],
                   HexagramSymbol: HexagramSymbolList[HexagramOrder],
-                  HexagramDeci: HexagramDeci
+                  HexagramDeci
                 }
               ];
               break;

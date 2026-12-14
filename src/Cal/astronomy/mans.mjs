@@ -553,7 +553,8 @@ export const degAccumList = (Name, Y) => {
   let EclpAccumList = [];
   // 古曆是由赤道宿度算黃道，西曆是由黃道宿度算赤道
   if (Type === CalendarType.Shixian) {
-    (EquaAccumList = {}), (EclpAccumList = {});
+    EquaAccumList = {};
+    EclpAccumList = {};
     const EquaAccumListArr = [];
     let EclpAccumListArr = [];
     const Precession = StarVy * (Y - (MansOriginAd || CloseOriginAd));
@@ -614,7 +615,8 @@ export const degAccumList = (Name, Y) => {
       else EclpListRaw = EclpDegEasthan;
       EclpAccumList = raw2Accum(EclpListRaw);
     }
-    (EclpAccumList[28] = Sidereal), (EquaAccumList[28] = Sidereal);
+    EclpAccumList[28] = Sidereal;
+    EquaAccumList[28] = Sidereal;
   }
   return { EclpAccumList, EquaAccumList };
 };

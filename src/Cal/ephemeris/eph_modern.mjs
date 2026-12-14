@@ -89,13 +89,13 @@ export default (YearStart, YearEnd, Longitude, Latitude, h, MansSystem) => {
       );
       MonInfo[i] = MonColorFunc.MonInfo;
       MonColor[i] = MonColorFunc.MonColor;
-      (Sc[i] = []),
-        (Jd[i] = []),
-        (Week[i] = []),
-        (Rise[i] = []),
-        (Morningstar[i] = []),
-        (Duskstar[i] = []),
-        (Pos[i] = []);
+      Sc[i] = [];
+      Jd[i] = [];
+      Week[i] = [];
+      Rise[i] = [];
+      Morningstar[i] = [];
+      Duskstar[i] = [];
+      Pos[i] = [];
       const { EclpAccumList, EquaAccumList, CecAccumList } = mansModernList(
         NewmUT1Jd[i - 1] + 15,
         MansSystem

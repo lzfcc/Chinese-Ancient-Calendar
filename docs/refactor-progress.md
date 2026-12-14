@@ -19,13 +19,17 @@
 
 **下一步**：
 
-1. 作者在网页上填写 `docs/author-review.md` 的 R39–R49（`src/Cal` 审查的领域疑点）与 R33–R38；用 `npm run review:summary` 汇总后按结论修改。
+1. 作者在网页上填写 `docs/author-review.md` 的 R39–R50（`src/Cal` 审查与移植代码对照的领域疑点）与 R33–R38；用 `npm run review:summary` 汇总后按结论修改。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。生成脚本依赖作者在 R47 中说明的数据来源。
 3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. R17（精度修正，需分批改计算并附前后对比）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
 7. `docs/suspected-bugs.md` 第 48–56 条：工程问题，但修复要先定交互（如高纬度极昼时显示什么）或等 R44 补参数。
+8. `src/Cal` 代码规范（用户 2026-12-13 要求后续改，可与阶段 3 迁移合并做）：
+   - **字符串字面量比较改为枚举或数据**：`luck.mjs` 等文件中大量用字符串判断（如曆名 `Name === "Dayan"` 409 处、琴律记号 `Type[i] === "zh"`、天体 `Planet === "Moon"`）。曆名可改用具名常量或参数表字段（见 `docs/cal-refactor-guide.md` 第六节第 2 条）；固定的记号集合定义为常量对象。
+   - **magic number 具名化**：见 `docs/cal-refactor-guide.md` 第三节第 5 条与第四节第 6 步。历法参数挪进 `calendars.mjs`，单位换算与天文常数放进 `src/core/constants.js`；同一个数在不同处含义可能不同，须逐处判断，不能全局替换。
+   - 第六节「非程序员写法清单」中 `luck.mjs` 以外的 A–G 类（`guqin.mjs` 弦法的手工展开循环最集中）。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
 
@@ -370,12 +374,14 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - **试修后撤回**：九道黄白差的两处恒真判断（第 43 条）。修改会使 26 个用例的曆法输出变化，交作者判断（R39）。
 - **原地整理**（逐类进行，金标准全部不变）：
   1. 用 `CalendarType` 替换 `Type === 数字`：脚本 `scripts/cal-calendar-type.js`，可重复执行，跳过注释与筮法的 `Type`。
-  2. `prefer-const`：脚本 `scripts/cal-prefer-const.js`，只改 `let` 为 `const`，不重排版。
+  2. `prefer-const`：脚本 `scripts/cal-lint-fix.js`（原 `cal-prefer-const.js`，后扩充了几条只动单个词的规则，见 `docs/cal-refactor-guide.md` 第六节），不重排版。
   3. 删除未使用的 import 与界面已下线的 `bindDeg2Mans`、`bindMans2Deg`、`equation/polyfit.mjs`。其余未调用的函数多为作者的研究工具，是否删除见 R48；注释掉的代码未动（用户决定）。
   4. 给移植代码补来源与许可注释（`vsop.mjs`、`elp2000.mjs`、`precession.mjs`、`nutation.mjs`、`delta-t.mjs`、`jd2date.mjs`）。GPL-3.0 来源与本仓库 MPL-2.0 的兼容问题见 R47；数据表的生成方法待作者补充，数据表文件头暂未加注释。
 - **合并上游的注意事项**：第 1、2 步改动行多。冲突时先取作者的版本，再重跑对应脚本。
 - **工具修正**：`eslint.config.js` 的忽略顺序（第 24 条，`tests/lint-scope.test.js` 锁定）；`eslint.legacy.config.js`、`lint-staged.config.js` 中残留的 `DEAD_FRONTEND` 引用。
-- **待验证**：本轮最后一步（补来源注释、写文档）时 shell 不可用，未能在这一步之后重跑测试。注释与文档不影响运行，提交前仍应跑一遍 `npm test`、`npm run lint`、`npm run lint:legacy`、`npm run test:e2e`。
+- **移植代码对照**（同日稍后）：下载原始代码（Julian.js、DeltaT、vondrak、python-novas、orbits.js 与 IMCCE 官方数据），逐行与全量系数表比对并实际运行比较。移植本身均正确；发现的差异记为第 57–62 条，需作者决定的写入 R45（补充验证与第 3 处）、R50。比对脚本留在会话目录，未入仓库。所有移植代码与外部数据的来源、许可、对照版本汇总到新文档 `docs/third-party-sources.md`（README 有链接）；`nutation_list1.mjs` 文件头更正为 NOVAS 来源，`mans.mjs` 补上 starCharts 的许可说明（仅注释）。
+- **已验证**：上一条「待验证」中的四项命令已在提交 `53080d0` 前全部通过（840 项单元／金标准、81 项端到端）。
+- **深层问题盘点与第二轮整理**（同日）：量化了超长函数、参数过多、历法特例分支、借表重复等问题，结论与改法见 `docs/cal-refactor-guide.md` 第六节。本轮只做不改结果的部分：`scripts/cal-lint-fix.js` 扩充规则；逗号连写的赋值拆开；`acrv.mjs` 中三份借表列表合并为一张表（新旧逐一比较 18.8 万组输入完全相同）；新增 `tests/core/calendar-names.test.js` 检查历名拼写。金标准全部不变。随后按「非程序员写法」扫描（`docs/cal-refactor-guide.md` 第六节清单 A–I），先改 `luck.mjs`：if-else 查表链改为数组表、`% N.1` 改为 `cycle()`、`tmp` 类变量改名，新旧实现穷举比较 147 万组输入完全相同。
 
 ## 发现的问题
 

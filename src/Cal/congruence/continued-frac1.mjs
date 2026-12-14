@@ -14,7 +14,7 @@ Fraction.prototype.valueOf = function () {
   return this.x / this.y;
 };
 Fraction.prototype.getInt = function () {
-  return parseInt(this.valueOf());
+  return parseInt(this.valueOf(), 10);
 };
 Fraction.prototype.reduce = function () {
   // 约分
@@ -117,15 +117,15 @@ BigFloat.prototype._getStepResult = function (nums) {
   return frac.inverse();
 };
 BigFloat.prototype.Deciaml2ContinuedFrac = function () {
-  if (parseInt(this.getFloat()) > Number.MAX_SAFE_INTEGER) {
+  if (parseInt(this.getFloat(), 10) > Number.MAX_SAFE_INTEGER) {
     console.warn("超过 js 最大精度，漸進結果僅供參考！");
   }
   const ans = [];
   const step = [];
-  ans.push(parseInt(this.getInt()));
+  ans.push(parseInt(this.getInt(), 10));
   step.push(this.getInt());
   const float = this.getFloat();
-  let frac = new Fraction(parseInt(float), 10 ** float.length);
+  let frac = new Fraction(parseInt(float, 10), 10 ** float.length);
   let accurate = 0;
   let i = 0;
   while (frac.x) {

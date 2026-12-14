@@ -711,6 +711,34 @@ export const ShoushiXianV = (AnoAccum) => {
   );
 };
 // console.log(ShoushiXianV())
+// 借表：本曆躔離表闕如，借用他曆（見 src/documents/markdown/document.md「天文計算」）。
+// BorrowMoon 只借月離（不計日躔，入轉、遲疾用他曆表一）；BorrowBoth 日躔、月離都借（用他曆表二）。
+// AutoTcorr、AutoDifAccum、anojour 共用這兩張表。開元、景祐太乙不在表中，AutoTcorr 裏爲它們寫的借表分支走不到，見 docs/suspected-bugs.md 第 56 條。
+const BorrowMoon = {
+  Huangchu: "Qianxiang",
+  Liuzhi: "Jingchu",
+  Wangshuozhi: "Jingchu",
+  Sanji: "Jingchu",
+  Xuanshi: "Tsrengguang",
+  Jiayin: "Tianbao",
+  Tianhe: "Tianbao",
+  Daxiang: "Tianbao",
+  Kaihuang: "Yuanjia",
+  Yukuo: "Daming"
+};
+const BorrowBoth = {
+  Zhangmengbin: "Daye",
+  Liuxiaosun: "Daye",
+  Yisi: "Linde",
+  LindeB: "Linde",
+  Shenlong: "Linde",
+  Zhide: "Dayan",
+  Daming1: "Jiyuan",
+  Daming2: "Jiyuan",
+  Yiwei: "Daming3",
+  Gengwu: "Daming3"
+};
+
 export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
   const { Type, SolarRaw, Solar, PartRange, Anoma, NodeDenom } = Para[Name];
   const S = Solar || SolarRaw;
@@ -736,63 +764,19 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
   let SunTcorr = 0;
   let MoonTcorr = 0;
   let MoonAcrVd = 0; // Tcorr2二次或三次內插
-  if (
-    [
-      "Huangchu",
-      "Liuzhi",
-      "Wangshuozhi",
-      "Sanji",
-      "Xuanshi",
-      "Jiayin",
-      "Tianhe",
-      "Daxiang",
-      "Kaihuang",
-      "Yukuo",
-      "Zhangmengbin",
-      "Liuxiaosun",
-      "Yisi",
-      "LindeB",
-      "Shenlong",
-      "Zhide",
-      "Daming1",
-      "Daming2",
-      "Yiwei",
-      "Gengwu"
-    ].includes(Name)
-  ) {
-    if (Name === "Huangchu") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Qianxiang").Tcorr1;
-    } else if (["Liuzhi", "Wangshuozhi", "Sanji"].includes(Name)) {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Jingchu").Tcorr1;
-    } else if (Name === "Xuanshi") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Tsrengguang").Tcorr1;
-    } else if (["Jiayin", "Tianhe", "Daxiang"].includes(Name)) {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Tianbao").Tcorr1;
-    } else if (Name === "Kaihuang") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Yuanjia").Tcorr1;
-    } else if (Name === "Yukuo") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Daming").Tcorr1;
-    } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
-      Tcorr1 = AutoTcorr(AnoAccum, Sd, "Daye").Tcorr1;
-    } else {
-      if (["Yisi", "LindeB", "Shenlong"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Linde");
-      } else if (["Zhide", "TaiyiKaiyuan"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Dayan");
-      } else if (["TaiyiJingyou"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Chongtian");
-      } else if (["Daming1", "Daming2"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Jiyuan");
-      } else if (["Yiwei", "Gengwu"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Daming3");
-      }
-      Tcorr1 = TcorrFunc.Tcorr1;
-      Tcorr2 = TcorrFunc.Tcorr2;
-      SunTcorr2 = TcorrFunc.SunTcorr2;
-      SunTcorr1 = TcorrFunc.SunTcorr1;
-      MoonTcorr2 = TcorrFunc.MoonTcorr2;
-      MoonTcorr1 = TcorrFunc.MoonTcorr1;
-    }
+  if (Object.hasOwn(BorrowMoon, Name)) {
+    Tcorr1 = AutoTcorr(AnoAccum, 0, BorrowMoon[Name]).Tcorr1;
+  } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
+    // 這兩部只取 Tcorr1
+    Tcorr1 = AutoTcorr(AnoAccum, Sd, BorrowBoth[Name]).Tcorr1;
+  } else if (Object.hasOwn(BorrowBoth, Name)) {
+    TcorrFunc = AutoTcorr(AnoAccum, Sd, BorrowBoth[Name]);
+    Tcorr1 = TcorrFunc.Tcorr1;
+    Tcorr2 = TcorrFunc.Tcorr2;
+    SunTcorr2 = TcorrFunc.SunTcorr2;
+    SunTcorr1 = TcorrFunc.SunTcorr1;
+    MoonTcorr2 = TcorrFunc.MoonTcorr2;
+    MoonTcorr1 = TcorrFunc.MoonTcorr1;
   } else if (Type >= CalendarType.Qianxiang) {
     if (["Daye", "Wuyin", "WuyinB"].includes(Name)) {
       SunTcorr1 = SunTcorrTable(Sd, Name).SunTcorr1;
@@ -925,57 +909,12 @@ export const AutoDifAccum = (AnoAccum, Sd, Name) => {
   let DifAccumFunc = {};
   let SunDifAccum = 0;
   let MoonDifAccum = 0;
-  if (
-    [
-      "Huangchu",
-      "Liuzhi",
-      "Wangshuozhi",
-      "Sanji",
-      "Xuanshi",
-      "Jiayin",
-      "Tianhe",
-      "Daxiang",
-      "Kaihuang",
-      "Yukuo",
-      "Zhangmengbin",
-      "Liuxiaosun",
-      "Yisi",
-      "LindeB",
-      "Shenlong",
-      "Zhide",
-      "Daming1",
-      "Daming2",
-      "Yiwei",
-      "Gengwu"
-    ].includes(Name)
-  ) {
-    if (Name === "Huangchu") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Qianxiang").MoonDifAccum;
-    } else if (["Liuzhi", "Wangshuozhi", "Sanji"].includes(Name)) {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Jingchu").MoonDifAccum;
-    } else if (Name === "Xuanshi") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Tsrengguang").MoonDifAccum;
-    } else if (["Jiayin", "Tianhe", "Daxiang"].includes(Name)) {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Tianbao").MoonDifAccum;
-    } else if (Name === "Kaihuang") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Yuanjia").MoonDifAccum;
-    } else if (Name === "Yukuo") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Daming").MoonDifAccum;
-    } else {
-      if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Daye");
-      } else if (["Yisi", "LindeB", "Shenlong"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Linde");
-      } else if (Name === "Zhide") {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Dayan");
-      } else if (["Daming1", "Daming2"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Jiyuan");
-      } else if (["Yiwei", "Gengwu"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Daming3");
-      }
-      SunDifAccum = DifAccumFunc.SunDifAccum;
-      MoonDifAccum = DifAccumFunc.MoonDifAccum;
-    }
+  if (Object.hasOwn(BorrowMoon, Name)) {
+    MoonDifAccum = AutoDifAccum(AnoAccum, 0, BorrowMoon[Name]).MoonDifAccum;
+  } else if (Object.hasOwn(BorrowBoth, Name)) {
+    DifAccumFunc = AutoDifAccum(AnoAccum, Sd, BorrowBoth[Name]);
+    SunDifAccum = DifAccumFunc.SunDifAccum;
+    MoonDifAccum = DifAccumFunc.MoonDifAccum;
   } else {
     if (Sd) {
       if (["Daye", "Wuyin", "WuyinB"].includes(Name)) {
@@ -1012,64 +951,12 @@ export const anojour = (AnoAccum, Name) => {
   AnoAccum = fmod(AnoAccum, Anoma);
   let Anojour = 0;
   let AnomaCycle = 0;
-  if (
-    [
-      "Huangchu",
-      "Liuzhi",
-      "Wangshuozhi",
-      "Sanji",
-      "Xuanshi",
-      "Jiayin",
-      "Tianhe",
-      "Daxiang",
-      "Kaihuang",
-      "Yukuo",
-      "Zhangmengbin",
-      "Liuxiaosun",
-      "Yisi",
-      "LindeB",
-      "Shenlong",
-      "Zhide",
-      "Daming1",
-      "Daming2",
-      "Yiwei",
-      "Gengwu"
-    ].includes(Name)
-  ) {
-    if (Name === "Huangchu") {
-      Anojour = AnojourTable1(AnoAccum, "Qianxiang");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Qianxiang");
-    } else if (["Liuzhi", "Wangshuozhi", "Sanji"].includes(Name)) {
-      Anojour = AnojourTable1(AnoAccum, "Jingchu");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Jingchu");
-    } else if (Name === "Xuanshi") {
-      Anojour = AnojourTable1(AnoAccum, "Tsrengguang");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Tsrengguang");
-    } else if (["Jiayin", "Tianhe", "Daxiang"].includes(Name)) {
-      Anojour = AnojourTable1(AnoAccum, "Tianbao");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Tianbao");
-    } else if (Name === "Kaihuang") {
-      Anojour = AnojourTable1(AnoAccum, "Yuanjia");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Yuanjia");
-    } else if (Name === "Yukuo") {
-      Anojour = AnojourTable1(AnoAccum, "Daming");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Daming");
-    } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Daye");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Daye");
-    } else if (["Yisi", "LindeB", "Shenlong"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Linde");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Linde");
-    } else if (Name === "Zhide") {
-      Anojour = AnojourTable2(AnoAccum, "Dayan");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Dayan");
-    } else if (["Daming1", "Daming2"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Jiyuan");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Jiyuan");
-    } else if (["Yiwei", "Gengwu"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Daming3");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Daming3");
-    }
+  if (Object.hasOwn(BorrowMoon, Name)) {
+    Anojour = AnojourTable1(AnoAccum, BorrowMoon[Name]);
+    AnomaCycle = AnojourTable1(Anoma - 1e-13, BorrowMoon[Name]);
+  } else if (Object.hasOwn(BorrowBoth, Name)) {
+    Anojour = AnojourTable2(AnoAccum, BorrowBoth[Name]);
+    AnomaCycle = AnojourTable2(Anoma - 1e-13, BorrowBoth[Name]);
   } else if (Type > CalendarType.Sifen && Type < CalendarType.Jiuzhi) {
     Anojour = AnojourTable1(AnoAccum, Name);
     AnomaCycle = AnojourTable1(Anoma - 1e-13, Name);

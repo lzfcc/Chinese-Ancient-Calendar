@@ -21,8 +21,8 @@ export const Sn1 = (a, b, n) => {
 // 杨辉在《详解九章算法》《商功》篇阐述了方垛，刍甍垛，刍童垛，和三角垛
 // 方垛 1+4+9+...+n^2=1/3 n (n+1) (n+1/2)=1/6 n (n+1) (2n+1) 自然數平方級數求和
 const Sn4Sub = (n, p) => {
-  n = parseInt(n);
-  p = parseInt(p);
+  n = parseInt(n, 10);
+  p = parseInt(p, 10);
   let b = 1;
   for (let i = 1; i <= n; i++) {
     b = n ** p;
@@ -32,9 +32,9 @@ const Sn4Sub = (n, p) => {
 
 export const Sn4 = (n, p) => {
   // 四角垛
-  n = parseInt(n);
+  n = parseInt(n, 10);
   // let S = (big(big(n).mul(big(n).add(1)).mul(big(n).add(.5))).mul(1 / 3)).toFixed(10).toString()
-  p = parseInt(p);
+  p = parseInt(p, 10);
   // 注釋中的似乎有問題
   // let S = big(1)
   // for (let i = 0; i <= p - 1; i++) {
@@ -56,8 +56,8 @@ export const Sn4 = (n, p) => {
 
 // 這個小函數求三角垛第n項是什麼
 const Sn3Sub = (n, p) => {
-  n = parseInt(n);
-  p = parseInt(p);
+  n = parseInt(n, 10);
+  p = parseInt(p, 10);
   let b = 1;
   for (let i = n; i <= n + p - 1; i++) {
     b *= i;
