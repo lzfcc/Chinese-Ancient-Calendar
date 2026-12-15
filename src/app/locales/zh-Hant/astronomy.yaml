@@ -173,8 +173,8 @@ text:
   constTitle: 現代天文
   constButton: 計算
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionCycle: "輸入小數時全程以 Decimal 計算，顯示 32 位小數；輸入分數時用 fraction.js，分子、分母超過 2⁵³（約 9×10¹⁵）時可能溢出，得到錯誤的分數。"
-  precisionRegression: "輸入分數時用 fraction.js，但小數先以浮點數放大，分母超過 2⁵³（約 9×10¹⁵）時會溢出（預設輸入的交率卽是）；輸入小數時未用高精度運算。"
+  precisionCycle: 輸入小數時全程以 Decimal 計算，顯示 32 位小數；輸入分數時用 fraction.js 精確計算。
+  precisionRegression: 輸入分數時用 fraction.js 精確計算，但帶小數點的分子、分母先以浮點數放大成整數；輸入小數時未用高精度運算。
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:

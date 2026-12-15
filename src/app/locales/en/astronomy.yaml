@@ -173,8 +173,8 @@ text:
   constTitle: Modern astronomy
   constButton: Compute
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionCycle: "With decimal input the calculation uses Decimal throughout and shows 32 decimal places; with fractions it uses fraction.js, which may overflow and give a wrong fraction when a numerator or denominator exceeds 2⁵³ (about 9×10¹⁵)."
-  precisionRegression: "With fractions it uses fraction.js, but decimals are first scaled in floating point, and denominators above 2⁵³ (about 9×10¹⁵) overflow — the default draconic ratio already does; with decimal input no high-precision arithmetic is used."
+  precisionCycle: "With decimal input the calculation uses Decimal throughout and shows 32 decimal places; with fractions it uses exact fraction.js arithmetic."
+  precisionRegression: "With fractions it uses exact fraction.js arithmetic, but numerators and denominators with a decimal point are first scaled to integers in floating point; with decimal input no high-precision arithmetic is used."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:

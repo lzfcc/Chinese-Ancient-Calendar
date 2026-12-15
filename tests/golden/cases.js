@@ -117,6 +117,8 @@ export const groups = {
     call("bindSunEclipse", 14, 5, 3, 200, 5),
     call("bindMoonLonLat", 4, 4, 54, 2),
     call("Node2Cycle", 212222176, 5305958132),
+    // fraction.js v5 不再溢出（R17、suspected-bugs #14）；v4 得 4 355948153316459/380702493841255
+    call("Node2Cycle", "1234567/9876543", "7654321/8765431"),
     call("Regression", "1875.2125/7290", "1547.0880/7290", "3868/7290"),
     call("RoundH2LCPrint", 10),
     call("RoundL2HPrint", 68.500769),
