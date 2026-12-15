@@ -36,7 +36,12 @@ jobs:
       - name: Lint new code
         run: npm run lint
 
-      - name: Test (unit, architecture, golden snapshots)
+      # src/calc/core 的 JSDoc 类型检查；稳定后改为阻断
+      - name: Type check (non-blocking)
+        continue-on-error: true
+        run: npm run typecheck
+
+      - name: Test (unit, architecture, golden snapshots, differential)
         run: npm test
 
       - name: Build

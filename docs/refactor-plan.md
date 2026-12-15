@@ -106,7 +106,7 @@ flowchart LR
 
 开工前还缺：
 
-1. **切换与差分设施**（第一个 PR，不迁任何模块）：`src/calc/engine/registry.js` 与 `VITE_ENGINE=legacy`；`tests/diff/` 的运行器（同一输入同时跑 legacy 与 core，逐位比较，含抛错）；随机输入生成（fast-check，按「环境备忘」的 lockfile 流程安装）；`src/calc/core` 的 checkJs 接入 CI（先 warning）。金标准只覆盖界面默认值，差分测试的随机输入才是迁移的主要保障。
+1. **切换与差分设施**（✅ 2026-12-15 完成，与 `time` 迁移同批，见 `docs/refactor-progress.md`）：`src/calc/engine/registry.js` 与 `VITE_ENGINE=legacy`；`tests/diff/` 的运行器（同一输入同时跑 legacy 与 core，逐位比较，含抛错）；随机输入生成（fast-check，按「环境备忘」的 lockfile 流程安装）；`src/calc/core` 的 checkJs 接入 CI（先 warning）。金标准只覆盖界面默认值，差分测试的随机输入才是迁移的主要保障。
 2. **与作者约定上游同步方式**：作者仍在改 `src/Cal`（2026-12-14 还直接改了 `eclipse.mjs`）。绞杀者模式下，已迁移模块的每次上游修复都要再移植到 core。建议：某模块迁移并切到 core 后，作者改该模块时直接改 `src/calc/core`，`src/Cal` 对应文件冻结；未迁移的照旧。须作者同意（可写入 `docs/author-review.md`）。
 3. **起步模块按作者近期改动选**（2026-12-15 统计作者在 `src/Cal` 各文件的提交；2024-05-19 的 `24913e6` 是全仓重新 lint，不算实质改动）：
    - 2025 年以来未动：`time`（除 `era.mjs`）、`equation`、`congruence`、`hexagram`、`modern`、`astronomy` 的 `pos_*`、`equa_eclp`、`moon_lon_lat`、`astr_const`、`ephemeris/luck.mjs`。

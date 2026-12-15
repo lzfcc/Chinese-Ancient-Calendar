@@ -1,0 +1,50 @@
+// 门面的开关接线：registry.js 中标为新实现的单元，门面导出的必须是 src/calc/core 中的函数，反之亦然。
+// VITE_ENGINE=legacy 时全部应为旧实现。
+import { describe, expect, it } from "vitest";
+import { CORE } from "../src/calc/engine/registry.js";
+import * as time from "../src/calc/engine/time.js";
+import * as legacyClock from "../src/Cal/time/decimal2clock.mjs";
+import * as legacyJd from "../src/Cal/time/jd2date.mjs";
+import * as legacyEra from "../src/Cal/time/era.mjs";
+import * as coreClock from "../src/calc/core/time/clock.js";
+import * as coreNight from "../src/calc/core/time/night-clock.js";
+import * as coreStage from "../src/calc/core/time/stage.js";
+import * as coreJd from "../src/calc/core/time/jd2date.js";
+import * as coreEra from "../src/calc/core/time/era.js";
+
+// 单元 ⇒ [门面, 函数名, 新实现模块, 旧实现模块]
+const WIRING = {
+  "time.clock": [
+    [time, "Clock2Deci", coreClock, legacyClock],
+    [time, "BindClock1", coreClock, legacyClock],
+    [time, "Deci2Stage", coreStage, legacyClock],
+    [time, "BindNightClock", coreNight, legacyClock]
+  ],
+  "time.jd": [
+    [time, "date2Jd", coreJd, legacyJd],
+    [time, "Jd2DatePrint", coreJd, legacyJd]
+  ],
+  "time.era": [
+    [time, "YearScConvert", coreEra, legacyEra],
+    [time, "EraConvert", coreEra, legacyEra]
+  ]
+};
+
+const forcedLegacy = process.env.VITE_ENGINE === "legacy";
+
+describe("engine registry", () => {
+  it("每个迁移单元都有接线检查", () => {
+    expect(Object.keys(WIRING).sort()).toEqual(Object.keys(CORE).sort());
+  });
+
+  for (const [unit, entries] of Object.entries(WIRING)) {
+    it(`${unit} 按开关选择实现`, () => {
+      if (forcedLegacy) expect(CORE[unit]).toBe(false);
+      for (const [facade, name, core, legacy] of entries) {
+        const expected = CORE[unit] ? core[name] : legacy[name];
+        expect(typeof expected, name).toBe("function");
+        expect(facade[name] === expected, name).toBe(true);
+      }
+    });
+  }
+});

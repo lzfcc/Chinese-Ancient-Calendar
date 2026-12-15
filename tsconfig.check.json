@@ -1,0 +1,17 @@
+{
+  // src/calc/core 的类型检查（JSDoc）：npm run typecheck。只报告文件开头写了 // @ts-check 的文件，
+  // 被引入的旧代码（src/Cal）只用来推断类型，不报错。CI 中暂不阻断（docs/refactor-plan.md 阶段 3）。
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": "src",
+    "skipLibCheck": true,
+    "types": []
+  },
+  "include": ["src/calc/core/**/*.js"]
+}

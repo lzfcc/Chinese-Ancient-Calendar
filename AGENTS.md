@@ -12,7 +12,7 @@
 | -------------------- | ------------------------------------------------------------------------ |
 | `src/Cal`            | 旧计算代码（作者仍在修改；绞杀者模式下只读，逐模块迁到 `src/calc/core`） |
 | `src/calc/core`      | 新的计算实现                                                             |
-| `src/calc/engine`    | 按领域的门面，界面与 worker 只从这里取计算函数                           |
+| `src/calc/engine`    | 按领域的门面与开关表 `registry.js`，界面与 worker 只从这里取计算函数     |
 | `src/calc/format`    | 朔閏表、曆書的输出拼装（旧代码，原 `workers/main.mjs`）                  |
 | `src/app/components` | 界面组件（含共用部件 `ui/`）                                             |
 | `src/app/worker`     | 计算 worker 入口与调用通道                                               |
@@ -24,18 +24,21 @@
 
 ## 常用命令
 
-| 命令                     | 作用                                         |
-| ------------------------ | -------------------------------------------- |
-| `npm start`              | 本地开发服务器                               |
-| `npm test`               | 运行测试（vitest）                           |
-| `npm run test:e2e`       | 构建后用 Edge 跑端到端测试（Playwright）     |
-| `npm run lint`           | 检查新代码，失败即阻断                       |
-| `npm run lint:legacy`    | 列出旧代码中可能的 bug（只报告）             |
-| `npm run build`          | 构建到 `dist/`                               |
-| `npm run format`         | 格式化新代码与 `docs/`                       |
-| `npm run golden:update`  | 重新生成金标准快照（仅在有意接受输出变化时） |
-| `npm run bundle:report`  | 构建后查看包体积，首屏入口超过 300 KB 即失败 |
-| `npm run review:summary` | 汇总作者在 `docs/author-review.md` 中的回复  |
+| 命令                     | 作用                                             |
+| ------------------------ | ------------------------------------------------ |
+| `npm start`              | 本地开发服务器                                   |
+| `npm test`               | 运行测试（vitest）                               |
+| `npm run test:e2e`       | 构建后用 Edge 跑端到端测试（Playwright）         |
+| `npm run lint`           | 检查新代码，失败即阻断                           |
+| `npm run lint:legacy`    | 列出旧代码中可能的 bug（只报告）                 |
+| `npm run typecheck`      | `src/calc/core` 的 JSDoc 类型检查（CI 暂不阻断） |
+| `npm run build`          | 构建到 `dist/`                                   |
+| `npm run format`         | 格式化新代码与 `docs/`                           |
+| `npm run golden:update`  | 重新生成金标准快照（仅在有意接受输出变化时）     |
+| `npm run bundle:report`  | 构建后查看包体积，首屏入口超过 300 KB 即失败     |
+| `npm run review:summary` | 汇总作者在 `docs/author-review.md` 中的回复      |
+
+迁移 `src/Cal` 的模块按 `docs/cal-refactor-guide.md`「迁移一个模块」两步进行：先逐位相同地迁移（`tests/diff/` 差分测试，`DIFF_RUNS=300000 npx vitest run tests/diff` 可深度运行），再另行提交修正。`VITE_ENGINE=legacy` 可让构建或测试整体退回旧实现。
 
 需要作者（kujihhoe）判断的问题写进 `docs/author-review.md`（繁体中文，每条附选项与"回覆："），作者在 GitHub 网页上打勾、回复后提交；用 `npm run review:summary` 汇总，再按结论修改，并把结论同步到 `docs/suspected-bugs.md`。
 

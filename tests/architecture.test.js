@@ -55,4 +55,11 @@ describe("architecture", () => {
     );
     expect(dom).toEqual([]);
   });
+
+  it("every src/calc/core file opts into type checking", () => {
+    const unchecked = code("src/calc/core").filter(
+      (f) => !readFileSync(f, "utf8").startsWith("// @ts-check")
+    );
+    expect(unchecked).toEqual([]);
+  });
 });

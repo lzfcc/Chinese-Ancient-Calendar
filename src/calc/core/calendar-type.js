@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * 曆法體系編號：`src/Cal/parameter/calendars.mjs` 中各曆的 `Type`。
  * 數值與原表相同，不可改動；名稱取各體系的代表曆（拼音），作者可自行改名。

@@ -37,6 +37,8 @@ export default defineConfig({
   base: "/",
   // 同时运行多个开发服务器时可各用一个缓存目录，避免互相覆盖
   cacheDir: process.env.VITE_CACHE_DIR || "node_modules/.vite",
+  // 计算引擎开关：VITE_ENGINE=legacy 时所有迁移单元退回旧实现（src/calc/engine/registry.js）
+  define: { __ENGINE__: JSON.stringify(process.env.VITE_ENGINE || "") },
   plugins: [react(), tsconfigPaths(), htmlPartials(), yamlModules()],
   // 计算 worker 按领域动态 import 引擎模块，需要 ES 模块格式才能拆分代码
   // worker 单独打包，不继承上面的 plugins；src/Cal 中有路径别名（如 "Cal/…"），需要同样的解析插件
