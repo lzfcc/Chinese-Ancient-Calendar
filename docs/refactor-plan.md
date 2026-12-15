@@ -100,6 +100,23 @@ flowchart LR
 - `parameter/calendars.mjs`（200KB）拆为每历法/每系一个文件 + 索引，数据结构加 `@typedef`。
 - 公共的 Decimal 配置、干支/数字转换收拢到 `core/shared/`。
 
+#### 开工前准备（2026-12-15 评估）
+
+已具备：金标准 849 项（覆盖各工具默认输入与每部历的抽样年）、按领域拆分的引擎门面、`tests/architecture.test.js` 限制界面只走门面、CI、`src/Cal` 原地整理第 1、4、5 步，作者审阅 R01–R52 已处理（R17 精度修正除外）。
+
+开工前还缺：
+
+1. **切换与差分设施**（第一个 PR，不迁任何模块）：`src/engine/registry.js` 与 `VITE_ENGINE=legacy`；`tests/diff/` 的运行器（同一输入同时跑 legacy 与 core，逐位比较，含抛错）；随机输入生成（fast-check，按「环境备忘」的 lockfile 流程安装）；`src/core` 的 checkJs 接入 CI（先 warning）。金标准只覆盖界面默认值，差分测试的随机输入才是迁移的主要保障。
+2. **与作者约定上游同步方式**：作者仍在改 `src/Cal`（2026-12-14 还直接改了 `eclipse.mjs`）。绞杀者模式下，已迁移模块的每次上游修复都要再移植到 core。建议：某模块迁移并切到 core 后，作者改该模块时直接改 `src/core`，`src/Cal` 对应文件冻结；未迁移的照旧。须作者同意（可写入 `docs/author-review.md`）。
+3. **起步模块按作者近期改动选**（2026-12-15 统计作者在 `src/Cal` 各文件的提交；2024-05-19 的 `24913e6` 是全仓重新 lint，不算实质改动）：
+   - 2025 年以来未动：`time`（除 `era.mjs`）、`equation`、`congruence`、`hexagram`、`modern`、`astronomy` 的 `pos_*`、`equa_eclp`、`moon_lon_lat`、`astr_const`、`ephemeris/luck.mjs`。
+   - 2025 年动过、近半年未动：`guqin`、`acrv`、`bind`、`lat_rise_dial`、`astronomy/mans`、`eph`、`newm_de`、`terms`、`newm_shixian`、`newm_quar`（2025 年 12 次）。
+   - 近半年仍在改：`eclipse`（2026-12-14）、`newmoon/index`、`newm`、`calendars`、`constants`。
+   - 顺序：`time` 试点 → `equation`、`congruence`（两者互相引用，可同批）→ `hexagram` → `modern` → `guqin` → `astronomy` 中未动的部分 → 其余。最后做仍在改的几个，并先与作者约定（第 2 条）。冷模块大多也是依赖树的叶子，与原定「叶子优先」一致。
+   - 依赖未迁移模块时，core 直接 import `src/Cal`（只读），不为此改 `src/Cal`。
+4. **开关按「迁移单元」而不是按 `src/Cal` 文件**：迁移中会拆分、合并文件，开关以门面导出的函数组为单位（一个单元对应 `src/engine/<领域>.js` 中的一组函数），`src/engine/registry.js` 记录每个单元用 `legacy` 还是 `core`。切换写在门面里（静态 import 两边，按开关选），不在各处写条件 import；正式构建用 Vite 的 `define` 常量让未选中的一边被摇树去掉，避免两份代码都进包。差分测试直接 import 两边，不经开关。注意：开关只影响经门面的调用；未迁移的 `src/Cal` 模块内部仍调用旧实现，旧文件要到所有依赖者迁完才能删。
+5. **R17 精度修正的先后**：会改结果，宜在 legacy 中做完（快照对比直观），再迁移受影响的 `equation`、`congruence`；或迁移时跳过这两个模块。不要在迁移的同一个 PR 中改精度。
+
 ### Phase 4 大数据表外置
 
 - 7MB `.mjs` 数据表 → `src/core/data/*.json`（或二进制），worker 内 `import()` 按需加载；补 `scripts/data/` 生成/校验脚本并记录数据来源。
