@@ -116,6 +116,28 @@ flowchart LR
    - 依赖未迁移模块时，core 直接 import `src/Cal`（只读），不为此改 `src/Cal`。
 4. **开关按「迁移单元」而不是按 `src/Cal` 文件**：迁移中会拆分、合并文件，开关以门面导出的函数组为单位（一个单元对应 `src/engine/<领域>.js` 中的一组函数），`src/engine/registry.js` 记录每个单元用 `legacy` 还是 `core`。切换写在门面里（静态 import 两边，按开关选），不在各处写条件 import；正式构建用 Vite 的 `define` 常量让未选中的一边被摇树去掉，避免两份代码都进包。差分测试直接 import 两边，不经开关。注意：开关只影响经门面的调用；未迁移的 `src/Cal` 模块内部仍调用旧实现，旧文件要到所有依赖者迁完才能删。
 5. **R17 精度修正的先后**：会改结果，宜在 legacy 中做完（快照对比直观），再迁移受影响的 `equation`、`congruence`；或迁移时跳过这两个模块。不要在迁移的同一个 PR 中改精度。
+6. **目录分层**（在第 1 条之前单独提交一次）：网站没有后端，所有计算都在浏览器（主线程或 worker）中运行；问题是计算层与界面层在 `src/` 下并列混放。目标结构仍为一个 npm 包：
+
+   ```
+   src/
+     calc/              计算层：不依赖 DOM、React，可在 Node、worker 中运行
+       legacy/          现 src/Cal（只读，最后移动）
+       core/            新实现
+       engine/          门面与开关表 registry
+       format/          现 workers/main.mjs、print.mjs 的输出拼装
+       data/            阶段 4 外置的数据表
+     app/               界面层
+       components/      现 Frontend（含 ui/）
+       worker/          worker 入口与调用通道（现 workers/client.js、compute*.js）
+       locales/  styles/  partials/
+       main.jsx         现 index.jsx（index.css 并入 styles/）
+     docs/              说明文档站（现 documents、docs.js）
+   ```
+
+   - 边界由 `tests/architecture.test.js` 检查：`app` 只能 import `calc/engine`；`calc` 不得 import `app`、React 或 DOM。将来计算层要单独发布或在 Node 中批量算表时不必再拆。
+   - 暂不拆成 npm workspaces：只有一个应用，拆包只增加构建与 lockfile 负担；分层在目录与测试上做到位，需要时再拆。
+   - 时机：在阶段 3 第一个 PR 之前做，使 `core` 从一开始就在最终位置，避免迁移后再整体移动。这次只移动 `engine`、`core`、`workers`、`Frontend`、`locales`、`styles`、`partials`、`documents` 等，同步更新路径别名、`lint-scope.js`、`vite.config.js`、`lint-staged`、CI、测试与文档中的路径；不改任何计算，金标准、端到端测试与包体积应完全不变。
+   - `src/Cal` 本次不动：作者仍在修改，移动会给他的合并与本地路径（`Cal/…` 别名）带来冲突。待大部分模块迁出并与作者约定后，再移到 `calc/legacy` 或直接删除。
 
 ### Phase 4 大数据表外置
 
