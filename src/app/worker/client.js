@@ -59,7 +59,7 @@ export function createComputeClient(createWorker = createDefaultWorker) {
   };
 
   return {
-    /** @returns {Promise<any>} */
+    /** @returns {Promise<unknown>} 结果的类型取决于所调用的函数 */
     call(fn, ...args) {
       return new Promise((resolve, reject) => {
         const id = nextId++;

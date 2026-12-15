@@ -18,6 +18,13 @@ text:
   calcNoNight: 日出與昏明刻數不合，夜長須大於十刻、小於一日。
   calcUnknownSexagenary: 「{value}」不是干支。
   calcNoSuchDate: "{year} 年 {month} 月沒有 {day} 日。"
+  calcNotList: 應爲數字列表。
+  calcTooFewItems: 至少需要 {min} 個數。
+  calcTooManyItems: 最多 {max} 個數。
+  calcDuplicatePoint: x = {value} 重複。
+  calcMeasureSolsInput: 請輸入 d1, l1, d2, l2, d3, l3 六個數。
+  calcSameEndDays: 首末兩次測影的日數不能相同。
+  calcNoRootInRange: 0 與估根之間沒有根，可能估根錯誤。
   required: 請輸入{field}。
   mustBeNumber: "{field}須爲數字。"
   mustBeInteger: "{field}須爲整數。"

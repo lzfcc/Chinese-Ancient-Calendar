@@ -18,6 +18,13 @@ text:
   calcNoNight: "Sunrise and twilight do not fit: the night must be longer than 10 ke and shorter than a day."
   calcUnknownSexagenary: "“{value}” is not a sexagenary (ganzhi) name."
   calcNoSuchDate: "Month {month} of year {year} has no day {day}."
+  calcNotList: Expected a list of numbers.
+  calcTooFewItems: "At least {min} numbers are needed."
+  calcTooManyItems: "At most {max} numbers are allowed."
+  calcDuplicatePoint: "x = {value} appears twice."
+  calcMeasureSolsInput: "Enter six numbers: d1, l1, d2, l2, d3, l3."
+  calcSameEndDays: The first and last measurement days must differ.
+  calcNoRootInRange: No root between 0 and the estimate; the estimate may be wrong.
   required: "{field} is required."
   mustBeNumber: "{field} must be a number."
   mustBeInteger: "{field} must be an integer."

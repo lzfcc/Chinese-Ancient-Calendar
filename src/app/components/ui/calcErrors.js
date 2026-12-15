@@ -10,7 +10,14 @@ export const CALC_ERROR_KEYS = {
   notNight: "calcNotNight",
   noNight: "calcNoNight",
   unknownSexagenary: "calcUnknownSexagenary",
-  noSuchDate: "calcNoSuchDate"
+  noSuchDate: "calcNoSuchDate",
+  notList: "calcNotList",
+  tooFewItems: "calcTooFewItems",
+  tooManyItems: "calcTooManyItems",
+  duplicatePoint: "calcDuplicatePoint",
+  measureSolsInput: "calcMeasureSolsInput",
+  sameEndDays: "calcSameEndDays",
+  noRootInRange: "calcNoRootInRange"
 };
 
 /**

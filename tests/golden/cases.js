@@ -192,6 +192,18 @@ export const groups = {
     call("MeasureSols", [8, 8, 15, 9, 22, 7]),
     // 中間晷長最短：求最小值（夏至）（author-review R23）
     call("MeasureSols", [-1, 5, 2, 1, 4, 2]),
+    // 2026-12-15 equation 修正：首末日數相同（曾拋 TypeError，suspected-bugs #69）。
+    // 日數爲無窮大的情形不放在這裏：VITE_ENGINE=legacy 時舊實現會死循環，見 tests/core/equation-validation.test.js
+    call("MeasureSols", [5, 7.9, 10, 8, 5, 7.95]),
+    call(
+      "Interpolate3",
+      2,
+      [
+        [1, 2],
+        [1, 3]
+      ],
+      true
+    ),
     call(
       "Interpolate1",
       2.12345678,

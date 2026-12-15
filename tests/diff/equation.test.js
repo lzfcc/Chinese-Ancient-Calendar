@@ -111,8 +111,9 @@ describe("equation.interpolate", () => {
     "MeasureSols",
     legacySn.MeasureSols,
     interpolate.MeasureSols,
-    // 日数为 ±Infinity 时新旧实现都陷入死循环（suspected-bugs #69），修正前不生成非有限值
-    fc.tuple(fc.oneof(solstice, list(-30, 30, 5, 7, true))),
+    // 日数为 ±Infinity 时旧实现陷入死循环（suspected-bugs #69）。新实现在入口拒绝，差分运行器先调用新实现、
+    // 被拒绝时不再调用旧实现，所以可以生成这类输入
+    fc.tuple(fc.oneof(solstice, list(-30, 30, 5, 7))),
     { numRuns: SLOW }
   );
 });

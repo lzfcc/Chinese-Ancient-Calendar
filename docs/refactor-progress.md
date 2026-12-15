@@ -468,6 +468,15 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - 变异检查：改变 `Sn1` 的 Decimal 运算顺序能被测出；`Interpolate2` 的输出先转为双精度，第 64 位的舍入差别不可见，同类改动对外等价。
 - 验证：955 项测试（`equation` 差分测试默认 5 秒）、`VITE_ENGINE=legacy` 下的接线与金标准、lint、类型检查通过。
 
+## 阶段 3：`equation` 修正一——输入校验、迭代上限、类型一致（2026-12-15）
+
+- 公开函数入口校验：数为有限值、次数与项数为范围内的整数、列表至少一项、内插点的 x 不重复、`MeasureSols` 恰为六个数且首末日数不同（相差不超过 1e-20 视为相同）。新错误码 `notList`、`tooFewItems`、`tooManyItems`、`duplicatePoint`、`measureSolsInput`、`sameEndDays`、`noRootInRange`（高次方程估根区间内无根，原为普通 `Error`），界面文案两种语言。共用的 `checkNumberList` 在 `src/calc/core/shared/errors.js`。校验只检查、不替换参数：原字符串照旧交给 Decimal。
+- 修复 #69：日数为 ±Infinity 时死循环、首末日数相同时抛 TypeError。二分、三分循环另设迭代上限，超过抛英文的程序错误（用户要求内部错误用英文）。
+- 去掉全部 `/** @type {any} */`：Decimal 累加器、区间端点从一开始就是 Decimal，类型检查才有意义（`src/app/worker/client.js` 的 `Promise<any>` 改为 `Promise<unknown>`）。
+- `Sn3` 拆出不校验的 `triangularSum` 供 `Interpolate1` 内部用 Decimal 调用。
+- **结果变化**：合法输入零变化（金标准原有用例不变，差分测试每函数 1 万次逐位相同）。不合法输入改为带错误码的错误，新增 2 个金标准锁定用例；日数为无穷大的情形只放在单元测试里（`VITE_ENGINE=legacy` 时旧实现会死循环）。另两处边界：首末日数相差不足 1e-20 时由 TypeError 改为 `sameEndDays`；估根为超过双精度位数的长小数且区间内无根时，旧实现会误给出估根本身，现按无根报错。
+- 工具说明（高次方程）中的提示文字同步更新。
+
 ## 发现的问题
 
 已全部迁入 `docs/suspected-bugs.md`。

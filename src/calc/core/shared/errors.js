@@ -14,7 +14,14 @@ export const CALC_ERRORS = Object.freeze({
   notNight: "請輸入夜中時刻",
   noNight: "日出與昏明刻數不合，夜長須大於十刻、小於一日",
   unknownSexagenary: "「{value}」不是干支",
-  noSuchDate: "{year} 年 {month} 月沒有 {day} 日"
+  noSuchDate: "{year} 年 {month} 月沒有 {day} 日",
+  notList: "應爲數字列表",
+  tooFewItems: "至少需要 {min} 個數",
+  tooManyItems: "最多 {max} 個數",
+  duplicatePoint: "x = {value} 重複",
+  measureSolsInput: "請輸入d1,l1,d2,l2,d3,l3",
+  sameEndDays: "首末兩次測影的日數不能相同",
+  noRootInRange: "[高次方程] 無解，可能估根錯誤"
 });
 
 /** @typedef {keyof typeof CALC_ERRORS} CalcErrorCode */
@@ -109,4 +116,20 @@ export const toFractionDigits = (value) => {
     throw new CalcInputError("notDigits", { value: String(value) });
   }
   return text;
+};
+
+/**
+ * 数字列表：每项为数字或数字字符串，项数在 [min, max] 之内；返回原列表（不转换，避免长小数先变成浮点数而丢位）。
+ * @template T
+ * @param {T[]} list
+ * @param {number} [min]
+ * @param {number} [max]
+ * @returns {T[]}
+ */
+export const checkNumberList = (list, min = 1, max = Infinity) => {
+  if (!Array.isArray(list)) throw new CalcInputError("notList");
+  if (list.length < min) throw new CalcInputError("tooFewItems", { min });
+  if (list.length > max) throw new CalcInputError("tooManyItems", { max });
+  list.forEach(toFiniteNumber);
+  return list;
 };
