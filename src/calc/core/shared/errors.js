@@ -7,11 +7,12 @@ export const CALC_ERRORS = Object.freeze({
   notNumber: "「{value}」不是數字",
   notInteger: "「{value}」不是整數",
   outOfRange: "「{value}」超出範圍 {min} 至 {max}",
+  negative: "「{value}」不能爲負數",
   notDigits: "「{value}」應爲小數點後的數字",
   clockFormat:
     "請按如下格式輸入：「子正初刻」「辰初」「未初四刻」「巳時」「申時八刻」",
   notNight: "請輸入夜中時刻",
-  noNight: "日出與昏明刻數不合，夜長須大於 0、小於一日",
+  noNight: "日出與昏明刻數不合，夜長須大於十刻、小於一日",
   unknownSexagenary: "「{value}」不是干支",
   noSuchDate: "{year} 年 {month} 月沒有 {day} 日"
 });
@@ -82,6 +83,15 @@ export const checkRange = (number, min, max) => {
   if (number < min || number > max) {
     throw new CalcInputError("outOfRange", { value: number, min, max });
   }
+  return number;
+};
+
+/**
+ * 非负数检查。
+ * @param {number} number
+ */
+export const checkNonNegative = (number) => {
+  if (number < 0) throw new CalcInputError("negative", { value: number });
   return number;
 };
 

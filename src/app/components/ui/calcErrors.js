@@ -4,6 +4,7 @@ export const CALC_ERROR_KEYS = {
   notNumber: "calcNotNumber",
   notInteger: "calcNotInteger",
   outOfRange: "calcOutOfRange",
+  negative: "calcNegative",
   notDigits: "calcNotDigits",
   clockFormat: "calcClockFormat",
   notNight: "calcNotNight",

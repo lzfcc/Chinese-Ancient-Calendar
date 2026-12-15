@@ -5,12 +5,8 @@ import * as legacyClock from "../../src/Cal/time/decimal2clock.mjs";
 import * as legacyJd from "../../src/Cal/time/jd2date.mjs";
 import * as legacyEra from "../../src/Cal/time/era.mjs";
 import * as coreClock from "../../src/calc/core/time/clock.js";
-import { deci2hms } from "../../src/calc/core/time/hms.js";
-import { BindNightClock } from "../../src/calc/core/time/night-clock.js";
-import { Deci2Stage } from "../../src/calc/core/time/stage.js";
 import * as coreJd from "../../src/calc/core/time/jd2date.js";
 import * as coreEra from "../../src/calc/core/time/era.js";
-import Para from "../../src/Cal/parameter/calendars.mjs";
 import {
   BranchList,
   HalfList,
@@ -18,10 +14,8 @@ import {
   ScList
 } from "../../src/Cal/parameter/constants.mjs";
 import { diffTest } from "./run.js";
-import { dayBoundary, fractionDigits, nearby, nudge } from "./arbitraries.js";
 
 const chars = (text) => [...new Set(text)];
-const digits = (max) => fc.stringMatching(new RegExp(`^\\d{0,${max}}$`));
 /** 任意浮点数（含 NaN、±Infinity、-0、极大极小值） */
 const anyDouble = fc.double();
 /** 界面输入框可能给出的各种值 */
@@ -30,18 +24,6 @@ const loose = fc.oneof(
   fc.constant(""),
   fc.string({ maxLength: 6 }),
   anyDouble.map(String)
-);
-
-/** 日内的刻（0–100），偏重整刻、整辰等边界 */
-const ke = fc.oneof(
-  dayBoundary.map((x) => x * 100),
-  nearby(dayBoundary.map((x) => x * (100 + 1e-12))),
-  fc.double({ min: 0, max: 100, noNaN: true }),
-  fc.integer({ min: 0, max: 1200 }).map((n) => n / 12),
-  fc.integer({ min: 0, max: 2400 }).map((n) => n / 24),
-  fc.integer({ min: 0, max: 9600 }).map((n) => n / 96),
-  fc.integer({ min: 0, max: 10000 }).map((n) => n / 100),
-  anyDouble
 );
 
 /** 儒略日，偏重半日边界与格里曆起点附近 */
@@ -54,48 +36,8 @@ const jd = fc.oneof(
 );
 
 describe("time.clock", () => {
-  diffTest(
-    "deci2hms",
-    legacyClock.deci2hms,
-    deci2hms,
-    fc.tuple(
-      fc.oneof(
-        fc.double({ min: -2, max: 2, noNaN: true }),
-        fc.integer({ min: 0, max: 86400 }).map((n) => n / 86400),
-        anyDouble
-      )
-    )
-  );
-
-  diffTest(
-    "AutoClock",
-    legacyClock.AutoClock,
-    coreClock.AutoClock,
-    fc.tuple(ke, fc.constantFrom(...Object.keys(Para)))
-  );
-
-  diffTest(
-    "clockQingB",
-    legacyClock.clockQingB,
-    coreClock.clockQingB,
-    fc.tuple(ke)
-  );
-
-  diffTest(
-    "BindClock1",
-    legacyClock.BindClock1,
-    coreClock.BindClock1,
-    fc.tuple(
-      fc.oneof(
-        fractionDigits(dayBoundary),
-        digits(12),
-        fc.nat().map(String),
-        fc.nat(),
-        loose
-      )
-    )
-  );
-
+  // BindClock1、BindNightClock、Deci2Stage 改爲精確運算後，結果在分段邊界上有意與舊實現不同，
+  // 改由 tests/core/time-exact.test.js 檢查（邊界以外與舊實現相同、邊界上爲精確值）。
   const clockChars = chars(BranchList + HalfList + QuarList + "九刻時甲 ");
   diffTest(
     "Clock2Deci",
@@ -122,68 +64,16 @@ describe("time.clock", () => {
       )
     )
   );
-
-  diffTest(
-    "Deci2Stage",
-    legacyClock.Deci2Stage,
-    Deci2Stage,
-    fc.tuple(
-      fc.oneof(
-        fc.double({ min: -400, max: 400, noNaN: true }),
-        fc.integer({ min: -4800, max: 4800 }).map((n) => n / 12),
-        fc.integer({ min: -3200, max: 3200 }).map((n) => n / 8),
-        anyDouble
-      )
-    )
-  );
-
-  // 更、籌的边界：自昏起 g 更 c 籌处（内中每更减二刻），以及攢點（日出前十刻）、昏、明
-  const nightBoundary = fc
-    .tuple(
-      fc.integer({ min: 150, max: 350 }).map(String),
-      fc.integer({ min: 0, max: 50 }).map((n) => n / 10),
-      fc.integer({ min: 0, max: 5 }),
-      fc.integer({ min: 0, max: 5 }),
-      fc.boolean(),
-      fc.integer({ min: 1, max: 17 }),
-      fc.integer({ min: -3, max: 3 })
-    )
-    .map(([riseDigits, light, g, c, inner, decimals, steps]) => {
-      const rise = +("." + riseDigits);
-      const night = 2 * (rise - light / 100);
-      const dusk = 1 - rise + light / 100;
-      const geng = inner ? night / 5 - 0.02 : night / 5;
-      const t = dusk + g * geng + (c * night) / 25;
-      const time = nudge(t - Math.floor(t), steps);
-      return [time.toFixed(decimals).split(".")[1] ?? "0", riseDigits, light];
-    });
-
-  diffTest(
-    "BindNightClock",
-    legacyClock.BindNightClock,
-    BindNightClock,
-    fc.oneof(
-      nightBoundary,
-      fc.tuple(
-        fc.oneof(digits(6), fc.nat(9999), loose),
-        fc.oneof(
-          fc.integer({ min: 15, max: 35 }),
-          fc.integer({ min: 150, max: 350 }).map(String),
-          digits(4),
-          loose
-        ),
-        fc.oneof(
-          fc.double({ min: 0, max: 5, noNaN: true }),
-          fc.integer({ min: 0, max: 50 }).map((n) => n / 10),
-          loose
-        )
-      )
-    )
-  );
 });
 
 describe("time.jd", () => {
-  diffTest("jd2Date", legacyJd.jd2Date, coreJd.jd2Date, fc.tuple(jd));
+  // 非有限的儒略日：新實現的時分秒得 00:00:00.00（舊實現「NaN:00」），見 tests/core/time-exact.test.js
+  diffTest(
+    "jd2Date",
+    legacyJd.jd2Date,
+    coreJd.jd2Date,
+    fc.tuple(jd.filter(Number.isFinite))
+  );
 
   diffTest(
     "Jd2DatePrint",

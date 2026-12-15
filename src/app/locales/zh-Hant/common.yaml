@@ -11,10 +11,11 @@ text:
   calcNotNumber: 「{value}」不是數字。
   calcNotInteger: 「{value}」不是整數。
   calcOutOfRange: 「{value}」超出範圍 {min} 至 {max}。
+  calcNegative: 「{value}」不能爲負數。
   calcNotDigits: 「{value}」應爲小數點後的數字。
   calcClockFormat: 請按如下格式輸入：「子正初刻」「辰初」「未初四刻」「巳時」「申時八刻」。
   calcNotNight: 請輸入夜中時刻。
-  calcNoNight: 日出與昏明刻數不合，夜長須大於 0、小於一日。
+  calcNoNight: 日出與昏明刻數不合，夜長須大於十刻、小於一日。
   calcUnknownSexagenary: 「{value}」不是干支。
   calcNoSuchDate: "{year} 年 {month} 月沒有 {day} 日。"
   required: 請輸入{field}。

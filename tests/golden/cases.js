@@ -258,7 +258,13 @@ export const groups = {
     call("BindClock1", "12a"),
     call("Deci2Stage", "abc"),
     call("EraConvert", 1.5),
-    call("YearScConvert", "甲丑")
+    call("YearScConvert", "甲丑"),
+    // 2026-12-15 time 改用精確分數運算：分段邊界上的值落在後一段
+    call("BindClock1", "3"), // 現代 07:12:00.00（舊實現 07:11:59.99）
+    call("BindNightClock", "18", "2", 2), // 恰在「明」（R49-8）
+    call("BindNightClock", "82", "2", 2), // 恰在「昏」，屬夜中
+    call("Deci2Stage", 0.08333333333333333), // 略小於 1/12，屬第 0 段
+    call("Deci2Stage", -1)
   ],
 
   hexagram: [

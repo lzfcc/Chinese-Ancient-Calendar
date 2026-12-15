@@ -1,5 +1,7 @@
 // @ts-check
 // 夜中時刻 ⇒ 更點、夜籌。原 src/Cal/time/decimal2clock.mjs 的 BindNightClock。
+// 用精確的分數運算：時刻、日出直接由小數點後的數字化爲分數，昏明刻數由十進制寫法化爲分數，
+// 恰在更、籌分界上的時刻歸入後一段。
 import { StemList, QuarList } from "../../../Cal/parameter/constants.mjs";
 import {
   CalcInputError,
@@ -7,6 +9,13 @@ import {
   toFiniteNumber,
   toFractionDigits
 } from "../shared/errors.js";
+import {
+  Fraction,
+  floorInt,
+  fromDecimal,
+  fromFractionDigits,
+  toFixed
+} from "../shared/fraction.js";
 
 const GengList = "初二三四五";
 /** 一夜五更，一更五籌（點） */
@@ -15,24 +24,19 @@ const CHOU = 5;
 /** 一日百刻 */
 const DAY_KE = 100;
 /** 內中更點每更減二刻（0.02 日） */
-const INNER_GENG_CUT = 0.02;
+const INNER_GENG_CUT = new Fraction(2, 100);
 /** 攢點在日出前十刻（0.1 日）；內中更點止於次日明前十刻（1 − 0.1 日） */
-const ZAN_BEFORE_RISE = 0.1;
-const INNER_END_AFTER_DAWN = 0.9;
+const ZAN_BEFORE_RISE = new Fraction(1, 10);
+const INNER_END_AFTER_DAWN = new Fraction(9, 10);
 
 /**
- * 在 [0, width)、[width, 2·width) … 共 count 段中找 x 所在的段（0 起），找不到爲 -1。
- * 逐段比較而不用除法，邊界判斷與原代碼的循環完全相同。
- * @param {number} x
- * @param {number} width
+ * x 在 [0, width)、[width, 2·width) … 共 count 段中的第幾段（0 起），不在其中爲 -1。
+ * @param {Fraction} x
+ * @param {Fraction} width 正數
  * @param {number} count
  */
-const slotOf = (x, width, count) => {
-  for (let i = 0; i < count; i++) {
-    if (x >= i * width && x < (i + 1) * width) return i;
-  }
-  return -1;
-};
+const slotOf = (x, width, count) =>
+  x.gte(0) && x.lt(width.mul(count)) ? floorInt(x.div(width)) : -1;
 
 /**
  * 夜中時刻 ⇒ 唐制夜籌、宋以後更點、宋以後內中更點。夜自昏至明，分五更，每更五籌（點）。
@@ -42,52 +46,54 @@ const slotOf = (x, width, count) => {
  * @returns {{ title: string, data: string }[]}
  */
 export const BindNightClock = (DeciRaw, Rise, LightRange) => {
-  const Time = +("." + toFractionDigits(DeciRaw));
-  const RiseDeci = +("." + toFractionDigits(Rise));
-  const Light = checkRange(toFiniteNumber(LightRange), 0, DAY_KE) / DAY_KE;
-  const Dawn = RiseDeci - Light;
-  const Dusk = 1 - RiseDeci + Light;
-  const Night = 2 * (RiseDeci - Light);
-  if (!(Night > 0 && Night < 1)) throw new CalcInputError("noNight");
-  if (Time > Dawn && Time < Dusk) throw new CalcInputError("notNight");
-  // 自昏起算的時長
-  let Deci = Time;
-  if (Time < Dawn) {
-    Deci += 1;
+  const Time = fromFractionDigits(toFractionDigits(DeciRaw));
+  const RiseDeci = fromFractionDigits(toFractionDigits(Rise));
+  checkRange(toFiniteNumber(LightRange), 0, DAY_KE);
+  const Light = fromDecimal(String(LightRange)).div(DAY_KE);
+  const Dawn = RiseDeci.sub(Light);
+  const Dusk = new Fraction(1).sub(RiseDeci).add(Light);
+  const Night = RiseDeci.sub(Light).mul(2);
+  // 夜長須能分五更，且內中每更減二刻後仍有長度：十刻 < 夜長 < 一日
+  if (!(Night.gt(INNER_GENG_CUT.mul(GENG)) && Night.lt(1))) {
+    throw new CalcInputError("noNight");
   }
-  Deci -= Dusk;
+  if (Time.gt(Dawn) && Time.lt(Dusk)) throw new CalcInputError("notNight");
+  // 自昏起算的時長。恰在「明」時（Time = Dawn）爲負數，見下（R49-8）
+  const Deci = (Time.lt(Dawn) ? Time.add(1) : Time).sub(Dusk);
 
-  const GengRange = Night / GENG;
-  const ChouRange = Night / (GENG * CHOU);
+  const GengRange = Night.div(GENG);
+  const ChouRange = Night.div(GENG * CHOU);
   const Geng = Math.max(slotOf(Deci, GengRange, GENG), 0);
-  const Chou = slotOf(Deci % GengRange, ChouRange, CHOU) + 1;
-  const GengName1 = StemList[Geng + 1] + "夜";
-  const GengName2 = GengList[Geng] + "更";
+  const Chou = Deci.lt(0)
+    ? 0
+    : slotOf(Deci.mod(GengRange), ChouRange, CHOU) + 1;
   const Tang =
     Chou === 1
       ? StemList[Geng + 1] + "辰刻"
-      : GengName1 + QuarList[Chou - 1] + "籌";
-  // 恰在「明」時上面兩處都找不到所在籌（Chou 爲 0），唐制、宋制都不顯示（R49-8）
+      : StemList[Geng + 1] + "夜" + QuarList[Chou - 1] + "籌";
+  // 恰在「明」時找不到所在籌（Chou 爲 0），唐制、宋制都不顯示（R49-8）
   const Print =
     Chou > 0
       ? [
           { title: "唐", data: Tang },
-          { title: "宋以後", data: GengName2 + QuarList[Chou] + "點" }
+          {
+            title: "宋以後",
+            data: GengList[Geng] + "更" + QuarList[Chou] + "點"
+          }
         ]
       : [];
 
-  // 內中：每更減二刻
-  const GengRange3 = Night / GENG - INNER_GENG_CUT;
-  const Geng3 = Math.max(slotOf(Deci, GengRange3, GENG), 0);
-  const Chou3 = slotOf(Deci % GengRange3, ChouRange, CHOU) + 1;
+  // 內中：每更減二刻，止於次日明前十刻；之後計「攢點後」若干刻（自日出前十刻起）
   let Print3 = "";
-  // 恰在「明」時 Deci 爲負，應歸入攢點之後（R49-8）
-  if (Deci >= 0 && Deci + Dusk < INNER_END_AFTER_DAWN + Dawn) {
+  if (Deci.gte(0) && Deci.add(Dusk).lt(INNER_END_AFTER_DAWN.add(Dawn))) {
+    const GengRange3 = GengRange.sub(INNER_GENG_CUT);
+    const Geng3 = Math.max(slotOf(Deci, GengRange3, GENG), 0);
+    const Chou3 = slotOf(Deci.mod(GengRange3), ChouRange, CHOU) + 1;
     Print3 = GengList[Geng3] + "更" + QuarList[Chou3] + "點";
   } else {
-    const KeAfterZan = (Time - (RiseDeci - ZAN_BEFORE_RISE)) * DAY_KE;
+    const KeAfterZan = Time.sub(RiseDeci.sub(ZAN_BEFORE_RISE)).mul(DAY_KE);
     // 明前十刻至日出前十刻之間得負數，不顯示（R49-8）
-    if (KeAfterZan >= 0) Print3 = "攢點後" + KeAfterZan.toFixed(2) + "刻";
+    if (KeAfterZan.gte(0)) Print3 = "攢點後" + toFixed(KeAfterZan, 2) + "刻";
   }
   if (Print3) Print.push({ title: "宋以後內中", data: Print3 });
   return Print;

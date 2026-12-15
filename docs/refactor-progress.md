@@ -21,7 +21,7 @@
 
 1. 作者在网页上填写 `docs/author-review.md` 的 R33–R38（工具说明核对）；用 `npm run review:summary` 汇总后按结论修改。R39–R52 已处理，见下方「作者审阅 R39–R50 的处理」。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。数据表的生成方法已写入 `docs/third-party-sources.md` 第三节，DE 表用 DE440 还是 DE441、求根方法仍待作者确认。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time` 的修正已完成输入校验，接着把辰刻、夜籌改为精确运算，再与作者约定同步方式，按顺序迁 `equation`、`congruence`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time` 已完成迁移与修正（输入校验、精确运算），接着再与作者约定同步方式，按顺序迁 `equation`、`congruence`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. R17（精度修正，需分批改计算并附前后对比）。第 2 项 fraction.js 升级 v5 已完成（2026-12-15）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
@@ -449,6 +449,14 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 ## fraction.js 升级到 v5（2026-12-15）
 
 用户要求分数运算全仓只用一个库（不另写分数类）。fraction.js 4.3.7 ⇒ 5.3.4（内部为 BigInt，不再溢出；R17 第 2 项），`src/Cal` 代码无需改动。金标准 926 项中只有 `Regression` 默认输入一例变化（溢出的错误分数 ⇒ 精确值，已用 Python `fractions` 独立核对），新增 R17 例子为锁定用例；astronomy 中两条精度说明去掉「超过 2⁵³ 溢出」的提示。详见 `docs/suspected-bugs.md` 同日记录（#14 已修复、#15 部分修复）。
+
+## 阶段 3：`time` 修正二——精确运算（2026-12-15）
+
+- 辰刻（`clock.js`）、夜籌（`night-clock.js`）、分段（`stage.js`）、时分秒（`hms.js`）改用 fraction.js 精确分数：小数点后的数字、十进制输入直接化为分数，分段边界上的值落在后一段，删去全部浮点补偿偏移。`src/calc/core/shared/fraction.js` 只补 fraction.js 没有或语义不同的几个小函数（十进制含科学记数法的解析、浮点数的精确值、取小数部分、四舍五入的 `toFixed`），不另写分数类（用户要求全仓只用一个分数库；起初写过一个 BigInt 分数类，已删除，改为先把 fraction.js 升级到 v5）。
+- 新实现不再导出 `AutoClock`、`clockQingB`：目前没有 core 代码调用；`newmoon`、`ephemeris` 迁移时再决定浮点输入如何处理。
+- **结果变化**：见 `docs/suspected-bugs.md` 同日记录。各辰刻制度在 1–5 位输入上零变化；「現代」一行与夜籌的变化经程序逐条核对，全部是精确值或恰在分界上。
+- **测试**：这几个函数不再与旧实现做逐位差分，改由 `tests/core/time-exact.test.js` 检查——1–4 位全部辰刻输入除「現代」外与旧实现相同、「現代」等于独立计算的精确值；夜籌与旧实现不同之处必须恰在分界上；分段在三位小数以内与旧实现相同；以及边界例子。`jd2Date` 等其余函数仍做逐位差分。
+- 验证：944 项单元／金标准／差分测试、83 项端到端测试、lint、类型检查、构建与包体积检查通过。
 
 ## 发现的问题
 
