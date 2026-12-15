@@ -13,5 +13,11 @@ export const CORE = {
   /** 纪年：EraConvert、YearScConvert */
   "time.era": !FORCE_LEGACY && true,
   /** 辰刻、夜籌、分段：Clock2Deci、BindClock1、BindNightClock、Deci2Stage */
-  "time.clock": !FORCE_LEGACY && true
+  "time.clock": !FORCE_LEGACY && true,
+  /** 垛積：Sn1、Sn3、Sn4 */
+  "equation.series": !FORCE_LEGACY && true,
+  /** 招差與內插：Interpolate1、Interpolate2、Interpolate3、MeasureSols */
+  "equation.interpolate": !FORCE_LEGACY && true,
+  /** 高次方程：HighEqua1 */
+  "equation.root": !FORCE_LEGACY && true
 };

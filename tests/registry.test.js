@@ -11,6 +11,12 @@ import * as coreNight from "../src/calc/core/time/night-clock.js";
 import * as coreStage from "../src/calc/core/time/stage.js";
 import * as coreJd from "../src/calc/core/time/jd2date.js";
 import * as coreEra from "../src/calc/core/time/era.js";
+import * as equation from "../src/calc/engine/equation.js";
+import * as legacySn from "../src/Cal/equation/sn.mjs";
+import * as legacyHigh from "../src/Cal/equation/high.mjs";
+import * as coreSeries from "../src/calc/core/equation/series.js";
+import * as coreInterpolate from "../src/calc/core/equation/interpolate.js";
+import * as coreRoot from "../src/calc/core/equation/root.js";
 
 // 单元 ⇒ [门面, 函数名, 新实现模块, 旧实现模块]
 const WIRING = {
@@ -27,7 +33,20 @@ const WIRING = {
   "time.era": [
     [time, "YearScConvert", coreEra, legacyEra],
     [time, "EraConvert", coreEra, legacyEra]
-  ]
+  ],
+  "equation.series": ["Sn1", "Sn3", "Sn4"].map((name) => [
+    equation,
+    name,
+    coreSeries,
+    legacySn
+  ]),
+  "equation.interpolate": [
+    "Interpolate1",
+    "Interpolate2",
+    "Interpolate3",
+    "MeasureSols"
+  ].map((name) => [equation, name, coreInterpolate, legacySn]),
+  "equation.root": [[equation, "HighEqua1", coreRoot, legacyHigh]]
 };
 
 const forcedLegacy = process.env.VITE_ENGINE === "legacy";

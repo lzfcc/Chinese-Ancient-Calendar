@@ -458,6 +458,16 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - **测试**：这几个函数不再与旧实现做逐位差分，改由 `tests/core/time-exact.test.js` 检查——1–4 位全部辰刻输入除「現代」外与旧实现相同、「現代」等于独立计算的精确值；夜籌与旧实现不同之处必须恰在分界上；分段在三位小数以内与旧实现相同；以及边界例子。`jd2Date` 等其余函数仍做逐位差分。
 - 验证：944 项单元／金标准／差分测试、83 项端到端测试、lint、类型检查、构建与包体积检查通过。
 
+## 阶段 3：`equation` 迁移（2026-12-15，逐位相同）
+
+- 迁移单元：`equation.series`（`Sn1`、`Sn3`、`Sn4`）、`equation.interpolate`（`Interpolate1/2/3`、`MeasureSols`）、`equation.root`（`HighEqua1`）。新实现在 `src/calc/core/equation/`：`series.js`、`interpolate.js`、`root.js`。
+- `Interpolate1/2/3` 只迁高精度版本（界面与金标准都只用它）；门面保留原签名，最后一个参数新实现忽略。旧代码中的浮点版本仍供 `src/Cal` 的天文模块使用。
+- 未迁：`SqrtA`、`SqrtC`（作者注明不重要，界面未用）；`geometry.mjs`（會圓術、弧矢割圓，依赖天文模块的坐标换算，与 `astronomy` 一起迁）。
+- 与用户确认数值库的分工（写入 `docs/cal-refactor-guide.md` 第三节第 13 条）：有理数用 fraction.js，开方、对数、三角、迭代求根等无理运算用 decimal.js（不能删除，没有替代品），整数用 number 或 BigInt。垛积、招差现用 decimal.js 做本应精确的加减乘除，修正步骤中改为 fraction.js。
+- **差分测试卡死**：随机输入里 `MeasureSols` 的日数为 Infinity 时，新旧实现都陷入死循环（suspected-bugs #69）。测试是同步代码，vitest 的超时打断不了，表现为测试一直不结束。排查方法：用子进程逐个运行输入并先打印输入，超时后最后一行就是卡死的输入。修正前生成器不产生非有限值。
+- 变异检查：改变 `Sn1` 的 Decimal 运算顺序能被测出；`Interpolate2` 的输出先转为双精度，第 64 位的舍入差别不可见，同类改动对外等价。
+- 验证：955 项测试（`equation` 差分测试默认 5 秒）、`VITE_ENGINE=legacy` 下的接线与金标准、lint、类型检查通过。
+
 ## 发现的问题
 
 已全部迁入 `docs/suspected-bugs.md`。
