@@ -1,5 +1,6 @@
 // 通用计算 worker 的消息处理（与 Worker 环境无关，便于测试）。
-// 请求：{ id, fn: "领域.函数名", args }；回复：{ id, ok: true, result } 或 { id, ok: false, error }。
+// 请求：{ id, fn: "领域.函数名", args }；回复：{ id, ok: true, result } 或 { id, ok: false, error, code?, params? }。
+// 计算层的输入错误（CalcInputError）带 code 与 params，原样回传，界面据此显示翻译好的提示。
 // 可调用的函数 = src/calc/engine/<领域>.js 导出的函数（白名单）；领域模块首次用到时才加载。
 // 参数与结果须可结构化克隆（不能含函数、Decimal 等类实例）。
 
@@ -41,6 +42,11 @@ export async function handleRequest({ id, fn, args = [] }, domains = DOMAINS) {
     const run = await resolveFunction(fn, domains);
     return { id, ok: true, result: await run(...args) };
   } catch (error) {
-    return { id, ok: false, error: String(error?.message ?? error) };
+    const reply = { id, ok: false, error: String(error?.message ?? error) };
+    if (typeof error?.code === "string") {
+      reply.code = error.code;
+      reply.params = { ...error.params };
+    }
+    return reply;
   }
 }

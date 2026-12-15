@@ -21,7 +21,7 @@
 
 1. 作者在网页上填写 `docs/author-review.md` 的 R33–R38（工具说明核对）；用 `npm run review:summary` 汇总后按结论修改。R39–R52 已处理，见下方「作者审阅 R39–R50 的处理」。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。数据表的生成方法已写入 `docs/third-party-sources.md` 第三节，DE 表用 DE440 还是 DE441、求根方法仍待作者确认。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。接着做 `time` 的修正（第二步：两层校验、辰刻改精确运算），再与作者约定同步方式，按顺序迁 `equation`、`congruence`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time` 的修正已完成输入校验，接着把辰刻、夜籌改为精确运算，再与作者约定同步方式，按顺序迁 `equation`、`congruence`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. R17（精度修正，需分批改计算并附前后对比）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
@@ -434,6 +434,17 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - **类型检查**：`npm run typecheck`（`tsconfig.check.json`，只报告写了 `// @ts-check` 的文件；`tests/architecture.test.js` 要求 `src/calc/core` 的每个文件都写）。CI 中暂不阻断。
 - **新依赖**：`fast-check`（差分测试的随机输入）、`typescript`（只用于类型检查），按「环境备忘」的流程安装，lockfile 仍为淘宝源。
 - **迁移中发现的疑点**：`docs/suspected-bugs.md` 第 66–68 条（辰刻乘数 `100 + 1e-12`、`deci()` 对科学记数法出错、辰刻 ⇒ 约餘接受开头的空格）。
+
+## 阶段 3：`time` 修正一——输入校验（2026-12-15）
+
+按「两层都校验」的决定（见「已确定的决策」）：
+
+- **计算层**：`src/calc/core/shared/errors.js` 定义 `CalcInputError`（`RangeError` 的子类，带 `code`、`params`）与全部错误码 `CALC_ERRORS`（中文说明），以及 `toFiniteNumber`、`toInteger`、`checkRange`、`toFractionDigits` 等入口转换函数。`time` 的公开函数全部在入口校验：数字与整数格式、范围（经度 ±180°、分钟 0–59、年份 ±1000 万等）、该月是否有这一日（1582 年及以前按儒略曆）、干支是否存在、昏明与日出能否构成夜晚、辰刻格式（修复 #68）。
+- **worker**：错误回复带 `code`、`params`，调用端还原为同名错误（`tests/workers/compute.test.js` 锁定）。
+- **界面**：`src/app/components/ui/calcErrors.js` 把错误码映射为 `common.yaml` 中的文字（`calc…` 键），`useTool`、`useCompute` 显示翻译好的提示；其他错误仍显示为「計算出錯：…」。辰刻、夜籌两个工具去掉了把计算错误包装成 `InputError` 的代码，辰刻输入先去掉首尾空白。`tests/frontend/calc-errors.test.js` 检查每个错误码都有两种语言的文字、占位符一致。
+- **差分测试**：新实现以 `CalcInputError` 拒绝的输入视为超出定义域，不与旧实现比较；随机输入中至少一成须通过校验（防止校验过严或生成器失效，`date2Jd` 因此补了以合法日期为主的生成器）。
+- **结果变化**：合法输入零变化（金标准原有用例不变，差分测试逐位相同）；不合法输入由「算出无意义结果或通用错误」改为带错误码的错误，新增 9 个金标准用例锁定。`VITE_ENGINE=legacy` 时这 9 个用例会失败（旧实现无此校验），属预期。
+- 验证：926 项单元／金标准／差分测试、83 项端到端测试、lint、类型检查、构建与包体积检查通过。
 
 ## 发现的问题
 

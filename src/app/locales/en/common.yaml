@@ -7,6 +7,16 @@ text:
   computing: Computing…
   cancel: Cancel
   calcError: "Calculation error: {message}"
+  # Input errors reported by the calculation code (codes in ui/calcErrors.js)
+  calcNotNumber: "“{value}” is not a number."
+  calcNotInteger: "“{value}” is not an integer."
+  calcOutOfRange: "“{value}” is out of range ({min} to {max})."
+  calcNotDigits: "“{value}” should be the digits after the decimal point."
+  calcClockFormat: "Enter a time such as 子正初刻, 辰初, 未初四刻, 巳時 or 申時八刻."
+  calcNotNight: Enter a time during the night.
+  calcNoNight: "Sunrise and twilight do not fit: the night must be longer than 0 and shorter than a day."
+  calcUnknownSexagenary: "“{value}” is not a sexagenary (ganzhi) name."
+  calcNoSuchDate: "Month {month} of year {year} has no day {day}."
   required: "{field} is required."
   mustBeNumber: "{field} must be a number."
   mustBeInteger: "{field} must be an integer."

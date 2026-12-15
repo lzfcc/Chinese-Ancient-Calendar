@@ -1,6 +1,12 @@
 // @ts-check
 // 夜中時刻 ⇒ 更點、夜籌。原 src/Cal/time/decimal2clock.mjs 的 BindNightClock。
 import { StemList, QuarList } from "../../../Cal/parameter/constants.mjs";
+import {
+  CalcInputError,
+  checkRange,
+  toFiniteNumber,
+  toFractionDigits
+} from "../shared/errors.js";
 
 const GengList = "初二三四五";
 /** 一夜五更，一更五籌（點） */
@@ -36,15 +42,14 @@ const slotOf = (x, width, count) => {
  * @returns {{ title: string, data: string }[]}
  */
 export const BindNightClock = (DeciRaw, Rise, LightRange) => {
-  const Time = +("." + DeciRaw);
-  const RiseDeci = +("." + Rise);
-  const Light = +LightRange / DAY_KE;
+  const Time = +("." + toFractionDigits(DeciRaw));
+  const RiseDeci = +("." + toFractionDigits(Rise));
+  const Light = checkRange(toFiniteNumber(LightRange), 0, DAY_KE) / DAY_KE;
   const Dawn = RiseDeci - Light;
   const Dusk = 1 - RiseDeci + Light;
-  if (Time > Dawn && Time < Dusk) {
-    throw new Error("請輸入夜中時刻");
-  }
   const Night = 2 * (RiseDeci - Light);
+  if (!(Night > 0 && Night < 1)) throw new CalcInputError("noNight");
+  if (Time > Dawn && Time < Dusk) throw new CalcInputError("notNight");
   // 自昏起算的時長
   let Deci = Time;
   if (Time < Dawn) {

@@ -15,6 +15,7 @@ import {
 } from "../../../Cal/parameter/constants.mjs";
 import { big, nzh, deci } from "../../../Cal/parameter/functions.mjs";
 import { deci2hms } from "./hms.js";
+import { CalcInputError, toFractionDigits } from "../shared/errors.js";
 
 /** 曆法參數表，按曆名取值 */
 const Params = /** @type {Record<string, { Type: number }>} */ (Para);
@@ -270,7 +271,7 @@ const CLOCK_EXAMPLES = [
  * @returns {{ title: string, data: string }[]}
  */
 export const BindClock1 = (DeciRaw) => {
-  const Deci = +("." + DeciRaw);
+  const Deci = +("." + toFractionDigits(DeciRaw));
   // 乘數是 100 + 1e-12 而不是「乘 100 再加 1e-12」，見 docs/suspected-bugs.md 第 66 條
   const Ke = Deci * (DAY_KE + 1e-12);
   return [
@@ -287,9 +288,6 @@ export const BindClock1 = (DeciRaw) => {
   ];
 };
 
-const CLOCK_FORMAT_HINT =
-  "請按如下格式輸入：「子正初刻」「辰初」「未初四刻」「巳時」「申時八刻」";
-
 /**
  * 辰刻 ⇒ 日內小數範圍，如「子正初刻」⇒ 0.000000 — 0.010000。
  * 兩字（「辰初」「巳時」）或四字（「未初四刻」「申時八刻」）；初、正之後最多四刻，「時」之後最多八刻。
@@ -297,10 +295,12 @@ const CLOCK_FORMAT_HINT =
  * @returns {{ title: string, data: string }[]}
  */
 export const Clock2Deci = (Clock) => {
+  if (typeof Clock !== "string") throw new CalcInputError("clockFormat");
+  // BranchList 第 0 位是空格佔位，地支序號須 ≥ 1（suspected-bugs #68）
   const A = BranchList.indexOf(Clock[0]);
   const B = HalfList.indexOf(Clock[1]);
   const C = QuarList.indexOf(Clock[2]);
-  if (A < 0 || B < 0) throw new Error(CLOCK_FORMAT_HINT);
+  if (A < 1 || B < 0) throw new CalcInputError("clockFormat");
   // B：0 初、1 正、3 或 4「時」（整辰）
   const isHalf = B <= 2;
   let Start = 0;
@@ -315,7 +315,7 @@ export const Clock2Deci = (Clock) => {
     }
   } else if (Clock.length === 4) {
     if (C < 0 || (isHalf && C > 4) || Clock[3] !== "刻") {
-      throw new Error(CLOCK_FORMAT_HINT);
+      throw new CalcInputError("clockFormat");
     }
     // 末一刻只有六分之一刻（初、正）或三分之一刻（整辰）
     if (isHalf) {
@@ -326,7 +326,7 @@ export const Clock2Deci = (Clock) => {
       End = ((Start + (C === 8 ? ONE_KE / 3 : ONE_KE) + 1) % 1).toFixed(6);
     }
   } else {
-    throw new Error(CLOCK_FORMAT_HINT);
+    throw new CalcInputError("clockFormat");
   }
   return [{ title: "約餘", data: `${((Start + 1) % 1).toFixed(6)} — ${End}` }];
 };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BindNightClock } from "calc/engine/time.js";
 import { useI18n } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
@@ -21,12 +21,8 @@ export default function NightClock() {
       const time = check.digits(deci, i18n.translate("nightTime"));
       const sunrise = check.digits(rise, i18n.translate("sunrise"));
       check.number(twilight, i18n.translate("twilight"));
-      try {
-        return BindNightClock(time, sunrise, twilight);
-      } catch (e) {
-        // 計算函數只在所求時刻不在夜中時拋錯（「請輸入夜中時刻」）
-        throw new InputError(e.message);
-      }
+      // 不在夜中、日出與昏明不合時，計算函數拋出帶錯誤碼的錯誤，由 useTool 顯示翻譯好的提示
+      return BindNightClock(time, sunrise, twilight);
     });
 
   return (

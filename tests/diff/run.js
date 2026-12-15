@@ -3,7 +3,7 @@
 // 输入由 fast-check 随机生成，另附金标准中该函数的全部用例。每次运行的随机种子不同，失败时 fast-check 会打印
 // seed 与最小化后的反例；DIFF_SEED=<seed> 可重现，DIFF_RUNS=<次数> 可加大次数做深度检查。
 import fc from "fast-check";
-import { it } from "vitest";
+import { expect, it } from "vitest";
 import { groups } from "../golden/cases.js";
 import { encode, firstDiff } from "../golden/serialize.js";
 
@@ -23,11 +23,17 @@ const preview = (value) => {
   return text?.length > 200 ? `${text.slice(0, 200)}…` : text;
 };
 
-/** 比较一组参数下两边的结果，不同时抛出带差异位置的错误 */
-export const assertSame = (legacy, core, args) => {
-  const expected = outcome(legacy, args);
+/**
+ * 比较一组参数下两边的结果，不同时抛出带差异位置的错误。
+ * allowRejection 为真时，新实现的输入校验拒绝（CalcInputError）视为超出定义域，不比较，返回 "rejected"。
+ */
+export const assertSame = (legacy, core, args, allowRejection = false) => {
   const actual = outcome(core, args);
-  if (JSON.stringify(expected) === JSON.stringify(actual)) return;
+  if (allowRejection && actual.error?.name === "CalcInputError") {
+    return "rejected";
+  }
+  const expected = outcome(legacy, args);
+  if (JSON.stringify(expected) === JSON.stringify(actual)) return "same";
   const d = firstDiff(expected, actual);
   throw new Error(
     `新旧实现不一致 @ ${d?.path}\n  参数: ${preview(args)}\n  旧: ${preview(d?.expected)}\n  新: ${preview(d?.actual)}`
@@ -42,7 +48,8 @@ export const goldenArgs = (fnName) =>
     .map((c) => c.args);
 
 /**
- * 为一个函数生成差分测试。
+ * 为一个函数生成差分测试。金标准用例、examples 与随机输入都要求逐位相同，被新实现的输入校验拒绝的除外（跳过）；
+ * 随机输入至少要有一成通过校验，否则说明校验过严或生成器失效。
  * @param {string} name 函数名（同时用于从金标准中取固定样例）
  * @param {Function} legacy 旧实现
  * @param {Function} core 新实现
@@ -54,11 +61,19 @@ export function diffTest(name, legacy, core, args, options = {}) {
     `${name}：新旧实现逐位相同`,
     () => {
       const examples = [...goldenArgs(name), ...(options.examples ?? [])];
-      for (const example of examples) assertSame(legacy, core, example);
+      // 金标准中的不合法输入由快照锁定新实现的拒绝行为，这里同样跳过
+      for (const example of examples) assertSame(legacy, core, example, true);
+      const counts = { same: 0, rejected: 0 };
       fc.assert(
-        fc.property(args, (sample) => assertSame(legacy, core, sample)),
+        fc.property(args, (sample) => {
+          counts[assertSame(legacy, core, sample, true)]++;
+        }),
         { numRuns: options.numRuns ?? RUNS, seed: SEED }
       );
+      expect(
+        counts.same,
+        `通过校验的随机输入太少（${counts.same} 通过、${counts.rejected} 被拒绝）`
+      ).toBeGreaterThanOrEqual((counts.same + counts.rejected) / 10);
       // 深度运行（DIFF_RUNS 很大）时按次数放宽超时
     },
     Math.max(60000, RUNS)

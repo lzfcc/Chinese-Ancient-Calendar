@@ -47,7 +47,7 @@ test("非夜中時刻就地提示", async () => {
   const root = tool(panel, "NightClock");
   await root.getByLabel("所求時刻 0.").fill("5");
   await compute(root, "NightClock");
-  await expect(root.getByRole("alert")).toHaveText("請輸入夜中時刻");
+  await expect(root.getByRole("alert")).toHaveText("請輸入夜中時刻。");
   await expect(root.locator(".ans")).toHaveCount(0);
 });
 

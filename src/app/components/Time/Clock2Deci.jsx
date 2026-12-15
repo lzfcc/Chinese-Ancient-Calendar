@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Clock2Deci as clock2Deci } from "calc/engine/time.js";
 import { useI18n } from "../ui/i18n";
-import { InputError, useTool } from "../ui/hooks";
+import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
@@ -16,12 +16,8 @@ export default function Clock2Deci() {
   const handle = () =>
     run(() => {
       check.required(clock, i18n.translate("clockTime"));
-      try {
-        return clock2Deci(clock);
-      } catch (e) {
-        // 計算函數只因格式不對而拋錯，其消息即輸入說明
-        throw new InputError(e.message);
-      }
+      // 格式不對時計算函數拋出帶錯誤碼的錯誤，由 useTool 顯示翻譯好的說明
+      return clock2Deci(clock.trim());
     });
 
   return (

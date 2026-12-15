@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "./i18n";
 import { CancelledError, createComputeClient } from "../../worker/client";
+import { describeCalcError } from "./calcErrors";
 
 // 输入不合法时抛出，消息直接显示给用户（不加"計算出錯"前缀）
 export class InputError extends Error {}
 
 /**
  * 同步计算工具的状态：结果、错误提示。
- * run(compute) 执行计算；compute 抛 InputError 时显示其消息，其他错误显示为"計算出錯：…"。
+ * run(compute) 执行计算；compute 抛 InputError 时显示其消息，计算层的输入错误显示翻译好的提示，其他错误显示为"計算出錯：…"。
  * 出错时清空旧结果，避免旧答案看起来像新输入的结果。
  */
 export function useTool() {
@@ -24,9 +25,7 @@ export function useTool() {
         const message =
           error instanceof InputError
             ? error.message
-            : i18n.translate("calcError", {
-                message: error?.message ?? String(error)
-              });
+            : describeCalcError(error, i18n);
         setState({ output: null, error: message });
         return undefined;
       }
@@ -72,11 +71,7 @@ export function useCompute() {
 
   const describeError = useCallback(
     (error) =>
-      error instanceof CancelledError
-        ? ""
-        : i18n.translate("calcError", {
-            message: error?.message ?? String(error)
-          }),
+      error instanceof CancelledError ? "" : describeCalcError(error, i18n),
     [i18n]
   );
 

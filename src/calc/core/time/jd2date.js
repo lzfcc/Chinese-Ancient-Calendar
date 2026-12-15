@@ -6,6 +6,12 @@
 import { ScList, WeekList1 } from "../../../Cal/parameter/constants.mjs";
 import { cycle } from "../shared/math.js";
 import { deci2hms } from "./hms.js";
+import {
+  CalcInputError,
+  checkRange,
+  toFiniteNumber,
+  toInteger
+} from "../shared/errors.js";
 
 /** 格里曆第一天 1582-10-15 正午的儒略日；此前按儒略曆 */
 const GREGORIAN_START_JD = 2299161;
@@ -20,6 +26,24 @@ const GREGORIAN_EPOCH_JD = 1867216.25;
 const MONTH_DAYS = 30.6;
 /** 把儒略日移到公元前 4716 年 3 月 1 日起算（Meeus 式中的 B = A + 1524） */
 const MARCH_4716_BC = 1524;
+/** date2Jd 接受的年份範圍（儒略日約 ±36.5 億，小數部分仍可精確到約 0.04 秒） */
+const MAX_YEAR = 10000000;
+const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+/**
+ * 某月的日數：1582 年及以前按儒略曆（四年一閏），以後按格里曆。
+ * @param {number} year 天文紀年
+ * @param {number} month 1–12
+ */
+const daysInMonth = (year, month) => {
+  if (month !== 2) return MONTH_LENGTHS[month - 1];
+  const leap =
+    year <= 1582
+      ? year % 4 === 0
+      : (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  return leap ? 29 : 28;
+};
+
 /** 一日的時、分、秒、毫秒數 */
 const HOURS = 24;
 const MINUTES = 1440;
@@ -81,7 +105,8 @@ export const jd2Date = (Jd) => {
  */
 export const Jd2DatePrint = (Jd, Longitude) => {
   // 日期、星期都按當地時間（author-review R12）
-  const LocalJd = +Jd + Longitude / 360;
+  const LocalJd =
+    toFiniteNumber(Jd) + checkRange(toFiniteNumber(Longitude), -180, 180) / 360;
   const { year, mm, dd, ScOrder } = jd2Date(LocalJd);
   const yy = year <= 0 ? "前 " + (Math.abs(year) + 1) : year;
   // 负儒略日取余为负数，须转为 0–6，否则星期为 undefined
@@ -91,7 +116,8 @@ export const Jd2DatePrint = (Jd, Longitude) => {
 };
 
 /**
- * 儒略曆或格里曆日期 ⇒ 儒略日（1582-10-04 及以前按儒略曆）。各參數可爲字符串，空的月日默認 1，空的時分秒默認 0。
+ * 儒略曆或格里曆日期 ⇒ 儒略日（1582-10-04 及以前按儒略曆）。各參數可爲整數或整數字符串，空的月日默認 1，空的時分秒默認 0。
+ * 不合法（非整數、超出範圍、該月沒有這一日）時拋出 CalcInputError。
  * @param {string | number} yy 年（天文紀年，0 = 公元前 1 年）
  * @param {string | number} mm 月
  * @param {string | number} dd 日
@@ -102,28 +128,25 @@ export const Jd2DatePrint = (Jd, Longitude) => {
  * @returns {number}
  */
 export const date2Jd = (yy, mm, dd, h, m, s, ms) => {
-  const toInt = (/** @type {string | number} */ x) =>
-    parseInt(/** @type {string} */ (x), 10);
-  let year = toInt(yy);
-  let month = toInt(mm) || 1;
-  let day = toInt(dd) || 1;
-  const hour = toInt(h) || 0;
-  const minute = toInt(m) || 0;
-  const second = toInt(s) || 0;
-  const milli = toInt(ms) || 0;
-  if (
-    month > 12 ||
-    day > 31 ||
-    hour > 23 ||
-    second > 59 ||
-    milli > 999 ||
-    month <= 0 ||
-    day <= 0 ||
-    hour < 0 ||
-    second < 0 ||
-    milli < 0
-  ) {
-    throw new Error("invalid value!");
+  // 空的月日默認 1、時分秒默認 0；其餘須爲範圍內的整數
+  const field = (
+    /** @type {unknown} */ x,
+    /** @type {number} */ fallback,
+    /** @type {number} */ min,
+    /** @type {number} */ max
+  ) =>
+    x === undefined || x === null || String(x).trim() === ""
+      ? fallback
+      : toInteger(x, min, max);
+  let year = toInteger(yy, -MAX_YEAR, MAX_YEAR);
+  let month = field(mm, 1, 1, 12);
+  let day = field(dd, 1, 1, 31);
+  const hour = field(h, 0, 0, 23);
+  const minute = field(m, 0, 0, 59);
+  const second = field(s, 0, 0, 59);
+  const milli = field(ms, 0, 0, 999);
+  if (day > daysInMonth(year, month)) {
+    throw new CalcInputError("noSuchDate", { year, month, day });
   }
   // 一、二月當作上一年的十三、十四月
   if (month <= 2) {

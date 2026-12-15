@@ -45,6 +45,34 @@ describe("handleRequest", () => {
     });
   });
 
+  it("计算层的输入错误回传错误码与插值，调用端还原后界面可翻译", async () => {
+    const reply = await handleRequest(
+      { id: 4, fn: "time.EraConvert", args: [1.5] },
+      DOMAINS
+    );
+    expect(reply).toMatchObject({
+      id: 4,
+      ok: false,
+      code: "notInteger",
+      params: { value: "1.5" }
+    });
+
+    const worker = {
+      postMessage(request) {
+        handleRequest(request, DOMAINS).then((data) =>
+          this.onmessage({ data })
+        );
+      },
+      terminate() {}
+    };
+    const client = createComputeClient(() => worker);
+    await expect(client.call("time.EraConvert", 1.5)).rejects.toMatchObject({
+      name: "CalcInputError",
+      code: "notInteger",
+      params: { value: "1.5" }
+    });
+  });
+
   it.each([
     "other.add",
     "math.missing",

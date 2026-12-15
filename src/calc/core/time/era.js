@@ -8,6 +8,7 @@ import {
   StemList1,
   BranchList1
 } from "../../../Cal/parameter/constants.mjs";
+import { CalcInputError, toInteger } from "../shared/errors.js";
 
 /** 公元 4 年爲甲子（序號 1）：序號 = (年 − 3) mod 60，0 爲癸亥 */
 const YEAR_SC_OFFSET = 3;
@@ -17,7 +18,7 @@ const YEAR_SC_OFFSET = 3;
  * @param {number | string} yearRaw 天文紀年（0 = 公元前 1 年）
  */
 export const EraConvert = (yearRaw) => {
-  const year = Number(yearRaw);
+  const year = toInteger(yearRaw);
   const YearSc = ScList[fm60(year - YEAR_SC_OFFSET)];
   const YearStem = StemList.indexOf(YearSc[0]);
   const YearBranch = BranchList.indexOf(YearSc[1]);
@@ -45,7 +46,10 @@ const YEAR_COUNT = 86;
  * @returns {(number | string)[]}
  */
 export const YearScConvert = (Sc) => {
-  const first = ScList.indexOf(Sc) + LATEST_YEAR_BASE;
+  const order = typeof Sc === "string" ? ScList.indexOf(Sc) : -1;
+  if (order < 0)
+    throw new CalcInputError("unknownSexagenary", { value: String(Sc) });
+  const first = order + LATEST_YEAR_BASE;
   const years = [];
   years[0] = first;
   for (let i = 1; i < YEAR_COUNT; i++) {

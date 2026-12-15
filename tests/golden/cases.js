@@ -246,7 +246,17 @@ export const groups = {
     call("BindNightClock", 14, 25, 2.5),
     call("YearScConvert", "辛丑"),
     call("EraConvert", 1281),
-    call("EraConvert", -104)
+    call("EraConvert", -104),
+    // 2026-12-15 time 修正：不合法的輸入拋 CalcInputError（帶錯誤碼），不再算出無意義的結果
+    call("Clock2Deci", " 初"), // suspected-bugs #68
+    call("date2Jd", "2000", "1", "1", "0", "60", "0", "0"),
+    call("date2Jd", "2001", "2", "29", "", "", "", ""),
+    call("Jd2DatePrint", 2451545, 200),
+    call("BindNightClock", "8", "2", 30),
+    call("BindClock1", "12a"),
+    call("Deci2Stage", "abc"),
+    call("EraConvert", 1.5),
+    call("YearScConvert", "甲丑")
   ],
 
   hexagram: [

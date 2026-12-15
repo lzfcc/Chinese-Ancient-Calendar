@@ -9,6 +9,13 @@ export class CancelledError extends Error {
   }
 }
 
+/** worker 回传的错误还原为 Error；计算层的输入错误保留 code 与 params */
+const workerError = ({ error, code, params }) => {
+  const result = new Error(error);
+  if (code) Object.assign(result, { name: "CalcInputError", code, params });
+  return result;
+};
+
 const createDefaultWorker = () =>
   new Worker(new URL("./compute.worker.js", import.meta.url), {
     type: "module"
@@ -40,7 +47,7 @@ export function createComputeClient(createWorker = createDefaultWorker) {
       if (!request) return;
       pending.delete(data.id);
       if (data.ok) request.resolve(data.result);
-      else request.reject(new Error(data.error));
+      else request.reject(workerError(data));
     };
     // 脚本加载失败或未捕获的异常：worker 已不可靠，丢弃并让调用方结束等待
     worker.onerror = (event) => {

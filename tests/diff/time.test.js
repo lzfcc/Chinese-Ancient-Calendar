@@ -205,14 +205,29 @@ describe("time.jd", () => {
     "date2Jd",
     legacyJd.date2Jd,
     coreJd.date2Jd,
-    fc.tuple(
-      fc.oneof(field(-20000, 20000), fc.integer({ min: 1570, max: 1590 })),
-      field(-2, 15),
-      field(-2, 33),
-      field(-2, 25),
-      field(-2, 61),
-      field(-2, 61),
-      field(-2, 1001)
+    fc.oneof(
+      // 合法日期为主（日取 1–31，少数不存在的日期会被拒绝），空的月日时分秒取默认值
+      fc.tuple(
+        fc.oneof(
+          fc.integer({ min: -20000, max: 20000 }).map(String),
+          fc.integer({ min: 1570, max: 1590 })
+        ),
+        fc.oneof(fc.integer({ min: 1, max: 12 }).map(String), fc.constant("")),
+        fc.oneof(fc.integer({ min: 1, max: 31 }).map(String), fc.constant("")),
+        fc.oneof(fc.integer({ min: 0, max: 23 }).map(String), fc.constant("")),
+        fc.oneof(fc.integer({ min: 0, max: 59 }).map(String), fc.constant("")),
+        fc.oneof(fc.integer({ min: 0, max: 59 }).map(String), fc.constant("")),
+        fc.oneof(fc.integer({ min: 0, max: 999 }).map(String), fc.constant(""))
+      ),
+      fc.tuple(
+        fc.oneof(field(-20000, 20000), fc.integer({ min: 1570, max: 1590 })),
+        field(-2, 15),
+        field(-2, 33),
+        field(-2, 25),
+        field(-2, 61),
+        field(-2, 61),
+        field(-2, 1001)
+      )
     ),
     {
       examples: [
