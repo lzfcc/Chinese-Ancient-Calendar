@@ -1,4 +1,4 @@
-import { CalendarType } from "../../core/calendar-type.js";
+import { CalendarType } from "../../calc/core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import {
   Interpolate1,
@@ -711,7 +711,7 @@ export const ShoushiXianV = (AnoAccum) => {
   );
 };
 // console.log(ShoushiXianV())
-// 借表：本曆躔離表闕如，借用他曆（見 src/documents/markdown/document.md「天文計算」）。
+// 借表：本曆躔離表闕如，借用他曆（見 src/docs/markdown/document.md「天文計算」）。
 // BorrowMoon 只借月離（不計日躔，入轉、遲疾用他曆表一）；BorrowBoth 日躔、月離都借（用他曆表二）。
 // AutoTcorr、AutoDifAccum、anojour 共用這兩張表。開元、景祐太乙不在表中，AutoTcorr 裏爲它們寫的借表分支走不到，見 docs/suspected-bugs.md 第 56 條。
 const BorrowMoon = {

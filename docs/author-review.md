@@ -47,7 +47,7 @@
 
 ## R03 日月食工具兩張表的標題
 
-- **位置**：`src/Frontend/Astronomy/SunEclipse.jsx`、`MoonEclipse.jsx`
+- **位置**：`src/app/components/Astronomy/SunEclipse.jsx`、`MoonEclipse.jsx`
 - **現象**：兩張結果表的標題是「近地點入轉」「遠地點入轉」，像是從速度改正工具複製來的；實際上兩張表分別是兩組曆法的結果（一組從正光/大業起，一組從大衍起）。
 - **需要您決定**：兩張表應該叫什麼？
 
@@ -150,7 +150,7 @@
 
 ## R10 律制選項「新法密率」（6）尚未實現
 
-- **位置**：`src/Frontend/Guqin/Position2Pitch.jsx`、`FretPitch.jsx` 的律制下拉框；計算代碼中該分支被註釋掉
+- **位置**：`src/app/components/Guqin/Position2Pitch.jsx`、`FretPitch.jsx` 的律制下拉框；計算代碼中該分支被註釋掉
 - **現象**：選「新法密率」後結果全為 undefined。
 - **出處**：`docs/frontend-audit.md` T1
 
@@ -163,7 +163,7 @@
 
 ## R11 不定方程說明文字的符號
 
-- **位置**：`src/Frontend/Congruence/IndetermEqua1.jsx` 第 66 行附近
+- **位置**：`src/app/components/Congruence/IndetermEqua1.jsx` 第 66 行附近
 - **現象**：說明寫 `ax - by = c 等價於……`，而輸入與求解都是 `ax + by = c`。
 - **出處**：`docs/frontend-audit.md` C9
 
@@ -176,7 +176,7 @@
 
 ## R12 儒略日工具的星期未做經度修正
 
-- **位置**：`src/Frontend/Time/JD.jsx` 第 36 行
+- **位置**：`src/app/components/Time/JD.jsx` 第 36 行
 - **現象**：日期按輸入的經度換算為當地時間，星期卻直接用儒略日計算，午夜附近兩者可能不一致；負的儒略日顯示「星期undefined」。
 - **出處**：`docs/frontend-audit.md` T6
 
@@ -191,7 +191,7 @@
 
 ## R13 現代曆表不顯示值為 0 的數據
 
-- **位置**：`src/Frontend/Modern/Eph.jsx` 第 207 行，`.filter(([_, val]) => val !== 0 && val !== undefined)`
+- **位置**：`src/app/components/Modern/Eph.jsx` 第 207 行，`.filter(([_, val]) => val !== 0 && val !== undefined)`
 - **現象**：日格中值恰為 0 的項目（例如緯度 0）不會顯示。舊代碼常用 0 表示「沒有數據」，所以這可能是有意的。
 - **出處**：`docs/frontend-audit.md` M6
 
@@ -204,7 +204,7 @@
 
 ## R14 已下線的工具組件
 
-- **位置**：`src/Frontend/Astronomy/Deg2Mans.jsx`、`Mans2Deg.jsx`（您在 `c6f85cc` 中下線了 `bindDeg2Mans`、`bindMans2Deg`）；`src/Frontend/Equation/Polyfit.jsx`；未被引用的 `Sqrt1.jsx`、`Sqrt3.jsx`
+- **位置**：`src/app/components/Astronomy/Deg2Mans.jsx`、`Mans2Deg.jsx`（您在 `c6f85cc` 中下線了 `bindDeg2Mans`、`bindMans2Deg`）；`src/app/components/Equation/Polyfit.jsx`；未被引用的 `Sqrt1.jsx`、`Sqrt3.jsx`
 - **出處**：`docs/suspected-bugs.md` 第 7 條
 
 - [x] 全部刪除
@@ -216,7 +216,7 @@
 
 ## R15 曆書的本地打印（`outputFile` 模式 2）已無法使用
 
-- **位置**：`src/workers/main.mjs` 的 `PrintEph`；只被本地腳本 `src/workers/print.mjs` 使用，網頁不受影響
+- **位置**：`src/calc/format/main.mjs` 的 `PrintEph`；只被本地腳本 `src/calc/format/print.mjs` 使用，網頁不受影響
 - **現象**：`CalEph` 的輸出字段已改（如 `Week`、`Equa` 等變為 `Pos`、`Morningstar`），打印函數沒有跟著改，每次都報錯。
 - **出處**：`docs/suspected-bugs.md` 第 6 條
 
@@ -310,7 +310,7 @@
 
 ## R22 精度標記的字體
 
-- **現狀**：`src/styles/site.css` 中 `.Deci64` 寫成了 `font-family: va(--codesans);`（拼寫錯誤），所以標記一直沒有使用等寬字體。修正會改變標記的外觀。
+- **現狀**：`src/app/styles/site.css` 中 `.Deci64` 寫成了 `font-family: va(--codesans);`（拼寫錯誤），所以標記一直沒有使用等寬字體。修正會改變標記的外觀。
 - **出處**：`docs/frontend-audit.md` A8
 
 - [x] 修正拼寫（使用等寬字體）
@@ -336,7 +336,7 @@
 
 ## R24 等間距內插的說明提到不存在的「次數」輸入框
 
-- **位置**：`src/locales/zh-Hant/equation.yaml`（`Interpolate1` 的說明 `interpolate1Note`）
+- **位置**：`src/app/locales/zh-Hant/equation.yaml`（`Interpolate1` 的說明 `interpolate1Note`）
 - **現象**：說明文字提到「次數」，但頁面上沒有這個輸入框。
 
 - [ ] 刪掉說明中的這句
@@ -432,7 +432,7 @@
 
 ## R33 工具說明：天文頁
 
-- **背景**：2026-12-09 起，每個工具標題後有「?」按鈕，點開是用法說明。說明由 AI 根據代碼與資料撰寫，**尚未經人工核對**。每段說明的依據、引用與疑點都列在 `docs/help-sources.md`，請對照網頁上的說明過目。說明有錯時，直接改 `src/locales/zh-Hant/astronomy.yaml` 中 `help` 段對應的條目（英文在 `src/locales/en/` 下同名文件），或在回覆中寫明。
+- **背景**：2026-12-09 起，每個工具標題後有「?」按鈕，點開是用法說明。說明由 AI 根據代碼與資料撰寫，**尚未經人工核對**。每段說明的依據、引用與疑點都列在 `docs/help-sources.md`，請對照網頁上的說明過目。說明有錯時，直接改 `src/app/locales/zh-Hant/astronomy.yaml` 中 `help` 段對應的條目（英文在 `src/app/locales/en/` 下同名文件），或在回覆中寫明。
 - **撰寫時拿不準、需要您判斷的地方**：
   1. 日食、月食：兩張表的標題（R03）；各曆食分的分母是否都是 10（大衍曆食分 10.823 仍判「偏食」）。季節判斷只查第一個季節（R02）。
   2. 日月盈縮修正：說明寫「上表入轉自近地點起算，下表（大衍等曆）自遠地點起算」，由代碼中的 +180° 推出。
@@ -452,7 +452,7 @@
 
 ## R34 工具說明：同餘頁
 
-- **背景**：同 R33。說明文件 `src/locales/zh-Hant/congruence.yaml`（`help` 段）。
+- **背景**：同 R33。說明文件 `src/app/locales/zh-Hant/congruence.yaml`（`help` 段）。
 - **需要您判斷的地方**：
   1. 唐宋演紀：默認開禧曆數據得元數 393，《數書九章》爲 402（`docs/suspected-bugs.md` 第 27 條）。說明只寫了與秦九韶一致的中間數，未寫最終積年。
   2. 唐宋演紀的「天正朔分子」：默認值 10+11671/16900 化爲 163771，正是秦九韶的「閏泛骨」，不是天正朔本身。說明寫「按默認值，這裏填的是閏泛骨」。標籤要不要改？
@@ -472,7 +472,7 @@
 
 ## R35 工具說明：招差頁
 
-- **背景**：同 R33。說明文件 `src/locales/zh-Hant/equation.yaml`（`help` 段）。
+- **背景**：同 R33。說明文件 `src/app/locales/zh-Hant/equation.yaml`（`help` 段）。
 - **需要您判斷的地方**：
   1. 隙積術：出處寫「沈括《夢溪筆談·技藝》」，撰寫時未查到原文。
   2. 四角垛：出處寫「楊輝《詳解九章算法·商功》論方垛」，依據代碼註釋與二手網頁，未查原書。
@@ -490,14 +490,14 @@
 
 ## R36 工具說明：時間頁
 
-- **背景**：同 R33。說明文件 `src/locales/zh-Hant/time.yaml`（`help` 段）。
+- **背景**：同 R33。說明文件 `src/app/locales/zh-Hant/time.yaml`（`help` 段）。
 - **需要您判斷的地方**：
   1. 辰刻：魏晉南北、戊寅曆以夜半爲子時之始，後漢、皇極以夜半爲子半；96、108、120 刻各行是代碼註釋中的「我假設」。說明照代碼寫，史實是否如此？另見第 38 條。
   2. 弱半彊：說明寫「少 = ¼、半 = ½、太 = ¾、彊 = 多 1/12、弱 = 少 1/12」，憑一般知識，代碼中只有名稱。三段 A、B 中「半弱」「半彊」的含義與出處不明。R27 所說的問題現在輸出「3 度弱」，可能已過時。
   3. 夜籌更點：唐制每夜第一段「甲辰刻」的史據不明；「昏明刻」的含義由代碼推出；內中一行出現負值（第 30 條）。
   4. 儒略日：1582 年改曆當天的顯示（第 29 條）；星期未加經度（R12）；真太陽時所用的太陽赤經是視赤經還是幾何赤經未核。
   5. 干支 ⇒ 年：反查結果的負數爲天文紀年（−19 卽前 20 年），與「公元年 ⇒ 干支」的「前 n 年」寫法不一致。
-  6. 筮占：周易筮法的機率與傳統不同（第 37 條）；周易筮法 B 的出處不明；清華簡算法採用楊勝男、王承略 2021 的構擬（出自 `src/documents/markdown/document.md`），論文本身未核。
+  6. 筮占：周易筮法的機率與傳統不同（第 37 條）；周易筮法 B 的出處不明；清華簡算法採用楊勝男、王承略 2021 的構擬（出自 `src/docs/markdown/document.md`），論文本身未核。
 
 - [ ] 已過目，說明無誤
 - [ ] 有誤或需補充（在回覆中寫條目號與更正）
@@ -508,7 +508,7 @@
 
 ## R37 工具說明：琴律頁
 
-- **背景**：同 R33。說明文件 `src/locales/zh-Hant/guqin.yaml`（`help` 段）。
+- **背景**：同 R33。說明文件 `src/app/locales/zh-Hant/guqin.yaml`（`help` 段）。
 - **需要您判斷的地方**：
   1. 徽位音選「新法密率」時頁面卡死（第 31 條）。說明暫寫「請勿選用」，要隱藏這個選項還是修正？
   2. 減字譜用徵弦時八度點錯誤（第 32 條）；「基準頻率」目前未用到（R07）。
@@ -528,7 +528,7 @@
 
 ## R38 工具說明：朔閏表、曆書、現代曆表
 
-- **背景**：同 R33。說明文件 `src/locales/zh-Hant/newm.yaml`、`ephemeris.yaml`、`modern.yaml`（`help` 段）。朔閏表與曆書的說明大多節錄自您在說明文檔中寫的文字。
+- **背景**：同 R33。說明文件 `src/app/locales/zh-Hant/newm.yaml`、`ephemeris.yaml`、`modern.yaml`（`help` 段）。朔閏表與曆書的說明大多節錄自您在說明文檔中寫的文字。
 - **需要您判斷的地方**：
   1. 朔閏表的「-」：說明文檔寫「在定朔干支一格加上 -」，但代碼中這個符號的樣式名是「望」（`SyzygySub`）。它到底標在哪一行？說明目前只寫「干支減 1」。
   2. 進朔標準「暫時簡單將 0.75 作爲進朔標準」沒有寫進說明，需要寫嗎？

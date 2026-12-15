@@ -1,6 +1,6 @@
 // 對 src/Cal 做不改變計算結果的機械整理（docs/cal-refactor-guide.md 第三節、第四節）。可重複執行。
 // 只改下面列出的、只動單個詞的規則，不重排版、不動其他代碼。no-lonely-if、no-else-return 會改變縮進層次，
-// 而 src/Cal 不跑 prettier（避免與作者的修改衝突），留到遷移到 src/core 時再做：
+// 而 src/Cal 不跑 prettier（避免與作者的修改衝突），留到遷移到 src/calc/core 時再做：
 //   prefer-const         從未重新賦值的 let 改爲 const（解構時只要有一個變量會被重新賦值，整句保留 let）
 //   object-shorthand     { a: a } 改爲 { a }
 //   no-unneeded-ternary  x ? true : false 改爲 !!x

@@ -43,7 +43,7 @@
 
 ## 四、算法參考
 
-各文件註釋中的論文、知乎、維基百科等鏈接是算法或數據的出處，沒有直接移植代碼；曆法參數與復原依據見 `src/documents/markdown/document.md`。網頁「說明」中各工具說明的依據見 `docs/help-sources.md`。
+各文件註釋中的論文、知乎、維基百科等鏈接是算法或數據的出處，沒有直接移植代碼；曆法參數與復原依據見 `src/docs/markdown/document.md`。網頁「說明」中各工具說明的依據見 `docs/help-sources.md`。
 
 ## 五、許可問題
 

@@ -1,6 +1,6 @@
 # 工具說明的來源與核對清單
 
-2026-12-09 為各工具加入「?」說明，現存於 `src/locales/<語言>/<命名空間>.yaml` 的 `help` 段（寫法見 `src/locales/README.md`）。說明由 AI Agent 根據計算代碼、本倉庫原有文字和外部資料撰寫，**尚未經人工核對**。
+2026-12-09 為各工具加入「?」說明，現存於 `src/app/locales/<語言>/<命名空間>.yaml` 的 `help` 段（寫法見 `src/app/locales/README.md`）。說明由 AI Agent 根據計算代碼、本倉庫原有文字和外部資料撰寫，**尚未經人工核對**。
 
 這份文件逐條記錄每段說明的依據，供開發者與作者核對：
 
@@ -14,22 +14,22 @@
 ## 核對規則
 
 1. 核對時按條勾選下面的框：來源是否真實存在並支持該陳述，轉述是否忠實。
-2. 發現說明有誤：直接修改 `src/locales/zh-Hant/<命名空間>.yaml` 與 `src/locales/en/<命名空間>.yaml` 的 `help` 段中對應的鍵（兩種語言都要改），並在本文件該條下寫明修改內容。
+2. 發現說明有誤：直接修改 `src/app/locales/zh-Hant/<命名空間>.yaml` 與 `src/app/locales/en/<命名空間>.yaml` 的 `help` 段中對應的鍵（兩種語言都要改），並在本文件該條下寫明修改內容。
 3. 原作者的代碼與文檔本身也可能有錯。說明以「代碼實際怎麼算」為準，與史料不符之處寫進存疑，不在說明中替代碼辯護。
 4. 不要為了讓說明「看起來完整」而補寫查不到的出處；查不到就不寫。
 
-> 注：下文引用的 `messages.js:行號` 指撰寫時的 `src/Frontend/<tab>/messages.js`（可在提交 `a58b41f` 中查看）；這些文字現已原樣移到 `src/locales/<語言>/<命名空間>.yaml` 的 `text` 段，按鍵名查找即可。
+> 注：下文引用的 `messages.js:行號` 指撰寫時的 `src/app/components/<tab>/messages.js`（可在提交 `a58b41f` 中查看）；這些文字現已原樣移到 `src/app/locales/<語言>/<命名空間>.yaml` 的 `text` 段，按鍵名查找即可。
 
 核對狀態：`[ ]` 未核對，`[x]` 已核對無誤；有誤則在條目下寫「已改：……」。
 
 ---
 
-## 朔閏表、曆書（`src/locales/<語言>/newm.yaml`、`ephemeris.yaml` 的 `help` 段）
+## 朔閏表、曆書（`src/app/locales/<語言>/newm.yaml`、`ephemeris.yaml` 的 `help` 段）
 
 ### newm — 朔閏表
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Frontend/Newm.jsx`（年份範圍 -3807–9999、自動模式 -721–1913、200 單位上限、`MonthInfo` 表頭、符號 `+` `-` `●` `◐` `◔` 的樣式）；`src/workers/main.mjs` `outputNewmWeb`。
+- 計算依據：`src/app/components/Newm.jsx`（年份範圍 -3807–9999、自動模式 -721–1913、200 單位上限、`MonthInfo` 表頭、符號 `+` `-` `●` `◐` `◔` 的樣式）；`src/calc/format/main.mjs` `outputNewmWeb`。
 - 沿用本倉庫原有文字（均出自 `docs.html`，作者的說明文檔）：
   - 「朔閏表 每年的積年、冬至大小餘、閏餘……平氣、定氣……日月食食甚時刻、食分」→ 說明首段。
   - 「「平朔」卽未考慮日月速度變化而得出的朔日……干支下的數字爲小分，均爲十進制小數」→「讀表」段。
@@ -48,23 +48,23 @@
 ### ephemeris — 曆書
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Frontend/Ephemeris.jsx`（年份範圍、單選曆法、側欄行名、取消按鈕）；`src/workers/main.mjs` `outputEphWeb`。
+- 計算依據：`src/app/components/Ephemeris.jsx`（年份範圍、單選曆法、側欄行名、取消按鈕）；`src/calc/format/main.mjs` `outputEphWeb`。
 - 沿用本倉庫原有文字：`docs.html`「曆書 包含天文曆、具注曆兩部份。天文曆：每日夜半日月經緯度及宿度、晷長、日出日入、昏旦中星。具注曆：每年「術數年」積年、男女九宮……10 種日神」，說明第二段是這段的節錄。
 - 外部來源：無。
 - 由代碼推導：無。
 - 例子：無。
 - 存疑：無。
 
-## 現代曆表（`src/locales/<語言>/modern.yaml` 的 `help` 段）
+## 現代曆表（`src/app/locales/<語言>/modern.yaml` 的 `help` 段）
 
 ### newmDE — DE440/1 朔閏表
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Frontend/Modern/Newm_DE.jsx`（年份 -2498–2497、最多 200 年；每年要用前後一年的曆表，資料止於 2500-01-01）；`src/Cal/newmoon/newm_de.mjs:78`（`UT1Jd = AcrJd - deltaT(AcrJd) + Longitude / 360`，卽 UT1 加經度 ÷ 360 日）。
+- 計算依據：`src/app/components/Modern/Newm_DE.jsx`（年份 -2498–2497、最多 200 年；每年要用前後一年的曆表，資料止於 2500-01-01）；`src/Cal/newmoon/newm_de.mjs:78`（`UT1Jd = AcrJd - deltaT(AcrJd) + Longitude / 360`，卽 UT1 加經度 ÷ 360 日）。
 - 沿用本倉庫原有文字：
-  - `src/Frontend/Modern/messages.js` `newmNote`：「DE441（-2499–1599）440（1600–2499）曆表、Vondrak 等歲差模型、IAU2000A 章動模型、Stephenson, Morrison 等 ΔT 公式」。
+  - `src/app/components/Modern/messages.js` `newmNote`：「DE441（-2499–1599）440（1600–2499）曆表、Vondrak 等歲差模型、IAU2000A 章動模型、Stephenson, Morrison 等 ΔT 公式」。
   - `docs.html`：「DE440/1 曆表的朔望節氣時刻已在本地算出，網頁端的工作是編排朔閏」。
-  - `src/Frontend/Modern/messages.js` `siteDadu`：「大都 [N39.906, E116.428, 60m] 建國門觀象臺」→ 默認經度 116.428 的說明。
+  - `src/app/components/Modern/messages.js` `siteDadu`：「大都 [N39.906, E116.428, 60m] 建國門觀象臺」→ 默認經度 116.428 的說明。
 - 外部來源：無。
 - 由代碼推導：「公曆」一行在 1582 年 10 月 4 日以前爲儒略曆，依 `src/Cal/time/jd2date.mjs` 的分界 `Jd < 2299161`。
 - 例子：無。
@@ -73,7 +73,7 @@
 ### position — VSOP87 ELP2000 曆表
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Cal/modern/vsop_elp_bind.mjs` `bindPos_vsop_Print`；輸入標籤見 `src/Frontend/Modern/messages.js`（`jd: "UT1+0儒略日"`，海拔單位 km）。
+- 計算依據：`src/Cal/modern/vsop_elp_bind.mjs` `bindPos_vsop_Print`；輸入標籤見 `src/app/components/Modern/messages.js`（`jd: "UT1+0儒略日"`，海拔單位 km）。
 - 沿用本倉庫原有文字：`docs.html`「由完整的VSOP87、ELP2000曆表算出。提供的是視位置」；結果各欄名稱取自 `messages.js`。
 - 外部來源：無。
 - 由代碼推導：
@@ -85,8 +85,8 @@
 ### eph — VSOP87 ELP2000 年曆
 
 - [ ] 來源真實 [ ] 轉述忠實
-- 計算依據：`src/Frontend/Modern/Eph.jsx`（年份 -2000–2497、側欄日月五星與旦昏行）；`src/Cal/ephemeris/eph_modern.mjs:113`（以當地夜半 `LocalMidnUT1Jd` 計算）。
-- 沿用本倉庫原有文字：`src/Frontend/Modern/messages.js` 的圖例（地平、赤道、極黃、黃道、晨昏矇影、昏旦中星、日出日入）與古觀測地列表（`site*`）。
+- 計算依據：`src/app/components/Modern/Eph.jsx`（年份 -2000–2497、側欄日月五星與旦昏行）；`src/Cal/ephemeris/eph_modern.mjs:113`（以當地夜半 `LocalMidnUT1Jd` 計算）。
+- 沿用本倉庫原有文字：`src/app/components/Modern/messages.js` 的圖例（地平、赤道、極黃、黃道、晨昏矇影、昏旦中星、日出日入）與古觀測地列表（`site*`）。
 - 外部來源：無。
 - 由代碼推導：「宿度體系決定位置換算成宿度的方式」是對選項作用的概括，未逐行核對。
 - 例子：無。
@@ -94,13 +94,13 @@
 
 > 以下天文、同餘、招差（sn1 以外）、時間、琴律各節，由撰寫該頁說明的 Agent 逐條給出；整理時只調整了標題層級、加了核對框，內容未改。
 
-## 天文（`src/locales/<語言>/astronomy.yaml` 的 `help` 段）
+## 天文（`src/app/locales/<語言>/astronomy.yaml` 的 `help` 段）
 
 說明：
 
 - 行號以現時工作區爲準。`bind.mjs` 指 `src\Cal\astronomy\bind.mjs`。
 - 「例子」全部用 Vite SSR 實際執行 engine 函數核對過。
-- 本次沒有查閱 docs.html、README、src/documents，所以「沿用本倉庫原有文字」只涉及 messages.js、代碼註釋和 Equation 頁說明範例。
+- 本次沒有查閱 docs.html、README、src/docs，所以「沿用本倉庫原有文字」只涉及 messages.js、代碼註釋和 Equation 頁說明範例。
 - 標「僅見搜索摘要」的來源，我實際只看到搜索結果的標題和網址，沒看到正文。
 
 ### acrv — 積日 ⇒ 日月盈縮修正
@@ -286,7 +286,7 @@
   - r = 60.875、d = 121.75 見 `:112-113`。
 - **沿用本倉庫原有文字**
   - 「徑一圍三」依 `geometry.mjs:27` 的註釋「會圓術系數3，不是pi」。
-  - 出處寫成「《夢溪筆談·技藝》」，是仿照招差頁 sn1 說明（`src/locales/zh-Hant/equation.yaml`）的寫法（「沈括《夢溪筆談·技藝》」）。
+  - 出處寫成「《夢溪筆談·技藝》」，是仿照招差頁 sn1 說明（`src/app/locales/zh-Hant/equation.yaml`）的寫法（「沈括《夢溪筆談·技藝》」）。
 - **外部來源**：https://zh.wikipedia.org/zh-hk/會圓術 （全文前 3000 字已看）。它支持兩點：
   - 會圓術由沈括在其書中提出（頁面的連結文字被遮蔽，但引文「履畝之法…未有會圓之術」爲沈括語）；
   - 公式 L ≈ 2h²/d + l。
@@ -452,9 +452,9 @@
 - **例子**：`modernConsts(2176525).Print` → 近日點平黃經 270.013580700，回歸年 365.242536174（朔望月 29.530587225 等）。
 - **存疑**：說明中「日月平近點角、黃白升交點平黃經用 IAU 2006 公式」是依 `:30` 的註釋概括的，該註釋指向 python-novas 的 nutation.c，請確認這樣概括是否準確。
 
-## 同餘（`src/locales/<語言>/congruence.yaml` 的 `help` 段）
+## 同餘（`src/app/locales/<語言>/congruence.yaml` 的 `help` 段）
 
-本次只記錄出處，未改動任何文件。行號取自當前工作區。例子都已用 Vite SSR 載入 `/src/engine/congruence.js` 實際運行，輸出照抄。
+本次只記錄出處，未改動任何文件。行號取自當前工作區。例子都已用 Vite SSR 載入 `/src/calc/engine/congruence.js` 實際運行，輸出照抄。
 
 文中「wiki 大衍求一術」「wiki 調日法」「wiki 大明曆」「識典 治歷演紀」四個網頁都打開讀過正文，不是只看摘要；網址如下：
 
@@ -473,7 +473,7 @@
   - 輾轉相除，L1/L2 交替累加：`:72-86`；右下先得 1 時多算一步：`:87-95`。
   - 不互質時報錯：`:97`。
   - 泛用 = 衍數 × 乘率：`:99`。
-  - 輸入框：`src/Frontend/Congruence/Qiuyi.jsx`，兩格都用 `check.integer`。
+  - 輸入框：`src/app/components/Congruence/Qiuyi.jsx`，兩格都用 `check.integer`。
 - **沿用本倉庫原有文字：**
   - `qiuyi.mjs:97` 錯誤信息「兩數不互質」。
   - `qiuyi.mjs:99` 註釋「乘率對乘衍數得泛用」。
@@ -661,7 +661,7 @@
 - **計算依據：**
   - `gcdlcm.mjs:4` `GcdLcm`（輾轉相除；lcm 在 `:15`）。
   - `:22` `GcdLcmGroup`（逐一累求；「互質」在 `:33-35`）。
-  - 分隔符：`GcdLcm.jsx:14`、`src/Frontend/ui/validate.js:19`。
+  - 分隔符：`GcdLcm.jsx:14`、`src/app/components/ui/validate.js:19`。
 - **沿用本倉庫原有文字：**
   - `messages.js:78` `gcdNote`「求多個整數或小數的最大公因數 gcd、最小公倍數 lcm」。
   - 輸出文字「互質」。
@@ -877,7 +877,7 @@
   - 搜索範圍：預設步長下分子只增加 2，相當於約 0.00028 日，遠小於 ±0.01。而且只向上搜索，參照值的分子取整以下不搜。
   - 「交點月、入交日」的用途是我推斷的，請作者確認這一步本來要找的是哪類參數。
 
-## 招差（`src/locales/<語言>/equation.yaml` 的 `help` 段）
+## 招差（`src/app/locales/<語言>/equation.yaml` 的 `help` 段）
 
 ### sn1 — 隙積術　芻童垛（由協調者撰寫，作爲各頁樣板）
 
@@ -951,7 +951,7 @@
   - 第二組：`sn.mjs:196–213` 的 `Interpolate2_big`，tmp[i] = C(n, i+1)，f = f0 + Σ Δ^(i+1)·tmp[i]。
   - 輸入要求：
     - `Interpolate1.jsx:14` 中 `min: 2`，對應「至少兩箇數」。
-    - 分隔符見 `src/Frontend/ui/validate.js:17` 的 `PADDED_LIST_SEPARATOR`。
+    - 分隔符見 `src/app/components/ui/validate.js:17` 的 `PADDED_LIST_SEPARATOR`。
 - **沿用本倉庫原有文字**
   - `messages.js:25` 的 interpolate1Note：「第一箇離散値的 n 爲 1」「數量 = 次數 + 1」。
   - `messages.js:29` 的 interpolate2Note：「由低次到高次排列」「第一箇數的 n 是 0，上面的是 1」。
@@ -1072,9 +1072,9 @@
   - 報錯的判斷條件是「上端從未移動」，與「無解」並不完全等價：例如 f(0) = 0 的情形，我沒有測試。
   - 2026-12 作者審閱 R49-16：常數項爲 0 時直接給出 0（`high.mjs` 開頭的判斷），說明據此補充。例：`HighEqua1(2, [1, -3, 0])` → `0.000000000000000`。
 
-## 時間（`src/locales/<語言>/time.yaml` 的 `help` 段）
+## 時間（`src/app/locales/<語言>/time.yaml` 的 `help` 段）
 
-說明：寫說明時未讀 `src/documents/markdown/document.md`；後經核對，其第 1463 行記有清華簡算法所採論文，已據此修改 `qinghua`。行號以 2026-12-09 工作區爲準。
+說明：寫說明時未讀 `src/docs/markdown/document.md`；後經核對，其第 1463 行記有清華簡算法所採論文，已據此修改 `qinghua`。行號以 2026-12-09 工作區爲準。
 
 ### deci2Clock — 時刻 ⇌ 辰刻加時（含 Clock2Deci）
 
@@ -1300,7 +1300,7 @@
   - 楊勝男、王承略論文未核原文：代碼參數（56 策、五變、揲四、掛一、隨機分堆下限 0）是否與論文完全一致待核。
   - 代碼輸出 7，簡文寫作「一」，說明未提。
 
-## 琴律（`src/locales/<語言>/guqin.yaml` 的 `help` 段）
+## 琴律（`src/app/locales/<語言>/guqin.yaml` 的 `help` 段）
 
 #### 撰寫者列出的需作者確認事項（已轉入 `docs/author-review.md` R37）
 

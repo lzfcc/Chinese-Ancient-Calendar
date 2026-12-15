@@ -157,14 +157,14 @@
 
 ### 2. 朔閏表导出 `.md` 的标题行为 `[object Object]`（工程）
 
-- 位置：`src/workers/main.mjs:51`，`PrintNewm` 中 `let Print = YearInfo;`
+- 位置：`src/calc/format/main.mjs:51`，`PrintNewm` 中 `let Print = YearInfo;`
 - 现象：`CalNewm` 返回的 `YearInfo` 已改为对象数组（如 `[{ CalName: "授時", OriginYear: "距曆元0年", LeapSur: "…" }]`），网页端 `Newm.jsx` 的 `renderYearInfo` 已相应更新，但导出路径仍按字符串拼接。
 - 复现：`outputFile(1, 1281, 1282, false, ["Shoushi", "Dayan"])`，每段开头为 `[object Object]`。
 - 修复方向：参照 `renderYearInfo` 把对象数组格式化成文本。会改变导出文件内容，修复时需同步更新快照。
 
 ### 3. `WhiteAccumList` 界面参数错位（工程）
 
-- 位置：`src/Frontend/Astronomy/WhiteAccumList.jsx`
+- 位置：`src/app/components/Astronomy/WhiteAccumList.jsx`
 - 现象：函数签名为 `bindWhiteAccumList(Name, Y, NodeAccum, AnoAccum, AvgNewmSd)`，界面调用为
   `bindWhiteAccumList(calendars, Year, NodeAccum, this, AnoAccum, Sd)`，多出的 `this` 使 `AnoAccum` 收到组件对象（变成 NaN），用户填的"入轉"被当作朔望月日数，"朔望月"被丢弃。
 - 修复方向：删掉多余的 `this`。修复后界面结果会变化（变为正确值）。
@@ -172,40 +172,40 @@
 
 ### 4. `MeasureSols` 默认输入报错（待定）
 
-- 位置：`src/Cal/equation/sn.mjs` 的 `MeasureSols`；界面 `src/Frontend/Equation/MeasureSols.jsx`
+- 位置：`src/Cal/equation/sn.mjs` 的 `MeasureSols`；界面 `src/app/components/Equation/MeasureSols.jsx`
 - 现象：界面默认输入 `14.5,7.94855,21.5,7.9541,22.5,7.9455` 解析为数字数组后调用，抛 `[DecimalError] Invalid argument: undefined`。
 - 复现：`MeasureSols([14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455])`
 - 待查：是界面传参格式与函数期望不一致（工程），还是函数本身的问题（领域）。
 
 ### 5. 琴律"徽间音"部分调式报错（待定）
 
-- 位置：`src/Cal/guqin/guqin.mjs` 的 `BetweenFret`；界面 `src/Frontend/Guqin/BetweenFret.jsx`（调式下拉框来自 `TuningOptions`）
+- 位置：`src/Cal/guqin/guqin.mjs` 的 `BetweenFret`；界面 `src/app/components/Guqin/BetweenFret.jsx`（调式下拉框来自 `TuningOptions`）
 - 现象：调式 15（徽法日傳平調）、16（徽法側商）、17（徽法側羽）、19（徽法側楚）抛 `TypeError: Cannot read properties of undefined (reading '1')`；18（徽法側蜀）及 1–14 正常。
 - 复现：`BetweenFret("15", "5", 7, "0")`
 - 待查：是这几个调式尚未实现而下拉框不该提供（工程），还是数据缺失（领域）。
 
 ### 6. `outputFile` 模式 2 必然抛错（工程）
 
-- 位置：`src/workers/main.mjs` 的 `PrintEph`
+- 位置：`src/calc/format/main.mjs` 的 `PrintEph`
 - 现象：`outputFile(2, 1281, 1281, false, ["Shoushi"])` 抛 `TypeError: Cannot read properties of undefined (reading 'length')`，应是 `CalEph` 输出字段改名后打印函数未同步。
-- 影响：网页不使用模式 2，只有本地打印脚本 `src/workers/print.mjs` 会用到。
+- 影响：网页不使用模式 2，只有本地打印脚本 `src/calc/format/print.mjs` 会用到。
 
 ### 7. 死代码组件（工程）
 
-- `src/Frontend/Astronomy/Deg2Mans.jsx`、`Mans2Deg.jsx`：作者在 `c6f85cc`（2024-04-24）"下線bindDeg2Mans" 时去掉了 `bindDeg2Mans`、`bindMans2Deg` 的 `export`，并在 `Astronomy/index.jsx` 中注释掉了组件，但组件文件仍 import 这两个已不存在的导出。
-- `src/Frontend/Equation/Polyfit.jsx`：`polyfit` 未导出，组件已在 `Equation/index.jsx` 中注释掉。
-- `src/Frontend/Equation/Sqrt1.jsx`、`Sqrt3.jsx`：未被任何地方引用（所用的 `SqrtA`、`SqrtC` 正常导出，已纳入金标准）。
+- `src/app/components/Astronomy/Deg2Mans.jsx`、`Mans2Deg.jsx`：作者在 `c6f85cc`（2024-04-24）"下線bindDeg2Mans" 时去掉了 `bindDeg2Mans`、`bindMans2Deg` 的 `export`，并在 `Astronomy/index.jsx` 中注释掉了组件，但组件文件仍 import 这两个已不存在的导出。
+- `src/app/components/Equation/Polyfit.jsx`：`polyfit` 未导出，组件已在 `Equation/index.jsx` 中注释掉。
+- `src/app/components/Equation/Sqrt1.jsx`、`Sqrt3.jsx`：未被任何地方引用（所用的 `SqrtA`、`SqrtC` 正常导出，已纳入金标准）。
 - 处理：确认不再需要后删除，或恢复导出并重新上线。
 
 ### 8. worker 异常吞没（工程）
 
-- 位置：`src/workers/worker_ancient.mjs`、`worker_modern.mjs`
+- 位置：`src/app/worker/worker_ancient.mjs`、`worker_modern.mjs`
 - 现象：消息处理没有 try/catch，计算抛错（如第 1 条）时不会回传消息，页面的"计算中"状态不会结束。
 - 计划：阶段 5 统一 worker 协议时修复。
 
 ### 9. `reportWebVitals.js` API 版本不符（工程）
 
-- 位置：`src/Frontend/reportWebVitals.js`
+- 位置：`src/app/components/reportWebVitals.js`
 - 现象：使用 `getCLS` 等 v1 API，而依赖为 web-vitals v3（已改名为 `onCLS`）。调用时未传回调，因此不报错，但该文件实际无效。
 - 处理：删除，或改用 v3 API。
 
@@ -217,7 +217,7 @@
 
 ### 11. 朔閏表只填一个年份时没有结果（工程）
 
-- 位置：`src/Frontend/Newm.jsx` 的 `handleRetrieve`，`callWorker` 中
+- 位置：`src/app/components/Newm.jsx` 的 `handleRetrieve`，`callWorker` 中
   `postMessage({ eventName, YearStart, YearEnd, isAuto, isDetail, ...this.state })`。
 - 现象：`...this.state` 展开在最后，用 state 中的原始字符串覆盖了前面算好的 `YearStart`、`YearEnd`。只填起始年时，
   state 的 `YearEnd` 仍是 `""`（前面的 `setState({ YearEnd })` 是异步的，尚未生效），worker 收到空字符串，
@@ -250,7 +250,7 @@
 
 ### 23. worker 同步失败后计算状态不结束（工程，P2，已确认）
 
-- 位置：`src/workers/client.js:59–60`，`src/Frontend/ui/hooks.js:68`。
+- 位置：`src/app/worker/client.js:59–60`，`src/app/components/ui/hooks.js:68`。
 - 影响：所有使用 `useCompute`／`useComputeTool` 的工具。worker 创建或发送消息失败后，错误虽已显示，计算按钮仍禁用，页面仍显示「計算中……」，需手动取消才能退出此状态。
 - 最小复现：
   1. 在 `tests/workers/compute.test.js` 中通过 `createComputeClient(createWorker)` 注入抛错的 worker 工厂；调用 `client.call(...)` 并等待其 reject。
@@ -268,8 +268,8 @@
 
 - 位置：`eslint.config.js:47–49`；关联 `eslint.legacy.config.js`、`lint-staged.config.js`。
 - 影响：开发与 CI 检查，用户不会直接操作到。`client.js`、`compute.js`、`compute.worker.js` 中的错误无法被现有两套 lint 检查发现。
-- 最小复现：通过 ESLint API 对上述三个文件调用 `isPathIgnored` 与 `calculateConfigForFile`。当前结果分别为 `true` 和 `undefined`；对 `src/Frontend/ui/hooks.js` 调用则正常获得配置。
-- 原因：主配置先用 `MODERNIZED` 的 `!` 规则重新纳入文件，随后又用 `"src/workers/**/*.{js,mjs}"` 全局忽略；legacy 配置也通过 `MODERNIZED` 排除了这些文件。
+- 最小复现：通过 ESLint API 对上述三个文件调用 `isPathIgnored` 与 `calculateConfigForFile`。当前结果分别为 `true` 和 `undefined`；对 `src/app/components/ui/hooks.js` 调用则正常获得配置。
+- 原因：主配置先用 `MODERNIZED` 的 `!` 规则重新纳入文件，随后又用 `"src/app/worker/**/*.{js,mjs}"` 全局忽略；legacy 配置也通过 `MODERNIZED` 排除了这些文件。
 - 修复建议：把旧 worker 的 ignore 放在重新纳入规则之前，或只忽略明确的旧文件；不要扩大到格式化／检查全部 `src/Cal`。
 - 验收条件：
   - 三个新 worker 不再被主配置忽略，并实际获得新代码规则。
@@ -279,7 +279,7 @@
 
 ### 25. 琴律校验拒绝原有合法小数格式（工程，P2，已确认）
 
-- 位置：`src/Frontend/Guqin/common.jsx:12–16` 的 `parseRatio`；使用方包括 `GenerationTool` 与 `Leng2Fret.jsx`。
+- 位置：`src/app/components/Guqin/common.jsx:12–16` 的 `parseRatio`；使用方包括 `GenerationTool` 与 `Leng2Fret.jsx`。
 - 影响：弦长换算、生律及其他复用比例校验的琴律工具。
 - 最小复现：在琴律页的「朱載堉」工具中将黃鐘填为 `.5`，或在 `leng2fret` 中将弦長填为 `.5`，然后计算。
 - 当前输出：分别提示「黃鐘須爲正數（整數、小數或分數）。」与「弦長須爲 0 至 1 之間的小數或分數。」。
@@ -294,7 +294,7 @@
 
 ### 26. 琴律结果表头不随语言切换更新（工程，P2，已确认）
 
-- 位置：`src/Frontend/Guqin/common.jsx:68,97` 的 `GenerationTool`；关联 `Equal12.jsx`、`Pythagorean.jsx`、`Pythagorean60.jsx`、`Justoni.jsx`、`Hechengtian.jsx`。
+- 位置：`src/app/components/Guqin/common.jsx:68,97` 的 `GenerationTool`；关联 `Equal12.jsx`、`Pythagorean.jsx`、`Pythagorean60.jsx`、`Justoni.jsx`、`Hechengtian.jsx`。
 - 最小复现：繁体模式下点击「朱載堉」计算，再切换右上角 `EN`，不重新计算。
 - 当前输出：工具标题已变成英文，但表头仍为「黃鐘C、大呂♯C……」；再次点击计算才变为 `Huangzhong C`、`Dalü ♯C` 等。已在 Edge 中复现。
 - 原因：`compute` 返回的表头已经用当时的 `t` 翻译，与计算数据一起存进 `tool.output`；语言切换仅更新 props，不会更新 state 中的旧表头。

@@ -1,4 +1,4 @@
-import { CalendarType } from "../../core/calendar-type.js";
+import { CalendarType } from "../../calc/core/calendar-type.js";
 import { D1 } from "./eph.mjs";
 import { D2 } from "./eph_shixian.mjs";
 import Para from "../parameter/calendars.mjs";

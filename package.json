@@ -18,7 +18,7 @@
     "react-dom": "^18.2.0"
   },
   "scripts": {
-    "build:markdown": "node src/documents/build-markdown.js",
+    "build:markdown": "node src/docs/build-markdown.js",
     "start": "vite",
     "build": "vite build",
     "bundle:report": "node scripts/bundle-report.js",
@@ -28,9 +28,9 @@
     "test:coverage": "vitest run --coverage",
     "golden:update": "node scripts/golden-update.js",
     "review:summary": "node scripts/review-summary.js",
-    "lint": "eslint --cache --no-error-on-unmatched-pattern src/core src/engine src/Frontend src/locales src/workers tests scripts \"*.config.{js,mjs}\"",
-    "lint:legacy": "eslint --cache --no-warn-ignored -c eslint.legacy.config.js src/Cal src/Frontend src/workers",
-    "format": "prettier --write --no-error-on-unmatched-pattern src/core src/engine src/locales tests scripts docs \"*.config.{js,mjs}\"",
+    "lint": "eslint --cache --no-error-on-unmatched-pattern src/calc/core src/calc/engine src/app/components src/app/locales src/app/worker tests scripts \"*.config.{js,mjs}\"",
+    "lint:legacy": "eslint --cache --no-warn-ignored -c eslint.legacy.config.js src/Cal src/calc/format src/app/components src/app/worker",
+    "format": "prettier --write --no-error-on-unmatched-pattern src/calc/core src/calc/engine src/app/locales tests scripts docs \"*.config.{js,mjs}\"",
     "prepare": "husky",
     "test:e2e": "playwright test"
   },

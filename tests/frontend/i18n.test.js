@@ -1,5 +1,5 @@
 // 界面文字与工具说明的一致性检查，以及翻译函数的单元测试。
-// 每个命名空间、每种语言一个 src/locales/<语言>/<命名空间>.yaml：text 为界面文字，help 为工具说明（写法见 src/locales/README.md）。
+// 每个命名空间、每种语言一个 src/app/locales/<语言>/<命名空间>.yaml：text 为界面文字，help 为工具说明（写法见 src/app/locales/README.md）。
 // 命名空间 = tab：tab 目录下的文件（及朔閏表、曆書、首页简介的入口文件）用本命名空间的文字，再由 common 兜底；
 // 其余文件（ui/、App 等）只用 common。
 import path from "node:path";
@@ -9,22 +9,22 @@ import {
   createTranslator,
   defineMessages,
   placeholders
-} from "../../src/Frontend/ui/translate.js";
+} from "../../src/app/components/ui/translate.js";
 
 const LANGS = Object.keys(LANGUAGES);
 const [BASE] = LANGS;
 
 // YAML 由 vite.config.js 的 yamlModules 转成对象；另读原文，检查写法
-const localeFiles = import.meta.glob("../../src/locales/*/*.yaml", {
+const localeFiles = import.meta.glob("../../src/app/locales/*/*.yaml", {
   eager: true,
   import: "default"
 });
-const localeSources = import.meta.glob("../../src/locales/*/*.yaml", {
+const localeSources = import.meta.glob("../../src/app/locales/*/*.yaml", {
   eager: true,
   query: "?raw",
   import: "default"
 });
-const sources = import.meta.glob("../../src/Frontend/**/*.{js,jsx}", {
+const sources = import.meta.glob("../../src/app/components/**/*.{js,jsx}", {
   eager: true,
   query: "?raw",
   import: "default"
@@ -49,7 +49,7 @@ for (const [file, content] of Object.entries(localeFiles)) {
     );
   }
 }
-const ROOT = "../../src/Frontend";
+const ROOT = "../../src/app/components";
 const ROOT_NAMESPACES = {
   "Newm.jsx": "newm",
   "Ephemeris.jsx": "ephemeris",

@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   CancelledError,
   createComputeClient
-} from "../../src/workers/client.js";
+} from "../../src/app/worker/client.js";
 import {
   DOMAINS,
   handleRequest,
   resolveFunction
-} from "../../src/workers/compute.js";
-import * as engine from "../../src/engine/index.js";
+} from "../../src/app/worker/compute.js";
+import * as engine from "../../src/calc/engine/index.js";
 import { groups } from "../golden/cases.js";
 import { encode } from "../golden/serialize.js";
 
@@ -153,7 +153,7 @@ describe("createComputeClient", () => {
 });
 
 // 前端源码中 call("领域.函数名", …) 的所有调用
-const sources = import.meta.glob("../../src/Frontend/**/*.jsx", {
+const sources = import.meta.glob("../../src/app/components/**/*.jsx", {
   eager: true,
   query: "?raw",
   import: "default"

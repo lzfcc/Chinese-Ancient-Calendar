@@ -1,4 +1,4 @@
-import { CalendarType } from "../../core/calendar-type.js";
+import { CalendarType } from "../../calc/core/calendar-type.js";
 import N1 from "./newm_quar.mjs";
 import N2 from "./newm.mjs";
 // import N3 from './newm_huihui.mjs'

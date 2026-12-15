@@ -2,19 +2,19 @@
 
 ## 1. 现状（基于 origin/kujihhoe，本地 main 为 2021 旧快照，作废）
 
-| 维度                | 现状                                                           | 问题                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 构建                | Vite 5 + `?worker` 打包 worker；ESLint+Prettier 已配           | `node`/`npm` 被写进 dependencies；`test` 脚本调用的 vitest 未安装；无 Node 版本锁定                                                                  |
-| 核心 `src/Cal`      | ~70 模块 / 3.3 万行，按 astronomy/newmoon/parameter/... 分目录 | 无测试；~490 行注释掉的死代码；`*_ARCHIVE`、`tmp.mjs`、`test*.mjs` 草稿混在源码；Decimal.js 全局 config；大文件（calendars.mjs 200KB、eclipse 73KB） |
-| 数据                | DE/VSOP/ELP/章动表 ~7MB，以 `.mjs` 字面量存在                  | 拖慢构建/打包，无生成脚本，无法追溯来源                                                                                                              |
-| 前端 `src/Frontend` | 87 个 class 组件，79 处直接 import `src/Cal`                   | 表单/worker/下载逻辑在各组件复制粘贴；worker 异常时 loading 永不结束；说明文案硬编码在 JSX                                                           |
-| 工程                | Netlify 托管（README 所述），仓库无 CI、无部署配置             | 上线全靠手动/平台默认                                                                                                                                |
-| 协作                | 历法作者 kujihhoe 仍在持续修 `src/Cal`（2025 年起 31 次提交）  | 原地重构必然与上游修复冲突                                                                                                                           |
+| 维度                      | 现状                                                           | 问题                                                                                                                                                 |
+| ------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 构建                      | Vite 5 + `?worker` 打包 worker；ESLint+Prettier 已配           | `node`/`npm` 被写进 dependencies；`test` 脚本调用的 vitest 未安装；无 Node 版本锁定                                                                  |
+| 核心 `src/Cal`            | ~70 模块 / 3.3 万行，按 astronomy/newmoon/parameter/... 分目录 | 无测试；~490 行注释掉的死代码；`*_ARCHIVE`、`tmp.mjs`、`test*.mjs` 草稿混在源码；Decimal.js 全局 config；大文件（calendars.mjs 200KB、eclipse 73KB） |
+| 数据                      | DE/VSOP/ELP/章动表 ~7MB，以 `.mjs` 字面量存在                  | 拖慢构建/打包，无生成脚本，无法追溯来源                                                                                                              |
+| 前端 `src/app/components` | 87 个 class 组件，79 处直接 import `src/Cal`                   | 表单/worker/下载逻辑在各组件复制粘贴；worker 异常时 loading 永不结束；说明文案硬编码在 JSX                                                           |
+| 工程                      | Netlify 托管（README 所述），仓库无 CI、无部署配置             | 上线全靠手动/平台默认                                                                                                                                |
+| 协作                      | 历法作者 kujihhoe 仍在持续修 `src/Cal`（2025 年起 31 次提交）  | 原地重构必然与上游修复冲突                                                                                                                           |
 
 ## 2. 核心策略（已确认）
 
 - **基线**：从 `origin/kujihhoe` 开新分支 `refactor`（或先 fast-forward main，执行时由用户确认）。
-- **绞杀者模式（Strangler Fig）**：`src/Cal` **只读、不动**；新建 `src/core/` 逐模块重写结构（不改算法）；通过 `src/engine/` 门面 + 开关在新旧实现间切换，随时回滚。
+- **绞杀者模式（Strangler Fig）**：`src/Cal` **只读、不动**；新建 `src/calc/core/` 逐模块重写结构（不改算法）；通过 `src/calc/engine/` 门面 + 开关在新旧实现间切换，随时回滚。
 - **安全网 = 金标准测试 + 差分测试**：先给旧实现拍快照，新实现必须与旧实现**逐位相同**。
 - **类型**：不用 TS。`core/` 公共接口写 JSDoc，`tsc --noEmit`（checkJs）在 CI 检查；legacy 不检查。先 warning，稳定后改为 blocking。一行配置即可关闭。
 - **UI 后置**：先只把 UI 的 import 改走 engine 门面；class→hooks 重写放到后期单独阶段，靠 Playwright 截图/冒烟测试兜底。
@@ -22,10 +22,10 @@
 
 ```mermaid
 flowchart LR
-  UI[src/Frontend] --> E[src/engine 门面 + registry]
-  W[src/workers] --> E
+  UI[src/app/components] --> E[src/calc/engine 门面 + registry]
+  W[src/app/worker] --> E
   E -- legacy --> L[src/Cal 只读]
-  E -- core --> C[src/core 新实现]
+  E -- core --> C[src/calc/core 新实现]
   T[tests/golden + diff] -. 对比 .-> L
   T -. 对比 .-> C
 ```
@@ -64,7 +64,7 @@ flowchart LR
 - ✅ 已从 `origin/kujihhoe` 建 `refactor` 分支（上游跟踪 origin/kujihhoe，便于同步作者提交）。
 - lockfile 中 resolved 保持指向 `registry.npmmirror.com`（作者在大陆网络环境开发）。其他网络环境安装时，临时替换为本机 registry 再还原，不提交该替换。
 - 新增 commit 钩子：husky + lint-staged，对暂存文件执行 `prettier --write` 和 `eslint --fix`。
-  暂时只作用于新代码目录（`src/core`、`src/engine`、`tests`、`scripts`），避免整文件重排版与上游冲突；迁移完成后一次性全仓格式化（记入 `.git-blame-ignore-revs`），再扩大范围。
+  暂时只作用于新代码目录（`src/calc/core`、`src/calc/engine`、`tests`、`scripts`），避免整文件重排版与上游冲突；迁移完成后一次性全仓格式化（记入 `.git-blame-ignore-revs`），再扩大范围。
 - 本地已验证：`vite build` 16 s 成功。
 - `package.json`：移除 `node`/`npm` 依赖；补 `vitest`、`@vitest/coverage-v8`；加 `engines` 与 `.nvmrc`；移除未用的 `@testing-library/jest-dom`（确认后）。
 - ESLint/Prettier 配置去冲突（`quotes`/`semi` 规则与 Prettier 重复）；legacy 目录在 lint 中降级为仅报错不报风格。
@@ -85,17 +85,17 @@ flowchart LR
 
 > 执行时的调整（2026-12-08）：门面按领域拆分并保留旧函数名；registry、差分测试、JSDoc 类型推迟到阶段 3 第一个模块迁移时加入。详见 `docs/refactor-progress.md`。
 
-- `src/engine/index.js`：稳定 API（`calcNewm`、`calcEph`、`calcNewmDE`、`calcEphModern`、各工具函数…），JSDoc 定义输入/输出类型（`src/engine/types.js` 用 `@typedef`）。
-- `src/engine/registry.js`：`{ newmoon: 'legacy' | 'core', ... }` 每模块一行；环境变量 `VITE_ENGINE=legacy` 强制全部回退旧实现。
-- `src/workers/*` 与 `src/Frontend/*` 的 79 处直接 import 改为走 engine（纯机械替换，金标准测试 + 冒烟验证）。
+- `src/calc/engine/index.js`：稳定 API（`calcNewm`、`calcEph`、`calcNewmDE`、`calcEphModern`、各工具函数…），JSDoc 定义输入/输出类型（`src/calc/engine/types.js` 用 `@typedef`）。
+- `src/calc/engine/registry.js`：`{ newmoon: 'legacy' | 'core', ... }` 每模块一行；环境变量 `VITE_ENGINE=legacy` 强制全部回退旧实现。
+- `src/app/worker/*` 与 `src/app/components/*` 的 79 处直接 import 改为走 engine（纯机械替换，金标准测试 + 冒烟验证）。
 - `tests/diff/`：对已迁移模块，同一输入同时跑 legacy 与 core 断言全等；外加 fast-check 随机输入的性质测试（同样只比较新旧一致）。
 
-### Phase 3 逐模块迁移到 `src/core/`（叶子优先）
+### Phase 3 逐模块迁移到 `src/calc/core/`（叶子优先）
 
 顺序：`parameter` → `time` → `equation` → `congruence` → `astronomy`（pos/equa_eclp → acrv → mans → moon → lat_rise_dial → eclipse） → `newmoon` → `ephemeris` → `modern` → `guqin`/`hexagram`。
 每个模块一个 PR，流程固定：
 
-1. 复制到 `src/core/<module>/`；2. 结构整理（拆大文件、删死代码、去重复、去全局状态、补 JSDoc）；3. 差分测试全绿；4. registry 切到 `core`；5. legacy 保留不删。
+1. 复制到 `src/calc/core/<module>/`；2. 结构整理（拆大文件、删死代码、去重复、去全局状态、补 JSDoc）；3. 差分测试全绿；4. registry 切到 `core`；5. legacy 保留不删。
 
 - `parameter/calendars.mjs`（200KB）拆为每历法/每系一个文件 + 索引，数据结构加 `@typedef`。
 - 公共的 Decimal 配置、干支/数字转换收拢到 `core/shared/`。
@@ -106,17 +106,17 @@ flowchart LR
 
 开工前还缺：
 
-1. **切换与差分设施**（第一个 PR，不迁任何模块）：`src/engine/registry.js` 与 `VITE_ENGINE=legacy`；`tests/diff/` 的运行器（同一输入同时跑 legacy 与 core，逐位比较，含抛错）；随机输入生成（fast-check，按「环境备忘」的 lockfile 流程安装）；`src/core` 的 checkJs 接入 CI（先 warning）。金标准只覆盖界面默认值，差分测试的随机输入才是迁移的主要保障。
-2. **与作者约定上游同步方式**：作者仍在改 `src/Cal`（2026-12-14 还直接改了 `eclipse.mjs`）。绞杀者模式下，已迁移模块的每次上游修复都要再移植到 core。建议：某模块迁移并切到 core 后，作者改该模块时直接改 `src/core`，`src/Cal` 对应文件冻结；未迁移的照旧。须作者同意（可写入 `docs/author-review.md`）。
+1. **切换与差分设施**（第一个 PR，不迁任何模块）：`src/calc/engine/registry.js` 与 `VITE_ENGINE=legacy`；`tests/diff/` 的运行器（同一输入同时跑 legacy 与 core，逐位比较，含抛错）；随机输入生成（fast-check，按「环境备忘」的 lockfile 流程安装）；`src/calc/core` 的 checkJs 接入 CI（先 warning）。金标准只覆盖界面默认值，差分测试的随机输入才是迁移的主要保障。
+2. **与作者约定上游同步方式**：作者仍在改 `src/Cal`（2026-12-14 还直接改了 `eclipse.mjs`）。绞杀者模式下，已迁移模块的每次上游修复都要再移植到 core。建议：某模块迁移并切到 core 后，作者改该模块时直接改 `src/calc/core`，`src/Cal` 对应文件冻结；未迁移的照旧。须作者同意（可写入 `docs/author-review.md`）。
 3. **起步模块按作者近期改动选**（2026-12-15 统计作者在 `src/Cal` 各文件的提交；2024-05-19 的 `24913e6` 是全仓重新 lint，不算实质改动）：
    - 2025 年以来未动：`time`（除 `era.mjs`）、`equation`、`congruence`、`hexagram`、`modern`、`astronomy` 的 `pos_*`、`equa_eclp`、`moon_lon_lat`、`astr_const`、`ephemeris/luck.mjs`。
    - 2025 年动过、近半年未动：`guqin`、`acrv`、`bind`、`lat_rise_dial`、`astronomy/mans`、`eph`、`newm_de`、`terms`、`newm_shixian`、`newm_quar`（2025 年 12 次）。
    - 近半年仍在改：`eclipse`（2026-12-14）、`newmoon/index`、`newm`、`calendars`、`constants`。
    - 顺序：`time` 试点 → `equation`、`congruence`（两者互相引用，可同批）→ `hexagram` → `modern` → `guqin` → `astronomy` 中未动的部分 → 其余。最后做仍在改的几个，并先与作者约定（第 2 条）。冷模块大多也是依赖树的叶子，与原定「叶子优先」一致。
    - 依赖未迁移模块时，core 直接 import `src/Cal`（只读），不为此改 `src/Cal`。
-4. **开关按「迁移单元」而不是按 `src/Cal` 文件**：迁移中会拆分、合并文件，开关以门面导出的函数组为单位（一个单元对应 `src/engine/<领域>.js` 中的一组函数），`src/engine/registry.js` 记录每个单元用 `legacy` 还是 `core`。切换写在门面里（静态 import 两边，按开关选），不在各处写条件 import；正式构建用 Vite 的 `define` 常量让未选中的一边被摇树去掉，避免两份代码都进包。差分测试直接 import 两边，不经开关。注意：开关只影响经门面的调用；未迁移的 `src/Cal` 模块内部仍调用旧实现，旧文件要到所有依赖者迁完才能删。
+4. **开关按「迁移单元」而不是按 `src/Cal` 文件**：迁移中会拆分、合并文件，开关以门面导出的函数组为单位（一个单元对应 `src/calc/engine/<领域>.js` 中的一组函数），`src/calc/engine/registry.js` 记录每个单元用 `legacy` 还是 `core`。切换写在门面里（静态 import 两边，按开关选），不在各处写条件 import；正式构建用 Vite 的 `define` 常量让未选中的一边被摇树去掉，避免两份代码都进包。差分测试直接 import 两边，不经开关。注意：开关只影响经门面的调用；未迁移的 `src/Cal` 模块内部仍调用旧实现，旧文件要到所有依赖者迁完才能删。
 5. **R17 精度修正的先后**：会改结果，宜在 legacy 中做完（快照对比直观），再迁移受影响的 `equation`、`congruence`；或迁移时跳过这两个模块。不要在迁移的同一个 PR 中改精度。
-6. **目录分层**（在第 1 条之前单独提交一次）：网站没有后端，所有计算都在浏览器（主线程或 worker）中运行；问题是计算层与界面层在 `src/` 下并列混放。目标结构仍为一个 npm 包：
+6. **目录分层**（在第 1 条之前单独提交一次；✅ 2026-12-15 完成，见 `docs/refactor-progress.md`「阶段 3：目录分层」）：网站没有后端，所有计算都在浏览器（主线程或 worker）中运行；问题是计算层与界面层在 `src/` 下并列混放。目标结构仍为一个 npm 包：
 
    ```
    src/
@@ -141,7 +141,7 @@ flowchart LR
 
 ### Phase 4 大数据表外置
 
-- 7MB `.mjs` 数据表 → `src/core/data/*.json`（或二进制），worker 内 `import()` 按需加载；补 `scripts/data/` 生成/校验脚本并记录数据来源。
+- 7MB `.mjs` 数据表 → `src/calc/core/data/*.json`（或二进制），worker 内 `import()` 按需加载；补 `scripts/data/` 生成/校验脚本并记录数据来源。
 - 金标准测试验证数值逐位一致；CI 输出 bundle 体积对比。
 
 ### Phase 5 Worker 协议与主线程减负（实测驱动）
@@ -167,7 +167,7 @@ flowchart LR
 
 原则：保留作者的视觉风格（配色、字体、图片、整体版式），改进结构、交互一致性与可访问性。每次只解决一个可感知的问题，单独提交。
 
-- **样式技术**：继续用普通 CSS（`src/styles/*.css`），不引入 CSS-in-JS、Tailwind 或预处理器——作者非 CS 专业，直接改 `.css` 最易理解。
+- **样式技术**：继续用普通 CSS（`src/app/styles/*.css`），不引入 CSS-in-JS、Tailwind 或预处理器——作者非 CS 专业，直接改 `.css` 最易理解。
   - 颜色、间距、字号、圆角逐步收拢为 CSS 变量（`base.css` 的 `:root`）。
   - 新代码不写内联 `style`，用语义化 class（如 `.form-error`、`.result-table`）。
   - 在 `docs/` 写一页简短的"界面约定"，供作者与后续 Agent 遵循。
@@ -186,12 +186,12 @@ flowchart LR
   - 组件中：`const i18n = useI18n(); i18n.translate("sn1Title")`，按「本 tab → common」查找；不用单字母 `t` 等简写，不 import 文案文件。不在 tab 内的部分只看到 common。
   - 工具说明按键名自取：`<ToolHeading title={i18n.translate("sn1Title")} help="sn1" />`。
   - 测试：两种语言键与占位符一致、无缺键与无用键；tab 目录即命名空间，目录下文件用到的键须在本 tab 或共用文案中；tab 文案不得与共用文案重名；说明键须存在。
-- **文案文件格式**（2026-12-09 已完成）：每个命名空间、每种语言一个 `src/locales/<语言>/<命名空间>.yaml`，`text` 段为界面文字，`help` 段为工具说明（`|` 文字块，长文自然书写、可写注释）；构建时由 Vite 插件转成 JS，网页不带 YAML 解析器。不再有 `messages.js`。共用文字随首屏加载，各 tab 的文字随 tab 懒加载。写法见 `src/locales/README.md`。
+- **文案文件格式**（2026-12-09 已完成）：每个命名空间、每种语言一个 `src/app/locales/<语言>/<命名空间>.yaml`，`text` 段为界面文字，`help` 段为工具说明（`|` 文字块，长文自然书写、可写注释）；构建时由 Vite 插件转成 JS，网页不带 YAML 解析器。不再有 `messages.js`。共用文字随首屏加载，各 tab 的文字随 tab 懒加载。写法见 `src/app/locales/README.md`。
 - **验证**：Playwright 在中、英文 × 桌面、手机宽度下截图回归；改动前后对比，非预期的视觉变化不合入。
 
 #### 6++ CSS 整理（待做；2026-12-09 审查结论）
 
-继续用普通 CSS，不换技术。审查范围：`src/styles/*.css`，207 条规则（postcss 解析 + 人工通读）。按"改后页面是否变化"分三类，**依次**进行，每类单独提交。
+继续用普通 CSS，不换技术。审查范围：`src/app/styles/*.css`，207 条规则（postcss 解析 + 人工通读）。按"改后页面是否变化"分三类，**依次**进行，每类单独提交。
 
 **A. 纯清理（页面不变；用改动前后截图逐像素对比验证）**
 
@@ -239,7 +239,7 @@ flowchart LR
 
 ## 5. 上游同步工作流（关键）
 
-作者继续在 `src/Cal` 提交 → 合入 `refactor` → golden 测试失败（预期）→ 确认是有意修复 → `golden:update` → diff 测试指出哪个 core 模块落后 → 把同一修复移植到 core → 全绿。全部迁移完成且作者认可后，再讨论让作者直接改 `src/core`、legacy 进入冻结/删除。
+作者继续在 `src/Cal` 提交 → 合入 `refactor` → golden 测试失败（预期）→ 确认是有意修复 → `golden:update` → diff 测试指出哪个 core 模块落后 → 把同一修复移植到 core → 全绿。全部迁移完成且作者认可后，再讨论让作者直接改 `src/calc/core`、legacy 进入冻结/删除。
 
 ## 6. 风险
 

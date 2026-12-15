@@ -3,8 +3,8 @@
 import { MODERNIZED } from "./lint-scope.js";
 
 const CODE = [
-  "src/core/**",
-  "src/engine/**",
+  "src/calc/core/**",
+  "src/calc/engine/**",
   "tests/**",
   "scripts/**",
   ...MODERNIZED
