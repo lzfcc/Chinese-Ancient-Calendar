@@ -2684,7 +2684,7 @@ export default {
     // 陳久金《符天曆研究》。調元沿襲符天。參數以崇玄補之
     Type: 8,
     isAcr: true,
-    isNewmPlus: true,
+    isNewmPlus: false, // 無日出公式，不進朔（2026-12 作者審閱 R52）
     ApplyYear: [[961, 993]],
     Solar: 365.2445,
     Sidereal: 365.2564,
@@ -2983,7 +2983,7 @@ export default {
     // 曲安京《曆法》頁115
     Type: 8,
     isAcr: true,
-    isNewmPlus: true,
+    isNewmPlus: false, // 無日出公式，不進朔（2026-12 作者審閱 R52）
     Solar: 365 + 2591 / 10590,
     Sidereal: 365 + 2713.99 / 10590,
     Lunar: 29 + 5619 / 10590,
@@ -3034,7 +3034,7 @@ export default {
   Zhidao2: {
     Type: 8,
     isAcr: true,
-    isNewmPlus: true,
+    isNewmPlus: false, // 無日出公式，不進朔（2026-12 作者審閱 R52）
     Solar: 365 + 416 / 1700,
     Sidereal: 365 + 435.67 / 1700,
     Lunar: 29 + 902 / 1700,
@@ -3142,7 +3142,7 @@ export default {
     // 乾興初，議改曆，命司天役人張奎運算，其術8000為日法，1958為半分，4299為朔，距乾興元年壬戌，歲39006658為積年。
     Type: 8,
     isAcr: true,
-    isNewmPlus: true,
+    isNewmPlus: false, // 無日出公式，不進朔（2026-12 作者審閱 R52）
     Solar: 365 + 1958 / 8008,
     Sidereal: 365 + 2052.65 / 8008,
     Lunar: 29 + 4249 / 8008,
@@ -3265,7 +3265,7 @@ export default {
     // 曲安京《曆法》頁394 以崇天爲參照
     Type: 8,
     isAcr: true,
-    isNewmPlus: true,
+    isNewmPlus: false, // 無日出公式，不進朔（2026-12 作者審閱 R52）
     Solar: 360 + 55068 / 10500,
     Lunar: 29 + 5571.24 / 10500,
     Denom: 10500,

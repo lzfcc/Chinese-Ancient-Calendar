@@ -431,12 +431,13 @@ export const MoonLatTable = (NodeAccum, Name) => {
     // 第 k 爻的初率、末率等於第 11 − k 爻末率、初率的相反數。這樣老象各爻與少象一樣連續，
     // 180° 處月緯歸零，不必在表末補數（2026-12 作者審閱 R40）。
     // 「其四象初爻無初率，上爻無末率，皆倍本爻加減率，十五而一。所得，各以初、末率減之，皆互得其率」
+    // 少象初爻（j = 0）、上爻（j = 5）按此求；上爻原先借老象的率算末率，上爻積差少 1.5（2026-12 作者審閱 R51）
     const shaoRates = (j) => {
       let End = (3 * MoonLatDifList[j] + MoonLatDifList[j + 2]) / (4 * l); // 本爻末率、後爻初率
       let Start = (3 * MoonLatDifList[j - 1] + MoonLatDifList[j + 1]) / (4 * l); // 本爻初率
-      if (!Start) {
+      if (j === 0) {
         Start = (MoonLatDifList[j] * 2) / l - End;
-      } else if (!End) {
+      } else if (j === 5) {
         End = (MoonLatDifList[j] * 2) / l - Start;
       }
       return { Start, End };
