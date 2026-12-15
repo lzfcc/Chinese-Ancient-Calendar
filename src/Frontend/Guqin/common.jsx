@@ -9,17 +9,27 @@ import { Status } from "../ui/Status";
 import { ResultTable } from "../ui/tables";
 import { isBlank } from "../ui/validate";
 import { ToolHeading } from "../ui/Help";
+import { useI18n } from "../ui/i18n";
 
-// 正数，可写作整数、小数、分数（3/2）或带分数（13 1/9）；返回数值，不合法时返回 NaN
-const RATIO =
-  /^\s*(?:(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)|(\d+)\s+(\d+)\s*\/\s*(\d+))\s*$/;
-export const parseRatio = (value) => {
-  const m = RATIO.exec(String(value ?? ""));
+// 正数，可写作整数、小数（含 .5、1. 这类省略写法）、分数（3/2）或带分数（13 1/9）；返回数值，不合法时返回 NaN。
+// exponent 为真时另接受科学计数（1e2），只用于计算函数本身能解析它的工具（等程律、中庸律、音分）：
+// fraction.js 不认科学计数，其余工具传入会报错（suspected-bugs #25）。
+const DECIMAL = String.raw`(?:\d+(?:\.\d*)?|\.\d+)`;
+const RATIO = new RegExp(
+  String.raw`^\s*(?:(${DECIMAL})|(${DECIMAL})\s*\/\s*(${DECIMAL})|(\d+)\s+(\d+)\s*\/\s*(\d+))\s*$`
+);
+const SCIENTIFIC = new RegExp(String.raw`^\s*${DECIMAL}[eE][+-]?\d+\s*$`);
+export const parseRatio = (value, { exponent = false } = {}) => {
+  const text = String(value ?? "");
+  if (exponent && SCIENTIFIC.test(text)) return Number(text);
+  const m = RATIO.exec(text);
   if (!m) return NaN;
   if (m[1] !== undefined) return Number(m[1]);
   if (m[2] !== undefined) return Number(m[2]) / Number(m[3]);
   return Number(m[4]) + Number(m[5]) / Number(m[6]);
 };
+export const parseRatioOrExponent = (value) =>
+  parseRatio(value, { exponent: true });
 
 /** 宮弦、徵弦：可留空（用默认值），否则须为 1 至 7 的整数 */
 export const checkString = (check, value, field) => {
@@ -66,7 +76,8 @@ export function ToggleBox({ label, value, onChange }) {
 
 /**
  * 生律类工具：一个输入框（黃鐘或始發律）、一个按钮、若干结果表格。
- * compute(value) 返回 [{ headers, rows }]；初值沿用原代码（有的是数字，有的是字符串），原样传给计算函数。
+ * compute(value) 返回 [{ headers, rows }]；headers 可以是 (i18n) => 表头，在显示时按当前语言生成，切换语言不必重算（suspected-bugs #26）。
+ * exponent：计算函数能解析科学计数时设为真。初值沿用原代码（有的是数字，有的是字符串），原样传给计算函数。
  */
 export function GenerationTool({
   title,
@@ -77,10 +88,12 @@ export function GenerationTool({
   buttonText,
   badges,
   precisionNote,
+  exponent = false,
   vertical = false,
   html = false,
   compute
 }) {
+  const i18n = useI18n();
   const check = useChecks();
   const tool = useTool();
   const [value, setValue] = useState(initial);
@@ -88,7 +101,7 @@ export function GenerationTool({
   const handle = () =>
     tool.run(() => {
       check.positive(value, label, {
-        parse: parseRatio,
+        parse: exponent ? parseRatioOrExponent : parseRatio,
         allowFraction: true
       });
       return compute(value);
@@ -120,7 +133,11 @@ export function GenerationTool({
           {tool.output.map((table, index) => (
             <ResultTable
               key={index}
-              headers={table.headers}
+              headers={
+                typeof table.headers === "function"
+                  ? table.headers(i18n)
+                  : table.headers
+              }
               rows={table.rows}
               html={html}
             />

@@ -185,6 +185,47 @@ test("律制只列出所選弦法有資料的選項", async () => {
   ]);
 });
 
+test("省略寫法的小數與科學計數（suspected-bugs #25）", async () => {
+  const leng = tool(panel, "leng2fret");
+  await leng.getByLabel("弦長").fill(".5");
+  await compute(leng, "leng2fret");
+  await expect(leng.locator(".ans")).toHaveText("7 徽");
+
+  const equal = tool(panel, "朱載堉");
+  for (const [value, expected] of [
+    [".5", "0.529731547179647632280913"],
+    ["1.", "1.059463094359295264561825"],
+    ["1e2", "105.946309435929526456182529"]
+  ]) {
+    await equal.getByLabel("黃鐘").fill(value);
+    await compute(equal, "朱載堉");
+    await expect(equal.locator(".ans")).toContainText(expected);
+  }
+
+  // fraction.js 不認科學計數，這類工具仍就地提示
+  const pythagorean = tool(panel, "三分損益");
+  await pythagorean.getByLabel("黃鐘").fill("1e2");
+  await compute(pythagorean, "三分損益");
+  await expect(pythagorean.getByRole("alert")).toContainText("黃鐘須爲正數");
+});
+
+test("先計算再切換語言，表頭隨之更新（suspected-bugs #26）", async ({
+  page
+}) => {
+  const box = tool(panel, "朱載堉");
+  await compute(box, "朱載堉");
+  // 切換語言後按鈕文字也變，按不變的計算結果找到這張表
+  const result = panel.locator(".ans", {
+    hasText: "1.059463094359295264561825"
+  });
+  await expect(result.locator("thead")).toContainText("黃鐘C");
+  const toggle = page.getByRole("group", { name: "Language / 語言" });
+  await toggle.getByRole("button", { name: "EN" }).click();
+  await expect(result.locator("thead")).toContainText("Huangzhong C");
+  await toggle.getByRole("button", { name: "中", exact: true }).click();
+  await expect(result.locator("thead")).toContainText("黃鐘C");
+});
+
 test("切换到英文后标题与标签改为英文", async ({ page }) => {
   await page
     .getByRole("group", { name: "Language / 語言" })

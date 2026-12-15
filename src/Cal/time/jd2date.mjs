@@ -1,5 +1,6 @@
 import { ScList, WeekList1 } from "../parameter/constants.mjs";
 import { deci2hms } from "./decimal2clock.mjs";
+// 許可：jd2Date、date2Jd 移植自廖育棟 Julian.js（ytliu0/ChineseCalendar，GPL-3.0）；本倉庫爲 MPL-2.0，是否兼容待作者決定（docs/author-review.md R47）
 /**
  * 把儒略日轉換成儒略曆或格里高利曆 ported from https://ytliu0.github.io/ChineseCalendar/Julian.js by 廖育棟
  * @param {array} Jd 儒略日
@@ -10,22 +11,23 @@ export const jd2Date = (Jd) => {
     d = 0,
     e = 0,
     f = 0;
-  if (Jd < 2299161) {
+  // 年月日由當日正午的整數儒略日 Z = floor(Jd + 0.5) 推出（Meeus）。直接用帶小數的 Jd，
+  // 每年有幾天會得到 6 月 31 日之類不存在的日期；Z 同時決定儒略曆／格里曆（suspected-bugs #29、#39）
+  const Z = Math.floor(Jd + 0.5);
+  if (Z < 2299161) {
     // Julian calendar
     b = 0;
-    c = Jd + 1524;
+    c = Z + 1524;
   } else {
     // Gregorian calendar
-    b = Math.floor((Jd - 1867216.25) / 36524.25);
-    c = Jd + b - Math.floor(b / 4) + 1525;
+    b = Math.floor((Z - 1867216.25) / 36524.25);
+    c = Z + b - Math.floor(b / 4) + 1525;
   }
   d = Math.floor((c - 122.1) / 365.25);
-  if (d < 0) d++;
   e = d * 365 + Math.floor(d / 4);
   f = Math.floor((c - e) / 30.6);
-  if (f < 0) f++;
   let mm = f - 1 - Math.floor(f / 14) * 12;
-  let year = d - 4715 - Math.floor((mm + 7) / 10);
+  const year = d - 4715 - Math.floor((mm + 7) / 10);
   let dd = c - e - Math.floor(f * 30.6);
   dd = Math.round(dd);
   if (dd === 0) {
@@ -77,19 +79,19 @@ export const Jd2DatePrint = (Jd, Longitude) => {
   );
 };
 export const date2Jd = (yy, mm, dd, h, m, s, ms) => {
-  (yy = parseInt(yy)),
-    (mm = parseInt(mm)),
-    (dd = parseInt(dd)),
-    (h = parseInt(h)),
-    (m = parseInt(m)),
-    (s = parseInt(s)),
-    (ms = parseInt(ms));
-  (mm = mm || 1),
-    (dd = dd || 1),
-    (h = h || 0),
-    (m = m || 0),
-    (s = s || 0),
-    (ms = ms || 0);
+  yy = parseInt(yy, 10);
+  mm = parseInt(mm, 10);
+  dd = parseInt(dd, 10);
+  h = parseInt(h, 10);
+  m = parseInt(m, 10);
+  s = parseInt(s, 10);
+  ms = parseInt(ms, 10);
+  mm = mm || 1;
+  dd = dd || 1;
+  h = h || 0;
+  m = m || 0;
+  s = s || 0;
+  ms = ms || 0;
   if (mm > 12 || dd > 31 || h > 23 || s > 59 || ms > 999) {
     throw new Error("invalid value!");
   } else if (mm <= 0 || dd <= 0 || h < 0 || s < 0 || ms < 0) {
@@ -99,6 +101,8 @@ export const date2Jd = (yy, mm, dd, h, m, s, ms) => {
     mm += 12;
     yy--;
   }
+  // 1582-10-05 至 10-14 不存在，同廖育棟原作，加 10 天按格里曆 10-15 至 10-24 計（2026-12 作者審閱 R50-3）
+  if (yy === 1582 && mm === 10 && dd >= 5 && dd <= 14) dd += 10;
   let b = 0;
   if (10000 * yy + 100 * mm + dd <= 15821004) {
     // Julian calendar

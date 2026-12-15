@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { frc, deci } from "../parameter/functions.mjs";
 import { AutoTcorr, AutoDifAccum, MoonFormula } from "./acrv.mjs";
@@ -13,7 +14,7 @@ import { autoLat, autoRise } from "./lat_rise_dial.mjs";
 
 const ExMagni = (Magni, Type, Name, isNewm) => {
   let Status = 0;
-  if (Type < 5) {
+  if (Type < CalendarType.Jiuzhi) {
     if (Magni <= 1e-12) {
       Magni = 0;
       Status = 0;
@@ -24,7 +25,7 @@ const ExMagni = (Magni, Type, Name, isNewm) => {
       Status = 1;
       if (Magni > 14.9999) Magni = 15;
     }
-  } else if (Type <= 7 && Name !== "Qintian") {
+  } else if (Type <= CalendarType.Dayan && Name !== "Qintian") {
     if (Magni <= 1e-12) {
       Magni = 0;
       Status = 0;
@@ -157,7 +158,7 @@ const EcliTcorr2 = (
       if (GreatDeci <= 0.25 || (GreatDeci > 0.5 && GreatDeci <= 0.75))
         Tcorr = -Tcorr;
       GreatDeci += Tcorr; // 戊寅時差極值2.57小時=.107
-    } else if (Type === 6) {
+    } else if (Type === CalendarType.Huangji) {
       // 麟德月食食甚時刻卽定望，皇極以後纔有日食時差
       QuarDif = 0.125 - Math.abs((AcrDeci % 0.25) - 0.125);
       let sign2 = AcrDeci < 0.5 ? 1 : -1;
@@ -204,7 +205,6 @@ const EcliStatus2 = (
   SolarQuar3,
   Solar,
   Lunar,
-  HalfTermLeng,
   SynodicNodeDif50,
   isYin,
   isBefore,
@@ -257,60 +257,52 @@ const EcliStatus2 = (
         Status = 3;
       }
     } else if (Name === "Huangji") {
+      //《古代曆法計算法》p567，《隋書》p257
       if (isYin) {
-        if (NoonDif < 0.125) {
-          // 加南三辰
-          if (
-            (SummsolsDif < 11 && NodeDif > 12.25 / 12) ||
-            (SummsolsDif < 21 && NodeDif >= 12.5 / 12) ||
-            (SummsolsDif <= Lunar && NodeDif >= 12.75 / 12) ||
-            ((Month === 6 || (Leap === 4 && Month === 4)) &&
-              NodeDif >= 13 / 12) ||
-            SummsolsDif < (Solar * 4) / 24
-          ) {
-            Status = 0;
-          }
-        } else if (NoonDif < 2 / 12 && NodeDif >= 13 / 12) {
-          if (SummsolsDif <= 20 || Month === 6 || (Leap === 4 && Month === 4)) {
-            Status = 0;
-          }
-        } else if (NoonDif < 1 / 12 && SummsolsDif < (Solar * 5) / 24)
-          Status = 0;
-        else if (NoonDif < 1 / 12 && SummsolsDif < SolarQuar) Status = 0;
-        else if (NodeDif > 13.5 / 12) Status = 0;
-      } else {
-        // 這塊沿用原來的
+        // 「推應食不食術：朔先後在夏至十日内，去交十二辰少；二十日内，十二辰半；一月内，十二辰大；閏四月、六月，十三辰以上，加南方三辰。若朔在夏至二十日内，去交十三辰，以加辰申半以南四辰。閏四月、六月，亦加四辰；穀雨後、處暑前，加三辰；清明後、白露前，加巳半以西、未半以東二辰；春分前，加午一辰；皆去交十三辰半以上者，並或不食。」
         if (
-          (SummsolsDif <= Lunar &&
-            NoonDif >= 1 / 24 &&
-            NoonDif < 1 / 12 &&
-            NodeDif <= 2 / 12) ||
-          (SummsolsDif <= Lunar &&
-            NoonDif >= 1 / 12 &&
-            NoonDif < 0.125 &&
-            NodeDif <= 1.5 / 12) ||
-          (SummsolsDif < 47 &&
-            NoonDif >= 1 / 24 &&
-            NoonDif < 1 / 12 &&
-            NodeDif <= 1.5 / 12) ||
-          (SummsolsDif < 47 &&
-            NoonDif >= 1 / 12 &&
-            NoonDif < 0.125 &&
-            NodeDif <= 1 / 12) ||
-          (Sd >= HalfTermLeng * 8 &&
-            Sd <= HalfTermLeng * 16 &&
-            NoonDif < 1.25 / 12 &&
-            NoonDif >= 1 / 12 &&
-            NodeDif <= 0.5 / 12) ||
-          (Sd >= HalfTermLeng * 7 &&
-            Sd <= HalfTermLeng * 17 &&
-            NoonDif < 1 / 12 &&
-            NoonDif >= 1 / 24 &&
-            NodeDif <= 0.5 / 12) ||
-          (Sd >= HalfTermLeng * 6 &&
-            Sd <= HalfTermLeng * 18 &&
+          (SummsolsDif < 11 && NodeDif > 12.25 / 12) ||
+          (SummsolsDif < 21 && NodeDif > 12.5 / 12) ||
+          (SummsolsDif < Lunar && NodeDif > 12.75 / 12) ||
+          (Month === 6 && NoonDif < 3 / 24 && NodeDif > 13 / 12) ||
+          (Leap === 4 &&
+            Month === 4 &&
+            NoonDif < 3 / 24 &&
+            NodeDif > 13 / 12) ||
+          (SummsolsDif < 21 && NoonDif < 4 / 24 && NodeDif > 13 / 12) ||
+          (Leap === 4 &&
+            Month === 4 &&
+            NoonDif < 4 / 24 &&
+            NodeDif > 13.5 / 12) ||
+          (Month === 6 && NoonDif < 4 / 24 && NodeDif > 13.5 / 12) ||
+          (SummsolsDif < (2 / 12) * Solar &&
+            NoonDif < 3 / 24 &&
+            NodeDif > 13.5 / 12) ||
+          (SummsolsDif < (2.5 / 12) * Solar &&
+            NoonDif < 2 / 24 &&
+            NodeDif > 13.5 / 12) ||
+          (SummsolsDif < (3 / 12) * Solar &&
             NoonDif < 1 / 24 &&
-            NodeDif <= 0.5 / 12)
+            NodeDif > 13.5 / 12)
+        ) {
+          Status = 0;
+        }
+      } else {
+        // 「推不應食而食術：朔在夏至前後一月内，去交二辰；四十六日内，一辰半，以加二辰；又一月内，亦一辰半，加三辰及加四辰，與四十六日内加三辰；穀雨後、處暑前，加巳少後、未太前；清明後、白露前，加二辰；春分後、秋分前，加一辰。皆去交半辰以下者，並得食。」
+        if (
+          (SummsolsDif < Lunar && NoonDif < 2 / 24 && NodeDif < 2 / 12) ||
+          (SummsolsDif < Lunar && NoonDif < 4 / 24 && NodeDif < 1.5 / 12) ||
+          (SummsolsDif < 47 && NoonDif < 2 / 24 && NodeDif < 1.5 / 12) ||
+          (SummsolsDif < 47 && NoonDif < 3 / 24 && NodeDif < 1.5 / 12) ||
+          (SummsolsDif < (2 / 12) * Solar &&
+            NoonDif < 2.5 / 24 &&
+            NodeDif < 0.5 / 12) ||
+          (SummsolsDif < (2.5 / 12) * Solar &&
+            NoonDif < 2 / 24 &&
+            NodeDif < 0.5 / 12) ||
+          (SummsolsDif < (3 / 12) * Solar &&
+            NoonDif < 1 / 24 &&
+            NodeDif < 0.5 / 12)
         ) {
           Status = 3;
         }
@@ -677,7 +669,7 @@ const Eclipse2 = (
   const SummsolsDif = Math.abs(Sd - SolarHalf);
   const HalfTermLeng = Solar / 24;
   const NodeAccumHalf = NodeAccum % NodeHalf;
-  let NodeDif = NodeQuar - Math.abs(NodeAccumHalf - NodeQuar); // 麟德去交前後分。百一十二約前後分，爲去交時
+  const NodeDif = NodeQuar - Math.abs(NodeAccumHalf - NodeQuar); // 麟德去交前後分。百一十二約前後分，爲去交時
   const NodeDif12 = (NodeDif * Denom) / 112; // 去交時。這裡的去交分是1日，為了方便，去交時轉爲日法爲單位
   const isYin = NodeAccum > NodeHalf;
   const isBefore = NodeAccumHalf > NodeQuar; // 交後——左手？
@@ -714,7 +706,6 @@ const Eclipse2 = (
     SolarQuar3,
     Solar,
     Lunar,
-    HalfTermLeng,
     SynodicNodeDif50,
     isYin,
     isBefore,
@@ -822,21 +813,24 @@ const EcliTcorr3 = (
       // 「定朔約餘距午前後分，與五千先相減後相乘，三萬除之；午前以減，午後倍之，以加約餘」崇天「午後以一萬三千八百八十五除之」，應該改成一萬五千八百八十五
       Tcorr = (NewmNoonDifAbs * (0.5 - NewmNoonDifAbs)) / 3; // 午前，0-.5<0, f(.25)=-.0208
       Tcorr *= AcrDeci >= 0.5 ? 2 : -1;
-    } else if (Type === 9) {
+    } else if (Type === CalendarType.Jiyuan) {
       Tcorr = (AvgGreatNoonDif * (0.5 - AvgGreatNoonDif)) / 1.5;
       Tcorr *= AvgGreatDeci >= 0.5 ? 1.5 : -1;
-    } else if (Type === 10) {
+    } else if (Type === CalendarType.ChongxiuDaming) {
       Tcorr = 2 * AvgGreatNoonDif * (0.5 - AvgGreatNoonDif); // 的確要倍之，這樣感覺太大了
       Tcorr *= AvgGreatDeci >= 0.5 ? 1 : -1;
-    } else if (Type === 11) {
+    } else if (Type === CalendarType.Shoushi) {
       Tcorr = (NewmNoonDifAbs * (0.5 - NewmNoonDifAbs)) / 0.96; // 「在中前爲減，中後爲加」。「退二位」。最大值一個半小時左右《中國古代的日食時差算法》
       Tcorr *= AcrDeci >= 0.5 ? 1 : -1;
     }
   } else if (Name === "Qintian") {
     Tcorr = ((1 - (Math.abs(Rise - 0.25) * Denom) / 313) * 245) / Denom;
-  } else if (Type === 9 || Type === 10) {
+  } else if (
+    Type === CalendarType.Jiyuan ||
+    Type === CalendarType.ChongxiuDaming
+  ) {
     const AvgGreatDeciHalfRev = 0.25 - Math.abs((AvgGreatDeci % 0.5) - 0.25); // 庚午卯酉前後分，距離0、.5、1的値
-    if (Type === 9) {
+    if (Type === CalendarType.Jiyuan) {
       if (AvgGreatDeci > 0.5) {
         Tcorr = -(AvgGreatDeciHalfRev ** 2) / 30000;
       } else if (AvgGreatDeci < (2 / 3) * Rise) {
@@ -867,7 +861,10 @@ const EcliTcorr3 = (
   if (Name === "Mingtian") {
     // 明天沒有時差，《數理》頁424
     GreatDeci = ((AvgDeci + AvgMoonTcorr) * 13.37) / MoonAcrVd + SunTcorr;
-  } else if (Type === 9 || Type === 10) {
+  } else if (
+    Type === CalendarType.Jiyuan ||
+    Type === CalendarType.ChongxiuDaming
+  ) {
     GreatDeci = AvgGreatDeci + Tcorr;
   } else {
     GreatDeci = AcrDeci + Tcorr;
@@ -878,8 +875,8 @@ const EcliTcorr3 = (
     TheGreatNoonDif = NewmNoonDifAbs;
   } else if (
     ["Xuanming", "Mingtian", "Guantian"].includes(Name) ||
-    Type === 9 ||
-    Type === 10
+    Type === CalendarType.Jiyuan ||
+    Type === CalendarType.ChongxiuDaming
   ) {
     TheGreatNoonDif = Math.abs(GreatDeci - 0.5); // 觀天紀元午前後分
   } else {
@@ -934,11 +931,11 @@ const EcliMcorr3 = (
     // 「距天正中氣積度」
     TheSd = AvgSd + AutoDifAccum(0, AvgSd, Name).SunDifAccum;
   } else if (
-    Type === 7 ||
+    Type === CalendarType.Dayan ||
     ["Yingtian", "Qianyuan", "Yitian", "Chongtian", "Guantian"].includes(Name)
   ) {
     TheSd = AcrSd;
-  } else if (Name === "Mingtian" || Type >= 9) {
+  } else if (Name === "Mingtian" || Type >= CalendarType.Jiyuan) {
     TheSd = AvgSd + Tcorr + AvgTcorr;
     TheSd += AutoDifAccum(0, TheSd, Name).SunDifAccum; // 紀元食甚日行積度
   }
@@ -984,7 +981,7 @@ const EcliMcorr3 = (
     } else {
       if (
         ["Xuanming", "Yingtian", "Qianyuan", "Yitian"].includes(Name) ||
-        Type === 10
+        Type === CalendarType.ChongxiuDaming
       ) {
         sign1 = isYin ? -1 : 1; // 2025：待確認？
       } else sign1 = isDescend ? -1 : 1;
@@ -992,7 +989,7 @@ const EcliMcorr3 = (
       // sign1 *= Math.abs(GreatDeci - 0.5) > Math.abs(RiseNoonDif) ? -1 : 1; // 用不著，dd的計算已經包含正負
       if (
         ["Xuanming", "Yingtian", "Qianyuan", "Yitian"].includes(Name) ||
-        Type === 10
+        Type === CalendarType.ChongxiuDaming
       ) {
         sign2 = isYin ? -1 : 1;
       } else sign2 = isDescend ? 1 : -1;
@@ -1213,14 +1210,19 @@ const EcliMcorr3 = (
       McorrClock *= (TheGreatNoonDif * Denom) / 3700.5; // 單位 午前後分
     } else {
       // 崇天、紀元、遼金、授時
-      const Portion = Type === 11 ? 1870 : +((3.43 * 7290) / Denom).toFixed(2); // 3*SolarQuar**2 ，以紀元爲準。紀元3.43，崇天2.36，大明庚午4.78
+      const Portion =
+        Type === CalendarType.Shoushi
+          ? 1870
+          : +((3.43 * 7290) / Denom).toFixed(2); // 3*SolarQuar**2 ，以紀元爲準。紀元3.43，崇天2.36，大明庚午4.78
       const McorrTermMax =
-        Type === 11 ? 4.46 : Math.round(91.31 ** 2 / (Portion + 0.0005)); // 崇天3533，紀元2430，大明庚午1744
+        Type === CalendarType.Shoushi
+          ? 4.46
+          : Math.round(91.31 ** 2 / (Portion + 0.0005)); // 崇天3533，紀元2430，大明庚午1744
       McorrTerm = McorrTermMax - TheSdHalfRev ** 2 / Portion; // 氣差
       McorrTerm *= dd; // 氣差定數 置日食甚日行積度。紀元是午前後分，崇天是距午定分。紀元最後有「如半晝分而一，所得，在氣差已上者，即以氣差覆減之，余應加者為減，減者為加。」崇天「如不及減者，覆減爲定數，應加者減之⋯⋯」那就什麼都不用處理
       const McorrClockRaw = ((SolarHalf - TheSdHalf) * TheSdHalf) / Portion;
       McorrClock = McorrClockRaw * TheGreatNoonDif * 4;
-      if (Type === 9 || Type === 11) {
+      if (Type === CalendarType.Jiyuan || Type === CalendarType.Shoushi) {
         // 只有紀元授時有這種處理。如果崇天用這個，1042食分從5.02變成4.96
         McorrClock =
           McorrClock > McorrClockRaw
@@ -1228,14 +1230,14 @@ const EcliMcorr3 = (
             : McorrClock; // 紀元「以午前後分乘而倍之，如半法而一」後面又來一句「⋯⋯如半法而一，所得，在刻差已上者，卽倍刻差，以所得之數減之，餘爲刻差定數，依其加減」 授時「若在泛差以上者，倍泛差減之，餘爲定差」，卽如果定朔在日出前日落後
       }
     }
-    if (Type === 9) {
+    if (Type === CalendarType.Jiyuan) {
       // 紀元「置朔入交常日⋯⋯以氣刻差定數各加減之，交初加三千一百，交中減三千，爲朔入交定日」
       const Mcorr0Ascend = Math.round(Denom * (3100 / 7290));
       const Mcorr0Descend = Math.round(Denom * (3000 / 7290));
       Mcorr0 = isDescend ? -Mcorr0Ascend : Mcorr0Descend; // 5.685度
     } else if (["Datong", "Datong2"].includes(Name)) {
       Mcorr0 = isDescend ? -6.153419 : 6.1532905;
-    } else if (Type === 11) {
+    } else if (Type === CalendarType.Shoushi) {
       Mcorr0 = isDescend ? -6.1534 : 6.1533; // 授時曆：正交357.64，中交188.05。交終363.7934，交中181.8967
     }
     if (Name === "Mingtian") {
@@ -1247,7 +1249,7 @@ const EcliMcorr3 = (
           sign3 * McorrOther +
           Mcorr0 +
           (["Chongtian", "Guantian"].includes(Name) ? Tcorr * Denom : 0)) /
-        (Type === 11 ? 1 : Denom);
+        (Type === CalendarType.Shoushi ? 1 : Denom);
     }
   } else if (["Wuji", "Tsrengyuan"].includes(Name)) {
     const isBefore = TheNodeAccumHalf > NodeQuar;
@@ -1295,7 +1297,7 @@ const EcliMcorr3 = (
     TheNodeDif =
       (SiderealQuar - Math.abs((TheNodeAccum % SiderealHalf) - SiderealQuar)) *
       100; // 交前後分「其度以百通之爲分」。我直接加上食差來判斷，就不用先判斷陰陽曆，加上食差再判斷陰陽曆
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     TheNodeAccum =
       AvgNodeAccum * 13.36875 +
       AutoDifAccum(0, AvgSd, Name).SunDifAccum -
@@ -1304,7 +1306,7 @@ const EcliMcorr3 = (
       NodeCycle25 - Math.abs((TheNodeAccum % NodeCycle50) - NodeCycle25); // 本來是AutoDifAccum(0, TheSd, Name).SunDifAccum
   } else if (!["Dayan", "Wuji", "Tsrengyuan", "Chongxuan"].includes(Name)) {
     if (isNewm) {
-      if (Type === 9) {
+      if (Type === CalendarType.Jiyuan) {
         TheNodeAccum = AvgNodeAccumCorr + Mcorr;
       } else if (Name === "Yingtian") {
         TheNodeAccum = AcrNewmNodeAccum + Mcorr;
@@ -1360,10 +1362,10 @@ const EcliMagni3 = (
 ) => {
   let MagniPortion = 10,
     MagniMax = 10;
-  if (Type <= 7) {
+  if (Type <= CalendarType.Dayan) {
     MagniPortion = 15; // 宣明日食定法爲限的1/15，崇天爲1/10
     MagniMax = 15;
-  } else if (Type === 10) {
+  } else if (Type === CalendarType.ChongxiuDaming) {
     MagniPortion = 9.682;
   }
   let Magni = 0,
@@ -1462,7 +1464,7 @@ const EcliMagni3 = (
       (["Xuanming", "Qianyuan", "Yitian", "Chongtian", "Guantian"].includes(
         Name
       ) ||
-        Type === 10) &&
+        Type === CalendarType.ChongxiuDaming) &&
       isYin
     ) {
       TheNodeDif -= Name === "Yitian" ? 728 : 0;
@@ -1505,7 +1507,7 @@ const EcliMagni3 = (
         TheNodeDif = SunLimitNone - TheNodeDif; // 「以上者，覆減食限，餘爲陰曆食分」
       }
       Magni = TheNodeDif / 97.6;
-    } else if (Type === 9 || Type === 11) {
+    } else if (Type === CalendarType.Jiyuan || Type === CalendarType.Shoushi) {
       if (!isYin && TheNodeDif < SunLimitYang) {
         Magni = (SunLimitYang - TheNodeDif) / (SunLimitYang / MagniPortion);
       } else if (isYin && TheNodeDif < SunLimitYin) {
@@ -1526,7 +1528,7 @@ const EcliMagni3 = (
     if (TheNodeDif < MoonLimit1) {
       // 授時似乎沒有全食限
       if (
-        Type === 7 ||
+        Type === CalendarType.Dayan ||
         ["Chongxuan", "Yingtian", "Qianyuan", "Yitian"].includes(Name)
       ) {
         Magni = MagniMax;
@@ -1669,7 +1671,7 @@ const EcliLast3 = (
         TheNodeDif / (TheNodeDif < SunLimitYang ? SunLimitYang : SunLimitYin);
       Last =
         (0.09 * Denom * tmp * (2 - tmp) * 1337) / MoonAcrVList[AcrAnoAccumInt];
-    } else if (Type === 9) {
+    } else if (Type === CalendarType.Jiyuan) {
       const LastMaxSun = Math.round((Denom * 583) / 7290);
       const LastDenomSunYin =
         Math.trunc(SunLimitYin ** 2 / LastMaxSun / 100) * 100; // 紀元算出來是31715.268，要00結尾
@@ -1688,11 +1690,11 @@ const EcliLast3 = (
         Name
       ); // 食甚加時入轉算外損益率。應朒者依其損益，應朏者益減損加其副
       Last *= 1 + MoonTcorrDif / TheDenom / Denom;
-    } else if (Type === 10) {
+    } else if (Type === CalendarType.ChongxiuDaming) {
       if (isNewm)
         Last = (Magni * (30 - Magni) * 2450) / MoonAcrVList[AcrAnoAccumInt];
       else Last = (Magni * (35 - Magni) * 2100) / MoonAcrVList[AcrAnoAccumInt];
-    } else if (Type === 11) {
+    } else if (Type === CalendarType.Shoushi) {
       Last =
         (Math.sqrt(((isNewm ? 20 : 30) - Magni) * Magni) *
           (["Datong", "Datong2"].includes(Name) && !isNewm
@@ -1709,7 +1711,7 @@ const EcliLast3 = (
       StartDeci = (GreatDeci - (Last * Portion) / 100 + 1) % 1;
       EndDeci = (GreatDeci + (Last * (1 - Portion)) / 100 + 1) % 1;
       Last *= Portion / 100;
-    } else if (Type === 7 && Name !== "Qintian") {
+    } else if (Type === CalendarType.Dayan && Name !== "Qintian") {
       Last /= 200;
       StartDeci = (GreatDeci - Last + 1) % 1;
       EndDeci = (GreatDeci + Last + 1) % 1;
@@ -1754,7 +1756,7 @@ const Eclipse3 = (
   Solar = Solar || SolarRaw;
   AcrSd %= Solar; // 注意，AcrSd是定朔距冬至日，而非積度
   AvgSd %= Solar;
-  let NodeHalf = Node / 2;
+  const NodeHalf = Node / 2;
   const NodeQuar = Node / 4;
   const AnomaHalf = Anoma / 2;
   const SiderealQuar = Sidereal / 4;
@@ -1766,7 +1768,8 @@ const Eclipse3 = (
   const SolarQuar3 = Solar * 0.75;
   const Solar875 = (Solar * 7) / 8;
   const HalfTermLeng = Solar / 24;
-  const NodeCycle25 = Name === "Chongxuan" || Type === 11 ? nodeQuar(Name) : 0;
+  const NodeCycle25 =
+    Name === "Chongxuan" || Type === CalendarType.Shoushi ? nodeQuar(Name) : 0;
   const NodeCycle50 = NodeCycle25 * 2;
   const {
     Tcorr2: AvgTcorr,
@@ -1786,8 +1789,8 @@ const Eclipse3 = (
   let Tcorr0 = 0,
     AvgGreatDeci = 0,
     AvgGreatNoonDif = 0; // 紀元中前後分
-  if (Type === 9 || Type === 10) {
-    if (Type === 9) {
+  if (Type === CalendarType.Jiyuan || Type === CalendarType.ChongxiuDaming) {
+    if (Type === CalendarType.Jiyuan) {
       // 紀元食甚泛餘，藤豔輝《紀元曆日食算法及精度分析》說卽定朔到眞食甚的改正，我覺得不是。最後《中》說加上經朔，藤豔輝說加上定朔
       const { MoonTcorrDifNeg: MoonTcorrDif, TheDenom } = AutoMoonTcorrDif(
         AcrAnoAccum,
@@ -1804,7 +1807,7 @@ const Eclipse3 = (
   const RiseNoonDif = 0.5 - Rise; // 日出沒辰刻距午正刻數/100，卽半晝分
   /// /////////////////// 時差
   const NodeDif =
-    Type === 7
+    Type === CalendarType.Dayan
       ? Denom * (NodeQuar - Math.abs((AcrNodeAccum % NodeHalf) - NodeQuar))
       : 0;
   const { Tcorr, GreatDeci, TheGreatNoonDif, dd, isSame } = EcliTcorr3(
@@ -1880,7 +1883,7 @@ const Eclipse3 = (
   );
   isYin = TheNodeAccum > NodeCycle50;
   /// /////////////////// 食分
-  let { Magni, Status, Last, TheNotEcli, TheNodeDif } = EcliMagni3(
+  const { Magni, Status, Last, TheNotEcli, TheNodeDif } = EcliMagni3(
     Name,
     Type,
     isNewm,
@@ -1958,7 +1961,10 @@ export const AutoEclipse = (
   // 這就不用%solar了，後面都模了的
   const { Type } = Para[Name];
   let Eclipse = {};
-  if (Type <= 3 || ["Yuanjia", "Daming", "Yukuo"].includes(Name)) {
+  if (
+    Type <= CalendarType.Xuanshi ||
+    ["Yuanjia", "Daming", "Yukuo"].includes(Name)
+  ) {
     Eclipse = Eclipse1(NodeAccum, Name);
   } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
     NodeAccum += AutoTcorr(AnoAccum, AvgSd, "Daye", NodeAccum).NodeAccumCorrA;
@@ -1984,7 +1990,7 @@ export const AutoEclipse = (
       Month,
       Leap
     );
-  } else if (Type <= 6) {
+  } else if (Type <= CalendarType.Huangji) {
     NodeAccum += AutoTcorr(AnoAccum, AvgSd, Name, NodeAccum).NodeAccumCorrA;
     Eclipse = Eclipse2(
       NodeAccum,
@@ -2038,7 +2044,7 @@ export const AutoEclipse = (
         isNewm,
         "Daming3"
       );
-    } else if (Type <= 11) {
+    } else if (Type <= CalendarType.Shoushi) {
       Eclipse = Eclipse3(
         NodeAccum,
         AnoAccum,

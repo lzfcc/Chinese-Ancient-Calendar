@@ -72,6 +72,17 @@ test("日期 ⇒ 儒略日", async () => {
   await expect(ans).toHaveText("儒略日 2451545");
 });
 
+test("1582 年 10 月 5–14 日加 10 天", async () => {
+  const root = tool(panel, "date2JD");
+  await root.getByLabel("年", { exact: true }).fill("1582");
+  await root.getByLabel("月", { exact: true }).fill("10");
+  await root.getByLabel("日", { exact: true }).fill("5");
+  await root.getByLabel("時", { exact: true }).fill("12");
+  const ans = await compute(root, "date2JD");
+  await expect(ans).toContainText("儒略日 2299161");
+  await expect(ans).toContainText("已加 10 天");
+});
+
 test("不存在的日期就地提示", async () => {
   const root = tool(panel, "date2JD");
   await root.getByLabel("年", { exact: true }).fill("1900");

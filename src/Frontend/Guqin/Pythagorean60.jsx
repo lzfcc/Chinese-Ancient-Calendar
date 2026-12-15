@@ -41,7 +41,7 @@ export default function Pythagorean60() {
       buttonText={i18n.translate("btnJingfang")}
       badges={["n/d", ".64"]}
       precisionNote="precisionPythagorean60"
-      compute={(a) => [{ headers: headers(i18n), rows: pythagorean60(a) }]}
+      compute={(a) => [{ headers, rows: pythagorean60(a) }]}
     />
   );
 }

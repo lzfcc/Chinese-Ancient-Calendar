@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { AutoLightRange } from "../parameter/auto_consts.mjs";
 import { autoRise } from "./lat_rise_dial.mjs";
@@ -60,6 +61,6 @@ export const syzygySub = (Deci, Sd, SolsDeci, Name) => {
   const LightRange = AutoLightRange(Name);
   const Rise = autoRise(Sd, SolsDeci, Name) / 100;
   let standard = Rise - LightRange;
-  if (Type >= 8 || Name === "Qintian") standard = Rise;
+  if (Type >= CalendarType.Chongxuan || Name === "Qintian") standard = Rise;
   return Deci < standard ? -1 : 0;
 };

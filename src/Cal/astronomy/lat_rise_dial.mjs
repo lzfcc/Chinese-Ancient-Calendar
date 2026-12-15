@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { AutoSolar, AutoSidereal } from "../parameter/auto_consts.mjs";
 import { Interpolate1, Interpolate2, Interpolate3 } from "../equation/sn.mjs";
@@ -70,14 +71,14 @@ export const latRiseTable2 = (X, Name) => {
   const { TermNum, TermDif } = termNum(X, Name);
   const HalfTermLeng = Solar / 24;
   let TermRange = 0;
-  if (Type === 6) {
+  if (Type === CalendarType.Huangji) {
     // 麟德
     if (X < 6 * HalfTermLeng || X >= 18 * HalfTermLeng)
       TermRange = TermRangeA; // 秋分後
     else TermRange = TermRangeS; // 春分後
   } else TermRange = HalfTermLeng;
   const TermDifP = 1 + TermDif / TermRange;
-  if (Type === 10) {
+  if (Type === CalendarType.ChongxiuDaming) {
     // 重修大明的日出分是三次內插
     Rise =
       100 *
@@ -159,7 +160,7 @@ export const dialTable2 = (GongNoon, Name) => {
   const { TermNum, TermDif } = termNum(GongNoon, Name);
   const HalfTermLeng = Solar / 24;
   let TermRange = 0;
-  if (Type === 6) {
+  if (Type === CalendarType.Huangji) {
     // 麟德
     if (GongNoon < 6 * HalfTermLeng || GongNoon >= 18 * HalfTermLeng)
       TermRange = TermRangeA; // 秋分後
@@ -185,7 +186,7 @@ export const dialTable3 = (Lat1) => {
   } else if (Z <= 46) {
     Dial = Interpolate2(Z - 43, 73361, [2490, 74, 6]);
   } else if (Z <= 50) {
-    Dial = Interpolate2(Z - 47, 83581, [3212, -118, 272]);
+    Dial = Interpolate2(Z - 47, 83581, [2942, 152, 2]); // 原作 [3212, -118, 272]，在 Z = 46 處跳變，2026-12 作者審閱 R49-14 改
   } else if (Z <= 57) {
     Dial = Interpolate2(Z - 51, 96539, [3562, 165, 7]);
   } else if (Z <= 61) {
@@ -219,7 +220,6 @@ export const latFormula = (XRaw, Name) => {
   if (Name === "Yitian") {
     if (XRaw >= 88.8811 && XRaw < SolarHalf + 93.7411) {
       // 冬至後次象// 946785.5 / 10100=93.7411
-      SolarHalf;
       const Lon = Math.abs(SolarHalf - XRaw);
       g =
         (1261875 / 20126347) * Lon ** 2 -
@@ -266,15 +266,19 @@ export const latFormula = (XRaw, Name) => {
       let b = 784000 / (346290367 * 29109);
       let e1 = 24.0041;
       let e2 = 23.9959; //  'Guantian', 'Fengyuan', 'Zhantian'
-      if (["Chongxuan", "Qintian"].includes(Name))
-        (a = 184 / 50025),
-          (b = 16 / (50025 * 3335)),
-          (e1 = 23.9141),
-          (e2 = 23.8859);
-      if (Name === "Chongtian")
-        (a = 460720 / 130620943), (b = 80000 / (130620943 * 7873));
-      else if (Name === "Mingtian")
-        (a = 84800 / 24039561), (b = 20000 / (24039561 * 10689));
+      if (["Chongxuan", "Qintian"].includes(Name)) {
+        a = 184 / 50025;
+        b = 16 / (50025 * 3335);
+        e1 = 23.9141;
+        e2 = 23.8859;
+      }
+      if (Name === "Chongtian") {
+        a = 460720 / 130620943;
+        b = 80000 / (130620943 * 7873);
+      } else if (Name === "Mingtian") {
+        a = 84800 / 24039561;
+        b = 20000 / (24039561 * 10689);
+      }
       g = a * Lon ** 2 - b * Lon ** 4;
       if (XRaw >= SolarQuar && XRaw < 3 * SolarQuar) Lat = e1 - g;
       else Lat = -e2 + g;
@@ -317,9 +321,17 @@ export const dialFormula = (DegRaw, Name, SolsDeci) => {
     let b1 = 15.05;
     let a2 = 4881.67;
     let b2 = 4.01; // 崇天
-    if (Name === "Chongxuan" || Name === "Qintian")
-      (a1 = 2195), (b1 = 15), (a2 = 4880), (b2 = 4);
-    else if (Name === "Yitian") (a1 = 2130), (b1 = 14), (a2 = 4812), (b2 = 3.5);
+    if (Name === "Chongxuan" || Name === "Qintian") {
+      a1 = 2195;
+      b1 = 15;
+      a2 = 4880;
+      b2 = 4;
+    } else if (Name === "Yitian") {
+      a1 = 2130;
+      b1 = 14;
+      a2 = 4812;
+      b2 = 3.5;
+    }
     if (DegRaw < xian || DegRaw >= Solar - xian) {
       Dial = 12.715 - 1e-6 * (a1 - b1 * Deg1) * Deg1 ** 2;
     } else Dial = 1.478 + 1e-7 * (a2 - b2 * Deg2) * Deg2 ** 2;
@@ -410,29 +422,29 @@ export const autoLat = (Sd, Name, isBare) => {
         "Fengyuan",
         "Zhantian"
       ].includes(Name) ||
-      Type >= 9
+      Type >= CalendarType.Jiyuan
     ) {
       Corr = AutoDifAccum(0, Sd, Name).SunDifAccum;
     }
   }
   const X = fmod(Sd + Corr, Solar || SolarRaw);
-  if (Type <= 4 || Name === "Huangji") Lat = latTable1(X, "Easthan");
+  if (Type <= CalendarType.Yuanjia || Name === "Huangji") Lat = latTable1(X, "Easthan");
   else if (["Linde", "Yisi", "LindeB", "Shenlong"].includes(Name)) {
     Lat = latRiseTable2(X, "Linde").Lat;
-  } else if (Type === 6) {
+  } else if (Type === CalendarType.Huangji) {
     Lat = latRiseTable2(X, Name).Lat;
-  } else if (Type === 10) {
+  } else if (Type === CalendarType.ChongxiuDaming) {
     Lat = latRiseTable2(X, "Daming3").Lat;
   } else if (["Dayan", "Zhide", "Wuji", "Tsrengyuan"].includes(Name)) {
     Lat = latRiseTable3(X, "Dayan").Lat;
   } else if (["Xuanming", "Yingtian", "Qianyuan"].includes(Name)) {
     Lat = latRiseTable3(X, Name).Lat;
-  } else if (Type === 8 || Name === "Qintian") {
+  } else if (Type === CalendarType.Chongxuan || Name === "Qintian") {
     // 北宋latFormula用實行
     Lat = latFormula(X, Name);
-  } else if (Type === 9) {
+  } else if (Type === CalendarType.Jiyuan) {
     Lat = latFormula(X, "Jiyuan");
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     Lat = Hushigeyuan(X, Name).Lat;
   }
   return Lat;
@@ -440,15 +452,15 @@ export const autoLat = (Sd, Name, isBare) => {
 
 export const autoRise = (Sd, SolsDeci, Name) => {
   const { Type } = Para[Name];
-  let { Solar, SolarRaw } = Para[Name];
+  const { Solar, SolarRaw } = Para[Name];
   const S = Solar || SolarRaw;
   let Corr = 0;
   let Plus = 0;
   let Rise = 0;
-  if (Type <= 4)
+  if (Type <= CalendarType.Yuanjia)
     Plus = -1.5; // 非常詭異
-  else if (Type === 11) Plus = -0.5; // 授時「置所求日晨前夜半黃道積度」
-  let SdNoon = (Math.trunc(Sd + SolsDeci) - SolsDeci + S + 0.5 + Plus) % S; // 所求日晨前夜半 // 這樣處理後算出來的緯度只是當日的情況，不能計算任意時刻
+  else if (Type === CalendarType.Shoushi) Plus = -0.5; // 授時「置所求日晨前夜半黃道積度」
+  const SdNoon = (Math.trunc(Sd + SolsDeci) - SolsDeci + S + 0.5 + Plus) % S; // 所求日晨前夜半 // 這樣處理後算出來的緯度只是當日的情況，不能計算任意時刻
   if (
     [
       "Linde",
@@ -463,7 +475,7 @@ export const autoRise = (Sd, SolsDeci, Name) => {
       "Fengyuan",
       "Zhantian"
     ].includes(Name) ||
-    Type >= 9
+    Type >= CalendarType.Jiyuan
   ) {
     Corr = AutoDifAccum(0, SdNoon, Name).SunDifAccum;
   }
@@ -472,41 +484,41 @@ export const autoRise = (Sd, SolsDeci, Name) => {
     Rise = riseTable1(X, "Daming");
   } else if (["Daye", "Zhangmengbin", "Liuxiaosun"].includes(Name)) {
     Rise = riseTable1(X, "Daye");
-  } else if (Type <= 3) {
+  } else if (Type <= CalendarType.Xuanshi) {
     Rise = riseTable1(X, "Easthan");
-  } else if (Type === 4) {
+  } else if (Type === CalendarType.Yuanjia) {
     Rise = riseTable1(X, Name);
   } else if (["Linde", "Yisi", "LindeB", "Shenlong"].includes(Name)) {
     Rise = latRiseTable2(X, "Linde").Rise;
-  } else if (Type === 6) {
+  } else if (Type === CalendarType.Huangji) {
     Rise = latRiseTable2(X, Name).Rise;
-  } else if (Type === 10) {
+  } else if (Type === CalendarType.ChongxiuDaming) {
     Rise = latRiseTable2(X, "Daming3").Rise;
   } else if (["Dayan", "Zhide", "Wuji", "Tsrengyuan"].includes(Name)) {
     Rise = latRiseTable3(X, "Dayan").Rise;
   } else if (["Xuanming", "Yingtian", "Qianyuan"].includes(Name)) {
     Rise = latRiseTable3(X, Name).Rise;
-  } else if (Type === 8 || Name === "Qintian") {
+  } else if (Type === CalendarType.Chongxuan || Name === "Qintian") {
     // 北宋latFormula用實行
     Rise = riseFormula(latFormula(X, Name), SdNoon, Name);
-  } else if (Type === 9) {
+  } else if (Type === CalendarType.Jiyuan) {
     Rise = riseFormula(latFormula(X, "Jiyuan"), SdNoon, "Jiyuan");
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     Rise = Hushigeyuan(X, Name).Rise;
   }
   return Rise;
 };
 export const autoDial = (Sd, SolsDeci, Name) => {
   const { Type } = Para[Name];
-  let { Solar, SolarRaw } = Para[Name];
+  const { Solar, SolarRaw } = Para[Name];
   const S = Solar || SolarRaw;
   let Corr = 0;
   let Plus = 0;
   let Dial = 0;
-  if (Type <= 4)
+  if (Type <= CalendarType.Yuanjia)
     Plus = -1.5; // 非常詭異
-  else if (Type === 11) Plus = -0.5; // 授時「置所求日晨前夜半黃道積度」
-  let SdNoon = (Math.trunc(Sd + SolsDeci) - SolsDeci + S + 0.5 + Plus) % S; // 所求日晨前夜半 // 這樣處理後算出來的緯度只是當日的情況，不能計算任意時刻
+  else if (Type === CalendarType.Shoushi) Plus = -0.5; // 授時「置所求日晨前夜半黃道積度」
+  const SdNoon = (Math.trunc(Sd + SolsDeci) - SolsDeci + S + 0.5 + Plus) % S; // 所求日晨前夜半 // 這樣處理後算出來的緯度只是當日的情況，不能計算任意時刻
   if (
     [
       "Linde",
@@ -522,7 +534,7 @@ export const autoDial = (Sd, SolsDeci, Name) => {
       "Fengyuan",
       "Zhantian"
     ].includes(Name) ||
-    Type >= 9
+    Type >= CalendarType.Jiyuan
   ) {
     Corr = AutoDifAccum(0, SdNoon, Name).SunDifAccum;
   }
@@ -531,13 +543,13 @@ export const autoDial = (Sd, SolsDeci, Name) => {
     Dial = dialTable1(X, "Daming");
   } else if (["Daye", "Zhangmengbin", "Liuxiaosun"].includes(Name)) {
     Dial = dialTable1(X, "Daye");
-  } else if (Type <= 3) {
+  } else if (Type <= CalendarType.Xuanshi) {
     Dial = dialTable1(X, "Easthan");
-  } else if (Type === 4) {
+  } else if (Type === CalendarType.Yuanjia) {
     Dial = dialTable1(X, Name);
   } else if (["Linde", "LindeB", "Yisi", "Shenlong"].includes(Name)) {
     Dial = dialTable2(X, "Linde");
-  } else if (Type === 6) {
+  } else if (Type === CalendarType.Huangji) {
     Dial = dialTable2(X, Name);
   } else if (["Dayan", "Zhide", "Wuji", "Tsrengyuan"].includes(Name)) {
     Dial = dialTable3(latRiseTable3(X, "Dayan").Lat1);
@@ -546,11 +558,11 @@ export const autoDial = (Sd, SolsDeci, Name) => {
     Name !== "Qintian"
   ) {
     Dial = dialTable3(latRiseTable3(X, Name).Lat1);
-  } else if ((Type >= 8 && Type <= 10) || Name === "Qintian") {
-    if (Type === 8 || Name === "Qintian") {
+  } else if ((Type >= CalendarType.Chongxuan && Type <= CalendarType.ChongxiuDaming) || Name === "Qintian") {
+    if (Type === CalendarType.Chongxuan || Name === "Qintian") {
       // 北宋Lon2LatFormula用實行
       Dial = dialFormula(X, Name, SolsDeci);
-    } else if (Type >= 9) {
+    } else if (Type >= CalendarType.Jiyuan) {
       Dial = dialFormula(X, "Jiyuan");
     }
   }

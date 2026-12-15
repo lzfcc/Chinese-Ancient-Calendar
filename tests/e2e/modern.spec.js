@@ -97,7 +97,7 @@ test.describe("VSOP87 ELP2000 年曆", () => {
     await eph().getByLabel("年份").fill("3000");
     await button().click();
     await expect(eph().getByRole("alert")).toHaveText(
-      "年份範圍爲 -2000 至 2500。"
+      "年份範圍爲 -2000 至 2497。"
     );
     await eph().getByLabel("年份").fill("2024");
     await eph().getByLabel("緯度").fill("100");

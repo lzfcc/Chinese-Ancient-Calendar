@@ -5,7 +5,7 @@ import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
-import { parseRatio } from "./common";
+import { parseRatioOrExponent } from "./common";
 import { ToolHeading } from "../ui/Help";
 
 export default function Cent() {
@@ -18,11 +18,11 @@ export default function Cent() {
   const handle = () =>
     tool.run(() => {
       check.positive(a, i18n.translate("frequency"), {
-        parse: parseRatio,
+        parse: parseRatioOrExponent,
         allowFraction: true
       });
       check.positive(b, i18n.translate("denominator"), {
-        parse: parseRatio,
+        parse: parseRatioOrExponent,
         allowFraction: true
       });
       return OctaveCent(a, b).Print;

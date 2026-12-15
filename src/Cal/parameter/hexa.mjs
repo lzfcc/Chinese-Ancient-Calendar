@@ -692,7 +692,7 @@ const Count = (list, screen) => {
 
 function AllDevide(input) {
   // 每個維度的數量
-  let r = [];
+  const r = [];
   for (let i = 1; i <= input[0]; i++) {
     for (let j = 1; j <= input[1]; j++) {
       for (let k = 1; k <= input[2]; k++) {

@@ -73,6 +73,16 @@ test("自动选择曆法时检查年份范围", async ({ page }) => {
   );
 });
 
+test("早于曆法适用下限时就地提示", async ({ page }) => {
+  await chooseCalendar(page, "統天");
+  await startYear(page).fill("-1300");
+  await computeButton(page).click();
+  await expect(panel(page).getByRole("alert")).toHaveText(
+    "統天只能算 -1200 年以後。"
+  );
+  await expect(panel(page).locator(".single-cal")).toHaveCount(0);
+});
+
 test("计算期间按钮禁用并显示计算中", async ({ page }) => {
   await chooseCalendar(page, "授時");
   await startYear(page).fill("1281");

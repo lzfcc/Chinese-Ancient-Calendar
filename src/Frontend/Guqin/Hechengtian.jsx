@@ -33,7 +33,7 @@ export default function Hechengtian() {
       precisionNote="precisionRatioCent"
       html
       compute={(a) => [
-        { headers: pitchHeaders(i18n, HEADERS), rows: hechengtian(a) }
+        { headers: (lang) => pitchHeaders(lang, HEADERS), rows: hechengtian(a) }
       ]}
     />
   );

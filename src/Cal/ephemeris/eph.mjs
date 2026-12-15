@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import {
   NameList,
@@ -108,12 +109,12 @@ export const D1 = (Name, YearStart, YearEnd) => {
       FiveAccumList = [],
       HexagramAccumList = [],
       HouAccum = [];
-    if (Type < 7) {
+    if (Type < CalendarType.Dayan) {
       HouList = HouListA;
     } else {
       HouList = HouListB;
     }
-    if (Type < 6) {
+    if (Type < CalendarType.Huangji) {
       Hexagram64List = Hexagram64ListA;
       HexagramSymbolList = HexagramSymbolListA;
     } else {
@@ -179,7 +180,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
     const FirstMo = Math.ceil(SolsAccum / MoLeng) * MoLeng; // floor在冬至之前，ceil在之後
     for (let i = 0; i <= 6; i++) {
       MoSd[i] = parseFloat((FirstMo + i * MoLeng).toPrecision(14)); // 距冬至日數
-      if (Type <= 6 && MoSd[i] === Math.trunc(MoSd[i])) {
+      if (Type <= CalendarType.Huangji && MoSd[i] === Math.trunc(MoSd[i])) {
         MieSd[i] = MoSd[i];
       }
       MoSd[i] = parseFloat((MoSd[i] - SolsAccum).toPrecision(14));
@@ -187,7 +188,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
         MieSd[i] = parseFloat((MieSd[i] - SolsAccum).toPrecision(14));
       }
     }
-    if (Type >= 7) {
+    if (Type >= CalendarType.Dayan) {
       // 大衍改革滅
       const MieLeng = Lunar / (30 - Lunar);
       const FirstMie = Math.ceil(SolsAccum / MieLeng) * MieLeng;
@@ -236,7 +237,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
       FiveName = [],
       ManGod = [],
       Luck = [];
-    let HouName = [];
+    const HouName = [];
     let DayAccum = 0,
       JieAccum = 0,
       SummsolsDayAccum = 0,
@@ -278,17 +279,17 @@ export const D1 = (Name, YearStart, YearEnd) => {
       let MoonEclpLonNewmMidn = 0,
         NewmAnojour = 0,
         NewmSd = 0;
-      if (Type < 4)
+      if (Type < CalendarType.Yuanjia)
         NewmSd = NewmRaw[i - 1] - SolsAccum; // 合朔加時
       else NewmSd = NewmAcrRaw[i - 1] - SolsAccum;
       const AvgNewmSd = NewmAvgRaw[i - 1] - SolsAccum;
-      if (Type === 1) {
+      if (Type === CalendarType.Sifen) {
         MoonEclpLonNewmMidn =
           (NewmSd - deci(NewmRaw[i - 1]) * MoonAvgVd + Solar) % Solar;
       } else {
         const AcrNewmAnoAccum =
           (NewmAnoAccumPrint[i - 1] +
-            AutoTcorr(NewmAnoAccumPrint[i - 1], NewmRaw[i - 1], Name).Tcorr +
+            AutoTcorr(NewmAnoAccumPrint[i - 1], NewmSd, Name).Tcorr +
             Anoma) %
           Anoma;
         NewmAnojour = anojour(AcrNewmAnoAccum, Name).Anojour; // 定朔加時入轉度
@@ -304,7 +305,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
         NewmSd + AutoDifAccum(undefined, NewmSd, Name).SunDifAccum; // 定朔距冬至實行度
       const { SolsEclpDeg, SolsEquaDeg } = solsMans(Name, Y);
       const NewmEclpDeg = NewmEclpGong + SolsEclpDeg;
-      if (Type === 11) {
+      if (Type === CalendarType.Shoushi) {
         const FuncNewm = moonShoushi(
           NewmNodeAccumPrint[i - 1],
           AvgNewmSd,
@@ -317,7 +318,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
         Dingxian = FuncNewm.Dingxian;
         WhEq_WhiteGong = FuncNewm.WhEq_WhiteGong;
         WhEqGong = FuncNewm.WhEqGong;
-      } else if (Type >= 6) {
+      } else if (Type >= CalendarType.Huangji) {
         const FuncNewm = moonJiudao(
           NewmNodeAccumPrint[i - 1],
           NewmAnoAccumPrint[i - 1],
@@ -370,7 +371,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
           MoonEclp,
           MoonEqua,
           MoonWhite;
-        if (Type === 1) {
+        if (Type === CalendarType.Sifen) {
           SunLon = SdMidn % Solar;
           SunEquaLon = equaEclp(SunLon, Name).Eclp2Equa % Solar;
           MoonEclpLon = (MoonEclpLonNewmMidn + (k - 1) * MoonAvgVd) % Sidereal;
@@ -386,7 +387,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
           SunEquaLon = equaEclp(SunLon, Name).Eclp2Equa % Sidereal;
           // 《中》頁514 月度：欽天以後，先求正交至平朔月行度、平朔太陽黃度，由於平朔日月平黃經相同，所以相加減卽得正交月黃度
           const MidnAnojour = anojour(AnoAccumMidn, Name).Anojour;
-          if (Type <= 4) {
+          if (Type <= CalendarType.Yuanjia) {
             MoonEclpDeg =
               (NewmEclpDeg + MidnAnojour - NewmAnojour + Sidereal) % Sidereal;
             MoonEclpLon = (MoonEclpDeg - SolsEclpDeg + Sidereal) % Sidereal;
@@ -400,7 +401,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
             MoonWhiteLon =
               (NewmWhiteGong + MidnAnojour - NewmAnojour + Sidereal) % Sidereal;
           }
-          if (Type >= 6) {
+          if (Type >= CalendarType.Huangji) {
             // 分授時與九道術
             const NodeEclpGong = chooseNode(
               NewmEclpGong,
@@ -409,7 +410,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
               AvgNewmSd,
               Name
             );
-            if (Type === 11) {
+            if (Type === CalendarType.Shoushi) {
               const Moon_WhEq_WhiteDif =
                 (MoonWhiteLon - WhEq_WhiteGong + Solar) % Solar;
               const Moon_WhEq_EquaDif =
@@ -447,7 +448,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
         const { Equa: SunEqua, Eclp: SunEclp } = mans(Name, Y, SunLon);
         let MoonEquaLat = 0,
           MoonEclpLat = 0;
-        if (Type === 11) {
+        if (Type === CalendarType.Shoushi) {
           MoonEquaLat = moonShoushi(
             NewmNodeAccumPrint[i - 1],
             AvgNewmSd,
@@ -461,13 +462,13 @@ export const D1 = (Name, YearStart, YearEnd) => {
           MoonEquaLat = MoonEclpLat + Moon2SunEquaLat;
         }
         let OrbColor;
-        if (Type >= 6 && Type <= 10) {
+        if (Type >= CalendarType.Huangji && Type <= CalendarType.ChongxiuDaming) {
           OrbColor = nineOrbits(NodeAccumMidn, NewmSd, Name);
         }
         Pos[i][k] = [
           { SunEquaLon: SunEquaLon.toFixed(4), SunEquaLat: lat2NS(SunEquaLat) },
-          { SunCecLon: SunLon.toFixed(4), Dial: Dial },
-          { SunEqua: SunEqua, SunCec: SunEclp },
+          { SunCecLon: SunLon.toFixed(4), Dial },
+          { SunEqua, SunCec: SunEclp },
           {
             MoonEquaLon: MoonEquaLon ? MoonEquaLon.toFixed(4) : undefined,
             MoonEquaLat: lat2NS(MoonEquaLat)
@@ -476,11 +477,11 @@ export const D1 = (Name, YearStart, YearEnd) => {
             MoonCecLon: MoonEclpLon ? MoonEclpLon.toFixed(4) : undefined,
             MoonCecLat: lat2NS(MoonEclpLat)
           },
-          { MoonEqua: MoonEqua, MoonCec: MoonEclp },
+          { MoonEqua, MoonCec: MoonEclp },
           {
             MoonWhiteLon: MoonWhiteLon ? MoonWhiteLon.toFixed(4) : undefined,
-            MoonWhite: MoonWhite,
-            OrbColor: OrbColor
+            MoonWhite,
+            OrbColor
           }
         ];
         const FuncDusk = midstar(Name, Y, SunLon, SdMidn, SolsDeci);
@@ -521,7 +522,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
         const JieDifInt = Math.trunc(
           (SdMidn - (JieNum * 2 + 1) * HalfTermLeng + SolsDeci + Solar) % Solar
         );
-        if (Type >= 6) {
+        if (Type >= CalendarType.Huangji) {
           const WeekOrder = fmod(NewmInt[i - 1] + k + 3 + (WeekConst || 0), 7);
           const MansOrder = fmod(
             NewmInt[i - 1] + k + 21 + (MansDayConst || 0),
@@ -538,7 +539,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
             HouOrder = j % 72;
             const TermOrder = HouOrder % 3 ? -1 : Math.round(HouOrder / 3) % 24;
             HouName[i][k] = [];
-            if (Type >= 3) {
+            if (Type >= CalendarType.Xuanshi) {
               HouName[i][k].push({
                 Term: TermOrder >= 0 ? HalfTermNameList[TermOrder] : undefined,
                 Hou:
@@ -644,7 +645,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
             break;
           }
         }
-        if (Type < 11) {
+        if (Type < CalendarType.Shoushi) {
           // 授時不算64卦
           for (let m = HexagramOrder; m < 80; m++) {
             if (
@@ -660,7 +661,7 @@ export const D1 = (Name, YearStart, YearEnd) => {
                 {
                   HexagramName: Hexagram64List[HexagramOrder],
                   HexagramSymbol: HexagramSymbolList[HexagramOrder],
-                  HexagramDeci: HexagramDeci
+                  HexagramDeci
                 }
               ];
               break;

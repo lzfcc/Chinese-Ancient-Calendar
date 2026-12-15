@@ -19,18 +19,21 @@
 
 **下一步**：
 
-1. 用户用个人账号推送 `refactor` 分支：确认 GitHub Actions 首次运行通过（见"阶段 7 记录"），并让作者在网页上填写 `docs/author-review.md`。
-2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。
+1. 作者在网页上填写 `docs/author-review.md` 的 R33–R38（工具说明核对）；用 `npm run review:summary` 汇总后按结论修改。R39–R52 已处理，见下方「作者审阅 R39–R50 的处理」。
+2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。数据表的生成方法已写入 `docs/third-party-sources.md` 第三节，DE 表用 DE440 还是 DE441、求根方法仍待作者确认。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：先做切换与差分设施，与作者约定同步方式，以 `time` 试点。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
-5. 作者回复的 R01–R31 已处理（2026-12-11，见下方「作者审阅处理记录」），只剩 R17（精度修正，需分批改计算并附前后对比）；R33–R38（工具说明核对）作者尚未回复。
+5. R17（精度修正，需分批改计算并附前后对比）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
+7. `docs/suspected-bugs.md` 第 50–56 条：工程问题，但修复要先定交互（如高纬度极昼时显示什么）。第 48、49 条已按 R44 处理。
+8. `src/Cal` 代码规范（用户 2026-12-13 要求后续改，可与阶段 3 迁移合并做）：
+   - **字符串字面量比较改为枚举或数据**：`luck.mjs` 等文件中大量用字符串判断（如曆名 `Name === "Dayan"` 409 处、琴律记号 `Type[i] === "zh"`、天体 `Planet === "Moon"`）。曆名可改用具名常量或参数表字段（见 `docs/cal-refactor-guide.md` 第六节第 2 条）；固定的记号集合定义为常量对象。
+   - **magic number 具名化**：见 `docs/cal-refactor-guide.md` 第三节第 5 条与第四节第 6 步。历法参数挪进 `calendars.mjs`，单位换算与天文常数放进 `src/core/constants.js`；同一个数在不同处含义可能不同，须逐处判断，不能全局替换。
+   - 第六节「非程序员写法清单」中 `luck.mjs` 以外的 A–G 类（`guqin.mjs` 弦法的手工展开循环最集中）。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
 
 界面工程品质（样式约定、交互一致、可访问性、宽表格、按需加载外部依赖）的方向已写入 `docs/refactor-plan.md` 阶段 6 的"6+ 界面工程品质"，作为持续优化项，逐项小步推进。
-
-审查后补充待办：进入后续阶段前，先处理 `docs/suspected-bugs.md` 第 23–26 条已确认的工程问题（P2），无需等待作者作领域判断。当前仅记录，尚未修复。
 
 ## 已确定的决策
 
@@ -363,6 +366,35 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - 未做：R17（精度修正）。作者同意分批修改并附前后对比，留作下一步。
 - 新增共用部件：`useTuningSelection`（琴律弦法与律制联动）、`AvailableTemps`（引擎门面）、`check.atMost`、`check.list` 的 `integer` 选项。
 - 验证：824 项单元／金标准测试、79 项 Edge 端到端测试、lint、构建与包体积检查通过。
+
+## `src/Cal` 审查与原地整理（2026-12-13，阶段 3 前置）
+
+- **审查**：按 astronomy、newmoon+ephemeris、parameter、time+equation+congruence、modern+guqin+hexagram 五组分别审查，问题均实际运行复现。领域疑点写入 `docs/author-review.md` R39–R49，工程问题写入 `docs/suspected-bugs.md` 第 39–56 条。
+- **直接修复**（每条附金标准锁定用例）：第 23–26、28、29、33 条，第 36 条的提示文字，以及新发现的第 39–42、44–47 条。`jd2Date` 改按整数儒略日推算（第 39 条），用 `date2Jd` 往返在 -10000 至 10000 年验证全部一致。
+- **试修后撤回**：九道黄白差的两处恒真判断（第 43 条）。修改会使 26 个用例的曆法输出变化，交作者判断（R39）。
+- **原地整理**（逐类进行，金标准全部不变）：
+  1. 用 `CalendarType` 替换 `Type === 数字`：脚本 `scripts/cal-calendar-type.js`，可重复执行，跳过注释与筮法的 `Type`。
+  2. `prefer-const`：脚本 `scripts/cal-lint-fix.js`（原 `cal-prefer-const.js`，后扩充了几条只动单个词的规则，见 `docs/cal-refactor-guide.md` 第六节），不重排版。
+  3. 删除未使用的 import 与界面已下线的 `bindDeg2Mans`、`bindMans2Deg`、`equation/polyfit.mjs`。其余未调用的函数多为作者的研究工具，是否删除见 R48；注释掉的代码未动（用户决定）。
+  4. 给移植代码补来源与许可注释（`vsop.mjs`、`elp2000.mjs`、`precession.mjs`、`nutation.mjs`、`delta-t.mjs`、`jd2date.mjs`）。GPL-3.0 来源与本仓库 MPL-2.0 的兼容问题见 R47；数据表的生成方法待作者补充，数据表文件头暂未加注释。
+- **合并上游的注意事项**：第 1、2 步改动行多。冲突时先取作者的版本，再重跑对应脚本。
+- **工具修正**：`eslint.config.js` 的忽略顺序（第 24 条，`tests/lint-scope.test.js` 锁定）；`eslint.legacy.config.js`、`lint-staged.config.js` 中残留的 `DEAD_FRONTEND` 引用。
+- **移植代码对照**（同日稍后）：下载原始代码（Julian.js、DeltaT、vondrak、python-novas、orbits.js 与 IMCCE 官方数据），逐行与全量系数表比对并实际运行比较。移植本身均正确；发现的差异记为第 57–62 条，需作者决定的写入 R45（补充验证与第 3 处）、R50。比对脚本留在会话目录，未入仓库。所有移植代码与外部数据的来源、许可、对照版本汇总到新文档 `docs/third-party-sources.md`（README 有链接）；`nutation_list1.mjs` 文件头更正为 NOVAS 来源，`mans.mjs` 补上 starCharts 的许可说明（仅注释）。
+- **已验证**：上一条「待验证」中的四项命令已在提交 `53080d0` 前全部通过（840 项单元／金标准、81 项端到端）。
+- **深层问题盘点与第二轮整理**（同日）：量化了超长函数、参数过多、历法特例分支、借表重复等问题，结论与改法见 `docs/cal-refactor-guide.md` 第六节。本轮只做不改结果的部分：`scripts/cal-lint-fix.js` 扩充规则；逗号连写的赋值拆开；`acrv.mjs` 中三份借表列表合并为一张表（新旧逐一比较 18.8 万组输入完全相同）；新增 `tests/core/calendar-names.test.js` 检查历名拼写。金标准全部不变。随后按「非程序员写法」扫描（`docs/cal-refactor-guide.md` 第六节清单 A–I），先改 `luck.mjs`：if-else 查表链改为数组表、`% N.1` 改为 `cycle()`、`tmp` 类变量改名，新旧实现穷举比较 147 万组输入完全相同。
+
+## 作者审阅 R39–R50 的处理（2026-12-14）
+
+作者在 `a3dd4d5` 回复了 R39–R50，并直接改了 R49-12（`eclipse.mjs`）。逐条结论与验证数据见 `docs/suspected-bugs.md` 同日记录，要点：
+
+- **改计算**（`src/Cal`，金标准快照只有这些有意修正的用例变化）：R39、R40、R41、R42、R43、R45、R46；R49 第 1、2、3、6、8、9、13、14、15、16 条；R50 第 1–4 条。
+- **不显示缺参数的部分**（R44）：没有月离表的历不显示定閏餘，食分为 NaN 的日月食不输出。
+- **界面**：统天历下限 −1200 由参数 `YearMin` 给出，朔閏表、曆書据此拒绝（文案 `calendarYearMin`）；日期 ⇒ 儒略日不再拒绝 1582-10-05 至 14，改为加 10 天并注明（R50-3，新增端到端测试）。
+- **R50-4 ELP2000 改用官方 82B 参数**：对照上一轮会话留下的、按官方 Fortran `elp82b_2` 逐行写成的参考实现，同样截断时 JD 0–5,000,000 最大差 0.14 m。算法说明写在 `elp2000.mjs` 开头。
+- **文档**：数据表生成方法写入 `docs/third-party-sources.md` 第三节（R47）；工具说明（章蔀元、辰刻、夜籌、日期 ⇒ 儒略日、高次方程）与 `docs/help-sources.md` 同步。
+- **新问题**：R51（大衍月纬少象上爻的末率）、R52（Type 8 的进朔线），作者已在 `ea0a2e1` 回复并于 2026-12-15 处理：R51 上爻按「上爻無末率」求末率，R52 符天、至道甲乙、乾興、景祐太乙不进朔（详见 `docs/suspected-bugs.md`）；`term1_de44_list.mjs` 开头 5 年数据错放（#63，界面碰不到）。
+- **不改**：R47（许可）、R48（未调用函数）维持现状；R49 第 4、5、7、11 条。
+- **验证**：849 项单元／金标准测试、83 项 Edge 端到端测试、lint、构建与包体积检查通过。金标准变化逐组按字段核对（如朔閏表 206 个用例的变化只出现在宿度、交食、定閏餘与欽天、劉孝孫两曆），均可归到上述各条。
 
 ## 发现的问题
 

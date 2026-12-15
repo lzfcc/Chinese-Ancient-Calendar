@@ -46,6 +46,7 @@ export default function Meantone4() {
       buttonText={i18n.translate("btnMeantone4")}
       badges={["n/d", ".64"]}
       precisionNote="precisionMeantone"
+      exponent
       compute={(a) => {
         const { Print1, Print2 } = Meantone(a);
         return [

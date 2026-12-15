@@ -93,13 +93,13 @@ export const D2 = (Name, YearStart, YearEnd) => {
       );
       MonInfo[i] = MonColorFunc.MonInfo;
       MonColor[i] = MonColorFunc.MonColor;
-      (Sc[i] = []),
-        (Jd[i] = []),
-        (Nayin[i] = []),
-        (Week[i] = []),
-        (Morningstar[i] = []),
-        (Duskstar[i] = []),
-        (Pos[i] = []);
+      Sc[i] = [];
+      Jd[i] = [];
+      Nayin[i] = [];
+      Week[i] = [];
+      Morningstar[i] = [];
+      Duskstar[i] = [];
+      Pos[i] = [];
       for (
         let k = 1;
         k <= Math.trunc(NewmSmd[i]) - Math.trunc(NewmSmd[i - 1]);

@@ -1,3 +1,8 @@
+/**
+ * 來源：IAU 2000A 章動模型；代碼由 python-novas（brandon-rhodes）的 Cdist/nutation.c（美國海軍天文臺 NOVAS）
+ * 經 GPT 轉寫爲 JS。本文件另保留作者自寫的 IAU2000。
+ * 許可：python-novas 倉庫未標許可證，待作者確認（docs/author-review.md R47）。
+ */
 import { MMS2R, S2R, pi2 } from "../parameter/functions.mjs";
 // import NutaList from './nutation_list.mjs'
 import NutaList1 from "./nutation_list1.mjs";
@@ -12,6 +17,8 @@ export const obliqAvg = (T) =>
   0.0020034 * T ** 3 -
   0.000000576 * T ** 4 -
   0.0000000434 * T ** 5;
+// J2000 平黃赤交角 ε₀。VSOP87A、ELP2000 給出 J2000 黃道坐標，須先以 ε₀ 轉到 J2000 赤道，再乘歲差、章動（2026-12 作者審閱 R45）
+export const Obliq2000 = obliqAvg(0) * S2R;
 const rr1 = (a) =>
   matrix([
     [1, 0, 0],

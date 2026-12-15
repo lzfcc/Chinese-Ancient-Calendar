@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import { AutoSidereal } from "../parameter/auto_consts.mjs";
 import { Hushigeyuan } from "../equation/geometry.mjs";
 import Para from "../parameter/calendars.mjs";
@@ -17,13 +18,18 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
   const LonQuar = LonHalf % SolarQuar; // 滿象限去之
   const Lon = SolarOcta - Math.abs(LonQuar - SolarOcta); // 觀天：若在四十五度六十五分、秒五十四半已下爲初限；已上，用減象限，餘爲末限。
   const main = (Lon, a, b, c) => {
-    c = Math.abs(c) || 1;
+    c = c || 1;
     const Equa2EclpDif = (Lon * (a - c * Lon)) / b;
+    // h 是 x − x(a − cx)/b 的反函數，卽 c·h² + (b − a)·h − b·Lon = 0 取小根。
+    // c > 0 時沿用原寫法（結果逐位不變）；皇極 c = −1（2026-12 作者審閱 R41）
     const h =
-      Math.sqrt(((b - a) / c / 2) ** 2 + (b / c) * Lon) - (b - a) / c / 2; //  x - x(a - x) / b 的反函數
+      c > 0
+        ? Math.sqrt(((b - a) / c / 2) ** 2 + (b / c) * Lon) - (b - a) / c / 2
+        : ((b - a) - Math.sqrt((b - a) ** 2 + 4 * c * b * Lon)) / (-2 * c);
     return { Equa2EclpDif, h };
   };
   let h = 0;
+  let LonFlat = Lon; // 超過 MaxX 後「依平」，黃赤差都取 MaxX 處的值
   let Eclp2EquaDif = 0;
   let Equa2EclpDif = 0;
   // 公式法《中國古曆通解》p215：
@@ -44,7 +50,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
       c2 = 1;
     let MaxX = 0;
     // a, b, c 見我的《律曆初階·天文計算·黃赤轉換》
-    if (Type === 6) {
+    if (Type === CalendarType.Huangji) {
       a = 772;
       b = 14400; // 分母1800/4=450
       c = -1;
@@ -64,7 +70,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
         a = 85;
         b = 720; // fmax(42.5)=2.509
       }
-    } else if (Type === 7) {
+    } else if (Type === CalendarType.Dayan) {
       // 大衍公式《通解》p215
       a = 125;
       b = 1200; // 在45度正好=3，所以45以上處理爲依平
@@ -94,7 +100,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
       // Equa2EclpDif = (Lon * (400 - 3 * Lon)) / 4000;
       // h = Math.sqrt(360000 + (4000 / 3) * Lon) - 600;
       // 可得 XianDifInitial = 77/160; XianDifChange = 6/160
-    } else if (Type === 9 || Type === 10) {
+    } else if (Type === CalendarType.Jiyuan || Type === CalendarType.ChongxiuDaming) {
       // 紀元一直到南宋、大明、庚午
       a = 101;
       b = 1000;
@@ -106,7 +112,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
       // }
     }
     MaxX = MaxX || a / c / 2; // 函數最大值的x
-    if (Type === 6 && LonHalf > SolarQuar) {
+    if (Type === CalendarType.Huangji && LonHalf > SolarQuar) {
       // 皇極的冬至到春分和春分到夏至不一樣
       a = a2;
       b = b2;
@@ -114,6 +120,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
     }
     if (MaxX <= 45) {
       if (Lon > MaxX) {
+        LonFlat = MaxX;
         const Func = main(MaxX, a, b, c);
         Equa2EclpDif = Func.Equa2EclpDif;
         h = Func.h;
@@ -129,7 +136,7 @@ export const equa2EclpPoly = (LonHalf, Name, isWhite) => {
     }
   }
   // 曲安京《中国古代的二次求根公式与反函数》，西北大学学报(自然科学版). 1997(01)。曆法中二次反函數僅有的例子是大衍行星行度、紀元黃赤。我把其他幾個曆法補出來了
-  Eclp2EquaDif = Math.abs(Lon - h);
+  Eclp2EquaDif = Math.abs(LonFlat - h);
   return { Equa2EclpDif, Eclp2EquaDif };
 };
 
@@ -141,7 +148,7 @@ export const Equa2EclpTable = (LonRaw, Name) => {
   const LonHalf = LonRaw % SiderealHalf;
   const Lon = SiderealQuar - Math.abs(LonHalf - SiderealQuar);
   let XianList = [];
-  if (Type <= 4) {
+  if (Type <= CalendarType.Yuanjia) {
     XianList = [
       0,
       4,
@@ -169,7 +176,7 @@ export const Equa2EclpTable = (LonRaw, Name) => {
       3,
       4
     ]; // 劉洪濤
-  } else if (Type === 6) {
+  } else if (Type === CalendarType.Huangji) {
     XianList = [
       0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3.31, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4
     ]; // 《中國古代曆法》57頁
@@ -212,7 +219,7 @@ export const Equa2EclpTable = (LonRaw, Name) => {
 
   let XianDifInitial = 0;
   let XianDifChange = 0;
-  if (Type === 6) {
+  if (Type === CalendarType.Huangji) {
     // 爲何皇極增速先慢後快，大衍先快後慢？感覺皇極是乾象曆的慣性
     XianDifInitial = 97 / 450; // ⋯⋯四度爲限。初數九十七，每限增一，以終百七
     XianDifChange = 1 / 450;
@@ -253,7 +260,7 @@ export const Equa2EclpTable = (LonRaw, Name) => {
   }
   const XianDifAccum = [];
   XianDifAccum[0] = 0;
-  if (Type <= 4) {
+  if (Type <= CalendarType.Yuanjia) {
     for (let i = 1; i <= 12; i++) {
       XianDifAccum[i] = XianDifAccum[i - 1] + 1 / 4;
     }
@@ -331,9 +338,9 @@ export const equaEclp = (Gong, Name) => {
   //   else if (Type === 11) Func = Hushigeyuan(Gong);
   //   else Func = Equa2EclpFormula(Gong, Name); // (Name === 'Dayan' || Type === 8)
   // }
-  if (Type <= 4) {
+  if (Type <= CalendarType.Yuanjia) {
     Func = Equa2EclpTable(Gong, Name);
-  } else if (Type === 11) {
+  } else if (Type === CalendarType.Shoushi) {
     Func = Hushigeyuan(Gong);
   } else {
     Func = Equa2EclpFormula(Gong, Name);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NameList } from "engine/params.js";
+import { NameList, Para } from "engine/params.js";
 import MultiSelectMenu from "./MultiSelectMenu";
 import { TabText, useI18n } from "./ui/i18n";
 import { useCompute } from "./ui/hooks";
@@ -225,6 +225,15 @@ function NewmTool() {
     const [min, max] = isAuto ? [-721, 1913] : [-3807, 9999]; // -3808 爲景初曆上元
     if (start < min || end > max)
       return setError(i18n.translate(isAuto ? "autoRange" : "yearRange"));
+    // 個別曆法外推過遠會出錯，參數中定有適用下限（YearMin）
+    const tooEarly = calendars.find((name) => Para[name]?.YearMin > start);
+    if (tooEarly)
+      return setError(
+        i18n.translate("calendarYearMin", {
+          calendar: NameList[tooEarly],
+          year: Para[tooEarly].YearMin
+        })
+      );
     setYearStart(String(start));
     setYearEnd(String(end));
 

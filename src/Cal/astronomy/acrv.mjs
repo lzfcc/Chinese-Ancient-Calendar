@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import {
   Interpolate1,
@@ -26,7 +27,7 @@ export const SunDifAccumTable = (Sd, Name) => {
   const { Denom, Solar } = Para[Name];
   const S = Solar || SolarRaw;
   let SunDenom = Denom;
-  if (Name === "Qintian" || (Type >= 8 && Name !== "Qianyuan"))
+  if (Name === "Qintian" || (Type >= CalendarType.Chongxuan && Name !== "Qianyuan"))
     SunDenom = 10000; // 崇玄欽天也是萬分母
   const HalfTermLeng = S / 24;
   const SunAcrAvgDifListList = []; // 這個多此一舉的SunAcrAvgDifListList一定不能刪掉，否則多次運算就會越來越小
@@ -44,7 +45,7 @@ export const SunDifAccumTable = (Sd, Name) => {
   SunDifAccumList = [0, ...SunDifAccumList];
   SunDifAccumList[25] = SunDifAccumList[1];
   let SunDifAccum2 = 0;
-  if (Type === 7 && Name !== "Qintian") {
+  if (Type === CalendarType.Dayan && Name !== "Qintian") {
     let TermNum = 0;
     for (let j = 0; j <= 23; j++) {
       if (Sd >= AcrTermList[j] && Sd < AcrTermList[j + 1]) {
@@ -65,7 +66,7 @@ export const SunDifAccumTable = (Sd, Name) => {
       if (Sd < 6 * HalfTermLeng || Sd >= 18 * HalfTermLeng)
         TermRange = TermRangeA; // 秋分後
       else TermRange = TermRangeS; // 春分後
-    } else TermRange = HalfTermLeng - SunAcrAvgDifListList[TermNum1] / SunDenom;
+    } else TermRange = HalfTermLeng - SunAcrAvgDifListList[TermNum1]; // 定氣長度。原作多除一次 SunDenom，實爲平氣長度，2026-12 作者審閱 R49-15 改
     // 招差術和精確公式算出來結果一樣
     const n = (Sd - TermNum1 * HalfTermLeng) / TermRange;
     SunDifAccum2 = Interpolate1(n + 1, [
@@ -120,7 +121,7 @@ const SunTcorrTable = (Sd, Name) => {
       n * (SunTcorrList[TermNum + 1] - SunTcorrList[TermNum]);
     SunTcorr1 /= Denom;
   } else {
-    if (Type === 7 && Name !== "Qintian") {
+    if (Type === CalendarType.Dayan && Name !== "Qintian") {
       // 拉格朗日內插
       let TermNum = 0;
       for (let j = 0; j <= 23; j++) {
@@ -169,7 +170,7 @@ const SunDifAccumFormula = (Sd, Name) => {
   const SdHalf = Sd % SolarHalf;
   const T = SolarQuar - Math.abs(SdHalf - SolarQuar);
   const { QuarA, QuarB } = AutoQuar(Name, Type);
-  if (Type === 11) {
+  if (Type === CalendarType.Shoushi) {
     // 定平立三差精確值、曆取値。f(88.5)精確值2.40247，曆取値2.40127 f(45)精確值1.78437，曆取值1.78354
     // DeltaSunA1: 513.3822097763196114, // 513.32
     // DeltaSunA2: 2.4553858564920306, // 2.46
@@ -419,7 +420,7 @@ const MoonTcorrTable = (AnoAccum, Name) => {
       MoonTcorr1 = MoonTcorrList[AnoAccumInt] + MoonTcorrDif * AnoAccumFrac;
     }
   }
-  if (Type === 7 && Name !== "Qintian") {
+  if (Type === CalendarType.Dayan && Name !== "Qintian") {
     if (Name === "Xuanming") {
       AnoAccumInt = AnoAccumHalfInt;
       AnoAccumFrac = AnoAccumHalfFrac;
@@ -478,7 +479,7 @@ const MoonDifAccumTable = (AnoAccum, Name) => {
   const MoonAcrAvgDifList = []; // 損益率。速差。消減息加，前消後息。加減數（限）。《古代曆法計算法》第515-518頁。《中國古代曆法》第453頁說劉洪濤誤會爲實平行差。麟德爲增減率
   let MoonDifAccumList = [];
   let MoonDegDenom = Denom;
-  if (Name === "Qintian" || Type >= 8) {
+  if (Name === "Qintian" || Type >= CalendarType.Chongxuan) {
     MoonDegDenom = 100;
     if (["Yingtian", "Qianyuan", "Yitian"].includes(Name))
       MoonDegDenom = Denom / 100;
@@ -567,7 +568,7 @@ const AnojourTable2 = (AnoAccum, Name) => {
   const AnoAccumQuarInt = Math.trunc(AnoAccumQuar);
   const AnoAccumQuarFrac = AnoAccumQuar - AnoAccumQuarInt;
   let MoonDegDenom = Denom;
-  if (Name === "Qintian" || Type >= 8) {
+  if (Name === "Qintian" || Type >= CalendarType.Chongxuan) {
     MoonDegDenom = 100;
     if (["Yingtian", "Qianyuan", "Yitian"].includes(Name))
       MoonDegDenom = Denom / 100;
@@ -633,7 +634,7 @@ export const MoonFormula = (AnoAccumRaw, Name) => {
   let MoonDifAccum = 0;
   let MoonAcrVd = 0;
   let signB = 1;
-  if (Type === 11) {
+  if (Type === CalendarType.Shoushi) {
     let signA = 1;
     const T =
       (AnomaQuar - Math.abs((AnoAccumRaw % AnomaHalf) - AnomaQuar)) / PartRange;
@@ -710,6 +711,34 @@ export const ShoushiXianV = (AnoAccum) => {
   );
 };
 // console.log(ShoushiXianV())
+// 借表：本曆躔離表闕如，借用他曆（見 src/documents/markdown/document.md「天文計算」）。
+// BorrowMoon 只借月離（不計日躔，入轉、遲疾用他曆表一）；BorrowBoth 日躔、月離都借（用他曆表二）。
+// AutoTcorr、AutoDifAccum、anojour 共用這兩張表。開元、景祐太乙不在表中，AutoTcorr 裏爲它們寫的借表分支走不到，見 docs/suspected-bugs.md 第 56 條。
+const BorrowMoon = {
+  Huangchu: "Qianxiang",
+  Liuzhi: "Jingchu",
+  Wangshuozhi: "Jingchu",
+  Sanji: "Jingchu",
+  Xuanshi: "Tsrengguang",
+  Jiayin: "Tianbao",
+  Tianhe: "Tianbao",
+  Daxiang: "Tianbao",
+  Kaihuang: "Yuanjia",
+  Yukuo: "Daming"
+};
+const BorrowBoth = {
+  Zhangmengbin: "Daye",
+  Liuxiaosun: "Daye",
+  Yisi: "Linde",
+  LindeB: "Linde",
+  Shenlong: "Linde",
+  Zhide: "Dayan",
+  Daming1: "Jiyuan",
+  Daming2: "Jiyuan",
+  Yiwei: "Daming3",
+  Gengwu: "Daming3"
+};
+
 export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
   const { Type, SolarRaw, Solar, PartRange, Anoma, NodeDenom } = Para[Name];
   const S = Solar || SolarRaw;
@@ -735,64 +764,20 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
   let SunTcorr = 0;
   let MoonTcorr = 0;
   let MoonAcrVd = 0; // Tcorr2二次或三次內插
-  if (
-    [
-      "Huangchu",
-      "Liuzhi",
-      "Wangshuozhi",
-      "Sanji",
-      "Xuanshi",
-      "Jiayin",
-      "Tianhe",
-      "Daxiang",
-      "Kaihuang",
-      "Yukuo",
-      "Zhangmengbin",
-      "Liuxiaosun",
-      "Yisi",
-      "LindeB",
-      "Shenlong",
-      "Zhide",
-      "Daming1",
-      "Daming2",
-      "Yiwei",
-      "Gengwu"
-    ].includes(Name)
-  ) {
-    if (Name === "Huangchu") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Qianxiang").Tcorr1;
-    } else if (["Liuzhi", "Wangshuozhi", "Sanji"].includes(Name)) {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Jingchu").Tcorr1;
-    } else if (Name === "Xuanshi") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Tsrengguang").Tcorr1;
-    } else if (["Jiayin", "Tianhe", "Daxiang"].includes(Name)) {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Tianbao").Tcorr1;
-    } else if (Name === "Kaihuang") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Yuanjia").Tcorr1;
-    } else if (Name === "Yukuo") {
-      Tcorr1 = AutoTcorr(AnoAccum, 0, "Daming").Tcorr1;
-    } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
-      Tcorr1 = AutoTcorr(AnoAccum, Sd, "Daye").Tcorr1;
-    } else {
-      if (["Yisi", "LindeB", "Shenlong"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Linde");
-      } else if (["Zhide", "TaiyiKaiyuan"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Dayan");
-      } else if (["TaiyiJingyou"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Chongtian");
-      } else if (["Daming1", "Daming2"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Jiyuan");
-      } else if (["Yiwei", "Gengwu"].includes(Name)) {
-        TcorrFunc = AutoTcorr(AnoAccum, Sd, "Daming3");
-      }
-      Tcorr1 = TcorrFunc.Tcorr1;
-      Tcorr2 = TcorrFunc.Tcorr2;
-      SunTcorr2 = TcorrFunc.SunTcorr2;
-      SunTcorr1 = TcorrFunc.SunTcorr1;
-      MoonTcorr2 = TcorrFunc.MoonTcorr2;
-      MoonTcorr1 = TcorrFunc.MoonTcorr1;
-    }
-  } else if (Type >= 2) {
+  if (Object.hasOwn(BorrowMoon, Name)) {
+    Tcorr1 = AutoTcorr(AnoAccum, 0, BorrowMoon[Name]).Tcorr1;
+  } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
+    // 這兩部只取 Tcorr1
+    Tcorr1 = AutoTcorr(AnoAccum, Sd, BorrowBoth[Name]).Tcorr1;
+  } else if (Object.hasOwn(BorrowBoth, Name)) {
+    TcorrFunc = AutoTcorr(AnoAccum, Sd, BorrowBoth[Name]);
+    Tcorr1 = TcorrFunc.Tcorr1;
+    Tcorr2 = TcorrFunc.Tcorr2;
+    SunTcorr2 = TcorrFunc.SunTcorr2;
+    SunTcorr1 = TcorrFunc.SunTcorr1;
+    MoonTcorr2 = TcorrFunc.MoonTcorr2;
+    MoonTcorr1 = TcorrFunc.MoonTcorr1;
+  } else if (Type >= CalendarType.Qianxiang) {
     if (["Daye", "Wuyin", "WuyinB"].includes(Name)) {
       SunTcorr1 = SunTcorrTable(Sd, Name).SunTcorr1;
       MoonTcorr1 = MoonTcorrTable1(AnoAccum, Name).MoonTcorr1;
@@ -843,7 +828,7 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
           } else NodeAccumCorrA = 0;
         }
       }
-    } else if (Type <= 4) {
+    } else if (Type <= CalendarType.Yuanjia) {
       MoonTcorr1 = MoonTcorrTable1(AnoAccum, Name).MoonTcorr1;
       Tcorr1 = MoonTcorr1;
     } else if (["Yitian", "Guantian"].includes(Name)) {
@@ -861,7 +846,7 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
       SunTcorr2 = SunDifAccum / MoonAvgVd;
       MoonTcorr2 = -MoonDifAccum / MoonAvgVd;
       Tcorr2 = SunTcorr2 + MoonTcorr2;
-    } else if (Type === 7 && Name !== "Qintian") {
+    } else if (Type === CalendarType.Dayan && Name !== "Qintian") {
       sunFunc = SunTcorrTable(Sd, Name);
       moonFunc = MoonTcorrTable(AnoAccum, Name);
       SunTcorr2 = sunFunc.SunTcorr2;
@@ -869,7 +854,7 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
       MoonTcorr1 = -moonFunc.MoonTcorr1;
       Tcorr2 = SunTcorr2 + MoonTcorr2;
       Tcorr1 = SunTcorr2 + MoonTcorr1;
-    } else if (Type < 11) {
+    } else if (Type < CalendarType.Shoushi) {
       sunFunc = SunTcorrTable(Sd, Name);
       SunTcorr2 = sunFunc.SunTcorr2;
       moonFunc = MoonTcorrTable(
@@ -878,7 +863,7 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
       ); // 欽天求月離改正不是直接用經朔入轉，而是先要求太陽時間改正，加減經朔，再來入轉
       MoonTcorr1 = -moonFunc.MoonTcorr1;
       Tcorr2 = SunTcorr2 + MoonTcorr1;
-    } else if (Type === 11) {
+    } else if (Type === CalendarType.Shoushi) {
       SunDifAccum = SunDifAccumFormula(Sd, Name);
       moonFunc = MoonFormula(AnoAccum, Name);
       MoonDifAccum = moonFunc.MoonDifAccum;
@@ -889,7 +874,7 @@ export const AutoTcorr = (AnoAccum, Sd, Name, NodeAccum) => {
     }
     SunTcorr = SunTcorr2 || SunTcorr1 || 0;
     MoonTcorr = MoonTcorr2 || MoonTcorr1;
-    if (Type >= 5 && Type <= 10) {
+    if (Type >= CalendarType.Jiuzhi && Type <= CalendarType.ChongxiuDaming) {
       const Portion = AutoNodePortion(Name);
       NodeAccumCorrA = SunTcorr + Portion * MoonTcorr; //  // 劉金沂《麟德曆交食計算法》。 const signNodeAccum = 1 // NodeAccumHalf > NodeQuar ? -1 : 1// 交前、先交。交後符號同定朔改正，交前，與定朔相反。 // 至少大衍的符號和定朔完全相同「⋯⋯以朓減朒加入交常」
       NodeAccumCorrB = Portion * SunTcorr + MoonTcorr; // 太陽入交定日，上面是月亮入交定日
@@ -924,80 +909,35 @@ export const AutoDifAccum = (AnoAccum, Sd, Name) => {
   let DifAccumFunc = {};
   let SunDifAccum = 0;
   let MoonDifAccum = 0;
-  if (
-    [
-      "Huangchu",
-      "Liuzhi",
-      "Wangshuozhi",
-      "Sanji",
-      "Xuanshi",
-      "Jiayin",
-      "Tianhe",
-      "Daxiang",
-      "Kaihuang",
-      "Yukuo",
-      "Zhangmengbin",
-      "Liuxiaosun",
-      "Yisi",
-      "LindeB",
-      "Shenlong",
-      "Zhide",
-      "Daming1",
-      "Daming2",
-      "Yiwei",
-      "Gengwu"
-    ].includes(Name)
-  ) {
-    if (Name === "Huangchu") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Qianxiang").MoonDifAccum;
-    } else if (["Liuzhi", "Wangshuozhi", "Sanji"].includes(Name)) {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Jingchu").MoonDifAccum;
-    } else if (Name === "Xuanshi") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Tsrengguang").MoonDifAccum;
-    } else if (["Jiayin", "Tianhe", "Daxiang"].includes(Name)) {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Tianbao").MoonDifAccum;
-    } else if (Name === "Kaihuang") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Yuanjia").MoonDifAccum;
-    } else if (Name === "Yukuo") {
-      MoonDifAccum = AutoDifAccum(AnoAccum, 0, "Daming").MoonDifAccum;
-    } else {
-      if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Daye");
-      } else if (["Yisi", "LindeB", "Shenlong"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Linde");
-      } else if (Name === "Zhide") {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Dayan");
-      } else if (["Daming1", "Daming2"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Jiyuan");
-      } else if (["Yiwei", "Gengwu"].includes(Name)) {
-        DifAccumFunc = AutoDifAccum(AnoAccum, Sd, "Daming3");
-      }
-      SunDifAccum = DifAccumFunc.SunDifAccum;
-      MoonDifAccum = DifAccumFunc.MoonDifAccum;
-    }
+  if (Object.hasOwn(BorrowMoon, Name)) {
+    MoonDifAccum = AutoDifAccum(AnoAccum, 0, BorrowMoon[Name]).MoonDifAccum;
+  } else if (Object.hasOwn(BorrowBoth, Name)) {
+    DifAccumFunc = AutoDifAccum(AnoAccum, Sd, BorrowBoth[Name]);
+    SunDifAccum = DifAccumFunc.SunDifAccum;
+    MoonDifAccum = DifAccumFunc.MoonDifAccum;
   } else {
     if (Sd) {
       if (["Daye", "Wuyin", "WuyinB"].includes(Name)) {
         SunDifAccum = AutoTcorr(0, Sd, Name).SunTcorr1 * AutoMoonAvgV(Name);
-      } else if (Type <= 4) {
+      } else if (Type <= CalendarType.Yuanjia) {
       } else if (["Yitian", "Guantian"].includes(Name)) {
         SunDifAccum = SunDifAccumFormula(Sd, Name);
-      } else if (["Futian", "Mingtian"].includes(Name) || Type === 11) {
+      } else if (["Futian", "Mingtian"].includes(Name) || Type === CalendarType.Shoushi) {
         SunDifAccum = SunDifAccumFormula(Sd, Name);
-      } else if (Type < 11) {
+      } else if (Type < CalendarType.Shoushi) {
         SunDifAccum = SunDifAccumTable(Sd, Name);
       }
     }
     if (AnoAccum) {
       if (["Daye", "Wuyin", "WuyinB"].includes(Name)) {
         MoonDifAccum = MoonTcorrTable1(AnoAccum, Name).MoonDifAccum1;
-      } else if (Type <= 4) {
+      } else if (Type <= CalendarType.Yuanjia) {
         MoonDifAccum = MoonTcorrTable1(AnoAccum, Name).MoonDifAccum1;
       } else if (["Yitian", "Guantian"].includes(Name)) {
         MoonDifAccum = MoonDifAccumTable(AnoAccum, Name);
-      } else if (["Futian", "Mingtian"].includes(Name) || Type === 11) {
+      } else if (["Futian", "Mingtian"].includes(Name) || Type === CalendarType.Shoushi) {
         MoonDifAccum = MoonFormula(AnoAccum, Name).MoonDifAccum;
-      } else if (Type < 11) {
+      } else if (Type < CalendarType.Shoushi) {
         MoonDifAccum = MoonDifAccumTable(AnoAccum, Name);
       }
     }
@@ -1011,71 +951,19 @@ export const anojour = (AnoAccum, Name) => {
   AnoAccum = fmod(AnoAccum, Anoma);
   let Anojour = 0;
   let AnomaCycle = 0;
-  if (
-    [
-      "Huangchu",
-      "Liuzhi",
-      "Wangshuozhi",
-      "Sanji",
-      "Xuanshi",
-      "Jiayin",
-      "Tianhe",
-      "Daxiang",
-      "Kaihuang",
-      "Yukuo",
-      "Zhangmengbin",
-      "Liuxiaosun",
-      "Yisi",
-      "LindeB",
-      "Shenlong",
-      "Zhide",
-      "Daming1",
-      "Daming2",
-      "Yiwei",
-      "Gengwu"
-    ].includes(Name)
-  ) {
-    if (Name === "Huangchu") {
-      Anojour = AnojourTable1(AnoAccum, "Qianxiang");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Qianxiang");
-    } else if (["Liuzhi", "Wangshuozhi", "Sanji"].includes(Name)) {
-      Anojour = AnojourTable1(AnoAccum, "Jingchu");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Jingchu");
-    } else if (Name === "Xuanshi") {
-      Anojour = AnojourTable1(AnoAccum, "Tsrengguang");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Tsrengguang");
-    } else if (["Jiayin", "Tianhe", "Daxiang"].includes(Name)) {
-      Anojour = AnojourTable1(AnoAccum, "Tianbao");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Tianbao");
-    } else if (Name === "Kaihuang") {
-      Anojour = AnojourTable1(AnoAccum, "Yuanjia");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Yuanjia");
-    } else if (Name === "Yukuo") {
-      Anojour = AnojourTable1(AnoAccum, "Daming");
-      AnomaCycle = AnojourTable1(Anoma - 1e-13, "Daming");
-    } else if (["Zhangmengbin", "Liuxiaosun"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Daye");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Daye");
-    } else if (["Yisi", "LindeB", "Shenlong"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Linde");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Linde");
-    } else if (Name === "Zhide") {
-      Anojour = AnojourTable2(AnoAccum, "Dayan");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Dayan");
-    } else if (["Daming1", "Daming2"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Jiyuan");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Jiyuan");
-    } else if (["Yiwei", "Gengwu"].includes(Name)) {
-      Anojour = AnojourTable2(AnoAccum, "Daming3");
-      AnomaCycle = AnojourTable2(Anoma - 1e-13, "Daming3");
-    }
-  } else if (Type > 1 && Type < 5) {
+  if (Object.hasOwn(BorrowMoon, Name)) {
+    Anojour = AnojourTable1(AnoAccum, BorrowMoon[Name]);
+    AnomaCycle = AnojourTable1(Anoma - 1e-13, BorrowMoon[Name]);
+  } else if (Object.hasOwn(BorrowBoth, Name)) {
+    Anojour = AnojourTable2(AnoAccum, BorrowBoth[Name]);
+    AnomaCycle = AnojourTable2(Anoma - 1e-13, BorrowBoth[Name]);
+  } else if (Type > CalendarType.Sifen && Type < CalendarType.Jiuzhi) {
     Anojour = AnojourTable1(AnoAccum, Name);
     AnomaCycle = AnojourTable1(Anoma - 1e-13, Name);
   } else if (Name === "Mingtian") {
     Anojour = MoonFormula(AnoAccum, Name).Anojour;
     AnomaCycle = 368.3708;
-  } else if (Name === "Futian" || Type === 11) {
+  } else if (Name === "Futian" || Type === CalendarType.Shoushi) {
     Anojour = MoonFormula(AnoAccum, Name).Anojour;
     AnomaCycle = MoonFormula(Anoma - 1e-13, Name).Anojour;
   } else {
@@ -1116,7 +1004,7 @@ const MoonDifAccumMax2 = (Name) => {
   let cM = 0;
   if (SunAcrAvgDifList) {
     let SunDenom = Denom;
-    if (Name === "Qintian" || (Type >= 8 && Name !== "Qianyuan"))
+    if (Name === "Qintian" || (Type >= CalendarType.Chongxuan && Name !== "Qianyuan"))
       SunDenom = 10000; // 崇玄也是萬分母
     const SunAcrAvgDifListList = []; // 這個多此一舉的SunAcrAvgDifListList一定不能刪掉，否則多次運算就會越來越小
     for (let i = 0; i <= 23; i++) {
@@ -1139,7 +1027,7 @@ const MoonDifAccumMax2 = (Name) => {
     const MoonAcrAvgDifList = []; // 損益率。速差。消減息加，前消後息。加減數（限）。《古代曆法計算法》第515-518頁。《中國古代曆法》第453頁說劉洪濤誤會爲實平行差。麟德爲增減率
     let MoonDifAccumList = [];
     let MoonDegDenom = Denom;
-    if (Name === "Qintian" || Type >= 8) {
+    if (Name === "Qintian" || Type >= CalendarType.Chongxuan) {
       MoonDegDenom = 100;
       if (["Yingtian", "Yitian"].includes(Name)) MoonDegDenom = Denom / 100;
     }

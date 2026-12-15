@@ -40,7 +40,7 @@ lastmod: 2026-10-15
 3. `npm start` 本地開發；`npm run build` 構建到 `dist/`，`npm run serve` 本地預覽構建結果（與原來相同）
 4. `npm test` 運行測試；`npm run lint` 檢查新代碼；`npm run lint:legacy` 列出舊代碼中可能的 bug
 
-重構期間的計劃與進度見 `docs/refactor-plan.md`、`docs/refactor-progress.md`。
+重構期間的計劃與進度見 `docs/refactor-plan.md`、`docs/refactor-progress.md`。移植自其他程序的代碼、外部數據表及其許可見 `docs/third-party-sources.md`。
 
 ### 文件功能
 

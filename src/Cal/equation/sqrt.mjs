@@ -2,11 +2,11 @@ import { SliceNum } from "./math.mjs";
 
 // 九章算術開方術。暫時有問題，只能處理平方數，開不盡的就沒辦法了。這個文件的功能不重要，可以忽略不管。
 export const SqrtA = (Input, Mode) => {
-  Mode = parseInt(Mode);
+  Mode = parseInt(Mode, 10);
   if (Mode < 2 || Mode > 3) {
     throw new Error("[開方] 請輸入2或3！");
   }
-  let c = SliceNum(Input, Mode).cString;
+  const c = SliceNum(Input, Mode).cString;
   const z = SliceNum(Input, Mode).a;
   const LenAns = z.length;
   let a = 0;
@@ -18,7 +18,7 @@ export const SqrtA = (Input, Mode) => {
     equation = equation3;
   }
   for (let k = 0; k <= c.length; k++) {
-    const f = parseInt(Minus + c[k]);
+    const f = parseInt(Minus + c[k], 10);
     if (k === 0) {
       for (let i = 1; i <= 10; i++) {
         if (i ** Mode <= f && (i + 1) ** Mode > f) {
@@ -52,7 +52,7 @@ export const SqrtA = (Input, Mode) => {
     Print = ans + " ^ 3 = " + parseFloat((ans ** Mode).toPrecision(14));
   }
   Input = +Input;
-  a = parseInt(a);
+  a = parseInt(a, 10);
   if (Mode === 2) {
     if (parseFloat((ans ** Mode).toPrecision(14)) !== Input) {
       const r = parseFloat((Input - ans ** Mode).toPrecision(14));
@@ -81,11 +81,11 @@ export const SqrtA = (Input, Mode) => {
 
 // 累減開方術=招差開方術、級數開方數、蟬聯法
 export const SqrtC = (Input, Mode) => {
-  Mode = parseInt(Mode);
+  Mode = parseInt(Mode, 10);
   if (![2, 3, 5, 7, 9].includes(Mode)) {
     throw new Error("[開方] 請輸入2、3、5、7、9！");
   }
-  let c = SliceNum(Input, Mode).cString;
+  const c = SliceNum(Input, Mode).cString;
   const z = SliceNum(Input, Mode).a;
   const LenAns = z.length;
   let a = 0;
@@ -105,7 +105,7 @@ export const SqrtC = (Input, Mode) => {
   } else if (Mode === 9) {
     equation = equation9;
   }
-  let f = parseInt(Minus + c[0]);
+  let f = parseInt(Minus + c[0], 10);
   let b = 0;
   for (let k = 0; k <= c.length; k++) {
     if (k === 0) {
@@ -119,7 +119,7 @@ export const SqrtC = (Input, Mode) => {
           break;
         }
       }
-      f = parseInt(Minus + c[1]);
+      f = parseInt(Minus + c[1], 10);
     } else {
       let Minus = f;
       b = 1;
@@ -131,13 +131,13 @@ export const SqrtC = (Input, Mode) => {
       if (Minus === 0) {
         break;
       }
-      f = parseInt(Minus + c[k + 1]);
+      f = parseInt(Minus + c[k + 1], 10);
     }
   }
   a = a.toString();
   const tmp1 = a.slice(0, LenAns);
   const tmp2 = a.slice(LenAns);
-  let ans = parseFloat(Number(tmp1.concat(".").concat(tmp2)).toPrecision(14));
+  const ans = parseFloat(Number(tmp1.concat(".").concat(tmp2)).toPrecision(14));
   const Print =
     ans +
     " ^ " +

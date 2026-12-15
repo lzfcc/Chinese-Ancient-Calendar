@@ -81,7 +81,7 @@ const Deci2Int_1 = function () {
   // 輸入字符串
   const Raw = arguments[0].split(/;|,|，|。|；|｜| /);
   let Portion = 1;
-  let Int = [];
+  const Int = [];
   for (let j = 0; j < Raw.length; j++) {
     Int[j] = +Raw[j];
     let i = 0;
@@ -171,7 +171,7 @@ export const SliceNum = (Input, num = 3) => {
   // a：小數點前，b：小數點後，c：并之
   Input = Input.toString();
   Input = Input.split(".");
-  num = parseInt(num);
+  num = parseInt(num, 10);
   let Front = Input[0];
   let Suffix = [];
   if (Input.length > 1) {
@@ -187,16 +187,16 @@ export const SliceNum = (Input, num = 3) => {
   }
   aString = aString.reverse();
   for (let i = 0; i < aString.length; i++) {
-    a[i] = parseInt(aString[i]);
+    a[i] = parseInt(aString[i], 10);
   }
   const b = [];
-  let bString = [];
+  const bString = [];
   for (let i = 0; i < len2 / num; i++) {
     bString[i] = Suffix.slice(0, num);
     Suffix = Suffix.slice(num);
   }
   for (let i = 0; i < bString.length; i++) {
-    b[i] = parseInt(bString[i]);
+    b[i] = parseInt(bString[i], 10);
   }
   const cString = aString.concat(bString);
   return { a, cString };

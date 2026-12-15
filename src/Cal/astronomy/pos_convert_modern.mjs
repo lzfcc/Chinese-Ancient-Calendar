@@ -8,13 +8,10 @@ import {
   tand,
   cotd,
   asind,
-  acosd,
-  atand,
-  atan2d
+  atand
 } from "../parameter/functions.mjs";
 import {
   FlatLon2FlatLat,
-  HighLon2FlatLat,
   Lon2Gong,
   LonFlat2High,
   LonHigh2Flat

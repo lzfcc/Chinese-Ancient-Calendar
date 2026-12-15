@@ -119,6 +119,37 @@ describe("createComputeClient", () => {
     await expect(pending).rejects.toThrow("script error");
     expect(created[0].terminated).toBe(true);
   });
+
+  it("创建 worker 失败时调用结束，busy 归零，之后可重试（suspected-bugs #23）", async () => {
+    let fail = true;
+    const { create: createOk } = fakeWorkerFactory();
+    const client = createComputeClient(() => {
+      if (fail) throw new Error("no worker");
+      return createOk();
+    });
+    await expect(client.call("math.add", 1, 2)).rejects.toThrow("no worker");
+    expect(client.busy).toBe(false);
+    fail = false;
+    await expect(client.call("math.add", 1, 2)).resolves.toBe(3);
+  });
+
+  it("发送消息同步失败时调用结束，busy 归零，并丢弃该 worker（suspected-bugs #23）", async () => {
+    const { create, created } = fakeWorkerFactory();
+    const client = createComputeClient(create);
+    await expect(client.call("math.add", 1, 1)).resolves.toBe(2);
+    const original = created[0].postMessage;
+    created[0].postMessage = () => {
+      throw new Error("DataCloneError");
+    };
+    await expect(client.call("math.add", 1, 2)).rejects.toThrow(
+      "DataCloneError"
+    );
+    expect(client.busy).toBe(false);
+    expect(created[0].terminated).toBe(true);
+    created[0].postMessage = original;
+    await expect(client.call("math.add", 2, 2)).resolves.toBe(4);
+    expect(created).toHaveLength(2);
+  });
 });
 
 // 前端源码中 call("领域.函数名", …) 的所有调用

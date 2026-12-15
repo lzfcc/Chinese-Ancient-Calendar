@@ -55,10 +55,11 @@ export default function DateToJd() {
       const day = isBlank(values.dd) ? 1 : +values.dd;
       if (day > daysInMonth(year, month))
         check.fail(i18n.translate("noSuchDay", { year, month, day }));
-      if (year === 1582 && month === 10 && day >= 5 && day <= 14)
-        check.fail(i18n.translate("gregorianGap"));
       const { yy, mm, dd, h, m, s, ms } = values;
-      return date2Jd(yy, mm, dd, h, m, s, ms);
+      return {
+        jd: date2Jd(yy, mm, dd, h, m, s, ms),
+        gregorianGap: year === 1582 && month === 10 && day >= 5 && day <= 14
+      };
     });
 
   return (
@@ -83,8 +84,9 @@ export default function DateToJd() {
       {output !== null ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
           <p>
-            {i18n.translate("julianDay")} {output}
+            {i18n.translate("julianDay")} {output.jd}
           </p>
+          {output.gregorianGap ? <p>{i18n.translate("gregorianGap")}</p> : null}
         </div>
       ) : null}
     </div>

@@ -1,6 +1,6 @@
 import { multiply, divide, add } from "mathjs";
 import { precessionMx } from "./precession.mjs";
-import { nutaMx } from "./nutation.mjs";
+import { nutaMx, Obliq2000 } from "./nutation.mjs";
 import { MansNameList } from "../parameter/constants.mjs";
 import { Fbmx, rr1, xyz2lonlat } from "../astronomy/pos_functions.mjs";
 import { Parsec, R2D, cDay } from "../parameter/functions.mjs";
@@ -11,6 +11,7 @@ import { lonEqua2Cwh } from "../astronomy/pos_convert_modern.mjs";
 import { LonFlat2High } from "../astronomy/pos_convert.mjs";
 // [AT-HYG Subset v2.4](https://astronexus.com/hyg/) parsec
 // 由AT-HYG算出來的數據和廖育棟的有點點區別。以下直接取自廖育棟的starCharts/brightStars.js
+// 許可：ytliu0/starCharts 爲 GPL-3.0，AT-HYG 爲 CC BY-SA 4.0，見 docs/third-party-sources.md、docs/author-review.md R47
 // 獲取brightStars.js信息的代碼
 // function getInfoByName(arr, name) {
 //     const item = arr.find(obj => obj.hip == name);
@@ -222,14 +223,18 @@ export const mansModernList = (Jd, Name) => {
   const CwhAccumList = {};
   const T = (Jd - 2451545) / 36525;
   const { N, Obliq } = nutaMx(T);
-  const NP = multiply(precessionMx(T), N);
+  const NP = multiply(N, precessionMx(T)); // 先歲差後章動：N·P（原作 P·N，2026-12 作者審閱 R45）
   const NPB = multiply(NP, Fbmx);
   const { X: XSEclpRaw, V: VSEclpRaw } = calXV_vsop("Sun", Jd); // VSOP算出來的是黃道。算太陽的目的是計算視差
-  const XSRaw = multiply(rr1(-Obliq), XSEclpRaw);
-  const XS = multiply(NPB, XSRaw);
-  const VSRaw = multiply(rr1(-Obliq), VSEclpRaw);
+  const XSRaw = multiply(rr1(-Obliq2000), XSEclpRaw); // J2000 黃道轉赤道用 ε₀（R45）
+  const XSGeo = multiply(NPB, XSRaw);
+  const VSRaw = multiply(rr1(-Obliq2000), VSEclpRaw);
   const VE = multiply(multiply(NP, VSRaw), -1);
   const Beta = divide(VE, cDay);
+  // 太陽也加光行差，與下面的宿距星一致（原作只給宿距星加，宿度差約 20.8″，R45）
+  const XSGeoMod = Math.hypot(...XSGeo.toArray());
+  const nS_B = add(divide(XSGeo, XSGeoMod), Beta);
+  const XS = multiply(divide(nS_B, Math.hypot(...nS_B.toArray())), XSGeoMod);
   const { WhEqLon, WhEqObliq } = lonEqua2Cwh(Jd); // 白赤交點赤經，算九道用的
   const tmp = 360 - LonFlat2High(WhEqObliq, (360 - WhEqLon) % 360); // 白道度CwhLon是從白赤交點起算，所以要根據白赤交點的赤經，歸算出應該加上的度數
   for (let i = 0; i < 28; i++) {

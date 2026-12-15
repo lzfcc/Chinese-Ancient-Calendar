@@ -17,90 +17,69 @@ import {
   NumList
 } from "../parameter/constants.mjs";
 
+// 1 起算的循環序號：cycle(13, 12) = 1，cycle(0, 12) = 12（地支、月份等從 1 數起的列表用）。
+// 原寫法 Math.round(x % 12.1) 在 x ≥ 73 時出錯，這裏的參數都在 1–40 以內，結果相同。
+const cycle = (x, n) => ((((x - 1) % n) + n) % n) + 1;
+
+// 歲刑：子刑卯、丑刑戌、寅刑巳、卯刑子、辰刑辰、巳刑申、午刑午、未刑丑、申刑寅、酉刑酉、戌刑未、亥刑亥（下標爲年支序號）
+const SuixingList = [null, 4, 11, 6, 1, 5, 9, 7, 2, 3, 10, 8, 12];
+// 奏書、博士、力士、蠶室所在八卦序號，按年支所屬三合局（Three = 1…4）
+const ZoushuBoshiList = [
+  null,
+  { Zoushu: 1, Boshi: 5, Lishi: 7, Canshi: 8 },
+  { Zoushu: 7, Boshi: 8, Lishi: 5, Canshi: 1 },
+  { Zoushu: 5, Boshi: 1, Lishi: 8, Canshi: 7 },
+  { Zoushu: 8, Boshi: 7, Lishi: 1, Canshi: 5 }
+];
+// 大煞，按年支序號除以 4 的餘數（Four = 1…4）
+const DashaList = [null, 1, 10, 7, 4];
+
 export const YearGodConvert = (a, b, YearScOrder, YuanYear) => {
   // 干，支，干支
-  const MaleGong = Math.round((((7 - YuanYear) % 9) + 9) % 9.1); // 男女九宮算法用《象吉通書》，見《黑水城出土元代曆日研究》
-  const FemaleGong = Math.round((((5 + YuanYear) % 9) + 9) % 9.1);
+  const MaleGong = cycle(7 - YuanYear, 9); // 男女九宮算法用《象吉通書》，見《黑水城出土元代曆日研究》
+  const FemaleGong = cycle(5 + YuanYear, 9);
   const MaleFemale =
     "男" + NumList[MaleGong] + "宮女" + NumList[FemaleGong] + "宮";
-  let SuixingOrder = 4;
-  if (b === 2) SuixingOrder = 11;
-  else if (b === 3) SuixingOrder = 6;
-  else if (b === 4) SuixingOrder = 1;
-  else if (b === 5) SuixingOrder = 5;
-  else if (b === 6) SuixingOrder = 9;
-  else if (b === 7) SuixingOrder = 7;
-  else if (b === 8) SuixingOrder = 2;
-  else if (b === 9) SuixingOrder = 3;
-  else if (b === 10) SuixingOrder = 10;
-  else if (b === 11) SuixingOrder = 8;
-  else if (b === 12) SuixingOrder = 12;
-  const Suixing = BranchList[SuixingOrder];
-  const Sangmen = BranchList[Math.round((b + 2) % 12.1)];
-  const Guanfu = BranchList[Math.round((b + 4) % 12.1)];
-  const Suide = BranchList[Math.round((b + 5) % 12.1)];
-  const Suipo = BranchList[Math.round((b + 6) % 12.1)];
-  const Baihu = BranchList[Math.round((b + 8) % 12.1)];
-  const Taiyin = BranchList[Math.round((b + 10) % 12.1)];
+  const Suixing = BranchList[SuixingList[b] ?? 4];
+  const Sangmen = BranchList[cycle(b + 2, 12)];
+  const Guanfu = BranchList[cycle(b + 4, 12)];
+  const Suide = BranchList[cycle(b + 5, 12)];
+  const Suipo = BranchList[cycle(b + 6, 12)];
+  const Baihu = BranchList[cycle(b + 8, 12)];
+  const Taiyin = BranchList[cycle(b + 10, 12)];
   ///////
   //  const    FeiluOrder = ( (13 - b) / 3 - 1) * 3 + Math.round(b % 3.1) - 1
   ///////
   const YearStemFive = FiveList1[Math.ceil(a / 2)];
-  const tmp = Math.round((b + 11) % 12.1); // 向左移動一位
-  const tmp2 = 2 * Math.ceil(tmp / 3); // 以3爲一單元，在那個單元，並且對應FiveList2
+  const PrevBranch = cycle(b + 11, 12); // 向左移動一位
+  const tmp2 = 2 * Math.ceil(PrevBranch / 3); // 以3爲一單元，在那個單元，並且對應FiveList2
   const YearBranchFive =
-    Math.round(((tmp % 3) + 3) % 3.1) / 3 > 0.5
-      ? FiveList2[tmp2 - 1]
-      : FiveList2[tmp2];
-  const Three = Math.round(Math.ceil((b + 1) / 3) % 4.1);
-  const Jiangjun = BranchList[Math.round((Three * 3 + 7) % 12.1)];
-  const Canming = BranchList[Math.round((Three * 3 + 6) % 12.1)];
-  const Canguan = BranchList[Math.round((Three * 3 + 5) % 12.1)];
-  let ZoushuOrder = 1;
-  let BoshiOrder = 5;
-  let LishiOrder = 7;
-  let CanshiOrder = 8;
-  if (Three === 2) {
-    ZoushuOrder = 7;
-    BoshiOrder = 8;
-    LishiOrder = 5;
-    CanshiOrder = 1;
-  } else if (Three === 3) {
-    ZoushuOrder = 5;
-    BoshiOrder = 1;
-    LishiOrder = 8;
-    CanshiOrder = 7;
-  } else if (Three === 4) {
-    ZoushuOrder = 8;
-    BoshiOrder = 7;
-    LishiOrder = 1;
-    CanshiOrder = 5;
-  }
-  const Zoushu = Hexagram8List[ZoushuOrder];
-  const Boshi = Hexagram8List[BoshiOrder];
-  const Lishi = Hexagram8List[LishiOrder];
-  const Canshi = Hexagram8List[CanshiOrder];
+    cycle(PrevBranch, 3) / 3 > 0.5 ? FiveList2[tmp2 - 1] : FiveList2[tmp2];
+  const Three = cycle(Math.ceil((b + 1) / 3), 4);
+  const Jiangjun = BranchList[cycle(Three * 3 + 7, 12)];
+  const Canming = BranchList[cycle(Three * 3 + 6, 12)];
+  const Canguan = BranchList[cycle(Three * 3 + 5, 12)];
+  const Zoushu = Hexagram8List[ZoushuBoshiList[Three].Zoushu];
+  const Boshi = Hexagram8List[ZoushuBoshiList[Three].Boshi];
+  const Lishi = Hexagram8List[ZoushuBoshiList[Three].Lishi];
+  const Canshi = Hexagram8List[ZoushuBoshiList[Three].Canshi];
   ///////
-  const Four = Math.round(((b % 4) + 4) % 4.1); // 4個爲一單元
-  let tmp7 = Four * 3 - 1;
-  tmp7 = Four % 2 ? tmp7 + 3 : tmp7 - 3;
-  const Huangfan = BranchList[tmp7];
+  const Four = cycle(b, 4); // 4個爲一單元
+  let HuangfanOrder = Four * 3 - 1;
+  HuangfanOrder = Four % 2 ? HuangfanOrder + 3 : HuangfanOrder - 3;
+  const Huangfan = BranchList[HuangfanOrder];
   const Baowei = BranchList[(5 - Four) * 3 - 1];
   let BoshiOrder1 = Math.ceil(Four / 2) * 6 - 3;
   BoshiOrder1 = Four % 2 ? BoshiOrder1 : BoshiOrder1 - 2;
   const Fubing = StemList[BoshiOrder1];
-  let tmp8 = Math.ceil(Four / 2) * 6;
-  tmp8 = Four % 2 ? tmp8 : tmp8 - 3;
-  const Jiesha = BranchList[tmp8];
-  const tmp9 = Math.round((Math.round((6 - Four) % 4.1) + 2) % 4.1) * 3 - 1;
-  const Zaisha = BranchList[tmp9 - 1];
-  const Suisha = BranchList[tmp9];
-  let DashaOrder = 1;
-  if (Four === 2) DashaOrder = 10;
-  else if (Four === 3) DashaOrder = 7;
-  else if (Four === 4) DashaOrder = 4;
-  const Dasha = BranchList[DashaOrder];
-  const Bingfu = BranchList[tmp];
+  let JieshaOrder = Math.ceil(Four / 2) * 6;
+  JieshaOrder = Four % 2 ? JieshaOrder : JieshaOrder - 3;
+  const Jiesha = BranchList[JieshaOrder];
+  const SuishaOrder = cycle(cycle(6 - Four, 4) + 2, 4) * 3 - 1;
+  const Zaisha = BranchList[SuishaOrder - 1];
+  const Suisha = BranchList[SuishaOrder];
+  const Dasha = BranchList[DashaList[Four]];
+  const Bingfu = BranchList[PrevBranch];
   const Sifu = Suide;
   const KuiMon = (YuanYear % 6) + 2;
   const GangMon = KuiMon + 6;
@@ -173,7 +152,7 @@ export const YearGodConvert = (a, b, YearScOrder, YuanYear) => {
 // 8   1   3                 6   8   1
 // 4   6   2                 2   4   9
 const YearColorConvert_BACKUP = (YuanYear) => {
-  let YearColor = [];
+  const YearColor = [];
   if (YuanYear > 0) {
     const row1an = fmod(8 - YuanYear, 9);
     const row1bn = fmod(4 - YuanYear, 9);
@@ -304,29 +283,21 @@ export const MonColorConvert = (YuanYear, i, ZhengMonScOrder) => {
 };
 // console.log(MonColorConvert(111, 3))
 
+// 大時，按月份所屬的季（Three2 = 1…4）
+const DashiList = [null, 4, 1, 10, 7];
+
 export const WangwangConvert = (i, Stem, Branch, JieNum, JieDifInt) => {
-  const Four = Math.round(((i % 4) + 4) % 4.1);
+  const Four = cycle(i, 4);
   const First1 = 3 + Math.floor((i - 0.1) / 4);
-  const End1 = Math.round(((Four - 1) * 3 + First1) % 12.1);
-  const Three1 = Math.round(((JieNum % 3) + 3) % 3.1);
+  const End1 = cycle((Four - 1) * 3 + First1, 12);
+  const Three1 = cycle(JieNum, 3);
   const First2 = 7 + Math.floor((JieNum - 0.1) / 3);
   const End2 = Three1 * First2;
   const Three2 = Math.ceil(i / 3);
-  let Dashi = 0;
-  let Xiaoshi = 0;
-  if (Math.round((i + 2) % 12.1) === Branch) Xiaoshi = 1;
-  if (Three2 === 1) {
-    if (Branch === 4) Dashi = 1;
-  } else if (Three2 === 2) {
-    if (Branch === 1) Dashi = 1;
-  } else if (Three2 === 3) {
-    if (Branch === 10) Dashi = 1;
-  } else if (Three2 === 4) {
-    if (Branch === 7) Dashi = 1;
-  }
-  const Three3 = Math.round((((i + 1) % 3) + 3) % 3.1);
-  let Guiji = 0;
-  if (Stem === Three3 || Branch === Three3) Guiji = 1;
+  const Dashi = DashiList[Three2] === Branch;
+  const Xiaoshi = cycle(i + 2, 12) === Branch;
+  const Three3 = cycle(i + 1, 3);
+  const Guiji = Stem === Three3 || Branch === Three3;
   return (
     (Branch === End1 ? "往亡" : "") +
     (JieDifInt === End2 ? "氣亡" : "") +
@@ -340,7 +311,7 @@ export const WangwangConvert = (i, Stem, Branch, JieNum, JieDifInt) => {
 
 export const FubaoConvert = (iRaw, Stem) => {
   // 復日（報日、重日）
-  const i = Math.round(iRaw % 6.1);
+  const i = cycle(iRaw, 6);
   let Fu1 = 0;
   let Fu2 = 0;
   if (iRaw % 3 === 0 && (Stem === 5 || Stem === 6)) {
@@ -356,47 +327,14 @@ export const FubaoConvert = (iRaw, Stem) => {
   return (Fu1 ? "復一" : "") + (Fu2 ? "復二" : "");
 };
 
+// 長星、短星所在日（下標爲月份，可有兩日）
+const LongStarList = [null, [7], [4], [1], [9], [15], [10], [8], [2, 5], [3, 4], [1], [11], [9]];
+const ShortStarList = [null, [21], [19], [16], [25], [25], [20], [22], [18, 19], [16, 17], [14], [22], [25]];
+
 export const LsStarConvert = (i, k) => {
-  let LsStar1 = 0;
-  let LsStar2 = 0;
-  if (i === 1) {
-    if (k === 7) LsStar1 = 1;
-    else if (k === 21) LsStar2 = 1;
-  } else if (i === 2) {
-    if (k === 4) LsStar1 = 1;
-    else if (k === 19) LsStar2 = 1;
-  } else if (i === 3) {
-    if (k === 1) LsStar1 = 1;
-    else if (k === 16) LsStar2 = 1;
-  } else if (i === 4) {
-    if (k === 9) LsStar1 = 1;
-    else if (k === 25) LsStar2 = 1;
-  } else if (i === 5) {
-    if (k === 15) LsStar1 = 1;
-    else if (k === 25) LsStar2 = 1;
-  } else if (i === 6) {
-    if (k === 10) LsStar1 = 1;
-    else if (k === 20) LsStar2 = 1;
-  } else if (i === 7) {
-    if (k === 8) LsStar1 = 1;
-    else if (k === 22) LsStar2 = 1;
-  } else if (i === 8) {
-    if (k === 2 || k === 5) LsStar1 = 1;
-    else if (k === 18 || k === 19) LsStar2 = 1;
-  } else if (i === 9) {
-    if (k === 3 || k === 4) LsStar1 = 1;
-    else if (k === 16 || k === 17) LsStar2 = 1;
-  } else if (i === 10) {
-    if (k === 1) LsStar1 = 1;
-    else if (k === 14) LsStar2 = 1;
-  } else if (i === 11) {
-    if (k === 11) LsStar1 = 1;
-    else if (k === 22) LsStar2 = 1;
-  } else if (i === 12) {
-    if (k === 9) LsStar1 = 1;
-    else if (k === 25) LsStar2 = 1;
-  }
-  const Fanzhi = Math.round((13 - Math.ceil((i + 2) / 2)) % 6.1);
+  const LsStar1 = LongStarList[i]?.includes(k);
+  const LsStar2 = !LsStar1 && ShortStarList[i]?.includes(k);
+  const Fanzhi = cycle(13 - Math.ceil((i + 2) / 2), 6);
   return (
     (LsStar1 ? "長星" : "") +
     (LsStar2 ? "短星" : "") +
@@ -406,56 +344,18 @@ export const LsStarConvert = (i, k) => {
 
 // 每月血支：正月丑．二月寅．三月卯．四月辰．五月巳．六月午．七月未．八月申．九月酉．十月戌．十一月亥．十二月子．
 // 每月血忌：正月丑2．二月未8．三月寅3．四月申9．五月卯4．六月酉10．七月辰5．八月戌11．九月巳6．十月亥12．十一月午7．十二月子1．
+// 血忌、臨日所在地支（下標爲月份）；血支是月份的下一支
+const BloodJiList = [null, 2, 8, 3, 9, 4, 10, 5, 11, 6, 12, 7, 1];
+const LinList = [null, 7, 12, 9, 2, 11, 4, 1, 6, 3, 8, 5, 10];
+
 export const BloodConvert = (i, Branch, k) => {
+  const isZhi = Branch === cycle(i + 1, 12);
+  const isJi = Branch === BloodJiList[i];
   let Blood = 0;
-  let Lin = 0;
-  if (i === 1) {
-    if (Branch === 2) Blood = "血支血忌";
-    else if (Branch === 7 && k <= 10) Lin = 1;
-  } else if (i === 2) {
-    if (Branch === 3) Blood = "血支";
-    else if (Branch === 8) Blood = "血忌";
-    else if (Branch === 12 && k <= 10) Lin = 1;
-  } else if (i === 3) {
-    if (Branch === 4) Blood = "血支";
-    else if (Branch === 3) Blood = "血忌";
-    else if (Branch === 9 && k <= 10) Lin = 1;
-  } else if (i === 4) {
-    if (Branch === 5) Blood = "血支";
-    else if (Branch === 9) Blood = "血忌";
-    else if (Branch === 2 && k <= 10) Lin = 1;
-  } else if (i === 5) {
-    if (Branch === 6) Blood = "血支";
-    else if (Branch === 4) Blood = "血忌";
-    else if (Branch === 11 && k <= 10) Lin = 1;
-  } else if (i === 6) {
-    if (Branch === 7) Blood = "血支";
-    else if (Branch === 10) Blood = "血忌";
-    else if (Branch === 4 && k <= 10) Lin = 1;
-  } else if (i === 7) {
-    if (Branch === 8) Blood = "血支";
-    else if (Branch === 5) Blood = "血忌";
-    else if (Branch === 1 && k <= 10) Lin = 1;
-  } else if (i === 8) {
-    if (Branch === 9) Blood = "血支";
-    else if (Branch === 11) Blood = "血忌";
-    else if (Branch === 6 && k <= 10) Lin = 1;
-  } else if (i === 9) {
-    if (Branch === 10) Blood = "血支";
-    else if (Branch === 6) Blood = "血忌";
-    else if (Branch === 3 && k <= 10) Lin = 1;
-  } else if (i === 10) {
-    if (Branch === 11) Blood = "血支";
-    else if (Branch === 12) Blood = "血忌";
-    else if (Branch === 8 && k <= 10) Lin = 1;
-  } else if (i === 11) {
-    if (Branch === 12) Blood = "血支";
-    else if (Branch === 7) Blood = "血忌";
-    else if (Branch === 5 && k <= 10) Lin = 1;
-  } else if (i === 12) {
-    if (Branch === 1) Blood = "血支血忌";
-    else if (Branch === 10 && k <= 10) Lin = 1;
-  }
+  if (isZhi && isJi) Blood = "血支血忌";
+  else if (isZhi) Blood = "血支";
+  else if (isJi) Blood = "血忌";
+  const Lin = !Blood && Branch === LinList[i] && k <= 10;
   return {
     Blood,
     Lin: Lin ? "臨日" : ""

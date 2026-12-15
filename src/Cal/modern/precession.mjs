@@ -1,3 +1,8 @@
+/**
+ * 來源：Vondrák, Capitaine & Wallace (2011) 長期歲差模型；代碼由 https://github.com/dreamalligator/vondrak
+ * （現爲 tom-spalding/vondrak，MIT 許可）經 GPT 轉寫爲 JS。本文件另保留作者自寫的 IAU2006 歲差。
+ * 改動：轉寫時的改動待作者確認（docs/author-review.md R47）。
+ */
 import { matrix } from "mathjs";
 import { S2R, pi2 } from "../parameter/functions.mjs";
 /**
@@ -153,14 +158,14 @@ function ltp_pequ(T) {
   X *= S2R;
   Y *= S2R;
   // Form the equator pole vector
-  let veq0 = X;
-  let veq1 = Y;
+  const veq0 = X;
+  const veq1 = Y;
   const W2 = X * X + Y * Y;
   let veq2 = 0.0;
   if (W2 < 1.0) {
     veq2 = Math.sqrt(1.0 - W2);
   }
-  let veq = [veq0, veq1, veq2];
+  const veq = [veq0, veq1, veq2];
   return veq;
 }
 // console.log(ltp_pequ(2005))

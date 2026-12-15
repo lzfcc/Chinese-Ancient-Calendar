@@ -1,3 +1,4 @@
+import { CalendarType } from "../../core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import {
   BranchList,
@@ -45,7 +46,7 @@ const ClockWeijin = (Deci, Name) => {
   const { Type } = Para[Name];
   Deci = big(Deci);
   const Portion = big.div(100, 12);
-  if (Name === "Easthan" || Type >= 5) {
+  if (Name === "Easthan" || Type >= CalendarType.Jiuzhi) {
     Deci = Deci.add(100 / 24).mod(100);
   }
   let ClockOrder = Deci.div(Portion).floor().toNumber();
@@ -55,13 +56,14 @@ const ClockWeijin = (Deci, Name) => {
     ClockOrder++;
   }
   let TwelveName = "";
-  if (Type <= 4) {
+  if (Name === "Wuyin") {
+    // 戊寅交食加時。滕艳辉等:《戊寅元历》的日月食推算方法
+    // 戊寅曆屬 Type 4，須先於 Type 判斷，否則用不到此表（R49-9）
+    TwelveName = TwelveListWuyin[Twelve];
+  } else if (Type <= CalendarType.Yuanjia) {
     TwelveName = TwelveList[Twelve];
   } else if (Name === "Huangji") {
     TwelveName = TwelveListHuangji[Twelve];
-  } else if (Name === "Wuyin") {
-    // 戊寅交食加時。滕艳辉等:《戊寅元历》的日月食推算方法
-    TwelveName = TwelveListWuyin[Twelve];
   }
   return BranchList[ClockOrder + 1] + "時" + TwelveName;
 };
@@ -84,16 +86,18 @@ const ClockTmp = (Deci, Mode) => {
   const ClockOrder = Math.trunc(KeRaw / Portion2);
   const QuarOrder = Math.trunc(KeRaw - ClockOrder * Portion2);
   // const MinOrder = Math.trunc(deci(KeRaw) * 100)
-  return BranchList[ClockOrder + 1] + "時" + QuarList[QuarOrder % 8] + "刻"; // + nzh.encodeS(MinOrder) +'分'
+  // 108 刻制每辰 9 刻、120 刻制每辰 10 刻，刻序可到 8、9；原先取 % 8 會回繞到「初」（suspected-bugs #44）
+  return BranchList[ClockOrder + 1] + "時" + "初一二三四五六七八九"[QuarOrder] + "刻"; // + nzh.encodeS(MinOrder) +'分'
 };
 
 const Clock24 = (Deci) => {
-  const Portion = 100 / 24 + 1e-10;
-  let ClockOrder = Math.trunc(Deci / Portion);
-  const ClockFrac = Deci - ClockOrder * Portion;
-  const Twelve = Math.trunc((ClockFrac / Portion) * 12);
+  // 偏移原先加在每段長度上，整點會落入上一段末尾而顯示「弱」；改加在位置上（R49-9）
+  const Pos = (Deci * 24) / 100 + 1e-9;
+  let ClockOrder = Math.trunc(Pos);
+  const Twelve = Math.trunc((Pos - ClockOrder) * 12);
   if (Twelve === 11) {
-    ClockOrder++;
+    // 最後一段屬下一時，過了第 24 時回到第 1 時；原先會得到 undefined（suspected-bugs #44）
+    ClockOrder = (ClockOrder + 1) % 24;
   }
   return TwentyfourList[ClockOrder] + "時" + TwelveList[Twelve];
 };
@@ -101,7 +105,7 @@ const Clock24 = (Deci) => {
 const ClockTang = (Deci) => {
   // 唐、宋皇祐之前。1/3刻放在時辰最後，可能是初或正兩種情況
   const KeRaw = (Deci + 100 / 24 + 1e-10) % 100; // 夜半子半
-  let ClockOrder = Math.trunc(KeRaw / (100 / 12));
+  const ClockOrder = Math.trunc(KeRaw / (100 / 12));
   const HalfRaw = KeRaw - ClockOrder * (100 / 12);
   let QuarOrder = 0;
   for (let i = 1; i <= 9; i++) {
@@ -115,9 +119,9 @@ const ClockTang = (Deci) => {
 const ClockSong = (Deci) => {
   // 皇祐之後、元、明。四刻是1/6。1刻60分，1分=14.4s
   const KeRaw = (Deci + 100 / 24 + 1e-10) % 100; // 夜半子半
-  let ClockOrder = Math.trunc(KeRaw / (100 / 12));
+  const ClockOrder = Math.trunc(KeRaw / (100 / 12));
   const HalfOrder = Math.trunc((KeRaw - ClockOrder * (100 / 12)) / (4 + 1 / 6));
-  let HalfRaw = KeRaw - (ClockOrder * (100 / 12) + HalfOrder * (4 + 1 / 6));
+  const HalfRaw = KeRaw - (ClockOrder * (100 / 12) + HalfOrder * (4 + 1 / 6));
   let QuarOrder = 0;
   if (HalfRaw < 1) {
   } else if (HalfRaw < 2) {
@@ -189,10 +193,10 @@ export const clockQingB = (DeciRaw) => {
 export const AutoClock = (Deci, Name) => {
   const { Type } = Para[Name];
   let Print = "";
-  if (Type <= 6 && !["Linde", "LindeB"].includes(Name)) {
+  if (Type <= CalendarType.Huangji && !["Linde", "LindeB"].includes(Name)) {
     Print = ClockWeijin(Deci, Name);
   } else if (
-    Type === 7 ||
+    Type === CalendarType.Dayan ||
     [
       "Futian",
       "Chongxuan",
@@ -204,7 +208,7 @@ export const AutoClock = (Deci, Name) => {
   ) {
     // 因為宋志皇祐渾儀排在明天之後觀天之前
     Print = ClockTang(Deci);
-  } else if (Type >= 8) {
+  } else if (Type >= CalendarType.Chongxuan) {
     Print = ClockSong(Deci);
   }
   return Print;
@@ -305,7 +309,7 @@ export const Clock2Deci = (Clock) => {
   } else {
     throw new Error(info);
   }
-  let Print = [
+  const Print = [
     {
       title: "約餘",
       data: `${Start} — ${End}`
@@ -360,16 +364,20 @@ export const BindNightClock = (DeciRaw, Rise, LightRange) => {
     Print1 = GengName1 + ChouName1;
   }
   const ChouName2 = QuarList[Chou] + "點";
-  let Print = [
-    {
-      title: "唐",
-      data: Print1
-    }
-  ];
-  Print = Print.concat({
-    title: "宋以後",
-    data: GengName2 + ChouName2
-  });
+  // 恰在「明」時上面兩個循環都找不到所在籌（Chou 爲 0），唐制、宋制都不顯示（R49-8）
+  let Print = [];
+  if (Chou > 0) {
+    Print = [
+      {
+        title: "唐",
+        data: Print1
+      },
+      {
+        title: "宋以後",
+        data: GengName2 + ChouName2
+      }
+    ];
+  }
 
   const GengRange3 = Night / 5 - 0.02;
   const ChouRange3 = Night / 25;
@@ -389,18 +397,22 @@ export const BindNightClock = (DeciRaw, Rise, LightRange) => {
     }
   }
   let Print3 = "";
-  if (Deci + Dusk < 0.9 + Dawn) {
+  // 恰在「明」時 Deci 爲負，應歸入攢點之後（R49-8）
+  if (Deci >= 0 && Deci + Dusk < 0.9 + Dawn) {
     const GengName3 = GengList[Geng3] + "更";
     const ChouName3 = QuarList[Chou3] + "點";
     Print3 = GengName3 + ChouName3;
   } else {
     const tmp = (DeciRaw - (Rise - 0.1)) * 100;
-    Print3 = "攢點後" + tmp.toFixed(2) + "刻";
+    // 明前十刻至日出前十刻之間得負數，不顯示（R49-8）
+    if (tmp >= 0) Print3 = "攢點後" + tmp.toFixed(2) + "刻";
   }
-  Print = Print.concat({
-    title: "宋以後內中",
-    data: Print3
-  });
+  if (Print3) {
+    Print = Print.concat({
+      title: "宋以後內中",
+      data: Print3
+    });
+  }
   return Print;
 };
 

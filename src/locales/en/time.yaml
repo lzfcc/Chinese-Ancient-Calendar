@@ -43,7 +43,7 @@ text:
   date2JdButton: Convert
   julianDay: Julian Day
   noSuchDay: Month {month} of year {year} has no day {day}.
-  gregorianGap: 5–14 October 1582 do not exist (the Julian calendar was replaced by the Gregorian here).
+  gregorianGap: 5–14 October 1582 do not exist (the Julian calendar was replaced by the Gregorian here); 10 days were added, giving 15–24 October.
   yearTitle: Year (CE) ⇌ sexagenary year
   ceYear: Year (CE)
   year2ScButton: Convert
@@ -75,7 +75,8 @@ help:
     - Time in double hours and ke: one of five forms, e.g. 子正初刻, 辰初, 未初四刻, 巳時, 申時八刻. After 初/正 the ke run from 初 to 四; after 時 they run from 初 to 八.
 
     The day has 12 double hours (two modern hours each) and 100 ke, so 8⅓ ke per double hour. The rows:
-    - 魏晉南北 and 戊寅曆: the double hour 子 begins at midnight; each double hour is split into twelfths named 彊, 少弱, 少, 少彊, 半弱, 半, 半彊, 太弱, 太, 太彊, 弱 (弱 belongs to the next double hour).
+    - 魏晉南北: the double hour 子 begins at midnight; each double hour is split into twelfths named 彊, 少弱, 少, 少彊, 半弱, 半, 半彊, 太弱, 太, 太彊, 弱 (弱 belongs to the next double hour).
+    - 戊寅曆: as above, but the first twelfth is named 初, the second 初彊, and the last 末 (still in the same double hour).
     - 後漢四分曆 and 皇極曆: as above, but midnight is the middle of 子 (子 begins at 23:00); 皇極曆 uses names such as 小少, 小, 大.
     - 唐北宋前期: ke counted from 初 to 八 within each double hour; ke 八 is only ⅓ ke long.
     - 南宋元明: each double hour has an initial (初) and main (正) half of 4⅙ ke: ke 初 to 三 are one ke each, ke 四 is ⅙ ke; one ke has 60 fen.
@@ -96,7 +97,9 @@ help:
     Calculation: dawn = sunrise − twilight; dusk = 1 − sunrise + twilight (sunset taken symmetric to sunrise about noon); night length = 2 × (sunrise − twilight). From dusk the night is divided into five watches, each split into five equal parts:
     - 唐 (Tang): 甲夜 to 戊夜; the first part of each is written like 甲辰刻, then tallies 一籌 to 四籌.
     - 宋以後 (Song and later): 初更 to 五更, each with points 一點 to 五點.
-    - 宋以後內中 (Song and later, palace): each watch is 2 ke shorter than above; after the fifth watch points are no longer counted and the time is given as 攢點後 n 刻, counted from 10 ke before sunrise.
+    - 宋以後內中 (Song and later, palace): each watch is 2 ke shorter than above; after the fifth watch points are no longer counted and the time is given as 攢點後 n 刻, counted from 10 ke before sunrise; not shown before that point.
+
+    At exactly dawn the 唐 and 宋以後 rows are not shown.
 
     Example (default inputs): time 0.8, sunrise 0.25, twilight 2.5 ke → 唐 甲夜一籌, 宋以後 初更二點, 宋以後內中 初更二點.
   deci2Stage: |-
@@ -126,7 +129,7 @@ help:
 
     Example (default inputs): JD 2421321.8, longitude 116.428 → 3 April 1917, Tuesday, 乙亥(12); mean solar time 14:57:42.71, apparent solar time 14:54:12.24, equation of time −00:03:30.47; ΔT = 19 ± 0.05 s; apparent sidereal time 03:41:54.14.
 
-    Date ⇒ Julian Day: enter year, month, day and the Universal Time hour, minute, second and millisecond (subtract 8 hours from Beijing time); blank month or day count as 1. Up to 4 October 1582 the Julian calendar is used, from 15 October 1582 the Gregorian; the ten days between do not exist. Years are astronomical: 0 is 1 BCE, −1 is 2 BCE. Example: 1 January 2000, 12 h → 2451545.
+    Date ⇒ Julian Day: enter year, month, day and the Universal Time hour, minute, second and millisecond (subtract 8 hours from Beijing time); blank month or day count as 1. Up to 4 October 1582 the Julian calendar is used, from 15 October 1582 the Gregorian; the ten days between do not exist, and such dates are moved 10 days later (to 15–24 October). Years are astronomical: 0 is 1 BCE, −1 is 2 BCE. Example: 1 January 2000, 12 h → 2451545.
   year: |-
     Finds the sexagenary (ganzhi) name of a CE year; the box below finds the CE years of a sexagenary year.
 

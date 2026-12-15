@@ -43,7 +43,7 @@ text:
   ephLongitude: " Longitude"
   kmMansSystem: km Lodge-degree system
   ephCompute: Compute
-  ephYearRange: The year must be between -2000 and 2500.
+  ephYearRange: The year must be between -2000 and 2497.
   yearMustBeInteger: The year must be an integer. Use negative numbers for BCE (0 = 1 BCE).
   legendHori: "Grey: horizontal coordinates"
   legendEqua: "Red: equatorial"
@@ -92,7 +92,7 @@ help:
   eph: |-
     Computes day-by-day phenomena for one year from a modern ephemeris, laid out like an ancient almanac.
 
-    - Year: use negative numbers for BCE (0 is 1 BCE); the range is -2000 to 2500.
+    - Year: use negative numbers for BCE (0 is 1 BCE); the range is -2000 to 2497 (new moons come from the DE tables, and each year needs the next year's data).
     - Longitude, latitude, elevation: the observing site (elevation in kilometres); coordinates of several historical observatories are listed below for reference.
     - Lunar lodge system: the system of determinative stars and lodge widths used to express positions in lodge degrees.
 

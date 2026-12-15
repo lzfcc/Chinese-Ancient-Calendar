@@ -14,7 +14,7 @@ Fraction.prototype.valueOf = function () {
   return this.x / this.y;
 };
 Fraction.prototype.getInt = function () {
-  return parseInt(this.valueOf());
+  return parseInt(this.valueOf(), 10);
 };
 Fraction.prototype.reduce = function () {
   // 约分
@@ -54,10 +54,10 @@ Fraction.prototype._validateArgument = function (frac) {
 Fraction.prototype.add = function (frac) {
   frac = this._validateArgument(frac);
   this.reduce();
-  let gcd = this._gcd(this.y, frac.y);
-  let numx = this.x * (frac.y / gcd);
-  let numy = frac.x * (this.y / gcd);
-  let deno = (frac.y / gcd) * this.y;
+  const gcd = this._gcd(this.y, frac.y);
+  const numx = this.x * (frac.y / gcd);
+  const numy = frac.x * (this.y / gcd);
+  const deno = (frac.y / gcd) * this.y;
   this.x = numx + numy;
   this.y = deno;
   return this;
@@ -117,19 +117,19 @@ BigFloat.prototype._getStepResult = function (nums) {
   return frac.inverse();
 };
 BigFloat.prototype.Deciaml2ContinuedFrac = function () {
-  if (parseInt(this.getFloat()) > Number.MAX_SAFE_INTEGER) {
+  if (parseInt(this.getFloat(), 10) > Number.MAX_SAFE_INTEGER) {
     console.warn("超过 js 最大精度，漸進結果僅供參考！");
   }
   const ans = [];
   const step = [];
-  ans.push(parseInt(this.getInt()));
+  ans.push(parseInt(this.getInt(), 10));
   step.push(this.getInt());
-  let float = this.getFloat();
-  let frac = new Fraction(parseInt(float), 10 ** float.length);
+  const float = this.getFloat();
+  let frac = new Fraction(parseInt(float, 10), 10 ** float.length);
   let accurate = 0;
   let i = 0;
   while (frac.x) {
-    let k = frac.reduce().inverse().getInt();
+    const k = frac.reduce().inverse().getInt();
     frac = frac.sub(k);
     ans.push(k);
     const stepRes = this._getStepResult(ans);

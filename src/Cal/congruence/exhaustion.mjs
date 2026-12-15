@@ -2,7 +2,7 @@ import { IndetermEqua } from "../congruence/origin.mjs";
 
 // 暴力求日法
 export const ExhauDenom = (lower, upper, End) => {
-  End = parseInt(End);
+  End = parseInt(End, 10);
   if (End !== 1 && End !== 10 && End !== 100 && End !== 1000)
     throw new Error("請輸入 1, 10, 100, 1000");
   lower = +lower;
@@ -69,8 +69,8 @@ export const ExhauConst = (
   step
 ) => {
   SolarNumer = +SolarNumer;
-  Denom = parseInt(Denom);
-  year = parseInt(year);
+  Denom = parseInt(Denom, 10);
+  year = parseInt(year, 10);
   const Solar = 365 + SolarNumer / Denom;
   const SolsAccum = year * Solar;
   x = String(x);

@@ -43,7 +43,10 @@ export const qiexian = (a, b, X) => {
   X = t2(X);
   let long = a;
   let short = b;
-  if (b > a) (long = b), (short = a);
+  if (b > a) {
+    long = b;
+    short = a;
+  }
   const haAsupple = (180 - X) / 2; // 半外角
   const haAdif = atand(((long - short) / (long + short)) * tand(haAsupple)); // 半較角
   const Ashort = haAsupple - haAdif; // 短邊對角
@@ -59,7 +62,10 @@ export const qiexianA = (a, b, X) => {
   X = t2(X);
   let long = a;
   let short = b;
-  if (b > a) (long = b), (short = a);
+  if (b > a) {
+    long = b;
+    short = a;
+  }
   const haAsupple = (180 - X) / 2; // 半外角
   const haAdif = atand(((long - short) / (long + short)) * tand(haAsupple)); // 半較角
   const Ashort = haAsupple - haAdif; // 短邊對角
