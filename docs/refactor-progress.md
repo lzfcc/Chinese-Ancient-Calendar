@@ -5,23 +5,23 @@
 
 ## 当前状态
 
-| 阶段                         | 状态                   | 备注                                                                      |
-| ---------------------------- | ---------------------- | ------------------------------------------------------------------------- |
-| 0 基线与卫生                 | 完成                   | 见下方"阶段 0 清单"                                                       |
-| 1 金标准快照测试             | 完成                   | 见下方"阶段 1 记录"                                                       |
-| 2 引擎门面与差分测试         | 完成                   | 见下方"阶段 2 记录"                                                       |
-| 3 逐模块迁移 `src/calc/core` | 进行中                 | 目录分层、切换与差分设施、`time` 迁移（第一步）已完成，见下方"阶段 3"各节 |
-| 4 大数据表外置               | 未开始                 |                                                                           |
-| 5 Worker 与主线程减负        | 完成                   | 见下方"阶段 5a 记录""阶段 5b–5d 记录"                                     |
-| 6 UI 重构                    | 完成                   | 见下方"阶段 6 记录"                                                       |
-| 7 CI 与 Netlify              | 完成（待首次推送验证） | 见下方"阶段 7 记录"                                                       |
-| 8 文档                       | 未开始                 | `AGENTS.md` 已有最小入口                                                  |
+| 阶段                         | 状态                   | 备注                                                                                         |
+| ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
+| 0 基线与卫生                 | 完成                   | 见下方"阶段 0 清单"                                                                          |
+| 1 金标准快照测试             | 完成                   | 见下方"阶段 1 记录"                                                                          |
+| 2 引擎门面与差分测试         | 完成                   | 见下方"阶段 2 记录"                                                                          |
+| 3 逐模块迁移 `src/calc/core` | 进行中                 | 目录分层、切换与差分设施、`time`、`equation` 已完成，`congruence` 已迁移，见下方"阶段 3"各节 |
+| 4 大数据表外置               | 未开始                 |                                                                                              |
+| 5 Worker 与主线程减负        | 完成                   | 见下方"阶段 5a 记录""阶段 5b–5d 记录"                                                        |
+| 6 UI 重构                    | 完成                   | 见下方"阶段 6 记录"                                                                          |
+| 7 CI 与 Netlify              | 完成（待首次推送验证） | 见下方"阶段 7 记录"                                                                          |
+| 8 文档                       | 未开始                 | `AGENTS.md` 已有最小入口                                                                     |
 
 **下一步**：
 
 1. 作者在网页上填写 `docs/author-review.md` 的 R33–R38（工具说明核对）；用 `npm run review:summary` 汇总后按结论修改。R39–R52 已处理，见下方「作者审阅 R39–R50 的处理」。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。数据表的生成方法已写入 `docs/third-party-sources.md` 第三节，DE 表用 DE440 还是 DE441、求根方法仍待作者确认。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time` 已完成迁移与修正（输入校验、精确运算），接着再与作者约定同步方式，按顺序迁 `equation`、`congruence`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time`、`equation` 已完成迁移与修正，`congruence` 已迁移（逐位相同，连分数除外），下一步做 `congruence` 的修正（输入校验、#71、长循环上限、大数精确运算），再按顺序迁 `hexagram`、`modern`、`guqin`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. R17（精度修正，需分批改计算并附前后对比）。第 2 项 fraction.js 升级 v5 已完成（2026-12-15）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
@@ -486,6 +486,16 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - 界面：`Interpolate1/2/3`、`MeasureSols` 直接传输入的原文字（原先先转成浮点数）；精度标记由「.64」改为「n/d」，说明与示例同步更新（两种语言）。
 - **结果变化**：金标准 19 例中 8 例变化，全部为显示位数与「≈」（数值与 Python `fractions` 独立计算一致）；整数输入的垛积与旧实现相同。验证改由 `tests/core/equation-exact.test.js`：与逐项暴力求和相同、内插式通过已知各点、由差分表推出的数相同、`MeasureSols` 与旧实现相差小于 1e-9。
 - 验证：988 项测试、equation 端到端、lint、类型检查、构建通过。
+
+## 阶段 3：`congruence` 迁移（2026-12-17，除连分数外逐位相同）
+
+- 迁移单元（`src/calc/engine/registry.js`）：`congruence.gcd`（`GcdLcmGroup`、`FracLcm1`）、`congruence.qiuyi`（`CongruenceModulo`）、`congruence.contfrac`（`ContinuedFrac`、`ContinuedFrac1`）、`congruence.tiaorifa`（`DecomposePrimeFactor`）、`congruence.indeterm`（`IndetermEqua`、`IndetermEqua1`、`Sunzi`）、`congruence.origin`（`ZhangModulo`、`OriginModulo`、`OriginModulo2`）、`congruence.exhaustion`（`ExhauDenom`、`ExhauOrigin`、`ExhauConst`）。新实现在 `src/calc/core/congruence/`，按算法分文件：`gcd.js`、`qiuyi.js`、`continued-fraction.js`、`tiaorifa.js`、`indeterminate.js`、`sunzi.js`、`zhang.js`、`origin.js`、`exhaustion.js`。
+- 整理：参数不再重新赋值（`xRaw` → 局部常量）；`Number(x)` 代替依赖数组强转的写法；`Sunzi` 的辅助函数不再原地修改传入的数组；`DecomposePrimeFactor` 中恒真的 `gcd !== 1` 去掉。均不改变结果（差分测试）。
+- **`ContinuedFrac1` 按用户要求直接改写**（不拘泥原来的浮点分数实现）：改用 fraction.js 精确计算，修复 #70（位数多时出错、负数 -3.25 得 [-3,4]、行间多余逗号）。各项改为整数字符串（大数不失真，界面的公式只做字符串拼接）。由 `tests/core/congruence-exact.test.js` 检查：各项还原后精确等于输入、最后一个渐进分数就是输入、非负短小数时各项与旧实现相同。工具说明删去「超过约 16 位仅供参考」，补充负数的例子（两种语言）。
+- **差分测试发现 #71**：迁移 `OriginModulo` 时顺手把 `NumerSub`（Decimal）转成数字，结果与旧实现不同（开禧 7848180 对 7672680）。原因是旧代码 `LunarNumer + FirstConst` 实为字符串拼接；新结果恰是原注释所记的值。本步照旧保留拼接（注释标明），留待修正步骤。
+- 差分测试 `tests/diff/congruence.test.js`：旧实现在大数时长时间循环（#72），随机输入限制在小范围；`OriginModulo`、`OriginModulo2` 与三个暴力搜索只比较金标准与少数固定样例（暴力搜索每次试数万到一亿个值）。默认约 20 秒，主要花在 `ExhauDenom`、`ExhauOrigin`。
+- **结果变化**：金标准只有 `ContinuedFrac1` 一例变化（各项由数字改为字符串，漸進分數去掉逗号；29 项与旧实现相同）。`VITE_ENGINE=legacy` 时此例失败，属预期。
+- 验证：1012 项测试、congruence 端到端 19 项、lint、类型检查、构建通过。
 
 ## 发现的问题
 

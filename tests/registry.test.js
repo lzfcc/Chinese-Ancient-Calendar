@@ -17,6 +17,23 @@ import * as legacyHigh from "../src/Cal/equation/high.mjs";
 import * as coreSeries from "../src/calc/core/equation/series.js";
 import * as coreInterpolate from "../src/calc/core/equation/interpolate.js";
 import * as coreRoot from "../src/calc/core/equation/root.js";
+import * as congruence from "../src/calc/engine/congruence.js";
+import * as legacyGcd from "../src/Cal/congruence/gcdlcm.mjs";
+import * as legacyQiuyi from "../src/Cal/congruence/qiuyi.mjs";
+import * as legacyContFrac from "../src/Cal/congruence/continued-frac.mjs";
+import * as legacyContFrac1 from "../src/Cal/congruence/continued-frac1.mjs";
+import * as legacyDenom from "../src/Cal/congruence/denom.mjs";
+import * as legacyOrigin from "../src/Cal/congruence/origin.mjs";
+import * as legacyExhau from "../src/Cal/congruence/exhaustion.mjs";
+import * as coreGcd from "../src/calc/core/congruence/gcd.js";
+import * as coreQiuyi from "../src/calc/core/congruence/qiuyi.js";
+import * as coreContFrac from "../src/calc/core/congruence/continued-fraction.js";
+import * as coreTiaorifa from "../src/calc/core/congruence/tiaorifa.js";
+import * as coreIndeterm from "../src/calc/core/congruence/indeterminate.js";
+import * as coreSunzi from "../src/calc/core/congruence/sunzi.js";
+import * as coreZhang from "../src/calc/core/congruence/zhang.js";
+import * as coreOrigin from "../src/calc/core/congruence/origin.js";
+import * as coreExhau from "../src/calc/core/congruence/exhaustion.js";
 
 // 单元 ⇒ [门面, 函数名, 新实现模块, 旧实现模块]
 const WIRING = {
@@ -46,7 +63,36 @@ const WIRING = {
     "Interpolate3",
     "MeasureSols"
   ].map((name) => [equation, name, coreInterpolate, legacySn]),
-  "equation.root": [[equation, "HighEqua1", coreRoot, legacyHigh]]
+  "equation.root": [[equation, "HighEqua1", coreRoot, legacyHigh]],
+  "congruence.gcd": ["GcdLcmGroup", "FracLcm1"].map((name) => [
+    congruence,
+    name,
+    coreGcd,
+    legacyGcd
+  ]),
+  "congruence.qiuyi": [
+    [congruence, "CongruenceModulo", coreQiuyi, legacyQiuyi]
+  ],
+  "congruence.contfrac": [
+    [congruence, "ContinuedFrac", coreContFrac, legacyContFrac],
+    [congruence, "ContinuedFrac1", coreContFrac, legacyContFrac1]
+  ],
+  "congruence.tiaorifa": [
+    [congruence, "DecomposePrimeFactor", coreTiaorifa, legacyDenom]
+  ],
+  "congruence.indeterm": [
+    [congruence, "IndetermEqua", coreIndeterm, legacyOrigin],
+    [congruence, "IndetermEqua1", coreIndeterm, legacyOrigin],
+    [congruence, "Sunzi", coreSunzi, legacyOrigin]
+  ],
+  "congruence.origin": [
+    [congruence, "ZhangModulo", coreZhang, legacyOrigin],
+    [congruence, "OriginModulo", coreOrigin, legacyOrigin],
+    [congruence, "OriginModulo2", coreOrigin, legacyOrigin]
+  ],
+  "congruence.exhaustion": ["ExhauDenom", "ExhauOrigin", "ExhauConst"].map(
+    (name) => [congruence, name, coreExhau, legacyExhau]
+  )
 };
 
 const forcedLegacy = process.env.VITE_ENGINE === "legacy";

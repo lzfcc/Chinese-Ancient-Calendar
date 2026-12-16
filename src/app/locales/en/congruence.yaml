@@ -217,7 +217,7 @@ help:
     Expands a fraction into a simple continued fraction [a₀, a₁, a₂, …] and lists its convergents. The “Decimal” box on the next line takes a decimal and expands it the same way. The convergents approach the number ever more closely, which helps find simple approximations of day divisors, synodic remainders and the like.
 
     - Numerator and denominator: integers; the denominator cannot be 0.
-    - Decimal: e.g. 3.14159, expanded exactly as a terminating decimal. With too many decimal places (more than about 16) JavaScript precision is exceeded and the result is for reference only.
+    - Decimal: e.g. 3.14159, expanded to the end with exact fractions, so long decimals lose no precision. For a negative number the first term is the greatest integer not exceeding it, e.g. -3.25 = [-4,1,3].
 
     Method: the Euclidean algorithm. a₀ = the integer part of numerator ÷ denominator, then continue dividing the denominator by the remainder, and so on. Convergents pₙ/qₙ: pₙ = aₙ × pₙ₋₁ + pₙ₋₂, qₙ = aₙ × qₙ₋₁ + qₙ₋₂.
 

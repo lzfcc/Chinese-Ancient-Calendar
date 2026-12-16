@@ -19,5 +19,19 @@ export const CORE = {
   /** 招差與內插：Interpolate1、Interpolate2、Interpolate3、MeasureSols */
   "equation.interpolate": !FORCE_LEGACY && true,
   /** 高次方程：HighEqua1 */
-  "equation.root": !FORCE_LEGACY && true
+  "equation.root": !FORCE_LEGACY && true,
+  /** 最大公約數、最小公倍數：GcdLcmGroup、FracLcm1 */
+  "congruence.gcd": !FORCE_LEGACY && true,
+  /** 大衍求一術：CongruenceModulo */
+  "congruence.qiuyi": !FORCE_LEGACY && true,
+  /** 連分數：ContinuedFrac、ContinuedFrac1 */
+  "congruence.contfrac": !FORCE_LEGACY && true,
+  /** 調日法：DecomposePrimeFactor */
+  "congruence.tiaorifa": !FORCE_LEGACY && true,
+  /** 不定方程與孫子定理：IndetermEqua、IndetermEqua1、Sunzi */
+  "congruence.indeterm": !FORCE_LEGACY && true,
+  /** 章法與上元積年：ZhangModulo、OriginModulo、OriginModulo2 */
+  "congruence.origin": !FORCE_LEGACY && true,
+  /** 暴力搜索：ExhauDenom、ExhauOrigin、ExhauConst */
+  "congruence.exhaustion": !FORCE_LEGACY && true
 };
