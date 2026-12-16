@@ -137,7 +137,8 @@ export const ExhauOrigin = (
   const years = [];
   for (let i = YEARS_MIN; i < YEARS_MAX; i++) {
     if (r60 > oLow && r60 < oHigh) {
-      let firstAccum = r60 - rL;
+      // 朔策可大於 60 日，r60 − rL 可小於 −m，須完整取模
+      let firstAccum = (r60 - rL) % m;
       if (firstAccum < 0) firstAccum += m;
       if (firstAccum > fLow && firstAccum < fHigh) {
         years.push(i);

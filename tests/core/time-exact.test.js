@@ -198,3 +198,13 @@ describe("shared/fraction.js 的辅助函数", () => {
     expect(new Fraction(0.1).equals(new Fraction(1, 10))).toBe(true);
   });
 });
+
+describe("複核意見的回歸（2026-12-16）", () => {
+  it("日內分段：大於 2^53 的度數不失真", () => {
+    expect(Deci2Stage("9007199254740993.25").map((r) => r.data)).toEqual([
+      "9007199254740993 度少",
+      "9007199254740993 度半弱",
+      "9007199254740993 度半弱"
+    ]);
+  });
+});

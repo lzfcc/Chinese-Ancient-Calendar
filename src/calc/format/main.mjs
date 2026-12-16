@@ -2,25 +2,7 @@ import CalNewm from "../../Cal/newmoon/index.mjs";
 import CalNewm_DE from "../../Cal/newmoon/index_de.mjs";
 import CalEph from "../../Cal/ephemeris/index.mjs";
 import CalEph_Modern from "../../Cal/ephemeris/eph_modern.mjs";
-import Para from "../../Cal/parameter/calendars.mjs";
-
-const AutoCal = (year) => {
-  if (year < -721 || year > 1913) {
-    throw new Error("自動選擇的年份範圍：-721到1913");
-  }
-  const Cals = [];
-  for (const [Cal, CalPara] of Object.entries(Para)) {
-    const ApplyRange = CalPara.ApplyYear || []; // 兼容 ApplyRange 为空
-    for (const [start, end] of ApplyRange) {
-      if (year >= start && year <= end) {
-        Cals.push(Cal);
-        break;
-      }
-    }
-  }
-  return Cals;
-};
-// console.log (AutoCal(1150))
+import { yearCalendars } from "./newm-list.mjs";
 
 const PrintNewm = (result) => {
   const {
@@ -150,9 +132,7 @@ export const outputFile = (mode, start, end, isAuto, listRaw) => {
   end = Math.trunc(end);
   let k = 0;
   for (let Year = start; Year <= end; Year++) {
-    const AutoCals = isAuto ? AutoCal(Year) : [];
-    let list = listRaw.concat(AutoCals);
-    list = Array.from(new Set(list));
+    const list = yearCalendars(Year, isAuto, listRaw);
     for (let i = 0; i < list.length; i++) {
       const result = CalNewm(list[i], Year);
       const Era = result[0].Era;
@@ -164,6 +144,15 @@ export const outputFile = (mode, start, end, isAuto, listRaw) => {
   return printData;
 };
 // console.log(outputFile(1, -666, -666, false, ["Jiazi"]));
+
+/**
+ * 保存为 .md 文件的全文：每份曆表先列年份，再列正文。
+ * 不能把 outputFile 的二维数组直接交给 Blob，否则数组转成字符串时各项之间会多出逗号。
+ */
+export const outputFileText = (mode, start, end, isAuto, listRaw) =>
+  outputFile(mode, start, end, isAuto, listRaw)
+    .map(([Era, ...prints]) => `${Era}\n${prints.join("")}`)
+    .join("");
 /**
  * 格式化对象，用于前端解析
  * @param {*} start
@@ -180,9 +169,7 @@ export const outputNewmWeb = (start, end, isAuto, listRaw) => {
   listRaw = listRaw.filter((i) => i && i.trim()); // 去除空字符串
   let k = 0;
   for (let Year = start; Year <= end; Year++) {
-    const AutoCals = isAuto ? AutoCal(Year) : [];
-    let list = listRaw.concat(AutoCals);
-    list = Array.from(new Set(list)); // 合併重複內容
+    const list = yearCalendars(Year, isAuto, listRaw);
     for (let i = 0; i < list.length; i++) {
       const result = CalNewm(list[i], Year)[0];
       result.id = list[i] + Year; // 给每个item一个唯一id在前端正确缓存高度

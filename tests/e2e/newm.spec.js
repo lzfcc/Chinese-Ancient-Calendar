@@ -126,3 +126,43 @@ test("切换到英文后界面文字改变，并在刷新后保持", async ({ pa
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   await expect(page.locator(".cover h1")).toHaveText("曆藏");
 });
+
+test("成功后再填不合法年份，旧表清除", async ({ page }) => {
+  await chooseCalendar(page, "授時");
+  await startYear(page).fill("1281");
+  await computeButton(page).click();
+  await expect(panel(page).locator(".single-cal")).toHaveCount(1);
+  await startYear(page).fill("12.5");
+  await computeButton(page).click();
+  await expect(panel(page).getByRole("alert")).toHaveText("起始年須爲整數。");
+  await expect(panel(page).locator(".single-cal")).toHaveCount(0);
+});
+
+test("按实际份数限制页面展示：自动选择 1000–1200 年共 306 份", async ({
+  page
+}) => {
+  await panel(page).getByLabel("自動選擇當年曆法").check();
+  await startYear(page).fill("1000");
+  await endYear(page).fill("1200");
+  await computeButton(page).click();
+  await expect(panel(page).getByRole("alert")).toContainText("內容過多");
+  await expect(panel(page).locator(".single-cal")).toHaveCount(0);
+});
+
+test("保存的 .md 文件中年份与正文分行，没有多余的逗号", async ({ page }) => {
+  await chooseCalendar(page, "授時");
+  await startYear(page).fill("1281");
+  await endYear(page).fill("1282");
+  await panel(page).getByLabel("保存爲.md文件").check();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    computeButton(page).click()
+  ]);
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const text = Buffer.concat(chunks).toString("utf8");
+  expect(text.startsWith("公元 1281 年 辛巳\n授時")).toBe(true);
+  expect(text).toContain("\n\n公元 1282 年 壬午\n授時");
+  expect(text).not.toContain("\n,");
+});

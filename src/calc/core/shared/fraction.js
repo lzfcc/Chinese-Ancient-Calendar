@@ -10,11 +10,46 @@ import { CalcInputError } from "./errors.js";
 export { Fraction };
 
 /**
- * 输入数的位数上限（分子、分母各计）。精确运算的耗时与位数成正比甚至更快地增长，
+ * 输入数的位数上限：数字（不计开头的 0）至多这么多位，小数也至多这么多位（分母至多 10^MAX_DIGITS）。精确运算的耗时与位数成正比甚至更快地增长，
  * 「1e-300000000」这类写法只有几个字符却要建出三亿位的分母，所以在解析时就按位数拒绝。
  * 历法中的数不超过十余位，40 位足够。
  */
 export const MAX_DIGITS = 40;
+
+const DECIMAL = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i;
+
+/**
+ * 十进制写法化成最简前的分数时分子、分母的位数：有效数字去掉首尾的 0，末尾的 0 并入指数后，
+ * 分子 = 有效数字 × 10^max(e, 0)，分母 = 10^max(−e, 0)。不是十进制写法或全为 0 时返回 null。
+ * @param {string} text
+ */
+const decimalSize = (text) => {
+  const match = DECIMAL.exec(text.trim());
+  if (!match || (match[2] === "" && !match[3])) return null;
+  const [, , int, frac = "", exp = "0"] = match;
+  const all = (int + frac).replace(/^0+/, "");
+  if (all === "") return null;
+  const significant = all.replace(/0+$/, "");
+  const e = Number(exp) - frac.length + (all.length - significant.length);
+  return { significant, e };
+};
+
+/**
+ * 十进制写法是否超过 max 位：分子超过 max 位，或小数位数（分母 10 的幂次）超过 max。
+ * 与 fromDecimal 用同一规则，界面校验也调用它（经 src/calc/engine/limits.js）。
+ * @param {unknown} value
+ * @param {number} [max]
+ */
+export const exceedsDigits = (value, max = MAX_DIGITS) => {
+  const size = decimalSize(String(value ?? ""));
+  if (!size) return false;
+  const { significant, e } = size;
+  return (
+    !Number.isSafeInteger(e) ||
+    significant.length + Math.max(e, 0) > max ||
+    -e > max
+  );
+};
 
 const tooManyDigits = (/** @type {string} */ text) =>
   new CalcInputError("tooManyDigits", {
@@ -24,28 +59,19 @@ const tooManyDigits = (/** @type {string} */ text) =>
 
 /**
  * 十进制字符串 ⇒ 精确分数，如 "2.5"、"-1.25e-3"、".75"、"1e+21"。不合法时抛 RangeError；
- * 分子或分母超过 MAX_DIGITS 位时抛 CalcInputError（tooManyDigits），在建出大数之前判断。
+ * 超过 MAX_DIGITS 位（见 exceedsDigits）时抛 CalcInputError（tooManyDigits），在建出大数之前判断。
  * @param {string} text
  */
 export const fromDecimal = (text) => {
-  const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(text.trim());
+  const match = DECIMAL.exec(text.trim());
   if (!match || (match[2] === "" && !match[3])) {
     throw new RangeError(`not a decimal: "${text}"`);
   }
-  const [, sign, int, frac = "", exp = "0"] = match;
-  // 有效数字：去掉首尾的 0（末尾的 0 并入指数）
-  const all = (int + frac).replace(/^0+/, "");
-  if (all === "") return new Fraction(0);
-  const significant = all.replace(/0+$/, "");
-  const e = Number(exp) - frac.length + (all.length - significant.length);
-  const numerDigits = significant.length + Math.max(e, 0);
-  const denomDigits = Math.max(-e, 0) + 1;
-  if (
-    !Number.isSafeInteger(e) ||
-    Math.max(numerDigits, denomDigits) > MAX_DIGITS + 1
-  ) {
-    throw tooManyDigits(text);
-  }
+  const size = decimalSize(text);
+  if (!size) return new Fraction(0);
+  if (exceedsDigits(text)) throw tooManyDigits(text);
+  const sign = match[1];
+  const { significant, e } = size;
   const digits = BigInt(significant);
   const n = e >= 0 ? digits * 10n ** BigInt(e) : digits;
   const d = e >= 0 ? 1n : 10n ** BigInt(-e);
@@ -87,13 +113,6 @@ export const isInteger = (x) => x.d === 1n;
  * @param {Fraction} x
  */
 export const denominator = (x) => new Fraction(x.d);
-
-/**
- * 分子、分母中較長者的十進制位數，用來限制輸入的大小。
- * @param {Fraction} x
- */
-export const digitCount = (x) =>
-  Math.max(x.n.toString().length, x.d.toString().length);
 
 /**
  * 向下取整，得 number（用作下标等，数值须在安全整数范围内）。

@@ -8,6 +8,7 @@ import { checkNumberList, toFiniteNumber } from "../shared/input.js";
 import {
   Fraction,
   decimalText,
+  isExactText,
   relation,
   toFraction,
   valueText
@@ -15,6 +16,12 @@ import {
 
 /** 列表的項數上限（防止計算過久；界面另有限制） */
 export const MAX_ITEMS = 50;
+
+/**
+ * 一行中列出的各值都寫得盡時用「=」，否則整行用一個「≈」，不在各項前分別標。
+ * @param {Fraction[]} values
+ */
+const sign = (values) => (values.every(isExactText) ? "=" : "≈");
 
 /**
  * 招差術：已知 f(1), f(2), …, f(p+1)（逐項之值），用三角垛各差求 f(n) 及前 n 項和。
@@ -50,19 +57,19 @@ export const Interpolate1 = (nRaw, initial) => {
   const y = S.sub(sumTo(n.sub(1)));
   const y1 = S1.sub(sumTo(n1.sub(1)));
   // 一階及以上的差（零階差卽首項，不列）
-  const differences = delta.map(decimalText).slice(1);
+  const differences = delta.slice(1);
   const integral = n.equals(n1);
   const nText = valueText(n);
   const Print =
-    `差分 = ${differences}\nsum (${nText}) ${relation(S)}` +
+    `差分 ${sign(differences)} ${differences.map(decimalText)}\nsum (${nText}) ${relation(S)}` +
     (integral ? "" : `\nsum (${n1.toFraction()}) ${relation(S1)}`) +
     `\nf (${nText}) ${relation(y)}` +
     (integral ? "" : `\nf (${n1.toFraction()}) ${relation(y1)}`);
   return {
     Print,
     S: decimalText(S),
-    delta: differences,
-    delta1: differences[0],
+    delta: differences.map(decimalText),
+    delta1: differences.length ? decimalText(differences[0]) : undefined,
     y: decimalText(y)
   };
 };
@@ -87,8 +94,11 @@ export const Interpolate2 = (nRaw, f0, delta) => {
     (sum, d, i) => sum.add(toFraction(d).mul(term[i])),
     new Fraction(0)
   );
-  const y0 = y.add(toFraction(f0));
-  const yPrint = `f (${valueText(n)}) = ${decimalText(toFraction(f0))} + ${decimalText(y)} ${relation(y0)}`;
+  const first = toFraction(f0);
+  const y0 = y.add(first);
+  // 兩項都寫得盡時和也寫得盡，用「=」；否則整個算式用「≈」（四捨五入後的兩項相加未必等於四捨五入後的和）
+  const s = sign([first, y]);
+  const yPrint = `f (${valueText(n)}) ${s} ${decimalText(first)} + ${decimalText(y)} ${s} ${decimalText(y0)}`;
   return { y0: decimalText(y0), yPrint };
 };
 
@@ -125,8 +135,10 @@ const checkPoints = (points) => {
     if (!Array.isArray(point) || point.length !== 2) {
       throw new CalcInputError("notList");
     }
-    const x = toFiniteNumber(point[0]);
+    toFiniteNumber(point[0]);
     toFiniteNumber(point[1]);
+    // 按精確值判重：轉成 number 會把 2^53 與 2^53 + 1 當作同一點
+    const x = toFraction(point[0]).toFraction();
     if (seen.has(x)) throw new CalcInputError("duplicatePoint", { value: x });
     seen.add(x);
   }

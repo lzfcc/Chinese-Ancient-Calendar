@@ -102,7 +102,8 @@ export function LanguageSwitch() {
 }
 
 // 各命名空间的文字与说明只加载一次。未加载完时抛出 Promise，由外层 <Suspense> 显示「載入中」；
-// 加载失败时抛出错误，由 TabErrorBoundary 显示「重新載入」。
+// 加载失败时保留失败状态并抛出原错误，由 TabErrorBoundary 显示「重新載入」（整页刷新，缓存随之清空）。
+// 不能在失败时删除缓存项：React 收到 Promise 结束后会重新渲染，删掉后又会重新加载，永远停在「載入中」。
 const namespaces = new Map();
 const readNamespace = (namespace) => {
   if (!namespaces.has(namespace)) {
@@ -115,7 +116,6 @@ const readNamespace = (namespace) => {
       (error) => {
         entry.status = "error";
         entry.error = error;
-        namespaces.delete(namespace); // 下次重新载入时重试
       }
     );
     namespaces.set(namespace, entry);

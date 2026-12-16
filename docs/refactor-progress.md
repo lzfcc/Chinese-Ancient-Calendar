@@ -517,6 +517,18 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
   - 天文、现代、历表各工具多为浮点闭式计算或已有年数范围，无失控风险，标记无误。
 - 验证：1070 项测试，congruence、equation、time、guqin、newm 端到端 58 项，lint、类型检查、构建通过。
 
+## GPT 复核意见的处理（2026-12-16）
+
+- 复核意见暂存于 `docs/gpt-review.tmp.md`（处理后可删）。逐条处理，记为 suspected-bugs #78–#81：
+  - 文案加载失败后一直「載入中」（#78）：保留失败状态，重新渲染时抛出原错误。
+  - 朔閏表份数（#79）：新增 `src/calc/format/newm-list.mjs` 逐年精确计数，界面（经 `engine/params.js`）与 worker 入口（`engine/calendar.js` 抛 `tooManyTables`）用同一计数与上限；下载改用新函数 `outputFileText`，各份之间不再多出逗号。
+  - 计算边界（#80）：窮舉上元完整取模、招差三按精确值判重并移入 worker、日内分段大数、孙子定理写不尽时给分数、科学记数法位数、位数口径（数字不计开头的 0 至多 40 位、小数至多 40 位，文案与指南同步）、辰刻等字段按数字串长度计位数。
+  - worker 并发发送失败只撤销该请求（#81）；朔閏表、曆書、现代曆表校验失败时清空旧结果。
+  - 招差一、二的算式（用户决定）：各项都写得尽时用「=」，否则整行只用一个「≈」，不在各项前分别标（如 `f (1.12345678) ≈ 289943 + 21144.47014016116234568122 ≈ 311087.47014016116234568122`）；返回的 `delta` 仍为不带符号的值。
+  - `number-theory.js` 不再转导出 `MAX_DIGITS`，测试直接从 `fraction.js` 取。
+- 金标准变化：`Interpolate2` 示例的 `yPrint`（上述写法）；新增 `outputFileText` 用例。其余不变。
+- 验证：1086 项测试、端到端 89 项、lint、构建通过。
+
 ## 发现的问题
 
 已全部迁入 `docs/suspected-bugs.md`。

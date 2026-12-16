@@ -22,7 +22,8 @@ export const CALC_ERRORS = Object.freeze({
   measureSolsInput: "請輸入d1,l1,d2,l2,d3,l3",
   sameEndDays: "首末兩次測影的日數不能相同",
   noRootInRange: "[高次方程] 無解，可能估根錯誤",
-  tooManyDigits: "「{value}」位數太多，分子、分母各不超過 {max} 位",
+  tooManyDigits:
+    "「{value}」位數太多：數字（不計開頭的 0）與小數都不能超過 {max} 位",
   notPositive: "「{value}」應爲正數",
   zeroDenominator: "分母不能爲 0",
   allZero: "不能全爲 0",
@@ -34,6 +35,7 @@ export const CALC_ERRORS = Object.freeze({
   denominatorMismatch:
     "「{value}」換算成 1/{denom} 日不是整數，分母應與日法相合",
   tooManySteps: "步數超過 {max}，請縮小輸入",
+  tooManyTables: "曆表超過 {max} 份，請縮小範圍",
   endChoices: "日法末位請選 1、10、100 或 1000",
   lowerAboveUpper: "下限 {lower} 大於上限 {upper}",
   aboveBigRatio: "朔餘/日法大於彊率，無法求解",

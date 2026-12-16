@@ -7,3 +7,8 @@ export {
   NameJiudaoList,
   MansSystemList
 } from "../../Cal/parameter/constants.mjs";
+export {
+  MAX_DISPLAY_TABLES,
+  MAX_FILE_TABLES,
+  countNewmTables
+} from "../format/newm-list.mjs";

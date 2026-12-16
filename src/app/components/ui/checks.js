@@ -7,7 +7,7 @@
 // 字段名在句首时首字母大写（"strong denominator is required." → "Strong denominator …"），
 // 单个字母的数学符号（n、p、f0）保持原样。
 import { useMemo } from "react";
-import { MAX_DIGITS } from "calc/engine/limits.js";
+import { MAX_DIGITS, exceedsDigits } from "calc/engine/limits.js";
 import { InputError } from "./hooks";
 import { useI18n } from "./i18n";
 import { isBlank, isInteger, isNumber, LIST_SEPARATOR } from "./validate";
@@ -29,21 +29,6 @@ export const capitalize = (text) =>
  * 按 separator 切分列表文字，去掉首尾多余分隔符造成的空项。
  * skipEmpty 为真时也去掉中间的空项，否则保留（由 list 报错）。
  */
-/**
- * 数的位数是否超过 max：整数部分超过 max 位、小数位数超过 max（分母会超过 max 位），
- * 或科学记数法中有效数字位数加指数的绝对值超过 max（如 0e999999999、1e-300000000）。
- * 计算层按精确分数的分子、分母另行检查（MAX_DIGITS）。
- */
-export const exceedsDigits = (value, max) => {
-  const text = String(value ?? "").trim();
-  const [mantissa, exponent = "0"] = text.split(/e/i);
-  const [int = "", frac = ""] = mantissa.replace(/^[+-]/, "").split(".");
-  const significant = (int + frac).replace(/^0+/, "").replace(/0+$/, "");
-  if (/e/i.test(text)) {
-    return significant.length + Math.abs(Number(exponent) || 0) > max;
-  }
-  return int.replace(/^0+/, "").length > max || frac.length > max;
-};
 export function splitItems(text, separator, skipEmpty = false) {
   const items = String(text ?? "").split(separator);
   while (items.length && items[0] === "") items.shift();
@@ -140,12 +125,15 @@ export function useChecks() {
         if (+value < 1) report("mustBePositiveInteger", field);
         return value;
       },
-      // 只填小数点后的数字（输入框前已写好"0."）；返回去掉首尾空白的值
+      // 只填小数点后的数字（输入框前已写好"0."）；返回去掉首尾空白的值。
+      // 按数字串长度计位数（与计算层 fromDigits 相同）：开头的 0 是小数位，不能像整数那样去掉
       digits(value, field) {
         required(value, field);
-        if (!/^\d+$/.test(String(value).trim())) report("digitsOnly", field);
-        withinDigits(String(value).trim(), field);
-        return typeof value === "string" ? value.trim() : value;
+        const text = String(value).trim();
+        if (!/^\d+$/.test(text)) report("digitsOnly", field);
+        if (text.length > MAX_DIGITS)
+          report("tooManyDigits", field, { max: MAX_DIGITS });
+        return typeof value === "string" ? text : value;
       },
       // 下拉菜单须已选择
       chosen(value, message = i18n.translate("chooseCalendar")) {

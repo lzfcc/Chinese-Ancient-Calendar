@@ -1,8 +1,8 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { Interpolate3, MAX_ITEMS } from "calc/engine/equation.js";
+import { MAX_ITEMS } from "calc/engine/equation.js";
 import { useI18n } from "../ui/i18n";
-import { useTool } from "../ui/hooks";
+import { useComputeTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { isNumber } from "../ui/validate";
@@ -12,14 +12,15 @@ import { ToolHeading } from "../ui/Help";
 export default function Interpolate3Tool() {
   const i18n = useI18n();
   const check = useChecks();
-  const { output, error, run } = useTool();
+  // 精確的拉格朗日內插：50 個點時分母上萬位，要算數秒，放在 worker 中，可取消
+  const tool = useComputeTool();
   const [n, setN] = useState(11.36116);
   const [initial, setInitial] = useState(
     "1.124,1.27;2.5873,4.38882;3.93,9.63882;7.98,64.899;12.68,565"
   );
 
   const handle = () =>
-    run(() => {
+    tool.run(async (call) => {
       check.number(n, "n");
       check.required(initial, i18n.translate("sequence"));
       // 接受全角分号、逗号：原来全角"；"会把两个点粘成一个，悄悄得到错误结果
@@ -43,11 +44,9 @@ export default function Interpolate3Tool() {
         .forEach((x) =>
           check.withinDigits(x.trim(), i18n.translate("sequence"))
         );
-      // 原文字直接傳入，計算層按十進制精確解析
+      // 原文字直接傳入，計算層按十進制精確解析；x 重複由計算層按精確值判斷（轉成 number 會把 2^53 與 2^53 + 1 當作同一點）
       const points = parts.map((p) => p.map((x) => x.trim()));
-      if (new Set(points.map((p) => Number(p[0]))).size !== points.length)
-        check.fail(i18n.translate("duplicateX"));
-      return Interpolate3(n, points, true).Print;
+      return (await call("equation.Interpolate3", n, points, true)).Print;
     });
 
   return (
@@ -72,15 +71,19 @@ export default function Interpolate3Tool() {
           onChange={(e) => setInitial(e.currentTarget.value)}
         />
       </span>
-      <button onClick={handle} className="button4-6">
+      <button onClick={handle} className="button4-6" disabled={tool.loading}>
         {i18n.translate("lagrange")}
       </button>
       <PrecisionBadge kind="n/d" note="precisionInterpolate3" />
-      <Status error={error} />
-      {output ? (
+      <Status
+        loading={tool.loading}
+        error={tool.error}
+        onCancel={tool.cancel}
+      />
+      {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>
           <p>{i18n.translate("interpolate3Note")}</p>
-          <p>{output}</p>
+          <p>{tool.output}</p>
         </div>
       ) : null}
     </div>

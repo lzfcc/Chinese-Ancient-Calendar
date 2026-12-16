@@ -445,3 +445,25 @@ describe("暴力搜索", () => {
     expect(wide).toContain("只列出前 1000 個");
   }, 60000);
 });
+
+describe("複核意見的回歸（2026-12-16）", () => {
+  it("窮舉上元：朔策大於 60 日時不漏年份（與舊實現相同）", () => {
+    const args = [0, 101, 1, 19, 21, 0, 60];
+    const years = exhau
+      .ExhauOrigin(...args)
+      .split(", ")
+      .slice(0, 50);
+    expect(years.slice(0, 3)).toEqual(["該年積年 100000", "100012", "100036"]);
+    expect(
+      legacyExhau
+        .ExhauOrigin(...args)
+        .split(", ")
+        .slice(0, 50)
+    ).toEqual(years);
+  }, 60000);
+  it("孫子定理的解寫不盡 20 位小數時顯示精確分數", () => {
+    expect(Sunzi("0.000000000000000000001,3").Print).toBe(
+      "x = 1/1000000000000000000000 + 3n (n = 0, 1, 2 ...)"
+    );
+  });
+});

@@ -68,7 +68,9 @@ export const groups = {
     // 定朔改正恰爲 0 時定朔干支曾留空（suspected-bugs #41）
     call("outputNewmWeb", 242, 242, false, ["Jingchu"]),
     call("outputFile", 1, 1281, 1282, false, ["Shoushi", "Dayan"]),
-    call("outputFile", 1, -104, -104, true, [])
+    call("outputFile", 1, -104, -104, true, []),
+    // 保存的 .md 全文（二维数组直接转成字符串会在各份之间多出逗号）
+    call("outputFileText", 1, 1281, 1282, false, ["Shoushi", "Dayan"])
   ],
 
   eph: [

@@ -39,7 +39,7 @@ test("各工具用默认或示例输入算出已知结果", async ({ problems })
   await expect(
     (await compute(panel, "朱世傑", 1)).locator(".ans")
   ).toContainText(
-    "f (1.12345678) = 289943 + 21144.47014016116234568122 ≈ 311087.47014016116234568122"
+    "f (1.12345678) ≈ 289943 + 21144.47014016116234568122 ≈ 311087.47014016116234568122"
   );
   await expect(
     (await compute(panel, "Lagrange")).locator(".ans")
@@ -103,7 +103,7 @@ test("非法输入就地提示，旧结果清除", async ({ problems }) => {
   const lagrange = tool(panel, "Lagrange");
   await lagrange.getByLabel("數列").fill("1,2;1,3");
   await compute(panel, "Lagrange");
-  await expect(lagrange.getByRole("alert")).toHaveText("各點的 x 不能相同。");
+  await expect(lagrange.getByRole("alert")).toHaveText("x = 1 重複。");
   await lagrange.getByLabel("數列").fill("1,;2,3");
   await compute(panel, "Lagrange");
   await expect(lagrange.getByRole("alert")).toHaveText(

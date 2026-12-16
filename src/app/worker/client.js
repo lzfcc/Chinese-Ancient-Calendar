@@ -67,9 +67,9 @@ export function createComputeClient(createWorker = createDefaultWorker) {
         try {
           ensureWorker().postMessage({ id, fn, args });
         } catch (error) {
-          // 创建 worker 或发送消息同步失败（如参数无法结构化克隆）：撤销这个请求，丢弃可能失效的 worker
+          // 创建 worker 或发送消息同步失败（如参数无法结构化克隆）：只撤销这个请求。
+          // 消息未发出，worker 仍可用，其他未完成的请求照常等待回复；创建失败时本就没有 worker
           pending.delete(id);
-          stop();
           reject(error);
         }
       });

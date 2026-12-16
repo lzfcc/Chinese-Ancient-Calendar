@@ -25,7 +25,7 @@ text:
   calcMeasureSolsInput: "Enter six numbers: d1, l1, d2, l2, d3, l3."
   calcSameEndDays: The first and last measurement days must differ.
   calcNoRootInRange: No root between 0 and the estimate; the estimate may be wrong.
-  calcTooManyDigits: "“{value}” has too many digits: numerator and denominator are limited to {max} digits each."
+  calcTooManyDigits: "“{value}” has too many digits: both the digits (not counting leading zeros) and the decimal places are limited to {max}."
   calcNotPositive: "“{value}” must be positive."
   calcZeroDenominator: The denominator must not be 0.
   calcAllZero: The numbers must not all be 0.
@@ -36,6 +36,7 @@ text:
   calcMixedFraction: "“{value}” should be written as sexagenary number + remainder/denominator, e.g. 12+7540/16900."
   calcDenominatorMismatch: "“{value}” is not a whole number of 1/{denom} days; its denominator must fit the day divisor."
   calcTooManySteps: "More than {max} steps; use smaller inputs."
+  calcTooManyTables: "More than {max} tables; use a smaller range."
   calcEndChoices: "Choose 1, 10, 100 or 1000 for the last digits of the day divisor."
   calcLowerAboveUpper: "The lower bound {lower} is greater than the upper bound {upper}."
   calcAboveBigRatio: The remainder / day divisor is greater than the strong ratio; no solution.

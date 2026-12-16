@@ -19,16 +19,20 @@ const HALF_QUARTER = new Fraction(1, 8);
 export const Deci2Stage = (DegRaw) => {
   checkNonNegative(toFiniteNumber(DegRaw));
   const deg = fromDecimal(String(DegRaw));
-  const Order = floorInt(deg);
+  // 度數保持分數（大於 2^53 時轉成 number 會失真），只有段的下標轉成 number
+  const Order = deg.floor();
   const Frac = frac(deg);
   const Twelve = floorInt(Frac.mul(TWELVE));
   const Four = floorInt(Frac.mul(QUARTERS));
   const FourB = floorInt(Frac.add(HALF_QUARTER).mul(QUARTERS));
-  const Order12 = Twelve === TWELVE - 1 ? Order + 1 : Order;
-  const Order4B = FourB === QUARTERS ? Order + 1 : Order;
+  const Order12 = Twelve === TWELVE - 1 ? Order.add(1) : Order;
+  const Order4B = FourB === QUARTERS ? Order.add(1) : Order;
   return [
-    { title: "十二段", data: `${Order12} 度${TwelveList[Twelve]}` },
-    { title: "三段A", data: `${Order} 度${FourList[Four]}` },
-    { title: "三段B", data: `${Order4B} 度${FourList[FourB]}` }
+    {
+      title: "十二段",
+      data: `${Order12.toFraction()} 度${TwelveList[Twelve]}`
+    },
+    { title: "三段A", data: `${Order.toFraction()} 度${FourList[Four]}` },
+    { title: "三段B", data: `${Order4B.toFraction()} 度${FourList[FourB]}` }
   ];
 };

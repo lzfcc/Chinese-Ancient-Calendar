@@ -201,3 +201,39 @@ describe("大數不經浮點數", () => {
     );
   });
 });
+
+describe("複核意見的回歸（2026-12-16）", () => {
+  it("招差三按精確值判重：2^53 與 2^53 + 1 是兩個點", () => {
+    const points = [
+      ["9007199254740992", "0"],
+      ["9007199254740993", "1"]
+    ];
+    expect(Interpolate3("9007199254740993", points).Print).toBe(
+      "f (9007199254740993) = 1"
+    );
+  });
+  it("招差二、招差一：有四捨五入過的項時整行用「≈」", () => {
+    expect(Interpolate2(1, "5e-21", ["5e-21"]).yPrint).toBe(
+      "f (1) ≈ 0.00000000000000000001 + 0.00000000000000000001 ≈ 0.00000000000000000001"
+    );
+    expect(Interpolate1(2, ["0", "5e-21"]).Print).toMatch(
+      /^差分 ≈ 0\.00000000000000000001\n/
+    );
+  });
+  it("科學記數法按小數點移動後的位數判斷，與普通寫法一致", async () => {
+    const { exceedsDigits } =
+      await import("../../src/calc/core/shared/fraction.js");
+    expect(exceedsDigits("0.1234567890123456789e+30")).toBe(false);
+    expect(exceedsDigits("123456789012345678900000000000")).toBe(false);
+    expect(exceedsDigits("1e-300000000")).toBe(true);
+    expect(exceedsDigits("1" + "0".repeat(40))).toBe(true);
+    // 小數至多 40 位：1e-40 的分母是 10^40（41 位）也放行
+    expect(exceedsDigits("1e-40")).toBe(false);
+    expect(exceedsDigits("1e-41")).toBe(true);
+    expect(
+      fromDecimal("0.1234567890123456789e+30").equals(
+        fromDecimal("123456789012345678900000000000")
+      )
+    ).toBe(true);
+  });
+});

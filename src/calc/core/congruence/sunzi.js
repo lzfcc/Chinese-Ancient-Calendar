@@ -5,7 +5,12 @@
 // 化定母仍用把「奇」當作第一個數的舊解釋；《秦九韶“历家虽用, 用而不知”解》有正確的解釋（作者原註）。
 // 以 fraction.js 精確計算；輸入可有小數（同乘一數化爲整數），模數不必兩兩互質。
 import { CalcInputError } from "../shared/errors.js";
-import { Fraction, decimalText, denominator } from "../shared/fraction.js";
+import {
+  Fraction,
+  decimalText,
+  denominator,
+  isExactText
+} from "../shared/fraction.js";
 import { combineCongruences, toRational } from "../shared/number-theory.js";
 import { MAX_LIST_ITEMS } from "./gcd.js";
 
@@ -78,8 +83,11 @@ export const Sunzi = (InputRaw) => {
   if (!product.equals(solution.m)) {
     throw new Error("Sunzi: product of dingmu differs from lcm");
   }
-  const x = decimalText(solution.r.div(Portion));
-  const S = decimalText(solution.m.div(Portion));
+  // 寫得盡（不超過 20 位小數）時顯示小數，否則顯示精確分數：同餘式要求精確值，不能四捨五入
+  const exact = (/** @type {Fraction} */ v) =>
+    isExactText(v) ? decimalText(v) : v.toFraction();
+  const x = exact(solution.r.div(Portion));
+  const S = exact(solution.m.div(Portion));
   const sameAsYuan = Ding.every((d, j) => d.equals(Yuan[j]));
   return {
     S,

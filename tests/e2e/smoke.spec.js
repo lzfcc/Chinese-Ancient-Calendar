@@ -21,6 +21,27 @@ test("每个 tab 都能载入且无页面异常", async ({ page }) => {
   }
 });
 
+test("tab 的文案加载失败时显示「重新載入」，不一直停在「載入中」", async ({
+  page
+}) => {
+  // 只让招差 tab 的文案文件失败（同名前缀的还有计算代码与界面代码，按内容区分）
+  let textRequests = 0;
+  await page.route(/\/assets\/equation-[^/]*\.js$/, async (route) => {
+    const response = await route.fetch();
+    if (!(await response.text()).includes("interpolate3Note")) {
+      return route.fulfill({ response });
+    }
+    textRequests++;
+    return route.abort();
+  });
+  await openApp(page);
+  const panel = await openTab(page, "招差");
+  await expect(panel.getByRole("alert")).toContainText("此頁面載入失敗");
+  await expect(panel.getByRole("button", { name: "重新載入" })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(textRequests).toBeLessThanOrEqual(2);
+});
+
 test("tab 支持键盘方向键切换", async ({ page }) => {
   await openApp(page);
   await page.getByRole("tab", { name: "朔閏表" }).focus();

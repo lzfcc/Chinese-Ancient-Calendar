@@ -26,7 +26,6 @@ text:
   interpolate3Note: 數列中依次輸入各組 x, y 値。拉格朗日不等間距內插公式：y = Σ(n,1) yiLi, Li = Π(n,j=1,j≠i) (x-xj)/(xi-xj)
   pointFormat: 請按「x,y;x,y;…」輸入，每個點兩個數
   tooFewPoints: 至少要輸入兩個點。
-  duplicateX: 各點的 x 不能相同。
   measureSolsTitle: 晷長 ⇒ 冬夏至時刻
   measureSolsSubtitle: 不等間距二次內插求極值
   daysAndShadows: 日數,影長

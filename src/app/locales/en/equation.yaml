@@ -26,7 +26,6 @@ text:
   interpolate3Note: "Enter the x, y pairs one after another in the sequence. Lagrange interpolation formula for unequal intervals: y = Σ(n,1) yiLi, Li = Π(n,j=1,j≠i) (x-xj)/(xi-xj)"
   pointFormat: Enter points as “x,y;x,y;…”, two numbers per point.
   tooFewPoints: Enter at least two points.
-  duplicateX: The points must all have different x values.
   measureSolsTitle: Gnomon shadow length ⇒ time of the solstices
   measureSolsSubtitle: Finding the extremum by quadratic interpolation at unequal intervals
   daysAndShadows: Days, shadow lengths

@@ -29,6 +29,7 @@ export const CALC_ERROR_KEYS = {
   mixedFraction: "calcMixedFraction",
   denominatorMismatch: "calcDenominatorMismatch",
   tooManySteps: "calcTooManySteps",
+  tooManyTables: "calcTooManyTables",
   endChoices: "calcEndChoices",
   lowerAboveUpper: "calcLowerAboveUpper",
   aboveBigRatio: "calcAboveBigRatio",

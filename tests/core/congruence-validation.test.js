@@ -10,7 +10,7 @@ import { ZhangModulo } from "../../src/calc/core/congruence/zhang.js";
 import * as origin from "../../src/calc/core/congruence/origin.js";
 import * as exhau from "../../src/calc/core/congruence/exhaustion.js";
 import { CalcInputError } from "../../src/calc/core/shared/errors.js";
-import { MAX_DIGITS } from "../../src/calc/core/shared/number-theory.js";
+import { MAX_DIGITS } from "../../src/calc/core/shared/fraction.js";
 
 const codeOf = (fn) => {
   try {

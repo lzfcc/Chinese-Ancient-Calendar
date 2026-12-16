@@ -225,17 +225,23 @@ export default function Eph() {
     return "";
   };
 
+  // 校验不合法时清掉上一次的结果，以免误把旧表当作这次输入的结果
+  const fail = (message) => {
+    setOutput(null);
+    setError(message);
+  };
+
   const compute = async () => {
     setError("");
     const message = validate();
-    if (message) return setError(message);
+    if (message) return fail(message);
     // 未填年份：按今年计算
     const YearStart = isBlank(year)
       ? new Date().getFullYear()
       : parseInt(year, 10);
     setYear(String(YearStart));
     if (YearStart < MIN_YEAR || YearStart > MAX_YEAR)
-      return setError(i18n.translate("ephYearRange"));
+      return fail(i18n.translate("ephYearRange"));
     try {
       const data = await worker.call(
         "modern.outputEphModernWeb",

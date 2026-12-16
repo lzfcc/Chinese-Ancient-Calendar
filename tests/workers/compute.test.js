@@ -161,7 +161,7 @@ describe("createComputeClient", () => {
     await expect(client.call("math.add", 1, 2)).resolves.toBe(3);
   });
 
-  it("发送消息同步失败时调用结束，busy 归零，并丢弃该 worker（suspected-bugs #23）", async () => {
+  it("发送消息同步失败时只结束这个调用，busy 归零，worker 照常可用（suspected-bugs #23）", async () => {
     const { create, created } = fakeWorkerFactory();
     const client = createComputeClient(create);
     await expect(client.call("math.add", 1, 1)).resolves.toBe(2);
@@ -173,10 +173,27 @@ describe("createComputeClient", () => {
       "DataCloneError"
     );
     expect(client.busy).toBe(false);
-    expect(created[0].terminated).toBe(true);
+    expect(created[0].terminated).toBe(false);
     created[0].postMessage = original;
     await expect(client.call("math.add", 2, 2)).resolves.toBe(4);
-    expect(created).toHaveLength(2);
+    expect(created).toHaveLength(1);
+  });
+
+  it("并发时第二条发送失败，不影响第一条的回复，之后可再调用", async () => {
+    const { create, created } = fakeWorkerFactory();
+    const client = createComputeClient(create);
+    const first = client.call("math.add", 1, 2);
+    const original = created[0].postMessage;
+    created[0].postMessage = () => {
+      throw new Error("DataCloneError");
+    };
+    await expect(client.call("math.add", 3, 4)).rejects.toThrow(
+      "DataCloneError"
+    );
+    created[0].postMessage = original;
+    await expect(first).resolves.toBe(3);
+    expect(client.busy).toBe(false);
+    await expect(client.call("math.add", 5, 6)).resolves.toBe(11);
   });
 });
 

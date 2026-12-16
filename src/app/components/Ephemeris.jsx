@@ -252,16 +252,22 @@ function EphemerisTool() {
   const [output, setOutput] = useState(null);
   const [error, setError] = useState("");
 
+  // 校验不合法时清掉上一次的结果，以免误把旧表当作这次输入的结果
+  const fail = (message) => {
+    setOutput(null);
+    setError(message);
+  };
+
   const compute = async () => {
     setError("");
-    if (!calendar) return setError(i18n.translate("chooseCalendar"));
-    if (isBlank(year)) return setError(i18n.translate("yearRequired"));
-    if (!isInteger(year)) return setError(i18n.translate("yearMustBeInteger"));
+    if (!calendar) return fail(i18n.translate("chooseCalendar"));
+    if (isBlank(year)) return fail(i18n.translate("yearRequired"));
+    if (!isInteger(year)) return fail(i18n.translate("yearMustBeInteger"));
     const YearStart = parseInt(year, 10);
     if (YearStart < -3807 || YearStart > 9999)
-      return setError(i18n.translate("yearRange"));
+      return fail(i18n.translate("yearRange"));
     if (Para[calendar]?.YearMin > YearStart)
-      return setError(
+      return fail(
         i18n.translate("calendarYearMin", {
           calendar: NameDayList[calendar],
           year: Para[calendar].YearMin

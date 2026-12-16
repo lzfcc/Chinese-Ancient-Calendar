@@ -14,7 +14,7 @@ text:
   yearRange: Years must be between -3807 and 9999.
   startMustBeInteger: The start year must be an integer.
   endMustBeInteger: The end year must be an integer.
-  tooManyForFile: "Too much to save at once (calendars × years must not exceed {max}); split the range into parts."
+  tooManyForFile: "Too much to save at once (at most {max} tables); split the range into parts."
   tooMany: Too much to display at once. Tick "Save as .md file" and compute again.
   rowMeanNewMoon: Mean new moon
   rowTrueNewMoon: True new moon
@@ -53,7 +53,7 @@ help:
     - Calendars: choose one or more, or tick “Auto-select the calendar in use each year” to use the calendar actually in force in each year (years -721 to 1913).
     - Years: use negative numbers for BCE (0 is 1 BCE); the range is -3807 to 9999. Fill only one box for a single year; reversed years are swapped; leave both empty for the current year.
     - Details: also lists the days from the winter solstice to each mean new and full moon, with the anomalistic and draconic phases.
-    - Save as .md file: required when calendars × years exceeds 200; the result is downloaded instead.
+    - Save as .md file: required when there are more than 200 tables (counted year by year, including automatically selected calendars); the result is downloaded instead. At most 20000 tables can be saved at once.
 
     Reading the table: “mean” new moons and terms ignore the varying speeds of the Sun and Moon; “true” ones include the speed corrections. The number under each sexagenary day is the fractional day in decimal, e.g. 8184 means 0.8184 day. “Linear”, “Quadratic” and “Cubic” give the fraction by linear, second-difference and third-difference interpolation; “Eclipse” uses iteration.
 

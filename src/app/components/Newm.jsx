@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { NameList, Para } from "calc/engine/params.js";
+import {
+  MAX_DISPLAY_TABLES,
+  MAX_FILE_TABLES,
+  NameList,
+  Para,
+  countNewmTables
+} from "calc/engine/params.js";
 import MultiSelectMenu from "./MultiSelectMenu";
 import { TabText, useI18n } from "./ui/i18n";
 import { useCompute } from "./ui/hooks";
@@ -41,11 +47,6 @@ const TableRowNameMap = {
   TermDownEquaPrint: "rowEquator",
   TermDownEclpPrint: "rowEcliptic"
 };
-
-// 超过此数量（曆法数 × 年数）时不在页面上展示，改为下载 .md 文件
-const MAX_DISPLAY_UNITS = 200;
-// 保存文件时的上限：每部曆法每年约 1.2 KB、40 ms，2 萬約 25 MB、十餘分鐘；全範圍全部曆法會耗盡內存
-const MAX_FILE_UNITS = 20000;
 
 const SYMBOL_CLASSES = {
   "+": "NewmPlus",
@@ -217,20 +218,26 @@ function NewmTool() {
     return { years: [Math.min(start, end), Math.max(start, end)] };
   };
 
+  // 校验不合法时清掉上一次的结果，以免误把旧表当作这次输入的结果
+  const fail = (message) => {
+    setOutput(null);
+    setError(message);
+  };
+
   const compute = async () => {
     setError("");
     if (calendars.length === 0 && !isAuto)
-      return setError(i18n.translate("chooseCalendarOrAuto"));
+      return fail(i18n.translate("chooseCalendarOrAuto"));
     const { years, error: yearError } = resolveYears();
-    if (yearError) return setError(yearError);
+    if (yearError) return fail(yearError);
     const [start, end] = years;
     const [min, max] = isAuto ? [-721, 1913] : [-3807, 9999]; // -3808 爲景初曆上元
     if (start < min || end > max)
-      return setError(i18n.translate(isAuto ? "autoRange" : "yearRange"));
+      return fail(i18n.translate(isAuto ? "autoRange" : "yearRange"));
     // 個別曆法外推過遠會出錯，參數中定有適用下限（YearMin）
     const tooEarly = calendars.find((name) => Para[name]?.YearMin > start);
     if (tooEarly)
-      return setError(
+      return fail(
         i18n.translate("calendarYearMin", {
           calendar: NameList[tooEarly],
           year: Para[tooEarly].YearMin
@@ -239,19 +246,19 @@ function NewmTool() {
     setYearStart(String(start));
     setYearEnd(String(end));
 
-    // 自动模式下每年至少一部曆法，也要计入，否则全范围查询会一次渲染数千张表
-    const units = (calendars.length + (isAuto ? 1 : 0)) * (end - start);
-    if (!saveFile && units > MAX_DISPLAY_UNITS)
-      return setError(i18n.translate("tooMany"));
-    if (saveFile && units > MAX_FILE_UNITS)
-      return setError(
-        i18n.translate("tooManyForFile", { max: MAX_FILE_UNITS })
+    // 按实际份数计（含首尾年，逐年合并手选与自动选择的曆法），与 worker 中的限制相同
+    const limit = saveFile ? MAX_FILE_TABLES : MAX_DISPLAY_TABLES;
+    if (countNewmTables(start, end, isAuto, calendars, limit) > limit)
+      return fail(
+        saveFile
+          ? i18n.translate("tooManyForFile", { max: limit })
+          : i18n.translate("tooMany")
       );
 
     try {
       const data = saveFile
         ? await worker.call(
-            "calendar.outputFile",
+            "calendar.outputFileText",
             1,
             start,
             end,
