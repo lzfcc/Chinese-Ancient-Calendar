@@ -21,7 +21,7 @@
 
 1. 作者在网页上填写 `docs/author-review.md` 的 R33–R38（工具说明核对）；用 `npm run review:summary` 汇总后按结论修改。R39–R52 已处理，见下方「作者审阅 R39–R50 的处理」。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。数据表的生成方法已写入 `docs/third-party-sources.md` 第三节，DE 表用 DE440 还是 DE441、求根方法仍待作者确认。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time`、`equation` 已完成迁移与修正，`congruence` 已迁移并修正（全部精确运算、输入上限），下一步按顺序迁 `hexagram`、`modern`、`guqin`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time`、`equation` 已完成迁移与修正，`congruence` 已迁移并修正（全部精确运算、输入上限），这一批已提交 PR #18（`cal-migration` → `kujihhoe`，2026-12-16）。下一步按顺序迁 `hexagram`、`modern`、`guqin`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
 5. R17（精度修正，需分批改计算并附前后对比）。第 2 项 fraction.js 升级 v5 已完成（2026-12-15）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
