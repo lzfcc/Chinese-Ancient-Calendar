@@ -109,14 +109,15 @@ export const ExhauOrigin = (
   // 以 1/unit 日爲單位：歲實 S、朔策 L、60 日 M 都是整數
   const unit = denominator(solar).lcm(denominator(lunar));
   const M = unit.mul(60);
-  if (!Number.isSafeInteger(toNumber(M.mul(4).add(solar.mul(unit))))) {
+  const S = solar.mul(unit);
+  const L = lunar.mul(unit);
+  // 循環中的中間量（r60 + stepM < 2M，rL + stepL < 2L，r60 − rL > −L）都不超過 4M + S + 2L；朔策可遠大於 60 日
+  if (!Number.isSafeInteger(toNumber(M.mul(4).add(S).add(L.mul(2))))) {
     throw new CalcInputError("tooManyDigits", {
       value: String(DenomRaw),
       max: 12
     });
   }
-  const S = solar.mul(unit);
-  const L = lunar.mul(unit);
   // 整數 r 落在 (lower·unit, upper·unit) 內 ⇔ floor(lower·unit) < r < ceil(upper·unit)；夾到 [-1, M] 以免超出安全整數
   const clamp = (/** @type {Fraction} */ x) =>
     toNumber(x.compare(-1) < 0 ? new Fraction(-1) : x.compare(M) > 0 ? M : x);

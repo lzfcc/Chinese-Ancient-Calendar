@@ -514,7 +514,7 @@
 
 ### 80. 複核發現的計算邊界錯誤（計算，已修）
 
-- 窮舉上元（`src/calc/core/congruence/exhaustion.js` 的 `ExhauOrigin`）：朔策大於 60 日時 `r60 − rL` 可小於 −m，只加一次 m 仍爲負，漏掉符合的年份。如參數 `(0,101,1,19,21,0,60)` 漏列 100012。改爲完整取模。
+- 窮舉上元（`src/calc/core/congruence/exhaustion.js` 的 `ExhauOrigin`）：朔策大於 60 日時 `r60 − rL` 可小於 −m，只加一次 m 仍爲負，漏掉符合的年份。如參數 `(0,101,1,19,21,0,60)` 漏列 100012。改爲完整取模。二次複核：安全整數檢查未計朔策 L，朔策極大時（日法 10^13、朔餘 10^30）中間量超出 2^53，靜默得「沒有符合條件的上元」；改爲把 4M + S + 2L 一併檢查，超出時報 ooManyDigits。
 - 招差三（`Interpolate3`）按 number 判重，把 2^53 與 2^53 + 1 當作同一點。改爲按精確值判重。招差三精確計算 50 個點約需 2.5 秒（舊浮點版約 32 毫秒），改在 worker 中計算，可取消。
 - 日內分段（`src/calc/core/time/stage.js` 的 `Deci2Stage`）：度數整數部分轉成 number，大於 2^53 時失真。改爲保持分數。
 - 孫子定理（`src/calc/core/congruence/sunzi.js`）：解寫不盡 20 位小數時四捨五入，`0.000000000000000000001,3` 得 0。改爲此時顯示精確分數。
@@ -527,3 +527,9 @@
 - worker（`src/app/worker/client.js`）：#23 的修復在 `postMessage` 同步失敗時終止整個 worker，同時在等待回覆的其他請求不會再收到回覆，`busy` 一直爲真。`DataCloneError` 在消息發出前拋出，worker 本身無恙。改爲只撤銷失敗的請求，保留 worker。`tests/workers/compute.test.js` 鎖定（兩條並發、第二條同步失敗、第一條照常得到結果、之後可再調用）。
 - 朔閏表、曆書、現代曆表（`Newm.jsx`、`Ephemeris.jsx`、`Modern/Eph.jsx`）：入口校驗只更新錯誤，不清結果，先成功查詢、再填不合法年份，舊表仍在。改爲校驗失敗時清空結果（與 `useTool` 一致）。`tests/e2e/newm.spec.js` 鎖定。
 - 發現：2026-12-16 GPT 複核。
+
+### 82. 二次複核的兩個極端情況（工程，暫不修）
+
+- 招差三在 `VITE_ENGINE=legacy` 時不判重：界面判重已移到新實現的 `checkPoints`，回退舊引擎後輸入 `1,2;1.0,3` 求 f(2) 得 `Infinity`。legacy 只是應急回退，線上不用；結果是明顯的 Infinity，不會被當作正確答案。暫不爲回退路徑補判重。
+- 朔閏表計算入口不校驗年份：`outputNewmWeb(2**53, 2**53, false, [])` 中 `year++` 不再前進，worker 卡住。界面已限年份 -3807–9999，worker 只由本站界面調用，碰不到。遷移 `newmoon` 時按指南第三節 12 在入口統一校驗年份（安全整數、範圍）。
+- 發現：2026-12-16 GPT 二次複核。

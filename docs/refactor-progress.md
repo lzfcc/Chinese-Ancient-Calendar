@@ -528,6 +528,7 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
   - `number-theory.js` 不再转导出 `MAX_DIGITS`，测试直接从 `fraction.js` 取。
 - 金标准变化：`Interpolate2` 示例的 `yPrint`（上述写法）；新增 `outputFileText` 用例。其余不变。
 - 验证：1086 项测试、端到端 89 项、lint、构建通过。
+- 二次复核（同日）：窮舉上元的安全整数检查补上朔策（#80）；legacy 下招差三不判重、朔閏表入口不校验年份两项属极端情况，记为 #82，暂不修（后者随 `newmoon` 迁移处理）。PR #18 到此为止，不再扩大。
 
 ## 发现的问题
 
