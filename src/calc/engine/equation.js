@@ -8,6 +8,10 @@ import * as coreSeries from "../core/equation/series.js";
 import * as coreInterpolate from "../core/equation/interpolate.js";
 import * as coreRoot from "../core/equation/root.js";
 
+/** 列表项数上限，界面校验用同样的值（位数上限见 limits.js） */
+export { MAX_ITEMS } from "../core/equation/interpolate.js";
+export { MAX_COEFFICIENTS } from "../core/equation/root.js";
+
 const series = CORE["equation.series"];
 export const Sn1 = series ? coreSeries.Sn1 : legacySn.Sn1;
 export const Sn3 = series ? coreSeries.Sn3 : legacySn.Sn3;

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PrecisionBadge from "app/components/PrecisionBadge";
 import { Sn4 } from "calc/engine/equation.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
@@ -43,6 +44,7 @@ export default function Sn4Tool() {
       <button onClick={handle} className="button4-3">
         {i18n.translate("solve")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionSn4" />
       <Status error={error} />
       {output ? (
         <div className="ans">

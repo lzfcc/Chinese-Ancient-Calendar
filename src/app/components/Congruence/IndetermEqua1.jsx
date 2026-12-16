@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { IndetermEqua1, MAX_DIGITS } from "calc/engine/congruence.js";
+import { IndetermEqua1 } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -19,11 +19,8 @@ export default function IndetermEquation1() {
   const handle = () =>
     tool.run(() => {
       check.integer(a, i18n.translate("fieldA"));
-      check.withinDigits(a, i18n.translate("fieldA"), MAX_DIGITS);
       check.integer(b, i18n.translate("fieldB"));
-      check.withinDigits(b, i18n.translate("fieldB"), MAX_DIGITS);
       check.integer(z, i18n.translate("fieldC"));
-      check.withinDigits(z, i18n.translate("fieldC"), MAX_DIGITS);
       const { xPrint, yPrint } = IndetermEqua1(a, b, z);
       return { xPrint, yPrint };
     });

@@ -1,11 +1,13 @@
 // 各工具共用的输入校验。不合法时抛出 InputError，由 useTool / useComputeTool 就地显示。
 // 只检查、不转换：返回原值（list 返回切分后的原文字项），传给计算函数的参数与改写前相同。
+// 数字的位数一律不超过 MAX_DIGITS（与计算层相同；如 1e-300000000 这类写法会让精确运算卡住页面）。
 //
 // 字段名约定：调用方传入已翻译的标签文字，如 check.number(a, i18n.translate("julianDay"))。
 // 标签末尾的"0."、"29."等输入前缀与冒号、首尾空白会去掉（"冬至小分0." → "冬至小分"）；
 // 字段名在句首时首字母大写（"strong denominator is required." → "Strong denominator …"），
 // 单个字母的数学符号（n、p、f0）保持原样。
 import { useMemo } from "react";
+import { MAX_DIGITS } from "calc/engine/limits.js";
 import { InputError } from "./hooks";
 import { useI18n } from "./i18n";
 import { isBlank, isInteger, isNumber, LIST_SEPARATOR } from "./validate";
@@ -28,19 +30,20 @@ export const capitalize = (text) =>
  * skipEmpty 为真时也去掉中间的空项，否则保留（由 list 报错）。
  */
 /**
- * 数的位数是否超过 max：整数部分超过 max 位、小数位数不少于 max（分母会超过 max 位），
- * 或科学记数法的绝对值不在 [10^(1−max), 10^max) 内。计算层按精确分数的分子、分母另行检查（MAX_DIGITS）。
+ * 数的位数是否超过 max：整数部分超过 max 位、小数位数超过 max（分母会超过 max 位），
+ * 或科学记数法中有效数字位数加指数的绝对值超过 max（如 0e999999999、1e-300000000）。
+ * 计算层按精确分数的分子、分母另行检查（MAX_DIGITS）。
  */
 export const exceedsDigits = (value, max) => {
   const text = String(value ?? "").trim();
+  const [mantissa, exponent = "0"] = text.split(/e/i);
+  const [int = "", frac = ""] = mantissa.replace(/^[+-]/, "").split(".");
+  const significant = (int + frac).replace(/^0+/, "").replace(/0+$/, "");
   if (/e/i.test(text)) {
-    const x = Math.abs(Number(text));
-    return x !== 0 && (x >= 10 ** max || x < 10 ** (1 - max));
+    return significant.length + Math.abs(Number(exponent) || 0) > max;
   }
-  const [int = "", frac = ""] = text.replace(/^[+-]/, "").split(".");
-  return int.replace(/^0+/, "").length > max || frac.length >= max;
+  return int.replace(/^0+/, "").length > max || frac.length > max;
 };
-
 export function splitItems(text, separator, skipEmpty = false) {
   const items = String(text ?? "").split(separator);
   while (items.length && items[0] === "") items.shift();
@@ -61,7 +64,7 @@ export function splitItems(text, separator, skipEmpty = false) {
  *   positiveInteger: (value: unknown, field: string) => unknown,
  *   digits: (value: unknown, field: string) => unknown,
  *   chosen: (value: unknown, message?: string) => unknown,
- *   withinDigits: (value: unknown, field: string, max: number) => unknown,
+ *   withinDigits: (value: unknown, field: string, max?: number) => unknown,
  *   list: (text: unknown, field: string, options?: { separator?: RegExp, skipEmpty?: boolean, min?: number, max?: number, maxDigits?: number, integer?: boolean }) => string[]
  * }}
  */
@@ -80,21 +83,21 @@ export function useChecks() {
       if (isBlank(value)) report("required", field);
       return value;
     };
+    const withinDigits = (value, field, max = MAX_DIGITS) => {
+      if (exceedsDigits(value, max)) report("tooManyDigits", field, { max });
+      return value;
+    };
     const number = (value, field) => {
       required(value, field);
       if (!isNumber(value)) report("mustBeNumber", field);
-      return value;
+      return withinDigits(value, field);
     };
     const integer = (value, field, range) => {
       required(value, field);
       if (!isInteger(value)) report("mustBeInteger", field);
+      withinDigits(value, field);
       if (range && (+value < range.min || +value > range.max))
         report("outOfRange", field, range);
-      return value;
-    };
-
-    const withinDigits = (value, field, max) => {
-      if (exceedsDigits(value, max)) report("tooManyDigits", field, { max });
       return value;
     };
 
@@ -112,6 +115,9 @@ export function useChecks() {
             allowFraction ? "mustBePositiveOrFraction" : "mustBePositive",
             field
           );
+        String(value)
+          .split(/[\s/]+/)
+          .forEach((part) => withinDigits(part, field));
         return value;
       },
       nonNegative(value, field) {
@@ -138,6 +144,7 @@ export function useChecks() {
       digits(value, field) {
         required(value, field);
         if (!/^\d+$/.test(String(value).trim())) report("digitsOnly", field);
+        withinDigits(String(value).trim(), field);
         return typeof value === "string" ? value.trim() : value;
       },
       // 下拉菜单须已选择
@@ -155,7 +162,7 @@ export function useChecks() {
           skipEmpty = false,
           min = 1,
           max = Infinity,
-          maxDigits = Infinity,
+          maxDigits = MAX_DIGITS,
           integer = false
         } = {}
       ) {

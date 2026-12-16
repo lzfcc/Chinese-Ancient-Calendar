@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { ZhangModulo, MAX_DIGITS } from "calc/engine/congruence.js";
+import { ZhangModulo } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -20,25 +20,9 @@ export default function Zhang() {
   const handle = () =>
     tool.run(() => {
       check.number(solarFrac, i18n.translate("fieldSolarFrac"));
-      check.withinDigits(
-        solarFrac,
-        i18n.translate("fieldSolarFrac"),
-        MAX_DIGITS
-      );
       check.number(solarDenom, i18n.translate("fieldSolarDenom"));
-      check.withinDigits(
-        solarDenom,
-        i18n.translate("fieldSolarDenom"),
-        MAX_DIGITS
-      );
       check.number(lunarFrac, i18n.translate("fieldLunarFrac"));
-      check.withinDigits(
-        lunarFrac,
-        i18n.translate("fieldLunarFrac"),
-        MAX_DIGITS
-      );
       check.number(denom, i18n.translate("fieldDenom"));
-      check.withinDigits(denom, i18n.translate("fieldDenom"), MAX_DIGITS);
       return ZhangModulo(solarFrac, solarDenom, lunarFrac, denom).Print;
     });
 

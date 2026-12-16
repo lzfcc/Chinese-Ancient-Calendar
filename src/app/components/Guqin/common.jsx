@@ -77,7 +77,7 @@ export function ToggleBox({ label, value, onChange }) {
 /**
  * 生律类工具：一个输入框（黃鐘或始發律）、一个按钮、若干结果表格。
  * compute(value) 返回 [{ headers, rows }]；headers 可以是 (i18n) => 表头，在显示时按当前语言生成，切换语言不必重算（suspected-bugs #26）。
- * exponent：计算函数能解析科学计数时设为真。初值沿用原代码（有的是数字，有的是字符串），原样传给计算函数。
+ * exponent：计算函数能解析科学计数时设为真。maxDigits：每个数的位数上限（默认同全站 40 位）。初值沿用原代码（有的是数字，有的是字符串），原样传给计算函数。
  */
 export function GenerationTool({
   title,
@@ -89,6 +89,7 @@ export function GenerationTool({
   badges,
   precisionNote,
   exponent = false,
+  maxDigits,
   vertical = false,
   html = false,
   compute
@@ -104,6 +105,10 @@ export function GenerationTool({
         parse: exponent ? parseRatioOrExponent : parseRatio,
         allowFraction: true
       });
+      if (maxDigits)
+        String(value)
+          .split(/[\s/]+/)
+          .forEach((part) => check.withinDigits(part, label, maxDigits));
       return compute(value);
     });
 

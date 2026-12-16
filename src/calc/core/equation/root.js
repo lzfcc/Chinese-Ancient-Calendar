@@ -5,7 +5,7 @@ import { CalcInputError } from "../shared/errors.js";
 import { checkNumberList, toFiniteNumber } from "../shared/input.js";
 
 /** 係數個數上限（防止計算過久；界面另有限制） */
-const MAX_COEFFICIENTS = 50;
+export const MAX_COEFFICIENTS = 50;
 /** 二分法迭代上限：估根在 ±1e300 以內時約 1200 步收斂，超過卽是程序錯誤 */
 const MAX_ITERATIONS = 5000;
 

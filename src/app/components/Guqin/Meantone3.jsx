@@ -35,7 +35,7 @@ export default function Meantone3() {
       label={i18n.translate("startingPitch")}
       initial="1"
       buttonText={i18n.translate("btnMeantone3")}
-      badges={["n/d", ".64"]}
+      badges={[".64"]}
       precisionNote="precisionMeantone"
       exponent
       compute={(a) => [{ headers: HEADERS, rows: Meantone(a, 3).Print2 }]}

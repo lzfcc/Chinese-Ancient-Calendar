@@ -2,13 +2,15 @@
 // 整數與有理數的數論運算（最大公因數、模逆元、一次同餘式），全部以 fraction.js 精確計算，不經過浮點數。
 // 輸入的校驗（是否爲整數、位數上限）也在這裏，供同餘、調日法、上元積年等工具共用。
 import { CalcInputError } from "./errors.js";
-import { Fraction, digitCount, fromDecimal, isInteger } from "./fraction.js";
+import {
+  Fraction,
+  MAX_DIGITS,
+  digitCount,
+  fromDecimal,
+  isInteger
+} from "./fraction.js";
 
-/**
- * 每個輸入數的位數上限（分子、分母各自計）。輾轉相除等算法的耗時與位數成正比，
- * 曆法中的數（日法、積年等）不超過十餘位，40 位足夠，又不會讓頁面卡住。
- */
-export const MAX_DIGITS = 40;
+export { MAX_DIGITS };
 
 /** 數字或數字字符串（可含小數、科學記數法）⇒ 精確分數；不是數或位數過多時拋錯 */
 const parse = (/** @type {unknown} */ value) => {
@@ -16,7 +18,8 @@ const parse = (/** @type {unknown} */ value) => {
   let x;
   try {
     x = typeof text === "string" ? fromDecimal(text) : null;
-  } catch {
+  } catch (error) {
+    if (error instanceof CalcInputError) throw error;
     x = null;
   }
   if (!x || (typeof value === "number" && !Number.isFinite(value))) {

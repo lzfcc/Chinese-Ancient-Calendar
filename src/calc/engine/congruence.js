@@ -18,8 +18,7 @@ import * as coreZhang from "../core/congruence/zhang.js";
 import * as coreOrigin from "../core/congruence/origin.js";
 import * as coreExhau from "../core/congruence/exhaustion.js";
 
-/** 输入的位数与列表项数上限，界面校验用同样的值 */
-export { MAX_DIGITS } from "../core/shared/number-theory.js";
+/** 列表项数上限，界面校验用同样的值（位数上限见 limits.js） */
 export { MAX_LIST_ITEMS } from "../core/congruence/gcd.js";
 
 const gcd = CORE["congruence.gcd"];

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { MAX_DIGITS } from "calc/engine/congruence.js";
 import PrecisionBadge from "app/components/PrecisionBadge";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
@@ -20,9 +19,7 @@ export default function ExhaustDenom() {
   const handle = () =>
     tool.run(async (call) => {
       check.number(a, i18n.translate("fieldDenomLower"));
-      check.withinDigits(a, i18n.translate("fieldDenomLower"), MAX_DIGITS);
       check.number(b, i18n.translate("fieldDenomUpper"));
-      check.withinDigits(b, i18n.translate("fieldDenomUpper"), MAX_DIGITS);
       check.required(c, i18n.translate("fieldEnd"));
       if (!isInteger(c) || ![1, 10, 100, 1000].includes(Number(c)))
         check.fail(i18n.translate("endChoices"));

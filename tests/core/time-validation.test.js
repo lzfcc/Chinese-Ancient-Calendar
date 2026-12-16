@@ -30,6 +30,9 @@ describe("time 输入校验", () => {
     [() => BindClock1("12a"), "notDigits"],
     [() => BindClock1(""), "notDigits"],
     [() => BindClock1(-5), "notDigits"],
+    // 位數過多、指數極大的寫法在解析時就拒絕（原需約 18 秒才報錯，頁面卡住）
+    [() => BindClock1("1".repeat(41)), "tooManyDigits"],
+    [() => BindNightClock("8", "25", "1e-300000000"), "tooManyDigits"],
     [() => BindNightClock("8", "25", "x"), "notNumber"],
     [() => BindNightClock("8", "2", 30), "noNight"],
     [() => BindNightClock("5", "25", 2.5), "notNight"],

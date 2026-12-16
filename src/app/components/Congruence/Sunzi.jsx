@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { Sunzi, MAX_DIGITS, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
+import { Sunzi, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -13,8 +13,7 @@ const LIST_OPTIONS = {
   separator: /[^0-9.+-]/,
   skipEmpty: true,
   integer: true,
-  max: 2 * MAX_LIST_ITEMS,
-  maxDigits: MAX_DIGITS
+  max: 2 * MAX_LIST_ITEMS
 };
 
 export default function SunziTool() {

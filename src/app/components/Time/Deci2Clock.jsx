@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PrecisionBadge from "app/components/PrecisionBadge";
 import { BindClock1 } from "calc/engine/time.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
@@ -36,6 +37,7 @@ export default function Deci2Clock() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("deci2ClockButton")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExactTime" />
       <Status error={error} />
       {output ? (
         <div className="ans table2">

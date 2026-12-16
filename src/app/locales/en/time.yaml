@@ -1,6 +1,7 @@
 # 時間頁的界面文字。計算結果（行名、干支、時刻等）來自 src/Cal，保持中文。
 
 text:
+  precisionExactTime: "Computed exactly with fractions, never via floating point. Each input number may have at most 40 digits."
   timeHeading: Time
   divinationHeading: Divination
   deci2ClockTitle: Time of day ⇌ double hours and ke

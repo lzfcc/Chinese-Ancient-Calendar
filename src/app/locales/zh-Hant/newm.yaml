@@ -14,6 +14,7 @@ text:
   yearRange: 年份範圍爲 -3807 至 9999。
   startMustBeInteger: 起始年須爲整數。
   endMustBeInteger: 終止年須爲整數。
+  tooManyForFile: "一次保存的內容過多（曆法數 × 年數不超過 {max}），請分段計算。"
   tooMany: 內容過多，爲避免瀏覽器卡頓，請勾選「保存爲.md文件」後再計算。
   rowMeanNewMoon: 經朔
   rowTrueNewMoon: 定朔

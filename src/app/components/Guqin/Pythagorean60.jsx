@@ -41,6 +41,8 @@ export default function Pythagorean60() {
       buttonText={i18n.translate("btnJingfang")}
       badges={["n/d", ".64"]}
       precisionNote="precisionPythagorean60"
+      // 乘以 3^59 后须在 Decimal 的 64 位有效数字之内，否则悄悄舍入
+      maxDigits={30}
       compute={(a) => [{ headers, rows: pythagorean60(a) }]}
     />
   );

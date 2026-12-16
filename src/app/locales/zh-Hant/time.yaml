@@ -1,6 +1,7 @@
 # 時間頁的界面文字。計算結果（行名、干支、時刻等）來自 src/Cal，保持中文。
 
 text:
+  precisionExactTime: "以分數精確計算，不經浮點數；每個輸入數最多 40 位。"
   timeHeading: 時間
   divinationHeading: 筮占
   deci2ClockTitle: 時刻 ⇌ 辰刻加時

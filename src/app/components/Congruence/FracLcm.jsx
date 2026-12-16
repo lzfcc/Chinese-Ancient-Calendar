@@ -1,10 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import {
-  FracLcm1,
-  MAX_DIGITS,
-  MAX_LIST_ITEMS
-} from "calc/engine/congruence.js";
+import { FracLcm1, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -17,7 +13,6 @@ const LIST_OPTIONS = {
   separator: SPACE_LIST_SEPARATOR,
   skipEmpty: true,
   max: 2 * MAX_LIST_ITEMS,
-  maxDigits: MAX_DIGITS,
   integer: true
 };
 

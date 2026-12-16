@@ -187,3 +187,17 @@ describe("招差与内插", () => {
     expect(MeasureSols([1, 2, 2, 2, 3, 2]).Print).toBe("f (1) = 2");
   });
 });
+
+describe("大數不經浮點數", () => {
+  it("Interpolate1 的 n 大於 2^53 時整數部分不失真", () => {
+    const { Print } = Interpolate1("9007199254740993.5", [
+      "1",
+      "8",
+      "27",
+      "64"
+    ]);
+    expect(Print).toContain(
+      `f (9007199254740993) = ${9007199254740993n ** 3n}`
+    );
+  });
+});

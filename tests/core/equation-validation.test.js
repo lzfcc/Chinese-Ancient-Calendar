@@ -23,6 +23,8 @@ const codeOf = (fn) => {
 describe("equation 输入校验", () => {
   it.each([
     [() => Sn1("a", 2, 3), "notNumber"],
+    [() => Sn1("1e-300000000", 2, 3), "tooManyDigits"],
+    [() => Interpolate2("1.5", 1, ["0." + "1".repeat(50)]), "tooManyDigits"],
     [() => Sn3(4, 2.5), "notInteger"],
     [() => Sn3(4, -1), "outOfRange"],
     [() => Sn4(0, 2), "outOfRange"],

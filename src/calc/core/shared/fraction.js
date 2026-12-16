@@ -5,11 +5,26 @@
 // - 取小數部分、向下取整爲 number：fraction.js 的 mod 與 JS 的 % 一樣，負數時結果爲負；
 // - 四捨五入到 n 位小數的字符串：fraction.js 的 toString(n) 是截斷。
 import Fraction from "fraction.js";
+import { CalcInputError } from "./errors.js";
 
 export { Fraction };
 
 /**
- * 十进制字符串 ⇒ 精确分数，如 "2.5"、"-1.25e-3"、".75"、"1e+21"。不合法时抛 RangeError。
+ * 输入数的位数上限（分子、分母各计）。精确运算的耗时与位数成正比甚至更快地增长，
+ * 「1e-300000000」这类写法只有几个字符却要建出三亿位的分母，所以在解析时就按位数拒绝。
+ * 历法中的数不超过十余位，40 位足够。
+ */
+export const MAX_DIGITS = 40;
+
+const tooManyDigits = (/** @type {string} */ text) =>
+  new CalcInputError("tooManyDigits", {
+    value: text.length > 60 ? text.slice(0, 60) + "…" : text,
+    max: MAX_DIGITS
+  });
+
+/**
+ * 十进制字符串 ⇒ 精确分数，如 "2.5"、"-1.25e-3"、".75"、"1e+21"。不合法时抛 RangeError；
+ * 分子或分母超过 MAX_DIGITS 位时抛 CalcInputError（tooManyDigits），在建出大数之前判断。
  * @param {string} text
  */
 export const fromDecimal = (text) => {
@@ -18,19 +33,33 @@ export const fromDecimal = (text) => {
     throw new RangeError(`not a decimal: "${text}"`);
   }
   const [, sign, int, frac = "", exp = "0"] = match;
-  const e = Number(exp) - frac.length;
-  const digits = BigInt((int || "0") + frac);
+  // 有效数字：去掉首尾的 0（末尾的 0 并入指数）
+  const all = (int + frac).replace(/^0+/, "");
+  if (all === "") return new Fraction(0);
+  const significant = all.replace(/0+$/, "");
+  const e = Number(exp) - frac.length + (all.length - significant.length);
+  const numerDigits = significant.length + Math.max(e, 0);
+  const denomDigits = Math.max(-e, 0) + 1;
+  if (
+    !Number.isSafeInteger(e) ||
+    Math.max(numerDigits, denomDigits) > MAX_DIGITS + 1
+  ) {
+    throw tooManyDigits(text);
+  }
+  const digits = BigInt(significant);
   const n = e >= 0 ? digits * 10n ** BigInt(e) : digits;
   const d = e >= 0 ? 1n : 10n ** BigInt(-e);
   return new Fraction(sign === "-" ? -n : n, d);
 };
 
 /**
- * 小数点后的数字串 ⇒ 0 到 1 之间的分数，如 "2345" ⇒ 2345/10000。
+ * 小数点后的数字串 ⇒ 0 到 1 之间的分数，如 "2345" ⇒ 2345/10000。超过 MAX_DIGITS 位时抛 tooManyDigits。
  * @param {string} digits
  */
-export const fromFractionDigits = (digits) =>
-  new Fraction(BigInt(digits), 10n ** BigInt(digits.length));
+export const fromFractionDigits = (digits) => {
+  if (digits.length > MAX_DIGITS) throw tooManyDigits(digits);
+  return new Fraction(BigInt(digits), 10n ** BigInt(digits.length));
+};
 
 /**
  * 双精度浮点数的精确值（有限的非整数都可写成 m / 2^k）。

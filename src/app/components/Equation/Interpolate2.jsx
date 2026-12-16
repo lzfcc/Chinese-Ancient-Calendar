@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { Interpolate2 } from "calc/engine/equation.js";
+import { Interpolate2, MAX_ITEMS } from "calc/engine/equation.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
@@ -8,7 +8,7 @@ import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { PADDED_LIST_SEPARATOR } from "../ui/validate";
 
-const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR };
+const LIST_OPTIONS = { separator: PADDED_LIST_SEPARATOR, max: MAX_ITEMS };
 
 export default function Interpolate2Tool() {
   const i18n = useI18n();

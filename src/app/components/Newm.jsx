@@ -44,6 +44,8 @@ const TableRowNameMap = {
 
 // 超过此数量（曆法数 × 年数）时不在页面上展示，改为下载 .md 文件
 const MAX_DISPLAY_UNITS = 200;
+// 保存文件时的上限：每部曆法每年约 1.2 KB、40 ms，2 萬約 25 MB、十餘分鐘；全範圍全部曆法會耗盡內存
+const MAX_FILE_UNITS = 20000;
 
 const SYMBOL_CLASSES = {
   "+": "NewmPlus",
@@ -241,6 +243,10 @@ function NewmTool() {
     const units = (calendars.length + (isAuto ? 1 : 0)) * (end - start);
     if (!saveFile && units > MAX_DISPLAY_UNITS)
       return setError(i18n.translate("tooMany"));
+    if (saveFile && units > MAX_FILE_UNITS)
+      return setError(
+        i18n.translate("tooManyForFile", { max: MAX_FILE_UNITS })
+      );
 
     try {
       const data = saveFile

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { Interpolate3 } from "calc/engine/equation.js";
+import { Interpolate3, MAX_ITEMS } from "calc/engine/equation.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
@@ -31,6 +31,18 @@ export default function Interpolate3Tool() {
       if (parts.some((p) => p.length !== 2 || !p.every(isNumber)))
         check.fail(i18n.translate("pointFormat"));
       if (parts.length < 2) check.fail(i18n.translate("tooFewPoints"));
+      if (parts.length > MAX_ITEMS)
+        check.fail(
+          i18n.translate("tooManyListItems", {
+            field: i18n.translate("sequence"),
+            count: MAX_ITEMS
+          })
+        );
+      parts
+        .flat()
+        .forEach((x) =>
+          check.withinDigits(x.trim(), i18n.translate("sequence"))
+        );
       // 原文字直接傳入，計算層按十進制精確解析
       const points = parts.map((p) => p.map((x) => x.trim()));
       if (new Set(points.map((p) => Number(p[0]))).size !== points.length)

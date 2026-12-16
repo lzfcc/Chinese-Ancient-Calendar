@@ -168,3 +168,16 @@ test("切换到英文后标题、标签与按钮改为英文", async ({ page }) 
   await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(panel.getByRole("heading", { name: "垛積" })).toBeVisible();
 });
+
+test("指數極大的寫法就地拒絕，頁面不卡", async ({ problems }) => {
+  const sn1 = tool(panel, "沈括");
+  // 值爲 0，但建出精確分數要上億位；原來頁面卡住約 18 秒
+  await sn1.getByLabel("頂層寬").fill("1e-300000000");
+  const started = Date.now();
+  await compute(panel, "沈括");
+  await expect(sn1.getByRole("alert")).toHaveText(
+    "頂層寬位數太多，最多 40 位。"
+  );
+  expect(Date.now() - started).toBeLessThan(3000);
+  expect(problems.dialogs).toEqual([]);
+});

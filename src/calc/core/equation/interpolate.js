@@ -14,7 +14,7 @@ import {
 } from "../shared/fraction.js";
 
 /** 列表的項數上限（防止計算過久；界面另有限制） */
-const MAX_ITEMS = 50;
+export const MAX_ITEMS = 50;
 
 /**
  * 招差術：已知 f(1), f(2), …, f(p+1)（逐項之值），用三角垛各差求 f(n) 及前 n 項和。
@@ -27,7 +27,8 @@ export const Interpolate1 = (nRaw, initial) => {
   toFiniteNumber(nRaw);
   checkNumberList(initial, 1, MAX_ITEMS);
   const n = toFraction(nRaw);
-  const n1 = Number(n.floor().valueOf());
+  // 保持分數：轉成 number 時大於 2^53 的整數會失真
+  const n1 = n.floor();
   const p = initial.length - 1;
   // 各階差：第 i 項減去低階差乘以三角垛的對應項
   /** @type {Fraction[]} */
@@ -45,18 +46,18 @@ export const Interpolate1 = (nRaw, initial) => {
       new Fraction(0)
     );
   const S = sumTo(n);
-  const S1 = sumTo(new Fraction(n1));
+  const S1 = sumTo(n1);
   const y = S.sub(sumTo(n.sub(1)));
-  const y1 = S1.sub(sumTo(new Fraction(n1 - 1)));
+  const y1 = S1.sub(sumTo(n1.sub(1)));
   // 一階及以上的差（零階差卽首項，不列）
   const differences = delta.map(decimalText).slice(1);
   const integral = n.equals(n1);
   const nText = valueText(n);
   const Print =
     `差分 = ${differences}\nsum (${nText}) ${relation(S)}` +
-    (integral ? "" : `\nsum (${n1}) ${relation(S1)}`) +
+    (integral ? "" : `\nsum (${n1.toFraction()}) ${relation(S1)}`) +
     `\nf (${nText}) ${relation(y)}` +
-    (integral ? "" : `\nf (${n1}) ${relation(y1)}`);
+    (integral ? "" : `\nf (${n1.toFraction()}) ${relation(y1)}`);
   return {
     Print,
     S: decimalText(S),

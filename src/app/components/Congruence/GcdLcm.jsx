@@ -1,10 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import {
-  GcdLcmGroup,
-  MAX_DIGITS,
-  MAX_LIST_ITEMS
-} from "calc/engine/congruence.js";
+import { GcdLcmGroup, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -16,8 +12,7 @@ import { ToolHeading } from "../ui/Help";
 const LIST_OPTIONS = {
   separator: SPACE_LIST_SEPARATOR,
   skipEmpty: true,
-  max: MAX_LIST_ITEMS,
-  maxDigits: MAX_DIGITS
+  max: MAX_LIST_ITEMS
 };
 
 export default function GcdLcm() {

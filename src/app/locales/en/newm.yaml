@@ -14,6 +14,7 @@ text:
   yearRange: Years must be between -3807 and 9999.
   startMustBeInteger: The start year must be an integer.
   endMustBeInteger: The end year must be an integer.
+  tooManyForFile: "Too much to save at once (calendars × years must not exceed {max}); split the range into parts."
   tooMany: Too much to display at once. Tick "Save as .md file" and compute again.
   rowMeanNewMoon: Mean new moon
   rowTrueNewMoon: True new moon
