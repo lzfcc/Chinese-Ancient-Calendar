@@ -3,12 +3,12 @@
 // 用精確的分數運算：時刻、日出直接由小數點後的數字化爲分數，昏明刻數由十進制寫法化爲分數，
 // 恰在更、籌分界上的時刻歸入後一段。
 import { StemList, QuarList } from "../../../Cal/parameter/constants.mjs";
+import { CalcInputError } from "../shared/errors.js";
 import {
-  CalcInputError,
   checkRange,
   toFiniteNumber,
   toFractionDigits
-} from "../shared/errors.js";
+} from "../shared/input.js";
 import {
   Fraction,
   floorInt,

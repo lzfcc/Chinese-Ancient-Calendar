@@ -40,7 +40,7 @@
 
 迁移 `src/Cal` 的模块按 `docs/cal-refactor-guide.md`「迁移一个模块」两步进行：先逐位相同地迁移（`tests/diff/` 差分测试，`DIFF_RUNS=300000 npx vitest run tests/diff` 可深度运行），再另行提交修正。`VITE_ENGINE=legacy` 可让构建或测试整体退回旧实现。
 
-计算层的输入错误抛 `CalcInputError`（错误码集中在 `src/calc/core/shared/errors.js`）；新增错误码时在 `src/app/components/ui/calcErrors.js` 与两种语言的 `common.yaml` 中加文字。
+计算层的输入错误抛 `CalcInputError`（错误码集中在 `src/calc/core/shared/errors.js`，入口校验函数在 `shared/input.js`）；新增错误码时在 `src/app/components/ui/calcErrors.js` 与两种语言的 `common.yaml` 中加文字。
 
 需要作者（kujihhoe）判断的问题写进 `docs/author-review.md`（繁体中文，每条附选项与"回覆："），作者在 GitHub 网页上打勾、回复后提交；用 `npm run review:summary` 汇总，再按结论修改，并把结论同步到 `docs/suspected-bugs.md`。
 

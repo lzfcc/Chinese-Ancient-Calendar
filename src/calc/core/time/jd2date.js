@@ -6,12 +6,8 @@
 import { ScList, WeekList1 } from "../../../Cal/parameter/constants.mjs";
 import { cycle } from "../shared/math.js";
 import { deci2hms } from "./hms.js";
-import {
-  CalcInputError,
-  checkRange,
-  toFiniteNumber,
-  toInteger
-} from "../shared/errors.js";
+import { CalcInputError } from "../shared/errors.js";
+import { checkRange, toFiniteNumber, toInteger } from "../shared/input.js";
 
 /** 格里曆第一天 1582-10-15 正午的儒略日；此前按儒略曆 */
 const GREGORIAN_START_JD = 2299161;

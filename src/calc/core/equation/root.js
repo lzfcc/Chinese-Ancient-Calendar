@@ -1,11 +1,8 @@
 // @ts-check
 // 高次方程數值求根（二分法，Decimal 64 位精度）。原 src/Cal/equation/high.mjs。
 import { big } from "../../../Cal/parameter/functions.mjs";
-import {
-  CalcInputError,
-  checkNumberList,
-  toFiniteNumber
-} from "../shared/errors.js";
+import { CalcInputError } from "../shared/errors.js";
+import { checkNumberList, toFiniteNumber } from "../shared/input.js";
 
 /** 係數個數上限（防止計算過久；界面另有限制） */
 const MAX_COEFFICIENTS = 50;

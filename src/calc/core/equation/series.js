@@ -1,7 +1,7 @@
 // @ts-check
 // 垛積術：芻童垛（隙積術）、三角垛、四角垛（自然數冪和）。原 src/Cal/equation/sn.mjs 的 Sn1、Sn3、Sn4。
 // 只有加減乘除，用 fraction.js 精確計算（整數也用 Fraction，不直接用 BigInt）；結果最多顯示 20 位小數，寫不盡的四捨五入並標「≈」。
-import { toFiniteNumber, toInteger } from "../shared/errors.js";
+import { toFiniteNumber, toInteger } from "../shared/input.js";
 import {
   Fraction,
   decimalText,

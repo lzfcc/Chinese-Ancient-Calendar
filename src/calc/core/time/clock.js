@@ -17,7 +17,8 @@ import {
 } from "../../../Cal/parameter/constants.mjs";
 import { nzh } from "../../../Cal/parameter/functions.mjs";
 import { hmsOf } from "./hms.js";
-import { CalcInputError, toFractionDigits } from "../shared/errors.js";
+import { CalcInputError } from "../shared/errors.js";
+import { toFractionDigits } from "../shared/input.js";
 import {
   Fraction,
   floorInt,

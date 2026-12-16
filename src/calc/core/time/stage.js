@@ -2,7 +2,7 @@
 // 度數小數 ⇒ 古代分段名。原 src/Cal/time/decimal2clock.mjs 的 Deci2Stage。
 // 按輸入的十進制寫法精確計算（如 1.75 恰爲「太」的起點），不受浮點誤差影響。
 import { TwelveList, FourList } from "../../../Cal/parameter/constants.mjs";
-import { checkNonNegative, toFiniteNumber } from "../shared/errors.js";
+import { checkNonNegative, toFiniteNumber } from "../shared/input.js";
 import { Fraction, floorInt, frac, fromDecimal } from "../shared/fraction.js";
 
 /** 十二段制、三段制（以四分之一度爲單位：半弱、半、半彊）；三段 B 先加八分之一度，即四捨五入到四分之一 */

@@ -8,7 +8,8 @@ import {
   StemList1,
   BranchList1
 } from "../../../Cal/parameter/constants.mjs";
-import { CalcInputError, toInteger } from "../shared/errors.js";
+import { CalcInputError } from "../shared/errors.js";
+import { toInteger } from "../shared/input.js";
 
 /** 公元 4 年爲甲子（序號 1）：序號 = (年 − 3) mod 60，0 爲癸亥 */
 const YEAR_SC_OFFSET = 3;

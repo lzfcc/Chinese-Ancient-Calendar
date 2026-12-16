@@ -3,11 +3,8 @@
 // （Interpolate1_big 等）；舊代碼中的浮點版本仍供 src/Cal 的天文模塊使用。
 // 只有加減乘除，用 fraction.js 精確計算；結果最多顯示 20 位小數，寫不盡的四捨五入並標「≈」（shared/fraction.js）。
 import { triangularSum, triangularTerm } from "./series.js";
-import {
-  CalcInputError,
-  checkNumberList,
-  toFiniteNumber
-} from "../shared/errors.js";
+import { CalcInputError } from "../shared/errors.js";
+import { checkNumberList, toFiniteNumber } from "../shared/input.js";
 import {
   Fraction,
   decimalText,
