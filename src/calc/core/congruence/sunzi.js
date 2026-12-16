@@ -3,39 +3,34 @@
 // 出處：張述信、張志尚《一次同余式組的程序求解》，《吉林工程技術師範學院學報》2006；
 // 沈康身《數書九章大衍類算題中的數論命題》，《杭州大學學報》1986。
 // 化定母仍用把「奇」當作第一個數的舊解釋；《秦九韶“历家虽用, 用而不知”解》有正確的解釋（作者原註）。
-import { big } from "../../../Cal/parameter/functions.mjs";
-import { Deci2Int } from "../../../Cal/equation/math.mjs";
-import { GcdLcm } from "./gcd.js";
-import { CongruenceModulo } from "./qiuyi.js";
+// 以 fraction.js 精確計算；輸入可有小數（同乘一數化爲整數），模數不必兩兩互質。
+import { CalcInputError } from "../shared/errors.js";
+import { Fraction, decimalText, denominator } from "../shared/fraction.js";
+import { combineCongruences, toRational } from "../shared/number-theory.js";
+import { MAX_LIST_ITEMS } from "./gcd.js";
 
 /**
- * 兩組數去掉順序後是否相同。
- * @param {number[]} a
- * @param {number[]} b
- */
-const sameMembers = (a, b) => {
-  if (a.length !== b.length) return false;
-  const x = [...a].sort((p, q) => p - q);
-  const y = [...b].sort((p, q) => p - q);
-  return x.every((v, i) => v === y[i]);
-};
-
-/**
- * 元數化爲兩兩互質的定母：對每一對，先約去公因數，再把剩下的公因數移到前一個上。
- * @param {number[]} Yuan 元數
+ * 元數化爲兩兩互質的定母：對每一對，先約去公因數，再把剩下的公因數移到前一個上；反覆直到兩兩互質。
+ * 每次變換後兩數之積變爲兩數的最小公倍數，所以全體的最小公倍數不變，最後定母之積等於衍母。
+ * @param {Fraction[]} Yuan 元數，正整數
  */
 const toDingmu = (Yuan) => {
   const Ding = Yuan.slice();
-  for (let round = 0; round < Yuan.length; round++) {
-    for (let k = Yuan.length - 1 - round; k >= 1; k--) {
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let k = Ding.length - 1; k >= 1; k--) {
       for (let j = k - 1; j >= 0; j--) {
-        let gcd = GcdLcm(Ding[k], Ding[j]).gcd;
-        Ding[j] = big.div(Ding[j], gcd).toNumber();
-        gcd = GcdLcm(Ding[k], Ding[j]).gcd;
-        while (big(gcd).gt(1)) {
-          Ding[j] = big.mul(Ding[j], gcd).toNumber();
-          Ding[k] = big.div(Ding[k], gcd).toNumber();
-          gcd = GcdLcm(Ding[k], Ding[j]).gcd;
+        let gcd = Ding[k].gcd(Ding[j]);
+        if (gcd.equals(1)) continue;
+        changed = true;
+        Ding[j] = Ding[j].div(gcd);
+        for (
+          gcd = Ding[k].gcd(Ding[j]);
+          !gcd.equals(1);
+          gcd = Ding[k].gcd(Ding[j])
+        ) {
+          Ding[j] = Ding[j].mul(gcd);
+          Ding[k] = Ding[k].div(gcd);
         }
       }
     }
@@ -44,77 +39,54 @@ const toDingmu = (Yuan) => {
 };
 
 /**
- * 大衍總數術。輸入「餘數,元數;餘數,元數;…」，可有小數（先按最多的小數位數放大成整數）。
+ * 大衍總數術。輸入「餘數,元數;餘數,元數;…」，可有小數。
  * @param {string} InputRaw
  * @returns {{ S: string, Print: string, DingPrint: string, x: string }} S 衍母（元數的最小公倍數），x 最小非負解
  */
 export const Sunzi = (InputRaw) => {
-  const { Int: Input, Portion } = Deci2Int(InputRaw);
-  const i = Input.length;
-  if (i % 2 === 1) {
-    throw new Error(
-      "[大衍總數] 參數數量應爲偶數！" + Input[0] + ", " + Input[1]
-    );
+  const items = String(InputRaw)
+    .split(/[^0-9.+-]/)
+    .filter(Boolean);
+  if (items.length === 0) throw new CalcInputError("tooFewItems", { min: 2 });
+  if (items.length % 2 === 1) throw new CalcInputError("oddItemCount");
+  if (items.length > 2 * MAX_LIST_ITEMS) {
+    throw new CalcInputError("tooManyItems", { max: 2 * MAX_LIST_ITEMS });
   }
-  // 從輸入中拆分出元數、餘數
-  /** @type {number[]} */
-  const Yuan = [];
-  /** @type {number[]} */
-  const rRaw = [];
-  for (let j = 0; j <= i / 2 - 1; j++) {
-    Yuan.push(Input[2 * j + 1]);
-    rRaw.push(Input[2 * j]);
-  }
-  // 原代碼用默認的 sort（按字符串排序），報告的重複值是字符串順序中的第一個
-  const check = Yuan.slice().sort();
-  for (let ci = 0; ci < check.length; ci++) {
-    if (check[ci] === check[ci + 1]) {
-      throw new Error("[大衍總數] 元數 " + check[ci] + " 有重複，無解！");
+  const values = items.map(toRational);
+  /** @type {Fraction[]} */
+  const remainders = [];
+  /** @type {Fraction[]} */
+  const moduli = [];
+  values.forEach((v, j) => (j % 2 === 0 ? remainders : moduli).push(v));
+  moduli.forEach((m, j) => {
+    if (m.compare(0) <= 0) {
+      throw new CalcInputError("notPositive", { value: items[2 * j + 1] });
     }
+  });
+  // 有小數時各數同乘 Portion（各分母的最小公倍數）化爲整數
+  const Portion = values.reduce(
+    (p, v) => p.lcm(denominator(v)),
+    new Fraction(1)
+  );
+  const Yuan = moduli.map((m) => m.mul(Portion));
+  const r = remainders.map((x) => x.mul(Portion));
+  // 有解的充要條件：任兩個元數的最大公因數整除相應兩餘數之差（合併時檢查）
+  const solution = combineCongruences(Yuan.map((m, j) => ({ r: r[j], m })));
+  if (!solution) throw new CalcInputError("noSolution");
+  const Ding = toDingmu(Yuan);
+  const product = Ding.reduce((p, d) => p.mul(d), new Fraction(1));
+  if (!product.equals(solution.m)) {
+    throw new Error("Sunzi: product of dingmu differs from lcm");
   }
-  const DingRaw = toDingmu(Yuan);
-  // 把定母爲 1 的全部捨去，不影響結果
-  const Ding = [];
-  const r = [];
-  for (let j = 0; j <= i / 2 - 1; j++) {
-    if (DingRaw[j] > 1) {
-      Ding.push(DingRaw[j]);
-      r.push(rRaw[j]);
-    }
-  }
-  // 有解的充要條件：任兩個元數的最大公因數整除相應兩餘數之差。須用約化前的元數檢查：
-  // 定母已兩兩互質，在定母上檢查永遠成立（suspected-bugs #28）
-  for (let a = 0; a < Yuan.length; a++) {
-    for (let b = a + 1; b < Yuan.length; b++) {
-      const gcd = Number(GcdLcm(Yuan[a], Yuan[b]).gcd);
-      if ((rRaw[a] - rRaw[b]) % gcd !== 0) {
-        throw new Error(
-          "【大衍總數｜元數】" +
-            Yuan[a] +
-            "," +
-            Yuan[b] +
-            "不滿足 (a,b)|c，無解！"
-        );
-      }
-    }
-  }
-  // 定母相乘爲衍母；衍數 = 衍母 / 定母；大衍求一得用數；用數乘餘數併之，滿衍母去之
-  let product = big(1);
-  for (let k = 0; k < Ding.length; k++) {
-    product = product.mul(Ding[k]);
-  }
-  const Yanmu = product.toString();
-  let sum = big(0);
-  for (let k = 0; k < Ding.length; k++) {
-    const Yan = big.div(Yanmu, Ding[k]);
-    const Yong = CongruenceModulo(Yan, Ding[k]).Yong; // 大衍求一可以檢查是否互質
-    sum = sum.add(big.mul(Yong, r[k]));
-  }
-  const x = big.mod(sum, Yanmu).div(Portion).toString();
-  const S = big.div(Yanmu, Portion).toString();
-  const Print = `x = ${x} + ${S}n (n = 0, 1, 2 ...)`;
-  const DingPrint = sameMembers(Yuan, DingRaw)
-    ? "定母 = 元數"
-    : "定母 " + DingRaw;
-  return { S, Print, DingPrint, x };
+  const x = decimalText(solution.r.div(Portion));
+  const S = decimalText(solution.m.div(Portion));
+  const sameAsYuan = Ding.every((d, j) => d.equals(Yuan[j]));
+  return {
+    S,
+    Print: `x = ${x} + ${S}n (n = 0, 1, 2 ...)`,
+    DingPrint: sameAsYuan
+      ? "定母 = 元數"
+      : "定母 " + Ding.map((d) => d.toFraction()),
+    x
+  };
 };

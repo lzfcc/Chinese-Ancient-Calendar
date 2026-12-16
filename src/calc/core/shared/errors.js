@@ -21,7 +21,23 @@ export const CALC_ERRORS = Object.freeze({
   duplicatePoint: "x = {value} 重複",
   measureSolsInput: "請輸入d1,l1,d2,l2,d3,l3",
   sameEndDays: "首末兩次測影的日數不能相同",
-  noRootInRange: "[高次方程] 無解，可能估根錯誤"
+  noRootInRange: "[高次方程] 無解，可能估根錯誤",
+  tooManyDigits: "「{value}」位數太多，分子、分母各不超過 {max} 位",
+  notPositive: "「{value}」應爲正數",
+  zeroDenominator: "分母不能爲 0",
+  allZero: "不能全爲 0",
+  zeroCoefficient: "係數不能爲 0",
+  notCoprime: "{a} 與 {b} 不互質",
+  noSolution: "不滿足有解的條件，無解",
+  oddItemCount: "數的個數應爲偶數（兩兩成對）",
+  mixedFraction: "「{value}」應寫成「干支序數+小餘/分母」，如 12+7540/16900",
+  denominatorMismatch:
+    "「{value}」換算成 1/{denom} 日不是整數，分母應與日法相合",
+  tooManySteps: "步數超過 {max}，請縮小輸入",
+  endChoices: "日法末位請選 1、10、100 或 1000",
+  lowerAboveUpper: "下限 {lower} 大於上限 {upper}",
+  aboveBigRatio: "朔餘/日法大於彊率，無法求解",
+  belowSmallRatio: "朔餘/日法小於弱率，無法求解"
 });
 
 /** @typedef {keyof typeof CALC_ERRORS} CalcErrorCode */

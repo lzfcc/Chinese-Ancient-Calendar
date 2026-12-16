@@ -1,6 +1,10 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { FracLcm1 } from "calc/engine/congruence.js";
+import {
+  FracLcm1,
+  MAX_DIGITS,
+  MAX_LIST_ITEMS
+} from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -9,7 +13,13 @@ import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
 import { ToolHeading } from "../ui/Help";
 
-const LIST_OPTIONS = { separator: SPACE_LIST_SEPARATOR, skipEmpty: true };
+const LIST_OPTIONS = {
+  separator: SPACE_LIST_SEPARATOR,
+  skipEmpty: true,
+  max: 2 * MAX_LIST_ITEMS,
+  maxDigits: MAX_DIGITS,
+  integer: true
+};
 
 export default function FracLcm() {
   const i18n = useI18n();
@@ -44,7 +54,7 @@ export default function FracLcm() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("fracLcmButton")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionFracLcm" />
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans">

@@ -129,7 +129,7 @@ test.describe("各工具计算示例", () => {
 
   test("唐宋演紀", async () => {
     await compute("origin");
-    await expect(answer("origin")).toContainText("演紀上元距今 7672680 年");
+    await expect(answer("origin")).toContainText("演紀上元距今 7848180 年");
   });
 
   test("窮舉日法（小范围）及无结果提示", async () => {
@@ -149,29 +149,18 @@ test.describe("各工具计算示例", () => {
     });
   });
 
-  test("窮舉演紀在 worker 中运行：页面不卡、可取消、重算得结果", async ({
-    page
-  }) => {
-    const status = tool("exhauOrigin").getByRole("status");
+  test("窮舉演紀在 worker 中运行：页面不卡、得结果", async ({ page }) => {
+    // 精确化后约一亿次试算不到一秒，来不及点取消；取消由 newm、ephemeris、modern 的测试覆盖
     await compute("exhauOrigin");
-    await expect(status).toContainText("計算中");
-    // 计算约 2 秒；主线程若被占用，下面的 evaluate 要等计算结束才返回
+    // 主线程若被占用，下面的 evaluate 要等计算结束才返回
     const started = Date.now();
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 0)));
     expect(Date.now() - started).toBeLessThan(500);
-    await expect(status).toContainText("計算中");
-
-    await status.getByRole("button", { name: "取消" }).click();
-    await expect(status).toHaveCount(0);
-    await expect(tool("exhauOrigin").getByRole("alert")).toHaveCount(0);
-    await expect(answer("exhauOrigin")).toHaveCount(0);
-
-    await compute("exhauOrigin");
     await expect(answer("exhauOrigin")).toHaveText(
       "該年積年 73147137, 歲實 365+1714/7060",
       { timeout: 30000 }
     );
-    await expect(status).toHaveCount(0);
+    await expect(tool("exhauOrigin").getByRole("status")).toHaveCount(0);
   });
   test("窮舉參數", async () => {
     await compute("exhauConst");
@@ -235,9 +224,27 @@ test.describe("输入校验就地提示，不弹窗", () => {
     await tool("indeterm1").getByLabel("係數 a").fill("6");
     await compute("indeterm1");
     await expect(tool("indeterm1").getByRole("alert")).toHaveText(
-      "計算出錯：不滿足有解的充要條件！"
+      "不滿足有解的條件，無解。"
     );
     await expect(answer("indeterm1")).toHaveCount(0);
+    expect(problems.dialogs).toEqual([]);
+  });
+
+  test("位數過多在界面攔住，不送去計算", async ({ problems }) => {
+    await tool("gcd")
+      .getByRole("textbox")
+      .fill("1".repeat(41) + ",2");
+    await compute("gcd");
+    await expect(tool("gcd").getByRole("alert")).toContainText(
+      "位數太多，最多 40 位"
+    );
+    await tool("contFrac1")
+      .getByLabel("小數")
+      .fill("0." + "1".repeat(45));
+    await compute("contFrac1");
+    await expect(tool("contFrac1").getByRole("alert")).toContainText(
+      "位數太多"
+    );
     expect(problems.dialogs).toEqual([]);
   });
 

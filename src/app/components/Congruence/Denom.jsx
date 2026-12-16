@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { DecomposePrimeFactor } from "calc/engine/congruence.js";
+import PrecisionBadge from "app/components/PrecisionBadge";
+import { DecomposePrimeFactor, MAX_DIGITS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -19,9 +20,13 @@ export default function Denom() {
   const handle = () =>
     tool.run(() => {
       check.integer(bigNumer, i18n.translate("fieldBigNumer"));
+      check.withinDigits(bigNumer, i18n.translate("fieldBigNumer"), MAX_DIGITS);
       check.integer(bigDenom, i18n.translate("fieldBigDenom"));
+      check.withinDigits(bigDenom, i18n.translate("fieldBigDenom"), MAX_DIGITS);
       check.number(b, i18n.translate("fieldDenom"));
+      check.withinDigits(b, i18n.translate("fieldDenom"), MAX_DIGITS);
       check.number(a, i18n.translate("fieldLunarFrac"));
+      check.withinDigits(a, i18n.translate("fieldLunarFrac"), MAX_DIGITS);
       const { SmallPrint, Result, Foot } = DecomposePrimeFactor(
         a,
         b,
@@ -62,6 +67,7 @@ export default function Denom() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("denomButton")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {output?.Result ? (
         <div className="ans table2" style={{ whiteSpace: "pre-wrap" }}>

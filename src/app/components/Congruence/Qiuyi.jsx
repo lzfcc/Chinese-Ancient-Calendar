@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { CongruenceModulo } from "calc/engine/congruence.js";
+import { CongruenceModulo, MAX_DIGITS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -18,7 +18,9 @@ export default function Qiuyi() {
   const handle = () =>
     tool.run(() => {
       check.integer(aRaw, i18n.translate("fieldYanshu"));
+      check.withinDigits(aRaw, i18n.translate("fieldYanshu"), MAX_DIGITS);
       check.integer(bRaw, i18n.translate("fieldDingmu"));
+      check.withinDigits(bRaw, i18n.translate("fieldDingmu"), MAX_DIGITS);
       return CongruenceModulo(aRaw, bRaw).Print;
     });
 
@@ -48,7 +50,7 @@ export default function Qiuyi() {
       <button onClick={handle} className="button4-2">
         {i18n.translate("qiuyiButton")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionQiuyi" />
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans">

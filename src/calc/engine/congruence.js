@@ -18,6 +18,10 @@ import * as coreZhang from "../core/congruence/zhang.js";
 import * as coreOrigin from "../core/congruence/origin.js";
 import * as coreExhau from "../core/congruence/exhaustion.js";
 
+/** 输入的位数与列表项数上限，界面校验用同样的值 */
+export { MAX_DIGITS } from "../core/shared/number-theory.js";
+export { MAX_LIST_ITEMS } from "../core/congruence/gcd.js";
+
 const gcd = CORE["congruence.gcd"];
 export const GcdLcmGroup = gcd ? coreGcd.GcdLcmGroup : legacyGcd.GcdLcmGroup;
 export const FracLcm1 = gcd ? coreGcd.FracLcm1 : legacyGcd.FracLcm1;

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ContinuedFrac1 } from "calc/engine/congruence.js";
+import PrecisionBadge from "app/components/PrecisionBadge";
+import { ContinuedFrac1, MAX_DIGITS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -16,6 +17,7 @@ export default function ContinuedFraction1() {
   const handle = () =>
     tool.run(() => {
       check.number(deci, i18n.translate("fieldDeci"));
+      check.withinDigits(deci, i18n.translate("fieldDeci"), MAX_DIGITS);
       const { ans, step, ansPrint } = ContinuedFrac1(deci);
       return { ans, step, ansPrint };
     });
@@ -33,6 +35,7 @@ export default function ContinuedFraction1() {
       <button onClick={handle} className="button4-3">
         {i18n.translate("contFrac1Button")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {output?.ans ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

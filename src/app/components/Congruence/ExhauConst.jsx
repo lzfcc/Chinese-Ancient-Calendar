@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { MAX_DIGITS } from "calc/engine/congruence.js";
+import PrecisionBadge from "app/components/PrecisionBadge";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useComputeTool } from "../ui/hooks";
@@ -22,16 +24,28 @@ export default function ExhaustConst() {
   const handle = () =>
     tool.run(async (call) => {
       check.number(solarNumer, i18n.translate("fieldSolarFrac"));
+      check.withinDigits(
+        solarNumer,
+        i18n.translate("fieldSolarFrac"),
+        MAX_DIGITS
+      );
       check.integer(denom, i18n.translate("fieldDenom"));
+      check.withinDigits(denom, i18n.translate("fieldDenom"), MAX_DIGITS);
       check.integer(year, i18n.translate("fieldAccumYears"));
+      check.withinDigits(year, i18n.translate("fieldAccumYears"), MAX_DIGITS);
       check.number(xx, i18n.translate("fieldReference"));
+      check.withinDigits(xx, i18n.translate("fieldReference"), MAX_DIGITS);
       // 计算函数按小数点拆分整数与小数部分，没有小数部分会得 NaN（frontend-audit C7）
       if (!/^\s*\d+\.\d+\s*$/.test(xx))
         check.fail(i18n.translate("referenceNeedsDecimal"));
       check.number(range, i18n.translate("fieldRange"));
+      check.withinDigits(range, i18n.translate("fieldRange"), MAX_DIGITS);
       check.number(lower, i18n.translate("fieldAccumLower"));
+      check.withinDigits(lower, i18n.translate("fieldAccumLower"), MAX_DIGITS);
       check.number(upper, i18n.translate("fieldAccumUpper"));
+      check.withinDigits(upper, i18n.translate("fieldAccumUpper"), MAX_DIGITS);
       check.number(step, i18n.translate("fieldStep"));
+      check.withinDigits(step, i18n.translate("fieldStep"), MAX_DIGITS);
       return call(
         "congruence.ExhauConst",
         solarNumer,
@@ -103,6 +117,7 @@ export default function ExhaustConst() {
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
         {i18n.translate("exhauButton")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status
         loading={tool.loading}
         error={tool.error}

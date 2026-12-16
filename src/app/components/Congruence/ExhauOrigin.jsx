@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { MAX_DIGITS } from "calc/engine/congruence.js";
+import PrecisionBadge from "app/components/PrecisionBadge";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useComputeTool } from "../ui/hooks";
@@ -25,11 +27,37 @@ export default function ExhaustOrigin() {
       if (!/^\s*\d+\s*$/.test(solar))
         check.fail(i18n.translate("solarDigitsOnly"));
       check.number(lunarNumer, i18n.translate("fieldLunarFrac"));
+      check.withinDigits(
+        lunarNumer,
+        i18n.translate("fieldLunarFrac"),
+        MAX_DIGITS
+      );
       check.number(denom, i18n.translate("fieldDenom"));
+      check.withinDigits(denom, i18n.translate("fieldDenom"), MAX_DIGITS);
       check.number(originLower, i18n.translate("fieldSolsticeLower"));
+      check.withinDigits(
+        originLower,
+        i18n.translate("fieldSolsticeLower"),
+        MAX_DIGITS
+      );
       check.number(originUpper, i18n.translate("fieldSolsticeUpper"));
+      check.withinDigits(
+        originUpper,
+        i18n.translate("fieldSolsticeUpper"),
+        MAX_DIGITS
+      );
       check.number(firstLower, i18n.translate("fieldFirstLower"));
+      check.withinDigits(
+        firstLower,
+        i18n.translate("fieldFirstLower"),
+        MAX_DIGITS
+      );
       check.number(firstUpper, i18n.translate("fieldFirstUpper"));
+      check.withinDigits(
+        firstUpper,
+        i18n.translate("fieldFirstUpper"),
+        MAX_DIGITS
+      );
       return call(
         "congruence.ExhauOrigin",
         solar,
@@ -97,6 +125,7 @@ export default function ExhaustOrigin() {
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
         {i18n.translate("exhauButton")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExhauOrigin" />
       <Status
         loading={tool.loading}
         error={tool.error}

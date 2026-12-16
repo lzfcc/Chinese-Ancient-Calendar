@@ -17,7 +17,22 @@ export const CALC_ERROR_KEYS = {
   duplicatePoint: "calcDuplicatePoint",
   measureSolsInput: "calcMeasureSolsInput",
   sameEndDays: "calcSameEndDays",
-  noRootInRange: "calcNoRootInRange"
+  noRootInRange: "calcNoRootInRange",
+  tooManyDigits: "calcTooManyDigits",
+  notPositive: "calcNotPositive",
+  zeroDenominator: "calcZeroDenominator",
+  allZero: "calcAllZero",
+  zeroCoefficient: "calcZeroCoefficient",
+  notCoprime: "calcNotCoprime",
+  noSolution: "calcNoSolution",
+  oddItemCount: "calcOddItemCount",
+  mixedFraction: "calcMixedFraction",
+  denominatorMismatch: "calcDenominatorMismatch",
+  tooManySteps: "calcTooManySteps",
+  endChoices: "calcEndChoices",
+  lowerAboveUpper: "calcLowerAboveUpper",
+  aboveBigRatio: "calcAboveBigRatio",
+  belowSmallRatio: "calcBelowSmallRatio"
 };
 
 /**

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { OriginModulo2 } from "calc/engine/congruence.js";
+import PrecisionBadge from "app/components/PrecisionBadge";
+import { OriginModulo2, MAX_DIGITS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -21,9 +22,25 @@ export default function Origin2() {
   const handle = () =>
     tool.run(() => {
       check.number(solarFrac, i18n.translate("fieldSolarFrac"));
+      check.withinDigits(
+        solarFrac,
+        i18n.translate("fieldSolarFrac"),
+        MAX_DIGITS
+      );
       check.number(solarDenom, i18n.translate("fieldSolarDenom"));
+      check.withinDigits(
+        solarDenom,
+        i18n.translate("fieldSolarDenom"),
+        MAX_DIGITS
+      );
       check.number(lunarFrac, i18n.translate("fieldLunarFrac"));
+      check.withinDigits(
+        lunarFrac,
+        i18n.translate("fieldLunarFrac"),
+        MAX_DIGITS
+      );
       check.number(denom, i18n.translate("fieldDenom"));
+      check.withinDigits(denom, i18n.translate("fieldDenom"), MAX_DIGITS);
       check.required(originConst, i18n.translate("fieldSolstice"));
       check.required(firstConst, i18n.translate("fieldFirst"));
       return OriginModulo2(
@@ -80,6 +97,7 @@ export default function Origin2() {
       <button onClick={handle} className="button4-5">
         {i18n.translate("origin2Button")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans">

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { IndetermEqua } from "calc/engine/congruence.js";
+import PrecisionBadge from "app/components/PrecisionBadge";
+import { IndetermEqua, MAX_DIGITS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -18,8 +19,11 @@ export default function IndetermEquation() {
   const handle = () =>
     tool.run(() => {
       check.integer(aa1, i18n.translate("fieldBigDenom"));
+      check.withinDigits(aa1, i18n.translate("fieldBigDenom"), MAX_DIGITS);
       check.integer(bb1, i18n.translate("fieldSmallDenom"));
+      check.withinDigits(bb1, i18n.translate("fieldSmallDenom"), MAX_DIGITS);
       check.integer(zz1, i18n.translate("fieldDenom"));
+      check.withinDigits(zz1, i18n.translate("fieldDenom"), MAX_DIGITS);
       if (+zz1 === 0)
         check.fail(
           capitalize(
@@ -55,6 +59,7 @@ export default function IndetermEquation() {
       <button onClick={handle} className="button4-8">
         {i18n.translate("indetermButton")}
       </button>
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output?.xPrint ? (
         <div className="ans">

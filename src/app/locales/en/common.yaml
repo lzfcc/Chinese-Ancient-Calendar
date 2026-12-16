@@ -25,10 +25,26 @@ text:
   calcMeasureSolsInput: "Enter six numbers: d1, l1, d2, l2, d3, l3."
   calcSameEndDays: The first and last measurement days must differ.
   calcNoRootInRange: No root between 0 and the estimate; the estimate may be wrong.
+  calcTooManyDigits: "“{value}” has too many digits: numerator and denominator are limited to {max} digits each."
+  calcNotPositive: "“{value}” must be positive."
+  calcZeroDenominator: The denominator must not be 0.
+  calcAllZero: The numbers must not all be 0.
+  calcZeroCoefficient: The coefficients must not be 0.
+  calcNotCoprime: "{a} and {b} are not coprime."
+  calcNoSolution: The condition for a solution is not met; there is no solution.
+  calcOddItemCount: The number of values must be even (in pairs).
+  calcMixedFraction: "“{value}” should be written as sexagenary number + remainder/denominator, e.g. 12+7540/16900."
+  calcDenominatorMismatch: "“{value}” is not a whole number of 1/{denom} days; its denominator must fit the day divisor."
+  calcTooManySteps: "More than {max} steps; use smaller inputs."
+  calcEndChoices: "Choose 1, 10, 100 or 1000 for the last digits of the day divisor."
+  calcLowerAboveUpper: "The lower bound {lower} is greater than the upper bound {upper}."
+  calcAboveBigRatio: The remainder / day divisor is greater than the strong ratio; no solution.
+  calcBelowSmallRatio: The remainder / day divisor is less than the weak ratio; no solution.
   required: "{field} is required."
   mustBeNumber: "{field} must be a number."
   mustBeInteger: "{field} must be an integer."
   tooLarge: "{field} must not be greater than {max}."
+  tooManyDigits: "{field} has too many digits (at most {max})."
   outOfRange: "{field} must be between {min} and {max}."
   mustBePositive: "{field} must be a positive number."
   mustBePositiveOrFraction: "{field} must be a positive number (integer, decimal or fraction)."
@@ -43,6 +59,9 @@ text:
   tooFewItems:
     one: "{field} needs at least {count} number."
     other: "{field} needs at least {count} numbers."
+  tooManyListItems:
+    one: "{field} allows at most {count} number."
+    other: "{field} allows at most {count} numbers."
   chooseCalendar: Please choose a calendar.
   calendarYearMin: "{calendar} can only be computed from year {year} onwards."
   loadFailed: This page failed to load. Check your connection, or the site may have just been updated.

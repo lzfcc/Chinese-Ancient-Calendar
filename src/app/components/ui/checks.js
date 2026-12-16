@@ -27,6 +27,20 @@ export const capitalize = (text) =>
  * 按 separator 切分列表文字，去掉首尾多余分隔符造成的空项。
  * skipEmpty 为真时也去掉中间的空项，否则保留（由 list 报错）。
  */
+/**
+ * 数的位数是否超过 max：整数部分超过 max 位、小数位数不少于 max（分母会超过 max 位），
+ * 或科学记数法的绝对值不在 [10^(1−max), 10^max) 内。计算层按精确分数的分子、分母另行检查（MAX_DIGITS）。
+ */
+export const exceedsDigits = (value, max) => {
+  const text = String(value ?? "").trim();
+  if (/e/i.test(text)) {
+    const x = Math.abs(Number(text));
+    return x !== 0 && (x >= 10 ** max || x < 10 ** (1 - max));
+  }
+  const [int = "", frac = ""] = text.replace(/^[+-]/, "").split(".");
+  return int.replace(/^0+/, "").length > max || frac.length >= max;
+};
+
 export function splitItems(text, separator, skipEmpty = false) {
   const items = String(text ?? "").split(separator);
   while (items.length && items[0] === "") items.shift();
@@ -47,7 +61,8 @@ export function splitItems(text, separator, skipEmpty = false) {
  *   positiveInteger: (value: unknown, field: string) => unknown,
  *   digits: (value: unknown, field: string) => unknown,
  *   chosen: (value: unknown, message?: string) => unknown,
- *   list: (text: unknown, field: string, options?: { separator?: RegExp, skipEmpty?: boolean, min?: number, integer?: boolean }) => string[]
+ *   withinDigits: (value: unknown, field: string, max: number) => unknown,
+ *   list: (text: unknown, field: string, options?: { separator?: RegExp, skipEmpty?: boolean, min?: number, max?: number, maxDigits?: number, integer?: boolean }) => string[]
  * }}
  */
 export function useChecks() {
@@ -78,8 +93,14 @@ export function useChecks() {
       return value;
     };
 
+    const withinDigits = (value, field, max) => {
+      if (exceedsDigits(value, max)) report("tooManyDigits", field, { max });
+      return value;
+    };
+
     return {
       fail,
+      withinDigits,
       required,
       number,
       integer,
@@ -124,7 +145,8 @@ export function useChecks() {
         if (!value) fail(message);
         return value;
       },
-      // 数字列表，返回原文字项。skipEmpty 为假时，中间的空项（如 "1,,2"）报错；integer 为真时每项须为整数
+      // 数字列表，返回原文字项。skipEmpty 为假时，中间的空项（如 "1,,2"）报错；integer 为真时每项须为整数；
+      // max 为项数上限，maxDigits 为每项的位数上限（见 exceedsDigits）
       list(
         text,
         field,
@@ -132,6 +154,8 @@ export function useChecks() {
           separator = LIST_SEPARATOR,
           skipEmpty = false,
           min = 1,
+          max = Infinity,
+          maxDigits = Infinity,
           integer = false
         } = {}
       ) {
@@ -142,6 +166,9 @@ export function useChecks() {
         if (!items.every(isNumber)) report("itemNotNumber", field);
         if (integer && !items.every(isInteger)) report("itemNotInteger", field);
         if (items.length < min) report("tooFewItems", field, { count: min });
+        if (items.length > max)
+          report("tooManyListItems", field, { count: max });
+        items.forEach((item) => withinDigits(item, field, maxDigits));
         return items;
       }
     };

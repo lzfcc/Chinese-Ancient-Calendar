@@ -1,130 +1,159 @@
 // @ts-check
 // 調日法：已知彊率、朔餘與日法，求彊弱之數。原 src/Cal/congruence/denom.mjs。
 // 出處：《李銳、顧觀光調日法工作述評》，《自然科學史研究》1987(2)；李繼閔《再評清代學者的調日法研究》；陳久金《調日法研究》。
-import { GcdLcm } from "./gcd.js";
-import { CongruenceModulo } from "./qiuyi.js";
+// 以 fraction.js 精確計算（原代碼用普通浮點數比較大小、朔餘至多兩位小數）。
+import { CalcInputError } from "../shared/errors.js";
+import {
+  Fraction,
+  denominator,
+  relation,
+  valueText
+} from "../shared/fraction.js";
+import {
+  modInverse,
+  toPositiveInteger,
+  toRational
+} from "../shared/number-theory.js";
+
+/** 累彊弱法的步數上限（每步列出一個漸進分數） */
+export const MAX_TIAORIFA_STEPS = 10000;
+
+const text = (/** @type {Fraction} */ x) => x.toFraction();
 
 /**
- * @param {number | string} aRaw 朔餘
- * @param {number | string} bRaw 日法
+ * @param {number | string} aRaw 朔餘（可有小數）
+ * @param {number | string} bRaw 日法（可有小數）
  * @param {number | string} BigNumerRaw 彊子
- * @param {number | string} BigDenomRaw 彊母
+ * @param {number | string} BigDenomRaw 彊母，大於 1，與彊子互質
  */
 export const DecomposePrimeFactor = (aRaw, bRaw, BigNumerRaw, BigDenomRaw) => {
-  // 已知彊率，以大衍求一術求弱率
-  const Small = CongruenceModulo(BigNumerRaw, BigDenomRaw);
-  const SmallNumer = +Small.SmallNumer;
-  const SmallDenom = +Small.Result;
+  const BigNumer = toPositiveInteger(BigNumerRaw);
+  const BigDenom = toPositiveInteger(BigDenomRaw);
+  if (BigDenom.compare(2) < 0) {
+    throw new CalcInputError("outOfRange", {
+      value: String(BigDenomRaw),
+      min: 2,
+      max: "∞"
+    });
+  }
+  // 已知彊率，以大衍求一術求弱率：彊子·弱母 − 彊母·弱子 = 1
+  const SmallDenom = modInverse(BigNumer, BigDenom);
+  if (!SmallDenom) {
+    throw new CalcInputError("notCoprime", {
+      a: String(BigNumerRaw),
+      b: String(BigDenomRaw)
+    });
+  }
+  const SmallNumer = BigNumer.mul(SmallDenom).sub(1).div(BigDenom);
+  const bigRatio = BigNumer.div(BigDenom);
+  const smallRatio = SmallNumer.div(SmallDenom);
   const SmallPrint =
     "弱率 " +
-    SmallNumer +
+    text(SmallNumer) +
     "/" +
-    SmallDenom +
-    " ≈ " +
-    parseFloat((SmallNumer / SmallDenom).toPrecision(12));
-  let a = +aRaw;
-  let b = +bRaw;
-  const BigNumer = +BigNumerRaw;
-  const BigDenom = +BigDenomRaw;
-  if (a / b > BigNumer / BigDenom) {
-    throw new Error("大於彊率，無法求解！");
-  } else if (a / b < SmallNumer / SmallDenom && a / b > 0) {
-    throw new Error("小於弱率，無法求解！");
-  }
-  // 朔餘有小數時放大成整數：一位乘 10，兩位乘 100（更多位不處理）
-  if (Math.trunc(a) !== a) {
-    a *= 10;
-    b *= 10;
-    if (Math.trunc(a) !== a) {
-      a *= 10;
-      b *= 10;
-    }
-  }
-  const gcd = GcdLcm(a, b).gcd;
-  const format = (
-    /** @type {number} */ x1,
-    /** @type {number} */ y1,
-    /** @type {number} */ m1,
-    /** @type {number} */ m2
-  ) => [
-    x1 + " = " + BigNumer + "×" + m1 + " + " + SmallNumer + "×" + m2,
-    y1 + " = " + BigDenom + "×" + m1 + " + " + SmallDenom + "×" + m2
-  ];
+    text(SmallDenom) +
+    " " +
+    relation(smallRatio);
 
-  // 李銳「有日法求彊弱」：只需日法。弱數須小於彊母，否則解不出來（日法積分太多）
-  const K = CongruenceModulo(SmallDenom, BigDenom);
-  const J1 = +K.Result * SmallDenom;
-  const N1 = SmallDenom * BigDenom;
-  const tmp1 = ((b % BigDenom) * J1) % N1;
-  const M2_2 = tmp1 / SmallDenom;
-  const M1_2 = (b - tmp1) / BigDenom;
-  const a1_2 = BigNumer * M1_2 + SmallNumer * M2_2;
-  const b1_2 = BigDenom * M1_2 + SmallDenom * M2_2;
+  const lunar = toRational(aRaw);
+  const denom = toRational(bRaw);
+  if (denom.compare(0) <= 0) {
+    throw new CalcInputError("notPositive", { value: String(bRaw) });
+  }
+  const ratio = lunar.div(denom);
+  if (ratio.compare(bigRatio) > 0) throw new CalcInputError("aboveBigRatio");
+  if (ratio.compare(smallRatio) < 0)
+    throw new CalcInputError("belowSmallRatio");
+  // 朔餘、日法有小數時同乘一數，化爲整數
+  const scale = denominator(lunar).lcm(denominator(denom));
+  const a = lunar.mul(scale);
+  const b = denom.mul(scale);
+  const gcd = a.gcd(b);
+
+  const value = (/** @type {Fraction} */ m1, /** @type {Fraction} */ m2) =>
+    BigNumer.mul(m1).add(SmallNumer.mul(m2));
+  const row = (/** @type {Fraction} */ m1, /** @type {Fraction} */ m2) => {
+    const x1 = value(m1, m2);
+    const y1 = BigDenom.mul(m1).add(SmallDenom.mul(m2));
+    return [
+      text(x1) +
+        " = " +
+        text(BigNumer) +
+        "×" +
+        text(m1) +
+        " + " +
+        text(SmallNumer) +
+        "×" +
+        text(m2),
+      text(y1) +
+        " = " +
+        text(BigDenom) +
+        "×" +
+        text(m1) +
+        " + " +
+        text(SmallDenom) +
+        "×" +
+        text(m2),
+      valueText(x1.div(y1))
+    ];
+  };
+
+  // 李銳「有日法求彊弱」：只需日法。弱數取小於彊母者，彊數 = (日法 − 弱母·弱數)/彊母
+  const K = /** @type {Fraction} */ (modInverse(SmallDenom, BigDenom));
+  const M2_2 = b.mod(BigDenom).mul(K).mod(BigDenom);
+  const M1_2 = b.sub(SmallDenom.mul(M2_2)).div(BigDenom);
 
   // 陳久金調日法公式：顧觀光用輾轉相減，化簡後就是此式
-  const M1_3 = a * SmallDenom - b * SmallNumer;
-  const M2_3 = b * BigNumer - a * BigDenom;
-  const a1_3 = BigNumer * M1_3 + SmallNumer * M2_3;
-  const b1_3 = BigDenom * M1_3 + SmallDenom * M2_3;
+  const M1_3 = a.mul(SmallDenom).sub(b.mul(SmallNumer));
+  const M2_3 = b.mul(BigNumer).sub(a.mul(BigDenom));
 
-  // 李銳「累彊弱之數」：在彊率與弱率之間反覆取中（Stern–Brocot），直到分母達到日法
-  // | 弱母      強母 |
-  // | 弱子      強子 |
-  // |  0       強率 |
-  // | 弱率       0  |
-  let R1 = 1;
-  let R2 = 0;
-  let L1 = 0;
-  let L2 = 1;
-  let M1_1 = R1 + L1;
-  let M2_1 = R2 + L2;
-  let a1_1 = 0;
-  let b1_1 = 0;
-  let Node = "";
-  // 原代碼寫作 if (gcd !== 1)：gcd 是字符串，判斷恆真，總是約分（除以 1 不改變結果）
-  a /= +gcd;
-  b /= +gcd;
-  const value = (/** @type {number} */ m1, /** @type {number} */ m2) =>
-    (BigNumer * m1 + SmallNumer * m2) / (BigDenom * m1 + SmallDenom * m2);
-  for (let i = 1; b1_1 < b; i++) {
-    if (value(M1_1, M2_1) < parseFloat((a / b).toPrecision(14))) {
-      // 棄左行
-      L1 = M1_1;
-      L2 = M2_1;
-    } else {
-      // 棄右行
-      R1 = M1_1;
-      R2 = M2_1;
-    }
-    M1_1 = L1 + R1;
-    M2_1 = L2 + R2; // L M 順序一定不能反！！！
-    a1_1 = BigNumer * M1_1 + SmallNumer * M2_1;
-    b1_1 = BigDenom * M1_1 + SmallDenom * M2_1;
-    Node += "(" + i + ") " + a1_1 + "/" + b1_1 + "\n";
+  // 李銳「累彊弱之數」：在弱率（左）與彊率（右）之間反覆取子加子、母加母的中間分數（Stern–Brocot），
+  // 小於朔餘/日法則代替左邊，否則代替右邊，直到等於朔餘/日法。步數不超過約化後的彊數與弱數之和。
+  const steps = M1_3.add(M2_3).div(gcd);
+  if (steps.compare(MAX_TIAORIFA_STEPS) > 0) {
+    throw new CalcInputError("tooManySteps", { max: MAX_TIAORIFA_STEPS });
   }
+  let [R1, R2] = [new Fraction(1), new Fraction(0)];
+  let [L1, L2] = [new Fraction(0), new Fraction(1)];
+  let [M1_1, M2_1] = ratio.equals(bigRatio)
+    ? [R1, R2]
+    : ratio.equals(smallRatio)
+      ? [L1, L2]
+      : [new Fraction(1), new Fraction(1)];
+  /** @type {string[]} */
+  const nodes = [];
+  const mediant = () =>
+    value(M1_1, M2_1).div(BigDenom.mul(M1_1).add(SmallDenom.mul(M2_1)));
+  while (!mediant().equals(ratio)) {
+    nodes.push(
+      "(" +
+        (nodes.length + 1) +
+        ") " +
+        text(value(M1_1, M2_1)) +
+        "/" +
+        text(BigDenom.mul(M1_1).add(SmallDenom.mul(M2_1))) +
+        "\n"
+    );
+    if (mediant().compare(ratio) < 0) [L1, L2] = [M1_1, M2_1];
+    else [R1, R2] = [M1_1, M2_1];
+    [M1_1, M2_1] = [L1.add(R1), L2.add(R2)];
+  }
+  nodes.push(
+    "(" +
+      (nodes.length + 1) +
+      ") " +
+      text(value(M1_1, M2_1)) +
+      "/" +
+      text(BigDenom.mul(M1_1).add(SmallDenom.mul(M2_1))) +
+      "\n"
+  );
+
   const Result = [
-    {
-      title: "李銳有日法求彊弱",
-      data: [
-        ...format(a1_2, b1_2, M1_2, M2_2),
-        parseFloat((a1_2 / b1_2).toPrecision(12))
-      ]
-    },
-    {
-      title: "顧觀光-陳久金",
-      data: [
-        ...format(a1_3, b1_3, M1_3, M2_3),
-        parseFloat((a1_3 / b1_3).toPrecision(12))
-      ]
-    },
-    {
-      title: "李銳累彊弱數",
-      data: [
-        ...format(a1_1, b1_1, M1_1, M2_1),
-        parseFloat((a1_1 / b1_1).toPrecision(12))
-      ]
-    }
+    { title: "李銳有日法求彊弱", data: row(M1_2, M2_2) },
+    { title: "顧觀光-陳久金", data: row(M1_3, M2_3) },
+    { title: "李銳累彊弱數", data: row(M1_1, M2_1) }
   ];
-  const Foot = "最大公因數：" + gcd + "。累彊弱法各漸進分數：\n" + Node;
+  const Foot =
+    "最大公因數：" + text(gcd) + "。累彊弱法各漸進分數：\n" + nodes.join("");
   return { SmallPrint, Result, Foot };
 };

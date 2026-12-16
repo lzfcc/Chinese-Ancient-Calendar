@@ -1,6 +1,10 @@
 import { useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
-import { GcdLcmGroup } from "calc/engine/congruence.js";
+import {
+  GcdLcmGroup,
+  MAX_DIGITS,
+  MAX_LIST_ITEMS
+} from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
@@ -9,7 +13,12 @@ import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
 import { ToolHeading } from "../ui/Help";
 
-const LIST_OPTIONS = { separator: SPACE_LIST_SEPARATOR, skipEmpty: true };
+const LIST_OPTIONS = {
+  separator: SPACE_LIST_SEPARATOR,
+  skipEmpty: true,
+  max: MAX_LIST_ITEMS,
+  maxDigits: MAX_DIGITS
+};
 
 export default function GcdLcm() {
   const i18n = useI18n();
@@ -43,7 +52,7 @@ export default function GcdLcm() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("gcdButton")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionGcd" />
+      <PrecisionBadge kind="n/d" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

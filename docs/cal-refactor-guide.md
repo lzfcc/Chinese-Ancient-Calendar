@@ -175,6 +175,7 @@
   - 界面照旧提前校验（`src/app/components/ui/checks.js`），给出翻译好的提示；calc 抛出的错误按错误码映射为提示文字。
   - 内部不应出现的情况（程序错误，如迭代不收敛）抛普通 `Error`，消息用英文（2026-12-15 用户要求）；用户输入造成的问题一律用 `CalcInputError` 加错误码，由界面翻译。
   - 迭代（二分、三分、逐步逼近）都设迭代上限，超过即抛上述程序错误，任何输入都不会卡死页面。
+  - **输入规模上限**（2026-12-16 用户要求）：精确运算不会溢出，但位数、项数、步数过大时会耗尽时间或内存。凡是耗时或内存随输入增长的，都在两层设上限：计算层抛 `CalcInputError`（`tooManyDigits`、`tooManyItems`、`tooManySteps` 等），界面用同一常量提前拦住（常量由门面导出，如 `MAX_DIGITS`）。现有上限：每个输入数至多 40 位（`shared/number-theory.js` 的 `MAX_DIGITS`，分子、分母各计；`1e-100000` 这类写法同样按位数拒绝）；列表至多 50 项；按输入值逐一循环的算法改为直接求解，确实要逐一试的，限步数或结果个数（如累彊弱法 10000 步、上元积年最多列 1000 个）。
   - 不写 `/** @type {any} */`：变量从头到尾保持同一类型（如 Decimal 累加器从 `big(0)` 开始），类型检查才有意义。
 - **风险**：低（只改错误消息时，金标准中记录错误的用例会变化，需更新快照）。
 
@@ -185,6 +186,8 @@
   - **精确**：fraction.js（`Fraction`）。凡是只有加减乘除、取整、取余、比较的运算，包括整数（积年、日数等），结果是精确的分数，含 1/3 这类无限循环小数。十进制输入直接解析为分数，不经过浮点数。
   - **近似**：decimal.js（`big`，64 位有效数字、四舍五入，全局配置在 `src/Cal/parameter/functions.mjs`）。只用在结果是无理数的运算：开方、对数、三角函数、2^(1/12) 一类的幂。
   - **普通浮点数**：JS number。现代天文（VSOP、ELP、DE 的来源数据本是浮点）、循环计数与下标。
+    - 例外：上亿次的暴力搜索可先把各量换成整数单位，用 number 做整数运算（先检查不超出 `Number.MAX_SAFE_INTEGER`），整数运算在安全范围内本身是精确的。样板见 `src/calc/core/congruence/exhaustion.js`。
+  - 数论运算（最大公因数、模逆元、一次同余式组）用 `src/calc/core/shared/number-theory.js`，同样建立在 fraction.js 上。
   - 计算代码中不直接写 BigInt。fraction.js v5 内部用 BigInt，为它补功能的小工具（十进制解析、四舍五入到 n 位、显示）集中在 `src/calc/core/shared/fraction.js`，只有这个文件接触 BigInt。
   - 显示：结果最多 20 位小数，写不尽或超出的四舍五入并标「≈」（`decimalText`、`relation`、`valueText`）。
 - 见 `docs/precision-audit.md`。规则：标为高精度（Decimal、fraction）的路径，中途不得转成普通 number；分数一律用 fraction.js（2026-12-15 升级到 v5，内部为 BigInt，不会溢出），不另写分数类。精度相关改动一律视为"会改变结果"，单独提交。

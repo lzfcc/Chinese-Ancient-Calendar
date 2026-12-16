@@ -48,6 +48,25 @@ export const fromNumberExact = (x) => {
 };
 
 /**
+ * 是否爲整數。
+ * @param {Fraction} x
+ */
+export const isInteger = (x) => x.d === 1n;
+
+/**
+ * 最簡分數的分母（正整數）。
+ * @param {Fraction} x
+ */
+export const denominator = (x) => new Fraction(x.d);
+
+/**
+ * 分子、分母中較長者的十進制位數，用來限制輸入的大小。
+ * @param {Fraction} x
+ */
+export const digitCount = (x) =>
+  Math.max(x.n.toString().length, x.d.toString().length);
+
+/**
  * 向下取整，得 number（用作下标等，数值须在安全整数范围内）。
  * @param {Fraction} x
  */
