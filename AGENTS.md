@@ -42,6 +42,8 @@
 
 计算层的输入错误抛 `CalcInputError`（错误码集中在 `src/calc/core/shared/errors.js`，入口校验函数在 `shared/input.js`）；新增错误码时在 `src/app/components/ui/calcErrors.js` 与两种语言的 `common.yaml` 中加文字。
 
+精确运算一律用 fraction.js（辅助函数在 `src/calc/core/shared/fraction.js`，数论运算在 `shared/number-theory.js`），近似的无理运算用 decimal.js，现代天文用 number，见 `docs/cal-refactor-guide.md` 第三节 13。输入规模有上限（每个数至多 40 位，即 `shared/fraction.js` 的 `MAX_DIGITS`；列表项数、步数等由各模块导出）：计算层抛 `CalcInputError`，界面 `ui/checks.js` 经 `src/calc/engine/limits.js` 与各领域门面取同样的值，见指南第三节 12。
+
 需要作者（kujihhoe）判断的问题写进 `docs/author-review.md`（繁体中文，每条附选项与"回覆："），作者在 GitHub 网页上打勾、回复后提交；用 `npm run review:summary` 汇总，再按结论修改，并把结论同步到 `docs/suspected-bugs.md`。
 
 CI（`.github/workflows/ci.yml`）在每次推送和 PR 时运行 lint、测试、构建、包体积检查和端到端测试。

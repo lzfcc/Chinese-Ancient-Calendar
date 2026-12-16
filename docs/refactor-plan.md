@@ -112,10 +112,10 @@ flowchart LR
    - 2025 年以来未动：`time`（除 `era.mjs`）、`equation`、`congruence`、`hexagram`、`modern`、`astronomy` 的 `pos_*`、`equa_eclp`、`moon_lon_lat`、`astr_const`、`ephemeris/luck.mjs`。
    - 2025 年动过、近半年未动：`guqin`、`acrv`、`bind`、`lat_rise_dial`、`astronomy/mans`、`eph`、`newm_de`、`terms`、`newm_shixian`、`newm_quar`（2025 年 12 次）。
    - 近半年仍在改：`eclipse`（2026-12-14）、`newmoon/index`、`newm`、`calendars`、`constants`。
-   - 顺序：`time` 试点 → `equation`、`congruence`（两者互相引用，可同批）→ `hexagram` → `modern` → `guqin` → `astronomy` 中未动的部分 → 其余。最后做仍在改的几个，并先与作者约定（第 2 条）。冷模块大多也是依赖树的叶子，与原定「叶子优先」一致。
+   - 顺序：`time` 试点 → `equation`、`congruence`（两者互相引用，可同批）→ `hexagram` → `modern` → `guqin` → `astronomy` 中未动的部分 → 其余。最后做仍在改的几个，并先与作者约定（第 2 条）。冷模块大多也是依赖树的叶子，与原定「叶子优先」一致。（2026-12-16：`time`、`equation`、`congruence` 已完成迁移与修正）
    - 依赖未迁移模块时，core 直接 import `src/Cal`（只读），不为此改 `src/Cal`。
 4. **开关按「迁移单元」而不是按 `src/Cal` 文件**：迁移中会拆分、合并文件，开关以门面导出的函数组为单位（一个单元对应 `src/calc/engine/<领域>.js` 中的一组函数），`src/calc/engine/registry.js` 记录每个单元用 `legacy` 还是 `core`。切换写在门面里（静态 import 两边，按开关选），不在各处写条件 import；正式构建用 Vite 的 `define` 常量让未选中的一边被摇树去掉，避免两份代码都进包。差分测试直接 import 两边，不经开关。注意：开关只影响经门面的调用；未迁移的 `src/Cal` 模块内部仍调用旧实现，旧文件要到所有依赖者迁完才能删。
-5. **R17 精度修正的先后**：会改结果，宜在 legacy 中做完（快照对比直观），再迁移受影响的 `equation`、`congruence`；或迁移时跳过这两个模块。不要在迁移的同一个 PR 中改精度。
+5. **R17 精度修正的先后**：会改结果，宜在 legacy 中做完（快照对比直观），再迁移受影响的 `equation`、`congruence`；或迁移时跳过这两个模块。不要在迁移的同一个 PR 中改精度。（2026-12-15 起用户决定：精度修正随迁移进行，同一 PR 内分开提交——先逐位相同地迁移，再单独提交修正并逐条核对结果变化，见 `docs/refactor-progress.md`。）
 6. **目录分层**（在第 1 条之前单独提交一次；✅ 2026-12-15 完成，见 `docs/refactor-progress.md`「阶段 3：目录分层」）：网站没有后端，所有计算都在浏览器（主线程或 worker）中运行；问题是计算层与界面层在 `src/` 下并列混放。目标结构仍为一个 npm 包：
 
    ```
