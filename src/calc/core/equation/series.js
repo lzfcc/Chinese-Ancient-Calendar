@@ -1,6 +1,6 @@
 // @ts-check
 // 垛積術：芻童垛（隙積術）、三角垛、四角垛（自然數冪和）。原 src/Cal/equation/sn.mjs 的 Sn1、Sn3、Sn4。
-// 只有加減乘除，用 fraction.js 精確計算（四角垛爲整數，用 BigInt）；結果最多顯示 20 位小數，寫不盡的四捨五入並標「≈」。
+// 只有加減乘除，用 fraction.js 精確計算（整數也用 Fraction，不直接用 BigInt）；結果最多顯示 20 位小數，寫不盡的四捨五入並標「≈」。
 import { toFiniteNumber, toInteger } from "../shared/errors.js";
 import {
   Fraction,
@@ -33,30 +33,29 @@ export const Sn1 = (aRaw, bRaw, nRaw) => {
 };
 
 /**
- * 四角垛：1^p + 2^p + … + n^p（BigInt 精確求和）。
+ * 四角垛：1^p + 2^p + … + n^p（精確求和）。
  * @param {number | string} nRaw 項數
  * @param {number | string} pRaw 冪次
  */
 export const Sn4 = (nRaw, pRaw) => {
   const n = toInteger(nRaw, 1, MAX_TERMS);
-  const p = BigInt(toInteger(pRaw, 0, MAX_ORDER));
-  let S = 0n;
-  for (let i = 1n; i <= BigInt(n); i++) S += i ** p;
-  const [t1, t2, t3] = [1n, 2n, 3n].map((i) => i ** p);
-  return `${t1} + ${t2} + ${t3}+...+ n^${p} = ${S}`;
+  const p = toInteger(pRaw, 0, MAX_ORDER);
+  const power = (/** @type {number} */ i) => new Fraction(i).pow(p);
+  let S = new Fraction(0);
+  for (let i = 1; i <= n; i++) S = S.add(power(i));
+  const [t1, t2, t3] = [1, 2, 3].map((i) => decimalText(power(i)));
+  return `${t1} + ${t2} + ${t3}+...+ n^${p} = ${decimalText(S)}`;
 };
 
 /**
- * 三角垛的第 n 項：n(n+1)…(n+p−1) / p! = C(n+p−1, p)（n 爲正整數，結果爲整數）。
+ * 三角垛的第 n 項：n(n+1)…(n+p−1) / p! = C(n+p−1, p)（n 爲正整數，結果爲整數，以 Fraction 表示）。
  * @param {number} n
  * @param {number} p
  */
 export const triangularTerm = (n, p) => {
-  let numer = 1n;
-  for (let i = n; i <= n + p - 1; i++) numer *= BigInt(i);
-  let factorial = 1n;
-  for (let i = 2; i <= p; i++) factorial *= BigInt(i);
-  return numer / factorial;
+  let term = new Fraction(1);
+  for (let i = 0; i < p; i++) term = term.mul(n + i).div(i + 1);
+  return term;
 };
 
 /**
@@ -83,7 +82,9 @@ export const Sn3 = (n, p) => {
   toFiniteNumber(n);
   const order = toInteger(p, 0, MAX_ORDER);
   const sum = triangularSum(toFraction(n), order);
-  const [t1, t2, t3, t4] = [1, 2, 3, 4].map((i) => triangularTerm(i, order));
+  const [t1, t2, t3, t4] = [1, 2, 3, 4].map((i) =>
+    decimalText(triangularTerm(i, order))
+  );
   const Print = `${t1} + ${t2} + ${t3} +${t4} + ... n(n+1)...(n+p-1)/p! ${relation(sum)}`;
   return { Print, S: decimalText(sum) };
 };
