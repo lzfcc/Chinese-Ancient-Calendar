@@ -477,6 +477,15 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - **结果变化**：合法输入零变化（金标准原有用例不变，差分测试每函数 1 万次逐位相同）。不合法输入改为带错误码的错误，新增 2 个金标准锁定用例；日数为无穷大的情形只放在单元测试里（`VITE_ENGINE=legacy` 时旧实现会死循环）。另两处边界：首末日数相差不足 1e-20 时由 TypeError 改为 `sameEndDays`；估根为超过双精度位数的长小数且区间内无根时，旧实现会误给出估根本身，现按无根报错。
 - 工具说明（高次方程）中的提示文字同步更新。
 
+## 阶段 3：`equation` 修正二——垛积、招差改为精确分数（2026-12-16）
+
+- `Sn1`、`Sn3`、`Interpolate1/2/3`、`MeasureSols` 改用 fraction.js，`Sn4` 用 BigInt；`HighEqua1` 暂仍用 decimal.js。
+- 显示（用户决定）：结果最多 20 位小数，写不尽或超出的四舍五入并标「≈」（`src/calc/core/shared/fraction.js` 的 `decimalText`、`relation`、`valueText`）。去掉了「精确值转回浮点数再显示」的逻辑。十进制输入下垛积公式中的 ÷6 总能约尽，结果总是有限小数，「≈」只在超过 20 位时出现。
+- `MeasureSols` 不再用三分法逼近：三点二次内插的极值点用顶点公式精确求出（对称三点得 18.5，旧为 18.5 附近的近似值；三点共线等退化情形取端点，与旧实现一致）。中间一日与首末相同时报 `duplicatePoint`。
+- 界面：`Interpolate1/2/3`、`MeasureSols` 直接传输入的原文字（原先先转成浮点数）；精度标记由「.64」改为「n/d」，说明与示例同步更新（两种语言）。
+- **结果变化**：金标准 19 例中 8 例变化，全部为显示位数与「≈」（数值与 Python `fractions` 独立计算一致）；整数输入的垛积与旧实现相同。验证改由 `tests/core/equation-exact.test.js`：与逐项暴力求和相同、内插式通过已知各点、由差分表推出的数相同、`MeasureSols` 与旧实现相差小于 1e-9。
+- 验证：988 项测试、equation 端到端、lint、类型检查、构建通过。
+
 ## 发现的问题
 
 已全部迁入 `docs/suspected-bugs.md`。

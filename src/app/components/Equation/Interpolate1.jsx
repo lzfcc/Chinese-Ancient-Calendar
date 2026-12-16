@@ -32,9 +32,8 @@ export default function Interpolate1Tool() {
       () =>
         Interpolate1(
           check.number(n, "n"),
-          check
-            .list(sequence, i18n.translate("sequence"), LIST_OPTIONS)
-            .map((x) => Number(x)),
+          // 原文字直接傳入，計算層按十進制精確解析
+          check.list(sequence, i18n.translate("sequence"), LIST_OPTIONS),
           true
         ).Print
     );
@@ -70,7 +69,7 @@ export default function Interpolate1Tool() {
       <button onClick={handle} className="button4-5">
         {i18n.translate("zhuShijie")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionInterpolate1" />
+      <PrecisionBadge kind="n/d" note="precisionInterpolate1" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

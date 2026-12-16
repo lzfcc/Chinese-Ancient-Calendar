@@ -72,3 +72,55 @@ export const toFixed = (x, digits) => {
   const text = digits > 0 ? `${intPart}.${fracPart}` : intPart;
   return x.s < 0n && scaled !== 0n ? `-${text}` : text;
 };
+
+/**
+ * 已校验的数字或数字字符串 ⇒ 精确分数（按十进制写法，0.1 就是 1/10）。
+ * @param {number | string} value
+ */
+export const toFraction = (value) => fromDecimal(String(value));
+
+/** 显示的小数位数上限 */
+export const MAX_DECIMAL_PLACES = 20;
+
+/**
+ * 写尽这个数所需的小数位数：分母为 2^a·5^b 时为 max(a, b)；写不尽时为 Infinity。
+ * @param {Fraction} x
+ */
+const decimalPlaces = (x) => {
+  let d = x.d;
+  let twos = 0;
+  let fives = 0;
+  for (; d % 2n === 0n; d /= 2n) twos++;
+  for (; d % 5n === 0n; d /= 5n) fives++;
+  return d === 1n ? Math.max(twos, fives) : Infinity;
+};
+
+/**
+ * 能否在 MAX_DECIMAL_PLACES 位小数内写尽。
+ * @param {Fraction} x
+ */
+export const isExactText = (x) => decimalPlaces(x) <= MAX_DECIMAL_PLACES;
+
+/**
+ * 精确值写成小数：位数不超过 MAX_DECIMAL_PLACES 时写尽（如 "12.375"），否则四舍五入到该位数并去掉末尾的 0。
+ * 是否为近似值由 isExactText 判断，显示时用 relation 写出「=」或「≈」。
+ * @param {Fraction} x
+ */
+export const decimalText = (x) => {
+  const places = decimalPlaces(x);
+  if (places <= MAX_DECIMAL_PLACES) return toFixed(x, places);
+  return toFixed(x, MAX_DECIMAL_PLACES).replace(/0+$/, "").replace(/\.$/, "");
+};
+
+/**
+ * 「= 值」或「≈ 值」（超出 MAX_DECIMAL_PLACES 位时为近似值）。
+ * @param {Fraction} x
+ */
+export const relation = (x) =>
+  `${isExactText(x) ? "=" : "≈"} ${decimalText(x)}`;
+
+/**
+ * 在算式中间出现的值：写不尽时前面加「≈」（如 "f (≈ 18.33764258555133079848)"）。
+ * @param {Fraction} x
+ */
+export const valueText = (x) => (isExactText(x) ? "" : "≈ ") + decimalText(x);

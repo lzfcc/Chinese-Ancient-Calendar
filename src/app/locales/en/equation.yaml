@@ -38,12 +38,12 @@ text:
   rootEstimate: Root estimate
   # 精度標記的說明（PrecisionBadge 的 note）
   precisionEqua1: "The coefficients are converted to floating point, then bisection runs in Decimal to 10⁻⁶²; the result shows 15 decimal places."
-  precisionInterpolate1: "Input and output pass through floating point: about 15–17 significant digits."
-  precisionInterpolate2: "Part of the calculation uses floating point: about 15 significant digits."
-  precisionInterpolate3: "Input passes through floating point; interpolation uses Decimal; the result keeps 14 significant digits."
-  precisionMeasureSols: "Input and result are floating point; interpolation and bisection use Decimal: about 15–17 significant digits."
-  precisionSn1: "Computed entirely with Decimal; exact within 64 significant digits."
-  precisionSn3: "Computed entirely with Decimal, to 64 significant digits."
+  precisionInterpolate1: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
+  precisionInterpolate2: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
+  precisionInterpolate3: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
+  precisionMeasureSols: "Exact fraction arithmetic; the extremum comes from the vertex formula. Results show at most 20 decimal places, longer ones rounded and marked “≈”."
+  precisionSn1: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
+  precisionSn3: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -97,7 +97,7 @@ help:
     - Differences: Δ¹, Δ², …, from lowest to highest order.
     Formula: f(n) = f0 + Δ¹·n + Δ²·n(n−1)/2! + Δ³·n(n−1)(n−2)/3! + …
 
-    Example: the default sequence 289943, 308531, 331577, 361921, 403563, 461843 with n = 2.12345678 gives differences 18588, 4458, 2840, 1160, 180 and f(2.12345678) = 311087.47014016117. The second group with f0 = 289943, these differences and n = 1.12345678 gives the same result.
+    Example: the default sequence 289943, 308531, 331577, 361921, 403563, 461843 with n = 2.12345678 gives differences 18588, 4458, 2840, 1160, 180 and f(2.12345678) ≈ 311087.47014016116234568122. The second group with f0 = 289943, these differences and n = 1.12345678 gives the same result.
 
     Source: Zhu Shijie’s Jade Mirror of the Four Unknowns uses zhaocha interpolation in the “Ruxiang zhaoshu” section to count recruited soldiers; the Yuan-dynasty Shoushi calendar also used it for the daily motion of the sun and moon.
   interpolate3: |-
@@ -108,17 +108,17 @@ help:
 
     Formula: y(n) = Σ yi·Li, Li = Π(j≠i) (n − xj)/(xi − xj)
 
-    Example: the five default points (1.124, 1.27), (2.5873, 4.38882), (3.93, 9.63882), (7.98, 64.899), (12.68, 565) with n = 11.36116 give f(11.36116) = 330.88825834476. A simpler example: the points (1, 2), (2, 4), (3, 8) with n = 2.5 give 5.75.
+    Example: the five default points (1.124, 1.27), (2.5873, 4.38882), (3.93, 9.63882), (7.98, 64.899), (12.68, 565) with n = 11.36116 give f(11.36116) ≈ 330.8882583447642922287. A simpler example: the points (1, 2), (2, 4), (3, 8) with n = 2.5 give 5.75.
   measureSols: |-
     From gnomon shadow lengths on three days around a solstice, find the moment of the longest shadow (winter solstice) or the shortest (summer solstice).
 
     - Days, shadow lengths: six numbers d1,l1,d2,l2,d3,l3, where d is the day (from any common starting point) and l is that day’s shadow length. Separators as above.
 
-    Method: fit a quadratic curve through the three points (Lagrange interpolation at unequal intervals), then find its highest or lowest point between d1 and d3 by bisection. The result gives the day and shadow length of that point as f(day) = shadow length. This is not the linear method of intersecting two straight lines.
+    Method: fit a quadratic curve through the three points (Lagrange interpolation at unequal intervals), then compute its highest or lowest point between d1 and d3 exactly from the vertex formula. The result gives the day and shadow length of that point as f(day) = shadow length. This is not the linear method of intersecting two straight lines.
 
     - The shape of the three points decides which: if the middle day’s shadow is shorter than both ends, the lowest point (summer solstice) is found; otherwise the highest (winter solstice). The middle day must have the longest or shortest shadow, otherwise the result lands on an endpoint.
 
-    Example: the default 14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455 gives f(18.337642585551333) = 7.9658416636678435, i.e. the winter solstice falls on day 18.3376… with a shadow of about 7.96584. The points -1, 5, 2, 1, 4, 2 (shortest in the middle) give f(2.3181818181818183) = 0.9628787878787879.
+    Example: the default 14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455 gives f(≈ 18.33764258555133079848) ≈ 7.96584166366784356328, i.e. the winter solstice falls on day 18.3376… with a shadow of about 7.96584. The points -1, 5, 2, 1, 4, 2 (shortest in the middle) give f(≈ 2.31818181818181818182) ≈ 0.96287878787878787879.
   equa1: |-
     Find one real root of a polynomial equation by bisection.
 

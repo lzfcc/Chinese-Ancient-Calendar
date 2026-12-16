@@ -21,9 +21,12 @@ export default function MeasureSolsTool() {
 
   const handle = () =>
     run(() => {
-      const list = check
-        .list(initial, i18n.translate("daysAndShadows"), LIST_OPTIONS)
-        .map((x) => Number(x));
+      // 原文字直接傳入，計算層按十進制精確解析
+      const list = check.list(
+        initial,
+        i18n.translate("daysAndShadows"),
+        LIST_OPTIONS
+      );
       if (list.length !== 6) check.fail(i18n.translate("sixNumbers"));
       return MeasureSols(list).Print;
     });
@@ -47,7 +50,7 @@ export default function MeasureSolsTool() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("measureSolsButton")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionMeasureSols" />
+      <PrecisionBadge kind="n/d" note="precisionMeasureSols" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

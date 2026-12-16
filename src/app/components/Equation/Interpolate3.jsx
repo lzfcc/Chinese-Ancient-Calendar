@@ -31,11 +31,10 @@ export default function Interpolate3Tool() {
       if (parts.some((p) => p.length !== 2 || !p.every(isNumber)))
         check.fail(i18n.translate("pointFormat"));
       if (parts.length < 2) check.fail(i18n.translate("tooFewPoints"));
-      const points = parts.map((p) => p.map((x) => Number(x)));
-      if (new Set(points.map((p) => p[0])).size !== points.length)
+      // 原文字直接傳入，計算層按十進制精確解析
+      const points = parts.map((p) => p.map((x) => x.trim()));
+      if (new Set(points.map((p) => Number(p[0]))).size !== points.length)
         check.fail(i18n.translate("duplicateX"));
-      // TODO: Strictly speaking, Number(x) will lose precision, if you intend to calculate with high precision,
-      // you should keep string and pass into Interpolate3, it will handle the conversion.
       return Interpolate3(n, points, true).Print;
     });
 
@@ -64,7 +63,7 @@ export default function Interpolate3Tool() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("lagrange")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionInterpolate3" />
+      <PrecisionBadge kind="n/d" note="precisionInterpolate3" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

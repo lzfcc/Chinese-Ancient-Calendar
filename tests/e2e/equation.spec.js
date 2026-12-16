@@ -35,18 +35,18 @@ test("各工具用默认或示例输入算出已知结果", async ({ problems })
   );
   await expect(
     (await compute(panel, "朱世傑", 0)).locator(".ans")
-  ).toContainText("f (2.12345678) = 311087.47014016117");
+  ).toContainText("f (2.12345678) ≈ 311087.47014016116234568122");
   await expect(
     (await compute(panel, "朱世傑", 1)).locator(".ans")
   ).toContainText(
-    "f (1.12345678) = 289943 + 21144.470140161164 = 311087.47014016117"
+    "f (1.12345678) = 289943 + 21144.47014016116234568122 ≈ 311087.47014016116234568122"
   );
   await expect(
     (await compute(panel, "Lagrange")).locator(".ans")
-  ).toContainText("f (11.36116) = 330.88825834476");
+  ).toContainText("f (11.36116) ≈ 330.8882583447642922287");
   await expect(
     (await compute(panel, "不是線性插值")).locator(".ans")
-  ).toHaveText("f (18.337642585551333) = 7.9658416636678435");
+  ).toHaveText("f (≈ 18.33764258555133079848) ≈ 7.96584166366784356328");
   await expect((await compute(panel, "解", 2)).locator(".ans")).toHaveText(
     "1.366025403784439"
   );

@@ -51,7 +51,7 @@ export default function Sn1Tool() {
       <button onClick={handle} className="button4-3">
         {i18n.translate("sn1Button")}
       </button>
-      <PrecisionBadge kind=".64" note="precisionSn1" />
+      <PrecisionBadge kind="n/d" note="precisionSn1" />
       <Status error={error} />
       {output ? (
         <div className="ans">
