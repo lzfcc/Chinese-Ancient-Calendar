@@ -39,7 +39,7 @@ export default function Pythagorean60() {
       label={i18n.translate("huangzhongInput")}
       initial={81}
       buttonText={i18n.translate("btnJingfang")}
-      badges={["n/d", ".64"]}
+      badges={["n/d"]}
       precisionNote="precisionPythagorean60"
       // 乘以 3^59 后须在 Decimal 的 64 位有效数字之内，否则悄悄舍入
       maxDigits={30}

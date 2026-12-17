@@ -78,6 +78,9 @@ test.describe("各工具计算示例", () => {
     await compute("indeterm1");
     await expect(answer("indeterm1")).toContainText("x = 8 + 11n");
     await expect(answer("indeterm1")).toContainText("y = 4 - 7n");
+    await expect(answer("indeterm1")).toContainText(
+      "如 n = 0 時 x = 8，y = 4：7 × 8 + 11 × 4 = 100。"
+    );
   });
 
   test("大衍總數術（結構化同餘式）", async () => {

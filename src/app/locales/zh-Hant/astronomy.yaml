@@ -154,7 +154,7 @@ text:
   moonGlobeCanvasLabel: 黃道、赤道、白道與月亮位置的可旋轉天球；標示北天極、南天極（N、S）
   moonGlobeMoonLegend: 銀白色月亮：月亮位置
   moonGlobePoleLegend: N / S：北、南天極
-  moonGlobeViewMode: 觀察視角
+  moonGlobeViewMode: 視角
   moonGlobeOutside: 球外
   moonGlobeInside: 球內
   moonGlobeViewDirection: 視線方向：經度 {longitude}°、緯度 {latitude}°

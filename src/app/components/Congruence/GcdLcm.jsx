@@ -4,7 +4,7 @@ import { GcdLcmGroup, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useTool } from "../ui/hooks";
-import { SPACE_LIST_SEPARATOR } from "../ui/validate";
+import { isInteger, SPACE_LIST_SEPARATOR } from "../ui/validate";
 import { useI18n } from "../ui/i18n";
 import { capitalize, useChecks } from "../ui/checks";
 import { ToolHeading } from "../ui/Help";
@@ -20,6 +20,11 @@ export default function GcdLcm() {
   const check = useChecks();
   const tool = useTool();
   const [gcdLcmIn, setGcdLcmIn] = useState("4,6,8,18");
+  // 全爲整數時結果是整數；含小數時按分數求最大公因數、最小公倍數
+  const allIntegers = gcdLcmIn
+    .split(SPACE_LIST_SEPARATOR)
+    .filter((item) => item.trim())
+    .every(isInteger);
 
   const handle = () =>
     tool.run(() => {
@@ -47,7 +52,10 @@ export default function GcdLcm() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("gcdButton")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExact" />
+      <PrecisionBadge
+        kind={allIntegers ? "integer" : "n/d"}
+        note="precisionExact"
+      />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

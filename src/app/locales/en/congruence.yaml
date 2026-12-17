@@ -20,6 +20,7 @@ text:
   # 一次同餘式
   indeterm1Title: Linear congruence / linear Diophantine equation in two unknowns
   indeterm1Note: ax + by = c is equivalent to ax ≡ c (mod b). It has a solution if and only if (a,b)|c, i.e. c is divisible by the greatest common divisor of a and b
+  indeterm1Check: "n is any integer; each n gives one solution. For n = 0, x = {x} and y = {y}: {a} × {px} + {b} × {py} = {c}."
   indeterm1Button: Solve
   fieldA: coefficient a
   fieldB: coefficient b
@@ -179,7 +180,7 @@ help:
     - Coefficient a, coefficient b, constant c: integers, entered in the three boxes of ax + by = c.
     - The equation has a solution if and only if the greatest common divisor (a,b) divides c; otherwise an error is shown.
 
-    Method: divide a, b and c by (a,b); use dayan qiuyi to find u with a × u ≡ 1 (mod b); x₀ = the remainder of u × c divided by b, y₀ = (c − a × x₀) ÷ b. The general solution is x = x₀ + bn, y = y₀ − an (n any integer). When b = 1 the program swaps a and b to solve, but still labels x and y correctly in the output.
+    Method: divide a, b and c by (a,b); use dayan qiuyi to find u with a × u ≡ 1 (mod b); x₀ = the remainder of u × c divided by b, y₀ = (c − a × x₀) ÷ b. The general solution is x = x₀ + bn, y = y₀ − an (n any integer).
 
     Example: the default 3x + 4y = 5 gives x = 3 + 4n, y = −1 − 3n. For n = 0, 3 × 3 + 4 × (−1) = 5.
   sunzi: |-

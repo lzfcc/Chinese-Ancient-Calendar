@@ -21,9 +21,11 @@ export default function IndetermEquation1() {
       check.integer(a, i18n.translate("fieldA"));
       check.integer(b, i18n.translate("fieldB"));
       check.integer(z, i18n.translate("fieldC"));
-      const { xPrint, yPrint } = IndetermEqua1(a, b, z);
-      return { xPrint, yPrint };
+      const { x, y, xPrint, yPrint } = IndetermEqua1(a, b, z);
+      return { x, y, xPrint, yPrint, a: a.trim(), b: b.trim(), z: z.trim() };
     });
+
+  const paren = (value) => (value.startsWith("-") ? `(${value})` : value);
 
   return (
     <div>
@@ -63,13 +65,24 @@ export default function IndetermEquation1() {
       <button onClick={handle} className="button4-8">
         {i18n.translate("indeterm1Button")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExact" />
+      <PrecisionBadge kind="integer" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output?.xPrint ? (
         <div className="ans">
           <p>{i18n.translate("indeterm1Note")}</p>
           <div>{tool.output.xPrint}</div>
           <div>{tool.output.yPrint}</div>
+          <p>
+            {i18n.translate("indeterm1Check", {
+              x: tool.output.x,
+              y: tool.output.y,
+              a: tool.output.a,
+              b: tool.output.b,
+              px: paren(tool.output.x),
+              py: paren(tool.output.y),
+              c: tool.output.z
+            })}
+          </p>
         </div>
       ) : null}
     </div>

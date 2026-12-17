@@ -44,8 +44,11 @@ export default function EcliRange() {
       <button onClick={compute} className="button4-7">
         {i18n.translate("cycleButton")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionCycle" />
-      <PrecisionBadge kind=".64" note="precisionCycle" />
+      {/* 有「/」按分數精確計算，否則按 64 位小數計算（Cycle2Node 只看第一箇輸入） */}
+      <PrecisionBadge
+        kind={String(cycle).includes("/") ? "n/d" : ".64"}
+        note="precisionCycle"
+      />
       <Status error={error} />
       {output ? (
         <div className="ans">

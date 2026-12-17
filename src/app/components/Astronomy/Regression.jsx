@@ -53,7 +53,10 @@ export default function Regression() {
       <button onClick={compute} className="button4-7">
         {i18n.translate("regressionButton")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionRegression" />
+      {/* 三箇都是分數時按分數計算；小數路徑全用浮點數，不標精度印 */}
+      {[sidereal, node, lunar].every((value) => String(value).includes("/")) ? (
+        <PrecisionBadge kind="n/d" note="precisionRegression" />
+      ) : null}
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

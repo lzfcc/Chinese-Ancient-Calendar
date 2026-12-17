@@ -54,6 +54,9 @@ text:
   upperEndpoint: 區間上限
   polynomialGraph: 多項式曲線，含零線與區間端點
   copyRoot: 複製零點數值
+  copyExtremum: 複製極值
+  copyDay: 複製日數
+  copyShadow: 複製影長
   rootCopied: 已複製
   copyRootFailed: 無法複製，請選取數值手動複製。
   pasteCoefficients: 批量貼上係數

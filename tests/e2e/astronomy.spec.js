@@ -164,10 +164,10 @@ test("月亮天球切換坐標系不移動標記或重置視角", async ({ page 
   await expect(globe).toBeVisible();
   const canvas = globe.locator("canvas");
   const markerPosition = await canvas.getAttribute("data-moon-position");
-  const ecliptic = globe.getByRole("button", { name: "黃道系" });
-  const equatorial = globe.getByRole("button", { name: "赤道系" });
-  const white = globe.getByRole("button", { name: "白道系" });
-  await expect(ecliptic).toHaveAttribute("aria-pressed", "true");
+  const ecliptic = globe.getByRole("radio", { name: "黃道系" });
+  const equatorial = globe.getByRole("radio", { name: "赤道系" });
+  const white = globe.getByRole("radio", { name: "白道系" });
+  await expect(ecliptic).toBeChecked();
 
   await canvas.scrollIntoViewIfNeeded();
   const bounds = await canvas.boundingBox();
@@ -192,12 +192,12 @@ test("月亮天球切換坐標系不移動標記或重置視角", async ({ page 
   const readout = globe.locator("[data-coordinate-readout]");
   const eclipticCoordinates = await readout.textContent();
   await equatorial.click();
-  await expect(equatorial).toHaveAttribute("aria-pressed", "true");
+  await expect(equatorial).toBeChecked();
   await expect(readout).not.toHaveText(eclipticCoordinates);
   expect(await canvas.getAttribute("data-moon-position")).toBe(markerPosition);
 
   await white.click();
-  await expect(white).toHaveAttribute("aria-pressed", "true");
+  await expect(white).toBeChecked();
   expect(await canvas.getAttribute("data-moon-position")).toBe(markerPosition);
   await ecliptic.click();
   expect(await canvas.getAttribute("data-view-direction")).toBe(
@@ -222,10 +222,10 @@ test("月亮天球窄屏下可用鍵盤切換坐標系", async ({ page }) => {
   const bounds = await globe.boundingBox();
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
 
-  const white = globe.getByRole("button", { name: "白道系" });
+  const white = globe.getByRole("radio", { name: "白道系" });
   await white.focus();
   await white.press("Space");
-  await expect(white).toHaveAttribute("aria-pressed", "true");
+  await expect(white).toBeChecked();
   await expect(globe.locator("[data-coordinate-readout]")).toContainText(
     "白道系"
   );
@@ -261,7 +261,7 @@ test("月亮天球說明銀白月亮並標出交點坐標與南北天極", async
   await expect(intersections).toContainText("春分點");
   await expect(intersections).toContainText("白道升交點");
 
-  await globe.getByRole("button", { name: "赤道系" }).click();
+  await globe.getByRole("radio", { name: "赤道系" }).click();
   await expect(intersections).not.toHaveText(eclipticCoordinates);
   await expect(result(moon).getByRole("table")).toBeVisible();
 });
@@ -276,14 +276,14 @@ test("月亮天球球內球外切換保留月亮位置和觀看方向", async ()
   await canvas.scrollIntoViewIfNeeded();
   const moonPosition = await canvas.getAttribute("data-moon-position");
   const outsideDirection = await canvas.getAttribute("data-view-direction");
-  const viewModes = globe.getByRole("group", { name: "觀察視角" });
-  const outside = viewModes.getByRole("button", { name: "球外" });
-  const inside = viewModes.getByRole("button", { name: "球內" });
-  await expect(outside).toHaveAttribute("aria-pressed", "true");
+  const viewModes = globe.getByRole("radiogroup", { name: "視角" });
+  const outside = viewModes.getByRole("radio", { name: "球外" });
+  const inside = viewModes.getByRole("radio", { name: "球內" });
+  await expect(outside).toBeChecked();
 
   await inside.focus();
   await inside.press("Space");
-  await expect(inside).toHaveAttribute("aria-pressed", "true");
+  await expect(inside).toBeChecked();
   await expect(canvas).toHaveAttribute("data-view-mode", "inside");
   expect(await canvas.getAttribute("data-moon-position")).toBe(moonPosition);
   expect(await canvas.getAttribute("data-view-direction")).toBe(
@@ -291,7 +291,7 @@ test("月亮天球球內球外切換保留月亮位置和觀看方向", async ()
   );
 
   await outside.click();
-  await expect(outside).toHaveAttribute("aria-pressed", "true");
+  await expect(outside).toBeChecked();
   await expect(canvas).toHaveAttribute("data-view-mode", "outside");
   expect(await canvas.getAttribute("data-view-direction")).toBe(
     outsideDirection
@@ -307,7 +307,7 @@ test("月亮天球球內視角顯示示意經緯度", async () => {
   });
   const canvas = globe.locator("canvas");
   await canvas.scrollIntoViewIfNeeded();
-  await globe.getByRole("button", { name: "球內" }).click();
+  await globe.getByRole("radio", { name: "球內" }).click();
 
   await expect(globe.locator("[data-view-readout]")).toContainText("視線方向");
   await expect(globe.locator("[data-view-readout]")).toContainText("經度");
@@ -350,7 +350,7 @@ test("球內靠近轉軸時可將右上方的大衍月亮拖到畫面中心", as
   await moon.getByRole("button", { name: "月行九道" }).click();
   const globe = result(moon).getByRole("figure", { name: "月亮三坐標天球" });
   await globe.getByLabel("曆法").selectOption("大衍");
-  await globe.getByRole("button", { name: "赤道系" }).click();
+  await globe.getByRole("radio", { name: "赤道系" }).click();
   const canvas = globe.locator("canvas");
   await canvas.scrollIntoViewIfNeeded();
   const bounds = await canvas.boundingBox();
@@ -360,7 +360,7 @@ test("球內靠近轉軸時可將右上方的大衍月亮拖到畫面中心", as
   await page.mouse.down();
   await page.mouse.move(x - 101, y + 102);
   await page.mouse.up();
-  await globe.getByRole("button", { name: "球內" }).click();
+  await globe.getByRole("radio", { name: "球內" }).click();
 
   // At this orientation the Moon projects 60 px right and 80 px above center.
   const position = (await canvas.getAttribute("data-moon-position"))
@@ -396,7 +396,7 @@ test("月亮天球球外視角隱藏背面的標記", async ({ page }) => {
   expect(opacity).toBeGreaterThan(0);
   expect(opacity).toBeLessThan(1);
   const initialCoordinate = await moonLabel.innerText();
-  await globe.getByRole("button", { name: "赤道系" }).click();
+  await globe.getByRole("radio", { name: "赤道系" }).click();
   await expect(moonLabel).not.toHaveText(initialCoordinate);
   const bounds = await canvas.boundingBox();
   await page.mouse.move(

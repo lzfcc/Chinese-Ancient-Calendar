@@ -1,5 +1,4 @@
 import { useState } from "react";
-import PrecisionBadge from "app/components/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
 import {
   TuningOptions,
@@ -128,7 +127,6 @@ export default function Position2Pitch() {
       <button onClick={handle} className="button4-5">
         {i18n.translate("btnPosition2Pitch")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionPosition2Pitch" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

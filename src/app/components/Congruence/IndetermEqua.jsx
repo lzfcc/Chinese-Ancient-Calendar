@@ -56,7 +56,7 @@ export default function IndetermEquation() {
       <button onClick={handle} className="button4-8">
         {i18n.translate("indetermButton")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExact" />
+      <PrecisionBadge kind="integer" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output?.xPrint ? (
         <div className="ans">

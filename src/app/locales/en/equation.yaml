@@ -54,6 +54,9 @@ text:
   upperEndpoint: Upper endpoint
   polynomialGraph: Polynomial curve with zero line and interval endpoints
   copyRoot: Copy root value
+  copyExtremum: Copy the extreme value
+  copyDay: Copy the day
+  copyShadow: Copy the shadow length
   rootCopied: Copied
   copyRootFailed: Could not copy. Select the value and copy it manually.
   pasteCoefficients: Paste coefficients

@@ -20,6 +20,7 @@ text:
   # 一次同餘式
   indeterm1Title: 一次同餘式　二元一次不定方程
   indeterm1Note: ax + by = c 等價於 ax ≡ c (mod b)，有解的充要條件：(a,b)|c，卽 c 能被 a、b 的最大公因數整除
+  indeterm1Check: "n 爲任意整數，每取一箇 n 得一組解。如 n = 0 時 x = {x}，y = {y}：{a} × {px} + {b} × {py} = {c}。"
   indeterm1Button: ●○●○
   fieldA: 係數 a
   fieldB: 係數 b
@@ -179,7 +180,7 @@ help:
     - 係數 a、係數 b、常數 c：均爲整數，依次填入 ax + by = c 的三箇空格。
     - 有解的充要條件：a、b 的最大公因數 (a,b) 能整除 c；否則提示「不滿足有解的充要條件」。
 
-    方法：先以 (a,b) 約去 a、b、c；用大衍求一術求 u，使 a × u ≡ 1 (mod b)；x₀ = u × c 除以 b 的餘數，y₀ = (c − a × x₀) ÷ b。通解爲 x = x₀ + bn，y = y₀ − an（n 爲任意整數）。b = 1 時程序先交換 a、b 求解，輸出仍標明 x、y。
+    方法：先以 (a,b) 約去 a、b、c；用大衍求一術求 u，使 a × u ≡ 1 (mod b)；x₀ = u × c 除以 b 的餘數，y₀ = (c − a × x₀) ÷ b。通解爲 x = x₀ + bn，y = y₀ − an（n 爲任意整數）。
 
     例：預設 3x + 4y = 5，得 x = 3 + 4n，y = −1 − 3n。n = 0 時 3 × 3 + 4 × (−1) = 5。
   sunzi: |-

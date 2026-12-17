@@ -86,7 +86,7 @@ export function GenerationTool({
   initial,
   inputClass = "width2",
   buttonText,
-  badges,
+  badges = [],
   precisionNote,
   exponent = false,
   maxDigits,

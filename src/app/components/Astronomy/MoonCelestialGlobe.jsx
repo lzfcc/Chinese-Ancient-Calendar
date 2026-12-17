@@ -320,6 +320,30 @@ function projectGridLabels(grid, frame, nodeLongitude, direction, camera) {
   });
 }
 
+function ChoiceRow({ id, label, options, value, onChange }) {
+  return (
+    <div className="moon-globe-control" role="radiogroup" aria-labelledby={id}>
+      <span className="moon-globe-control-label" id={id}>
+        {label}
+      </span>
+      <span className="moon-globe-options">
+        {options.map(([option, text]) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name={id}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
+            />
+            {text}
+          </label>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export default function MoonCelestialGlobe({ rows }) {
   const i18n = useI18n();
   const captionId = useId();
@@ -779,8 +803,10 @@ export default function MoonCelestialGlobe({ rows }) {
         <li>{i18n.translate("moonGlobePoleLegend")}</li>
       </ul>
       <div className="moon-globe-controls">
-        <label>
-          <span>{i18n.translate("moonGlobeCalendar")}</span>
+        <label className="moon-globe-control">
+          <span className="moon-globe-control-label">
+            {i18n.translate("moonGlobeCalendar")}
+          </span>
           <select
             value={selected.title}
             onChange={(event) => setCalendar(event.currentTarget.value)}
@@ -793,39 +819,27 @@ export default function MoonCelestialGlobe({ rows }) {
           </select>
         </label>
         {!unavailable ? (
-          <div
-            className="moon-globe-view-modes"
-            role="group"
-            aria-label={i18n.translate("moonGlobeViewMode")}
-          >
-            {["outside", "inside"].map((mode) => (
-              <button
-                type="button"
-                key={mode}
-                aria-pressed={viewMode === mode}
-                onClick={() => setViewMode(mode)}
-              >
-                {i18n.translate(viewModeLabels[mode])}
-              </button>
-            ))}
-          </div>
+          <ChoiceRow
+            id={`${captionId}-view`}
+            label={i18n.translate("moonGlobeViewMode")}
+            options={["outside", "inside"].map((mode) => [
+              mode,
+              i18n.translate(viewModeLabels[mode])
+            ])}
+            value={viewMode}
+            onChange={setViewMode}
+          />
         ) : null}
-        <div
-          className="moon-globe-frames"
-          role="group"
-          aria-label={i18n.translate("moonGlobeCoordinateSystem")}
-        >
-          {FRAMES.map((name) => (
-            <button
-              type="button"
-              key={name}
-              aria-pressed={frame === name}
-              onClick={() => setFrame(name)}
-            >
-              {i18n.translate(frameLabels[name])}
-            </button>
-          ))}
-        </div>
+        <ChoiceRow
+          id={`${captionId}-frame`}
+          label={i18n.translate("moonGlobeCoordinateSystem")}
+          options={FRAMES.map((name) => [
+            name,
+            i18n.translate(frameLabels[name])
+          ])}
+          value={frame}
+          onChange={setFrame}
+        />
       </div>
       {unavailable ? (
         <p role="status">{i18n.translate("moonGlobeUnavailable")}</p>

@@ -286,7 +286,7 @@ export default function SunziTool() {
       <button onClick={handle} className="button4-7">
         {i18n.translate("sunziButton")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExact" />
+      <PrecisionBadge kind="integer" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output?.Print ? (
         <div className="ans">

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../ui/i18n";
 import { formatPlotTick as label, plotTicks as ticks } from "./plotTicks";
 
-function RootValue({ root, style }) {
+export function ValueCallout({ value, prefix = "x ≈ ", copyLabel, style }) {
   const i18n = useI18n();
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -12,7 +12,7 @@ function RootValue({ root, style }) {
   }, [message]);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(root);
+      await navigator.clipboard.writeText(value);
       setMessage(i18n.translate("rootCopied"));
     } catch {
       setMessage(i18n.translate("copyRootFailed"));
@@ -20,12 +20,12 @@ function RootValue({ root, style }) {
   }
   return (
     <div className="equation-value" style={style}>
-      <span>x ≈ </span>
-      <output className="ans">{root}</output>
+      {prefix ? <span>{prefix}</span> : null}
+      <output className="ans">{value}</output>
       <button
         type="button"
         onClick={copy}
-        aria-label={i18n.translate("copyRoot")}
+        aria-label={copyLabel ?? i18n.translate("copyRoot")}
       >
         <svg
           width="16"
@@ -49,6 +49,38 @@ function RootValue({ root, style }) {
   );
 }
 
+/**
+ * 數值框放在點的上方或下方（點在下半時放上方），左右避開邊界，引線從點連到框。
+ */
+export function placeCallout({
+  x,
+  y,
+  top,
+  bottom,
+  left,
+  width,
+  height,
+  text,
+  below = false
+}) {
+  const above = !below && y > (top + bottom) / 2;
+  const direction = above ? -1 : 1;
+  const boxWidth = Math.min(width - left - 12, 88 + text.length * 8.5);
+  const boxLeft = Math.max(
+    left + 4,
+    Math.min(width - boxWidth - 6, x < width / 2 ? x + 18 : x - boxWidth - 18)
+  );
+  const anchor = Math.min(boxLeft + boxWidth - 12, Math.max(boxLeft + 12, x));
+  return {
+    leader: `M${x} ${y}L${anchor} ${y + direction * 28}`,
+    style: {
+      left: boxLeft,
+      width: boxWidth,
+      ...(above ? { bottom: height - y + 28 } : { top: y + 28 })
+    }
+  };
+}
+
 export function PolynomialGraph({ curve, root }) {
   const i18n = useI18n();
   const figure = useRef(null);
@@ -62,7 +94,7 @@ export function PolynomialGraph({ curve, root }) {
     observer.observe(figure.current);
     return () => observer.disconnect();
   }, [visible]);
-  if (!curve) return root !== null ? <RootValue root={root} /> : null;
+  if (!curve) return root !== null ? <ValueCallout value={root} /> : null;
 
   const { minX, maxX, minY, maxY, samples, endpoints } = curve;
   const height = Math.max(260, Math.min(360, width * 0.5));
@@ -112,20 +144,19 @@ export function PolynomialGraph({ curve, root }) {
     .join(" ");
   const rootX =
     root === null ? null : x(Math.max(minX, Math.min(maxX, Number(root))));
-  const above = zero > (top + bottom) / 2;
-  const direction = above ? -1 : 1;
-  const boxWidth = Math.min(width - left - 12, 88 + (root?.length ?? 0) * 8.5);
-  const boxLeft = Math.max(
-    left + 4,
-    Math.min(
-      width - boxWidth - 6,
-      rootX < width / 2 ? rootX + 18 : rootX - boxWidth - 18
-    )
-  );
-  const anchor = Math.min(
-    boxLeft + boxWidth - 12,
-    Math.max(boxLeft + 12, rootX)
-  );
+  const callout =
+    root === null
+      ? null
+      : placeCallout({
+          x: rootX,
+          y: zero,
+          top,
+          bottom,
+          left,
+          width,
+          height,
+          text: root
+        });
   return (
     <figure className="equation-curve-figure" ref={figure}>
       <svg
@@ -215,10 +246,7 @@ export function PolynomialGraph({ curve, root }) {
         <path className="equation-curve-path" d={path} />
         {rootX !== null && (
           <>
-            <path
-              className="equation-leader"
-              d={`M${rootX} ${zero}L${anchor} ${zero + direction * 28}`}
-            />
+            <path className="equation-leader" d={callout.leader} />
             <circle
               className="equation-root-marker"
               cx={rootX}
@@ -228,16 +256,8 @@ export function PolynomialGraph({ curve, root }) {
           </>
         )}
       </svg>
-      {root !== null && (
-        <RootValue
-          key={root}
-          root={root}
-          style={{
-            left: boxLeft,
-            width: boxWidth,
-            ...(above ? { bottom: height - zero + 28 } : { top: zero + 28 })
-          }}
-        />
+      {callout && (
+        <ValueCallout key={root} value={root} style={callout.style} />
       )}
     </figure>
   );

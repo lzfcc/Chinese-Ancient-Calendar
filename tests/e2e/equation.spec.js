@@ -46,7 +46,7 @@ test("各工具用默认或示例输入算出已知结果", async ({ problems })
   ).toContainText("f (11.36116) ≈ 330.8882583447642922287");
   await expect(
     (await compute(panel, "不是線性插值")).locator(".ans")
-  ).toHaveText("f (≈ 18.33764258555133079848) ≈ 7.96584166366784356328");
+  ).toHaveText(["18.33764258555133079848", "7.96584166366784356328"]);
   await expect((await compute(panel, "解", 2)).locator(".ans")).toHaveText(
     "1.366025403784439"
   );
@@ -191,9 +191,13 @@ test("窄屏測晷圖顯示坐標、三點與極值，輸入改變時隱藏舊�
   await expect(graph.locator(".equation-y-tick").first()).toBeVisible();
   await expect(graph.getByText("日數", { exact: true })).toBeVisible();
   await expect(graph.getByText("影長", { exact: true })).toBeVisible();
-  await expect(graph.locator(".measurement-extremum-label")).toHaveText(
-    /極值：第 18\.3376.*影長 7\.9658/
-  );
+  await expect(measure.locator(".equation-value")).toHaveText([
+    /日數 ≈ 18\.33764258555133079848/,
+    /影長 ≈ 7\.96584166366784356328/
+  ]);
+  await expect(measure.getByRole("button", { name: "複製日數" })).toBeVisible();
+  await expect(measure.getByRole("button", { name: "複製影長" })).toBeVisible();
+  await expect(graph.locator(".equation-leader")).toHaveCount(2);
 
   await measure.getByLabel("日數 1", { exact: true }).fill("15");
   await expect(graph).toHaveCount(0);

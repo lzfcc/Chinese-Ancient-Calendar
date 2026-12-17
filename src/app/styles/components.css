@@ -387,19 +387,6 @@ button.precision-seal {
   stroke-linejoin: round;
 }
 
-.measurement-curve-figure {
-  width: min(100%, 36em);
-  margin: 0.5em auto 1em;
-  color: var(--gray);
-  font-size: 0.9em;
-}
-
-.measurement-curve {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .measurement-curve-path {
   fill: none;
   stroke: var(--letterblue);
@@ -505,16 +492,13 @@ button.precision-seal {
   cursor: grabbing;
 }
 
-.equation-curve text,
-.measurement-curve .equation-x-tick,
-.measurement-curve .equation-y-tick {
+.equation-curve text {
   fill: #545960;
   font: 13px var(--sans);
   font-variant-numeric: tabular-nums;
 }
 
-.equation-curve text:not(.equation-y-tick),
-.measurement-curve .equation-x-tick {
+.equation-curve text:not(.equation-y-tick) {
   text-anchor: middle;
 }
 
@@ -618,6 +602,10 @@ button.precision-seal {
 .linear-equation,
 .fraction-list {
   flex-wrap: wrap;
+}
+
+.linear-equation {
+  justify-content: center;
 }
 
 .fraction-list {
@@ -825,11 +813,6 @@ button.remove-row-button:disabled {
   font: 14px var(--sans);
 }
 
-.measurement-extremum-label {
-  fill: var(--letterred);
-  font: 15px var(--sans);
-}
-
 .measurement-extremum-guide {
   stroke: var(--letteryellow);
   stroke-dasharray: 4 4;
@@ -852,52 +835,55 @@ button.remove-row-button:disabled {
 }
 
 .moon-globe-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75em;
+  display: grid;
+  gap: 0.5em;
   margin: 0.75em 0;
 }
 
-.moon-globe-controls label {
+.moon-globe-control {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.35em 0.75em;
 }
 
-.moon-globe-controls select,
-.moon-globe-frames button,
-.moon-globe-view-modes button {
+.moon-globe-control-label {
+  min-width: 3.5em;
+  color: var(--gray);
+}
+
+.moon-globe-control-label::after {
+  content: "：";
+}
+
+:lang(en) .moon-globe-control-label::after {
+  content: ":";
+}
+
+.moon-globe-controls select {
   min-height: 2.25em;
 }
 
-.moon-globe-frames,
-.moon-globe-view-modes {
+.moon-globe-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35em;
+  gap: 0.35em 1.1em;
 }
 
-.moon-globe-frames button,
-.moon-globe-view-modes button {
-  padding: 0.3em 0.65em;
-  border: 1px solid var(--shallowgray);
-  border-radius: 0.35em;
-  background: transparent;
-  color: var(--black);
+.moon-globe-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 2em;
   cursor: pointer;
 }
 
-.moon-globe-frames button[aria-pressed="true"],
-.moon-globe-view-modes button[aria-pressed="true"] {
-  border-color: var(--letterblue);
-  background: color-mix(in srgb, var(--letterblue) 12%, transparent);
-  font-weight: bold;
+.moon-globe-options input {
+  margin: 0;
+  accent-color: var(--letterblue);
 }
 
-.moon-globe-frames button:focus-visible,
-.moon-globe-view-modes button:focus-visible,
+.moon-globe-options input:focus-visible,
 .moon-globe-controls select:focus-visible {
   outline: 2px solid var(--letterblue);
   outline-offset: 2px;
@@ -933,9 +919,9 @@ button.remove-row-button:disabled {
   z-index: 2;
   padding: 2px 4px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--black);
-  font: .75em var(--sans);
+  font: 0.75em var(--sans);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   white-space: nowrap;
@@ -963,17 +949,6 @@ button.remove-row-button:disabled {
   color: var(--gray);
   font-size: 0.82em;
   text-align: center;
-}
-
-@media (max-width: 34em) {
-  .moon-globe-controls {
-    align-items: flex-start;
-  }
-
-  .moon-globe-controls label {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 .moon-globe-legend,
