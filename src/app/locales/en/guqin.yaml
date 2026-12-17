@@ -120,9 +120,9 @@ text:
   precisionLeng2Fret: "Computed exactly as fractions; the result is rounded to three decimal places."
   precisionBetweenFret: "String lengths are exact fractions; hui positions are rounded to three decimal places."
   precisionRatioCent: "Frequency ratios and string lengths are exact fractions; cents are floating point (about 15 significant digits)."
-  precisionEqual: "Frequencies are computed with Decimal and shown to 24 decimal places; cents are floating point."
+  precisionEqual: "Frequencies are shown to 24 decimal places; cents are approximate."
   precisionMeantone: "After the root is taken the values are floating point (about 15 significant digits); the fractions shown are approximations recovered from them, not exact values."
-  precisionPythagorean60: "Frequencies and string lengths are exact, computed as large integers with Decimal; cents are floating point."
+  precisionPythagorean60: "Frequencies and string lengths are exact; cents are approximate."
   precisionTuning: "Frequency ratios for the Zhun and Hui methods are exact fractions; frequencies keep 4 decimal places; the 12-TET column and cents are floating point."
   precisionPosition2Pitch: "Each note is converted to floating-point cents and snapped, within a tolerance, to an exact fraction in the note table; in strict mode an unmatched note's fraction is recovered from the floating-point value."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。

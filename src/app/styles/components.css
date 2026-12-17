@@ -6,7 +6,7 @@
 
 .form-status,
 .form-error {
-  margin: .5em 0 0;
+  margin: 0.5em 0 0;
 }
 
 .form-status {
@@ -18,7 +18,7 @@
 }
 
 button:disabled {
-  opacity: .5;
+  opacity: 0.5;
   cursor: wait;
 }
 
@@ -34,15 +34,15 @@ button:disabled {
   top: 1em;
   right: 1.5em;
   z-index: 10;
-  padding: .2em .3em;
-  border-radius: .4em;
+  padding: 0.2em 0.3em;
+  border-radius: 0.4em;
   background: var(--bg);
   white-space: nowrap;
 }
 
 .language-switch button {
-  margin: 0 .1em;
-  padding: .1em .4em;
+  margin: 0 0.1em;
+  padding: 0.1em 0.4em;
   border: none;
   background: none;
   color: var(--gray);
@@ -60,7 +60,7 @@ button:disabled {
 }
 
 .link-button {
-  margin: 0 0 0 .75em;
+  margin: 0 0 0 0.75em;
   padding: 0;
   border: none;
   background: none;
@@ -85,8 +85,8 @@ button:disabled {
 }
 
 .dropdown-button {
-  padding: .3em .4em;
-  margin: 0 .75em 0 .25em;
+  padding: 0.3em 0.4em;
+  margin: 0 0.75em 0 0.25em;
   background: var(--bg);
   font-weight: normal;
   color: var(--black);
@@ -109,9 +109,9 @@ button:disabled {
 }
 
 .dropdown-list li {
-  padding: 0 .75em;
+  padding: 0 0.75em;
   cursor: pointer;
-  font-size: .9em;
+  font-size: 0.9em;
   text-align: left;
 }
 
@@ -131,7 +131,7 @@ button:disabled {
 }
 
 .docs-toc ol ol {
-  font-size: .9em;
+  font-size: 0.9em;
 }
 
 /* 首页简介 */
@@ -148,22 +148,22 @@ button:disabled {
 
 /* 原作者的自定义标签（<bc>、<n>、<v>）在 React 中改用 <span class="…">，样式照抄 base.css 中的标签规则 */
 .v {
-  border-bottom: .15em dashed var(--shallowgray);
-  margin: 0 .2em
+  border-bottom: 0.15em dashed var(--shallowgray);
+  margin: 0 0.2em;
 }
 
 .bc {
   background: var(--gray);
-  padding: .1em .2em;
-  margin: 0 .2em;
+  padding: 0.1em 0.2em;
+  margin: 0 0.2em;
   color: var(--bg);
   font-weight: bold;
-  border-radius: .2em;
+  border-radius: 0.2em;
 }
 
 .n {
-  font-size: .85em;
-  padding: 0 .25em;
+  font-size: 0.85em;
+  padding: 0 0.25em;
   color: var(--gray);
 }
 /* tab 栏：标签较长（英文）或屏幕较窄时整体换行，而不是在文字中间折断、边框断开 */
@@ -186,21 +186,21 @@ button:disabled {
 /* 英文界面的封面标题（Licang 曆藏）中的拼音以大写字母显示 */
 html[lang="en"] .cover h1 {
   text-transform: uppercase;
-  letter-spacing: .15em;
+  letter-spacing: 0.15em;
 }
 /* 工具说明：标题后的「?」按钮与展开的说明 */
 button.help-toggle {
   display: inline-block;
   width: 1.5em;
   height: 1.5em;
-  margin: 0 0 0 .5em;
+  margin: 0 0 0 0.5em;
   padding: 0;
   border: 1px solid var(--shallowgray);
   border-radius: 50%;
   background: none;
   color: var(--gray);
   font-family: var(--sans);
-  font-size: .55em;
+  font-size: 0.55em;
   font-weight: normal;
   line-height: 1.4em;
   vertical-align: middle;
@@ -217,18 +217,18 @@ button.help-toggle.active {
 .tool-help {
   box-sizing: border-box;
   max-width: min(40em, calc(100% - 1.5em));
-  margin: -.2em auto 1em;
-  padding: .2em 1.2em;
-  border-radius: .6em;
+  margin: -0.2em auto 1em;
+  padding: 0.2em 1.2em;
+  border-radius: 0.6em;
   background: var(--bgpink);
-  font-size: .9em;
+  font-size: 0.9em;
   line-height: 1.7;
   text-align: left;
 }
 
 .tool-help p,
 .tool-help ul {
-  margin: .6em 0;
+  margin: 0.6em 0;
 }
 
 .tool-help ul {
@@ -244,4 +244,899 @@ button.help-toggle.active {
 /* 网页语言声明为繁体中文（zh-Hant）；已安装思源、Noto CJK 等泛 CJK 字体的用户仍用韩国字形（author-review R18） */
 :root {
   font-language-override: "KOR";
+}
+
+.numeric-input-group {
+  min-inline-size: 0;
+  max-inline-size: 40em;
+  margin: 0.75em auto;
+  border: 1px solid var(--shallowgray);
+  border-radius: 0.6em;
+}
+
+.equation-terms {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35em 0.6em;
+  margin: 0.6em 0;
+}
+
+.equation-term {
+  white-space: nowrap;
+}
+
+.measurement-field {
+  display: inline-block;
+  margin: 0.15em 0;
+}
+
+.coefficient-import summary {
+  cursor: pointer;
+}
+
+.coefficient-import textarea {
+  display: block;
+  box-sizing: border-box;
+  width: min(100%, 30em);
+  margin: 0.35em auto;
+  font: inherit;
+}
+
+.pile-layout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1em;
+}
+
+.pile-controls {
+  flex: 1 1 23em;
+  min-width: 0;
+}
+
+.pile-preview {
+  flex: 0 1 14em;
+  margin: 0;
+  color: var(--gray);
+  font-size: 0.85em;
+}
+
+button.precision-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 1.9rem;
+  margin-inline: 0.35em;
+  padding: 0;
+  color: #80643b;
+  border: 0;
+  background: transparent;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.precision-seal svg {
+  display: block;
+  width: 1.95rem;
+  padding: 0.1rem;
+  border: 1px solid #dac491;
+  border-radius: 0.25rem;
+  fill: currentColor;
+  font-family: Georgia, serif;
+  text-anchor: middle;
+}
+
+.precision-seal path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+}
+
+.precision-note:not([hidden]) {
+  display: block;
+  color: var(--gray);
+  font-size: 0.85em;
+}
+
+/* 日期工具的原生選擇框 */
+.year-select select {
+  font-size: 0.9em;
+  font-family: var(--sans);
+}
+
+.year-select select.width1 {
+  width: 3.25em;
+}
+
+.equation-range {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 0.5em;
+  margin: 0.5em auto;
+}
+
+.equation-range label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.equation-curve-figure {
+  position: relative;
+  width: min(100%, 56em);
+  margin: 0.5em auto 1em;
+  color: var(--gray);
+  font-size: 0.9em;
+}
+
+.equation-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.equation-curve-path {
+  fill: none;
+  stroke: var(--letterblue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.measurement-curve-figure {
+  width: min(100%, 36em);
+  margin: 0.5em auto 1em;
+  color: var(--gray);
+  font-size: 0.9em;
+}
+
+.measurement-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.measurement-curve-path {
+  fill: none;
+  stroke: var(--letterblue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.measurement-observation {
+  fill: var(--letteryellow);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.measurement-extremum {
+  fill: var(--letterred);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.pile-series-layout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1em;
+}
+
+.pile-series-controls {
+  flex: 1 1 20em;
+  min-width: 0;
+}
+
+.pile-series-preview {
+  flex: 0 1 12em;
+  margin: 0;
+  color: var(--gray);
+  font-size: 0.85em;
+}
+
+.pile-series-preview svg {
+  display: block;
+  width: 100%;
+  max-height: 11em;
+  margin: 0 auto 0.35em;
+  stroke: var(--letteryellow);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.pile-3d-canvas {
+  display: block;
+  cursor: grab;
+  width: 100%;
+  max-height: 11em;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  margin: 0 auto 0.35em;
+}
+
+.pile-3d-fallback {
+  display: grid;
+  min-height: 6em;
+  place-items: center;
+  padding: 0.5em;
+  border: 1px dashed var(--shallowgray);
+  text-align: center;
+}
+
+.pile-3d-fallback p {
+  margin: 0.4em 0;
+}
+
+.pile-unit-dot {
+  fill: var(--yellow);
+}
+
+.pile-unit-top {
+  fill: var(--bg);
+}
+
+.pile-unit-left {
+  fill: var(--yellow);
+}
+
+.pile-unit-right {
+  fill: var(--darkyellow);
+}
+
+.equation-endpoint {
+  stroke: #ad7615;
+  stroke-width: 1.3;
+  stroke-dasharray: 5 4;
+}
+
+.equation-root-marker {
+  fill: var(--letterred);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.pile-3d-canvas:active {
+  cursor: grabbing;
+}
+
+.equation-curve text,
+.measurement-curve .equation-x-tick,
+.measurement-curve .equation-y-tick {
+  fill: #545960;
+  font: 13px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.equation-curve text:not(.equation-y-tick),
+.measurement-curve .equation-x-tick {
+  text-anchor: middle;
+}
+
+.equation-curve .equation-axis-name {
+  font:
+    italic 17px Georgia,
+    serif;
+}
+
+.equation-curve .equation-endpoint-label {
+  fill: #895706;
+  font-weight: bold;
+}
+
+.equation-grid {
+  stroke: #677582;
+  stroke-opacity: 0.16;
+}
+
+.equation-domain {
+  fill: var(--letteryellow);
+  fill-opacity: 0.055;
+}
+
+.equation-axis {
+  fill: none;
+  stroke: #59626b;
+  stroke-width: 1.25;
+}
+
+.equation-leader {
+  stroke: var(--letterred);
+  stroke-width: 1.5;
+}
+
+.equation-value {
+  position: relative;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 0.35em;
+  padding: 3px 5px;
+  color: var(--letterred);
+  background: #fffdf7;
+  border: 1px solid #e7c6b6;
+  border-radius: 6px;
+  font:
+    14px Georgia,
+    serif;
+}
+
+.equation-curve-figure .equation-value {
+  position: absolute;
+}
+
+.equation-value .ans {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  font: 14px monospace;
+  user-select: all;
+}
+
+.equation-value button {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  color: inherit;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.equation-value button:hover {
+  background: var(--bg);
+}
+
+.equation-copy-status {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: #fffdf7;
+  color: var(--black);
+  font: 13px var(--sans);
+}
+
+.linear-equation,
+.linear-equation-term,
+.fraction-list,
+.fraction-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.linear-equation,
+.fraction-list {
+  flex-wrap: wrap;
+}
+
+.fraction-list {
+  gap: 0.65em;
+}
+
+.fraction-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1px auto;
+  inline-size: 7em;
+  gap: 0.2em;
+}
+
+.fraction-fields input {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+}
+
+.fraction-bar {
+  grid-row: 2;
+  border-top: 1px solid currentColor;
+}
+
+.fraction-row {
+  align-items: flex-start;
+  padding: 0.35em;
+  border-radius: 0.6em;
+}
+
+.fraction-row:only-child {
+  margin-inline: auto;
+}
+
+.fraction-row:has(.remove-row-button:is(:hover, :focus-visible)) {
+  background: var(--bgpink);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+button.remove-row-button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gray);
+  cursor: pointer;
+}
+
+button.remove-row-button:enabled:is(:hover, :focus-visible) {
+  border-color: var(--letterred);
+  background: var(--letterred);
+  color: white;
+}
+
+button.remove-row-button:disabled {
+  cursor: not-allowed;
+}
+
+.eclipse-timeline {
+  max-width: 46rem;
+  margin: 0 auto 1.5em;
+  color: var(--black);
+  text-align: left;
+}
+
+.eclipse-timeline figcaption {
+  font-weight: bold;
+}
+
+.eclipse-timeline > p {
+  color: var(--gray);
+  font-size: 0.9em;
+}
+
+.eclipse-cursor-readout {
+  height: 1.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.eclipse-tracks {
+  --track-label-width: min(8em, 37%);
+  position: relative;
+  margin-inline-end: 1.3em;
+  font: 0.85em var(--sans);
+}
+
+.eclipse-axis {
+  position: relative;
+  height: 1.5em;
+  margin-inline-start: var(--track-label-width);
+  border-bottom: 1px solid var(--shallowgray);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.eclipse-axis > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.eclipse-track-group {
+  margin-block-start: 0.5em;
+}
+
+.eclipse-track-row {
+  display: grid;
+  grid-template-columns: var(--track-label-width) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.eclipse-track-row > span {
+  align-self: center;
+  padding-inline-end: 0.4em;
+  overflow-wrap: anywhere;
+}
+
+.eclipse-track {
+  position: relative;
+  min-height: 1.35em;
+  background: repeating-linear-gradient(
+    to right,
+    #67758229 0 1px,
+    transparent 1px 25%
+  );
+  box-shadow: inset -1px 0 #67758229;
+}
+
+.eclipse-period,
+.eclipse-maximum {
+  position: absolute;
+}
+
+.eclipse-period {
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: var(--letterblue);
+}
+
+.eclipse-maximum {
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--letterred);
+  z-index: 1;
+}
+
+.eclipse-cursor-area {
+  position: absolute;
+  inset: 3em 0 0 var(--track-label-width);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.eclipse-cursor {
+  position: absolute;
+  inset-block: 0;
+  width: 24px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.eclipse-cursor::before,
+.eclipse-cursor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+}
+
+.eclipse-cursor::before {
+  inset-block: 0;
+  border-left: 1px dashed var(--letteryellow);
+}
+
+.eclipse-cursor::after {
+  top: 0;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--letteryellow);
+}
+
+.eclipse-cursor:hover::before,
+.eclipse-cursor:focus-visible::before {
+  border-left-width: 2px;
+}
+
+.measurement-axis-label {
+  fill: var(--black);
+  font: 14px var(--sans);
+}
+
+.measurement-extremum-label {
+  fill: var(--letterred);
+  font: 15px var(--sans);
+}
+
+.measurement-extremum-guide {
+  stroke: var(--letteryellow);
+  stroke-dasharray: 4 4;
+}
+
+.moon-celestial-globe {
+  max-width: 42rem;
+  margin: 0 auto 1.5em;
+  color: var(--black);
+  text-align: left;
+}
+
+.moon-celestial-globe figcaption {
+  font-weight: bold;
+}
+
+.moon-celestial-globe > p {
+  color: var(--gray);
+  font-size: 0.9em;
+}
+
+.moon-globe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  margin: 0.75em 0;
+}
+
+.moon-globe-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.moon-globe-controls select,
+.moon-globe-frames button,
+.moon-globe-view-modes button {
+  min-height: 2.25em;
+}
+
+.moon-globe-frames,
+.moon-globe-view-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.moon-globe-frames button,
+.moon-globe-view-modes button {
+  padding: 0.3em 0.65em;
+  border: 1px solid var(--shallowgray);
+  border-radius: 0.35em;
+  background: transparent;
+  color: var(--black);
+  cursor: pointer;
+}
+
+.moon-globe-frames button[aria-pressed="true"],
+.moon-globe-view-modes button[aria-pressed="true"] {
+  border-color: var(--letterblue);
+  background: color-mix(in srgb, var(--letterblue) 12%, transparent);
+  font-weight: bold;
+}
+
+.moon-globe-frames button:focus-visible,
+.moon-globe-view-modes button:focus-visible,
+.moon-globe-controls select:focus-visible {
+  outline: 2px solid var(--letterblue);
+  outline-offset: 2px;
+}
+
+.moon-globe-stage {
+  position: relative;
+}
+
+.moon-globe-canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.moon-globe-grid-label {
+  position: absolute;
+  z-index: 1;
+  padding: 0.1em 0.3em;
+  border-radius: 0.2em;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--black);
+  font: 0.75em var(--sans);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.moon-globe-marker-label {
+  position: absolute;
+  z-index: 2;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .9);
+  color: var(--black);
+  font: .75em var(--sans);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translate(10px, -50%);
+}
+
+.moon-globe-marker-label[data-left="true"] {
+  transform: translate(calc(-100% - 10px), -50%);
+}
+
+.moon-globe-canvas:active {
+  cursor: grabbing;
+}
+
+.moon-globe-readout,
+.moon-globe-view-readout {
+  display: block;
+  font: 0.9em var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.moon-globe-inside-note {
+  margin: 0.25em 0 0.75em;
+  color: var(--gray);
+  font-size: 0.82em;
+  text-align: center;
+}
+
+@media (max-width: 34em) {
+  .moon-globe-controls {
+    align-items: flex-start;
+  }
+
+  .moon-globe-controls label {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.moon-globe-legend,
+.moon-globe-intersections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45em 1em;
+  margin: 0.75em 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88em;
+}
+
+.moon-globe-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.moon-globe-key {
+  display: inline-block;
+  flex: 0 0 1.2em;
+  height: 0;
+  border-top: 2px solid currentColor;
+}
+
+.moon-globe-key-moon {
+  width: 0.9em;
+  height: 0.9em;
+  border: 1px solid #838b91;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f7f8f9, #b4bbc0 72%);
+}
+
+.moon-globe-key-ecliptic {
+  color: #2188b5;
+}
+
+.moon-globe-key-equatorial {
+  color: #bf5a69;
+}
+
+.moon-globe-key-white {
+  color: #568f86;
+}
+
+.moon-globe-intersections li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25em 0.75em;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-globe-intersections strong {
+  font-weight: 600;
+}
+
+@media (max-width: 34em) {
+  .moon-globe-legend,
+  .moon-globe-intersections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ellipse-comparison {
+  width: min(100%, 38em);
+  margin: 1em auto;
+  text-align: left;
+}
+
+.ellipse-comparison figcaption {
+  font-weight: bold;
+}
+
+.ellipse-comparison svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  font-size: 13px;
+}
+
+.ellipse-comparison-grid,
+.ellipse-comparison-cursor-line {
+  stroke: currentColor;
+}
+
+.ellipse-comparison-grid {
+  opacity: 0.2;
+}
+
+.ellipse-comparison-cursor-line {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.ellipse-comparison-plot {
+  fill: transparent;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.ellipse-comparison-cursor-hit {
+  stroke: transparent;
+  stroke-width: 24px;
+  vector-effect: non-scaling-stroke;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ellipse-comparison-cursor:focus-visible .ellipse-comparison-cursor-line {
+  stroke-width: 2;
+  opacity: 1;
+}
+
+.ellipse-comparison-kepler {
+  --series-color: var(--gray);
+  --series-dash: 2 3;
+}
+
+.ellipse-comparison-ellipse {
+  --series-color: var(--letterblue);
+  --series-dash: 6 3;
+}
+
+.ellipse-comparison-epicycle {
+  --series-color: var(--letteryellow);
+}
+
+.ellipse-comparison polyline {
+  fill: none;
+  stroke: var(--series-color);
+  stroke-dasharray: var(--series-dash, none);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.ellipse-comparison circle {
+  fill: var(--series-color);
+}
+
+.ellipse-comparison th span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  margin-inline-end: 0.35em;
+  vertical-align: middle;
+  border-top: 2px solid var(--series-color);
+}
+
+.ellipse-comparison th .ellipse-comparison-kepler::before {
+  border-top-style: dotted;
+}
+
+.ellipse-comparison th .ellipse-comparison-ellipse::before {
+  border-top-style: dashed;
+}
+
+.ellipse-comparison-readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.ellipse-comparison table {
+  width: 100%;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
 }

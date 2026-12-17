@@ -7,7 +7,7 @@ import { Status } from "../ui/Status";
 import { isBlank } from "../ui/validate";
 import { useChecks } from "../ui/checks";
 
-// [state 鍵, 輸入框後的單位, 讀屏用字段名, class, 下限, 上限]。計算函數把空的月日時分秒當作默認值。
+// [state 鍵, 輸入框後的單位, 讀屏用字段名, class, 下限, 上限]
 const FIELDS = [
   ["yy", "year", "yearName", "width2"],
   ["mm", "month", "monthName", "width1", 1, 12],
@@ -36,13 +36,26 @@ export default function DateToJd() {
   const { output, error, run } = useTool();
   const [values, setValues] = useState({
     yy: "",
-    mm: "",
-    dd: "",
+    mm: "1",
+    dd: "1",
     h: "0",
     m: "0",
     s: "0",
     ms: "000"
   });
+
+  const updateValue = (key) => (e) => {
+    const value = e.target.value;
+    setValues((current) => {
+      const next = { ...current, [key]: value };
+      if (key === "yy" || key === "mm") {
+        const year = Number.isInteger(Number(next.yy)) ? Number(next.yy) : 0;
+        const lastDay = daysInMonth(year, Number(next.mm));
+        next.dd = String(Math.min(Number(current.dd), lastDay));
+      }
+      return next;
+    });
+  };
 
   const handle = () =>
     run(() => {
@@ -65,17 +78,63 @@ export default function DateToJd() {
   return (
     <div>
       <span className="year-select width2">
-        {FIELDS.map(([key, unit, name, className]) => (
-          <Field
-            key={key}
-            aria-label={i18n.translate(name)}
-            suffix={i18n.translate(unit)}
-            className={className}
-            value={values[key]}
-            inputMode="numeric"
-            onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-          />
-        ))}
+        {FIELDS.map(([key, unit, name, className, min, max]) => {
+          if (key === "yy")
+            return (
+              <Field
+                key={key}
+                aria-label={i18n.translate(name)}
+                suffix={i18n.translate(unit)}
+                className={className}
+                value={values[key]}
+                inputMode="numeric"
+                onChange={updateValue(key)}
+              />
+            );
+          if (key === "ms")
+            return (
+              <Field
+                key={key}
+                type="number"
+                min={min}
+                max={max}
+                step="1"
+                aria-label={i18n.translate(name)}
+                suffix={i18n.translate(unit)}
+                className={className}
+                value={values[key]}
+                onChange={updateValue(key)}
+              />
+            );
+
+          const fieldMax =
+            key === "dd"
+              ? daysInMonth(
+                  Number.isInteger(Number(values.yy)) ? Number(values.yy) : 0,
+                  Number(values.mm)
+                )
+              : max;
+          return (
+            <span className="date-select" key={key}>
+              <select
+                aria-label={i18n.translate(name)}
+                className={className}
+                value={values[key]}
+                onChange={updateValue(key)}
+              >
+                {Array.from({ length: fieldMax - min + 1 }, (_, index) => {
+                  const value = min + index;
+                  return (
+                    <option key={value} value={value}>
+                      {String(value).padStart(2, "0")}
+                    </option>
+                  );
+                })}
+              </select>
+              <span>{i18n.translate(unit)}</span>
+            </span>
+          );
+        })}
       </span>
       <button onClick={handle} className="button4-8">
         {i18n.translate("date2JdButton")}

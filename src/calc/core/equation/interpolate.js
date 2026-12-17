@@ -160,6 +160,13 @@ const lagrange = (n, points) =>
   }, new Fraction(0));
 
 /**
+ * @param {Fraction} x
+ * @param {Fraction} y
+ * @returns {[string, string]}
+ */
+const coordinateText = (x, y) => [decimalText(x), decimalText(y)];
+
+/**
  * 三次測晷定冬至（或夏至）：過 (d₁, l₁)、(d₂, l₂)、(d₃, l₃) 作二次內插，求首末兩日之間晷長最長（冬至）或最短（夏至）的日。
  * 中間晷長比兩端都短時求最小值（夏至），否則求最大值（冬至）（author-review R23）。
  * 舊代碼用三分法逼近；二次式的極值點有公式，這裏直接精確求出。
@@ -204,5 +211,18 @@ export const MeasureSols = (List) => {
     if (vertex.gt(early) && vertex.lt(late)) day = vertex;
   }
   const f = lagrange(day, points);
-  return { f: decimalText(f), Print: `f (${valueText(day)}) ${relation(f)}` };
+  const observations = points.map(([x, y]) => coordinateText(x, y));
+  const curve = Array.from({ length: 41 }, (_, index) => {
+    const x = early.add(late.sub(early).mul(index).div(40));
+    return coordinateText(x, lagrange(x, points));
+  });
+  return {
+    f: decimalText(f),
+    Print: `f (${valueText(day)}) ${relation(f)}`,
+    plot: {
+      observations,
+      curve,
+      extremum: coordinateText(day, f)
+    }
+  };
 };

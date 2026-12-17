@@ -58,6 +58,19 @@ text:
   ellipseButton: 日月之行
   ellipseEquation: 均數
   ellipseNewton: 牛頓迭代
+  ellipseCompareTitle: 幾何模型均數對比
+  ellipseCompareGraph: 本輪均輪與橢圓法相對於克卜勒解的絕對角差
+  ellipseCompareShared: "三條線使用同一偏心率 e = {eccentricity}，以克卜勒（开普勒）解爲零線。"
+  ellipseCompareDefault: "原表仍用兩組內置偏心率；此圖統一用 e = {eccentricity}，以克卜勒（开普勒）解爲零線。"
+  ellipseCompareRange: "圖示僅適用於 0 < e ≤ {max}；填 0 時用圖示預設值。原表仍可查看。"
+  ellipseCompareUnavailable: 無法取得有限的圖示數值；原表仍可查看。
+  ellipseCompareAngle: 引數游標
+  ellipseCompareHint: 拖動圖中的游標，或點按圖表定位；也可用方向鍵微調。
+  ellipseCompareError: 絕對角差
+  ellipseComparePeak: 取樣最大角差
+  ellipseCompareKepler: 克卜勒解
+  ellipseCompareEllipse: 橢圓法（借角求角）
+  ellipseCompareEpicycle: 本輪均輪
   # 宿鈐
   mansButton: 黃赤宿鈐
   mansModernButton: 現代宿鈐
@@ -129,6 +142,28 @@ text:
   moonCecLat: 極黃緯
   moonNodeLon: 正交極黃經
   moonWhiteEquaNode: 白赤交點赤經
+  moonGlobeTitle: 月亮三坐標天球
+  moonGlobeMoon: 月亮
+  moonGlobeCalendar: 曆法
+  moonGlobeCoordinateSystem: 坐標系
+  moonGlobeEcliptic: 黃道系
+  moonGlobeEquatorial: 赤道系
+  moonGlobeWhite: 白道系
+  moonGlobeCoordinate: 經度 {longitude}°、緯度 {latitude}°
+  moonGlobeCaption: 月亮位置按所選曆法的極黃經、極黃緯標出。黃赤大距以 23.9°、黃白大距以 5.91363627° 作統一示意；切換坐標系只改參考圓和讀數，不移動月亮標記。拖曳天球可旋轉視角。
+  moonGlobeCanvasLabel: 黃道、赤道、白道與月亮位置的可旋轉天球；標示北天極、南天極（N、S）
+  moonGlobeMoonLegend: 銀白色月亮：月亮位置
+  moonGlobePoleLegend: N / S：北、南天極
+  moonGlobeViewMode: 觀察視角
+  moonGlobeOutside: 球外
+  moonGlobeInside: 球內
+  moonGlobeViewDirection: 視線方向：經度 {longitude}°、緯度 {latitude}°
+  moonGlobeInsideNote: 球內視角為示意，不代表特定地點與時間的實際天空。
+  moonGlobeVernalPoint: 春分點
+  moonGlobeAutumnalPoint: 秋分點
+  moonGlobeAscendingNode: 白道升交點
+  moonGlobeDescendingNode: 白道降交點
+  moonGlobeUnavailable: 此瀏覽器無法顯示可旋轉的三坐標天球；下方表格仍列出各曆結果。
   # 日食、月食
   sunEclipseTitle: 日食
   sunEclipseNode: 經朔：入交
@@ -147,6 +182,12 @@ text:
   eclipseAcrSyzygy: 定望
   eclipseMax: 食甚
   eclipseLast: 復末
+  eclipseTimelineTitle: 交食時間軸
+  eclipseTimelineHint: 橫軸以刻計，夜半爲 0 刻，一日 100 刻。拖曳虛線或點按刻度軸即可比較時刻。藍線從虧初至復末，紅點是食甚；跨夜半的時段分畫在兩端。缺少時刻或不食的曆法只列於下表。
+  eclipseTimelineCursor: 時間游標
+  eclipseTimelineTime: "{time} 刻"
+  eclipseTimelineTrack: "{title}：虧初 {first}、食甚 {maximum}、復末 {last}（刻）"
+  eclipseTimelineEmpty: 沒有可繪製的交食時段。
   # 交點月、交食週期
   cycleTitle: 交點月 ⇌ 交食週期
   cycleCycle: 交食週期 5.
@@ -173,8 +214,8 @@ text:
   constTitle: 現代天文
   constButton: 計算
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionCycle: 輸入小數時全程以 Decimal 計算，顯示 32 位小數；輸入分數時用 fraction.js 精確計算。
-  precisionRegression: 輸入分數時用 fraction.js 精確計算，但帶小數點的分子、分母先以浮點數放大成整數；輸入小數時未用高精度運算。
+  precisionCycle: 輸入小數時，結果顯示至 32 位小數；輸入分數時，結果爲精確値。
+  precisionRegression: 分子和分母都是整數時，分數結果爲精確値；輸入含小數時，結果可能有舍入誤差。
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -202,6 +243,7 @@ help:
     - 對分圓、本輪均輪：《崇禎曆書》一系曆法的太陽模型。
     - 牛頓迭代：解 E − e·sin E = M 得偏近點角 E，再由 tan v = √(1 − e²)·sin E ÷ (cos E − e) 得真近點角 v，均數 = v − M。
     - Δ‱ = (模型值 − 精確值) ÷ 精確值 × 10000。
+    - 對比圖每 1° 取樣，用同一偏心率比較借角求角、本輪均輪與克卜勒解。絕對角差以角秒表示（1° = 3600″），即使克卜勒均數爲 0 也可比較。游標可查各取樣點的均數，取樣最大角差不等於連續曲線的精確極值。
 
     例：引數 30、偏心率填 0，卡西尼法均數 0.986281°，牛頓迭代 0.9862810°；對分圓 1.042900°，比 e = 0.0179208 的精確值 1.0470248° 小約 39‱。
 

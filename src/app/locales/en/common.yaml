@@ -24,7 +24,7 @@ text:
   calcDuplicatePoint: "x = {value} appears twice."
   calcMeasureSolsInput: "Enter six numbers: d1, l1, d2, l2, d3, l3."
   calcSameEndDays: The first and last measurement days must differ.
-  calcNoRootInRange: No root between 0 and the estimate; the estimate may be wrong.
+  calcNoRootInRange: No root was found in the selected interval.
   calcTooManyDigits: "“{value}” has too many digits: both the digits (not counting leading zeros) and the decimal places are limited to {max}."
   calcNotPositive: "“{value}” must be positive."
   calcZeroDenominator: The denominator must not be 0.
@@ -85,7 +85,11 @@ text:
   tabTimeFull: Time
   tabGuqin: Qin
   tabGuqinFull: Qin Tuning
-  badgeDecimal: Uses Decimal.js high-precision arithmetic
-  badgeFraction: Uses fraction.js fraction arithmetic
+  badgeDecimal: Decimal results may be rounded.
+  badgeFraction: Results shown as fractions are exact.
+  badgeInteger: Results are exact integers.
+  fractionPrecisionHelp: About fraction arithmetic
+  integerPrecisionHelp: Exact integer precision
+  decimalPrecisionHelp: About high-precision decimals
   helpFor: About {title}
   helpGeneric: About this tool

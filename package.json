@@ -15,7 +15,8 @@
     "mathjs": "^12.4.1",
     "nzh": "^1.0.8",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react-dom": "^18.2.0",
+    "three": "^0.187.0"
   },
   "scripts": {
     "build:markdown": "node src/docs/build-markdown.js",

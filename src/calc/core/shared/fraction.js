@@ -51,6 +51,15 @@ export const exceedsDigits = (value, max = MAX_DIGITS) => {
   );
 };
 
+/** @param {number | string} value */
+export const isPositiveDecimalInteger = (value) => {
+  const text = String(value).trim();
+  const size = decimalSize(text);
+  return Boolean(
+    size && size.e >= 0 && !text.startsWith("-") && !exceedsDigits(text)
+  );
+};
+
 const tooManyDigits = (/** @type {string} */ text) =>
   new CalcInputError("tooManyDigits", {
     value: text.length > 60 ? text.slice(0, 60) + "…" : text,

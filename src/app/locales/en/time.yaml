@@ -130,7 +130,7 @@ help:
 
     Example (default inputs): JD 2421321.8, longitude 116.428 → 3 April 1917, Tuesday, 乙亥(12); mean solar time 14:57:42.71, apparent solar time 14:54:12.24, equation of time −00:03:30.47; ΔT = 19 ± 0.05 s; apparent sidereal time 03:41:54.14.
 
-    Date ⇒ Julian Day: enter year, month, day and the Universal Time hour, minute, second and millisecond (subtract 8 hours from Beijing time); blank month or day count as 1. Up to 4 October 1582 the Julian calendar is used, from 15 October 1582 the Gregorian; the ten days between do not exist, and such dates are moved 10 days later (to 15–24 October). Years are astronomical: 0 is 1 BCE, −1 is 2 BCE. Example: 1 January 2000, 12 h → 2451545.
+    Date ⇒ Julian Day: enter the year; month and day default to 1 and can be selected. Select the Universal Time hour, minute and second; enter milliseconds from 0 to 999 (subtract 8 hours from Beijing time). Up to 4 October 1582 the Julian calendar is used, from 15 October 1582 the Gregorian; the ten days between do not exist, and such dates are moved 10 days later (to 15–24 October). Years are astronomical: 0 is 1 BCE, −1 is 2 BCE. Example: 1 January 2000, 12 h → 2451545.
   year: |-
     Finds the sexagenary (ganzhi) name of a CE year; the box below finds the CE years of a sexagenary year.
 

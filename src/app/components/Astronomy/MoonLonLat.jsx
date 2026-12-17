@@ -7,6 +7,7 @@ import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
 import { ToolHeading } from "../ui/Help";
+import MoonCelestialGlobe from "./MoonCelestialGlobe";
 
 export default function MoonLonLat() {
   const i18n = useI18n();
@@ -63,6 +64,7 @@ export default function MoonLonLat() {
       <Status error={error} />
       {output ? (
         <div className="ans table2 right">
+          <MoonCelestialGlobe rows={output} />
           <ResultTable
             headers={[
               "",

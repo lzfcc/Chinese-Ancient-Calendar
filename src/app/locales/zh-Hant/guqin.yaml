@@ -120,9 +120,9 @@ text:
   precisionLeng2Fret: "按分數精確計算，結果四捨五入到三位小數。"
   precisionBetweenFret: "弦長按分數精確計算；徽位四捨五入到三位小數。"
   precisionRatioCent: "頻率比、弦長按分數精確計算；音分爲浮點數，約 15 位有效數字。"
-  precisionEqual: "頻率以 Decimal 計算，顯示 24 位小數；音分爲浮點數。"
+  precisionEqual: "頻率顯示至 24 位小數；音分爲近似値。"
   precisionMeantone: "開方後轉爲浮點數，約 15 位有效數字；顯示的分數由浮點數近似得出，不是精確値。"
-  precisionPythagorean60: "頻率、弦長以 Decimal 大整數計算，精確；音分爲浮點數。"
+  precisionPythagorean60: "頻率、弦長爲精確値；音分爲近似値。"
   precisionTuning: "準法、徽法的頻率比按分數精確計算；頻率保留 4 位小數；新法密率一列與音分爲浮點數。"
   precisionPosition2Pitch: "各音先換成浮點音分，在容差內歸到音表中的精確分數；嚴格模式下找不到時，分數由浮點數反推。"
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。

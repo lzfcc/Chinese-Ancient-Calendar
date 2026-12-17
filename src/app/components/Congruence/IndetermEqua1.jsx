@@ -28,26 +28,38 @@ export default function IndetermEquation1() {
   return (
     <div>
       <ToolHeading title={i18n.translate("indeterm1Title")} help="indeterm1" />
-      <span className="year-select width3">
-        <p className="note"></p>
-        <Field
-          aria-label={capitalize(i18n.translate("fieldA"))}
-          value={a}
-          onChange={(e) => setA(e.target.value)}
-        />
-        <span>x + </span>
-        <Field
-          aria-label={capitalize(i18n.translate("fieldB"))}
-          value={b}
-          onChange={(e) => setB(e.target.value)}
-        />
-        <span>y = </span>
+      <div
+        className="year-select linear-equation"
+        role="group"
+        aria-label="a · x + b · y = c"
+      >
+        <span className="linear-equation-term">
+          <Field
+            aria-label={capitalize(i18n.translate("fieldA"))}
+            className="width3"
+            value={a}
+            onChange={(e) => setA(e.target.value)}
+          />
+          <span>· x</span>
+        </span>
+        <span>+</span>
+        <span className="linear-equation-term">
+          <Field
+            aria-label={capitalize(i18n.translate("fieldB"))}
+            className="width3"
+            value={b}
+            onChange={(e) => setB(e.target.value)}
+          />
+          <span>· y</span>
+        </span>
+        <span>=</span>
         <Field
           aria-label={capitalize(i18n.translate("fieldC"))}
+          className="width3"
           value={z}
           onChange={(e) => setZ(e.target.value)}
         />
-      </span>
+      </div>
       <button onClick={handle} className="button4-8">
         {i18n.translate("indeterm1Button")}
       </button>
