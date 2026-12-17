@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { date2Jd } from "calc/engine/time.js";
+import { date2Jd, daysInMonth } from "calc/engine/time.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
@@ -17,18 +17,6 @@ const FIELDS = [
   ["s", "secondUnit", "second", "width1", 0, 59],
   ["ms", "msUnit", "millisecond", "width2", 0, 999]
 ];
-
-const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-
-// 計算函數以 1582-10-04 爲界，之前用儒略曆，之後用格里曆
-const daysInMonth = (year, month) => {
-  if (month !== 2) return MONTH_DAYS[month - 1];
-  const leap =
-    year <= 1582
-      ? year % 4 === 0
-      : (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-  return leap ? 29 : 28;
-};
 
 export default function DateToJd() {
   const i18n = useI18n();

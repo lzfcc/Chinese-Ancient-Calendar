@@ -257,6 +257,7 @@ button.help-toggle.active {
 .equation-terms {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
   gap: 0.35em 0.6em;
   margin: 0.6em 0;

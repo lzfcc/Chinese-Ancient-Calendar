@@ -3,12 +3,11 @@ import PrecisionBadge from "app/components/PrecisionBadge";
 import {
   checkRootInterval,
   EvaluatePolynomial,
-  HighEqua1InRange,
   MAX_COEFFICIENTS
 } from "calc/engine/equation.js";
 import { exceedsDigits } from "calc/engine/limits.js";
 import { useI18n } from "../ui/i18n";
-import { useTool } from "../ui/hooks";
+import { useComputeTool } from "../ui/hooks";
 import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { describeCalcError } from "../ui/calcErrors";
@@ -77,13 +76,16 @@ const sampleCurve = (lowerRaw, upperRaw, coefficients) => {
 export default function Equa1Tool() {
   const i18n = useI18n();
   const check = useChecks();
-  const { output: root, error, run } = useTool();
+  const { output: root, error, run, loading, cancel } = useComputeTool();
   const [byPower, setByPower] = useState(DEFAULT_COEFFICIENTS);
   const [degree, setDegree] = useState(DEFAULT_COEFFICIENTS.length - 1);
   const [lowerRaw, setLowerRaw] = useState("0");
   const [upperRaw, setUpperRaw] = useState("2");
   const [batch, setBatch] = useState("");
-  const clearRoot = () => run(() => null);
+  const clearRoot = () => {
+    cancel();
+    return run(() => null);
+  };
   const batchId = useId();
   const lowerLabel = i18n.translate("lowerEndpoint");
   const upperLabel = i18n.translate("upperEndpoint");
@@ -108,8 +110,9 @@ export default function Equa1Tool() {
     });
   };
 
-  const applyBatch = () =>
-    run(() => {
+  const applyBatch = () => {
+    cancel();
+    return run(() => {
       const list = check.list(
         batch,
         i18n.translate("coefficientList"),
@@ -119,16 +122,22 @@ export default function Equa1Tool() {
       setDegree(list.length - 1);
       return null;
     });
+  };
 
   const handle = () =>
-    run(() => {
+    run((call) => {
       const coefficients = terms.map(({ value, label }) => {
         check.number(value, label);
         return value;
       });
       check.number(lowerRaw, lowerLabel);
       check.number(upperRaw, upperLabel);
-      return HighEqua1InRange(lowerRaw, upperRaw, coefficients);
+      return call(
+        "equation.HighEqua1InRange",
+        lowerRaw,
+        upperRaw,
+        coefficients
+      );
     });
 
   let curve = null;
@@ -140,8 +149,7 @@ export default function Equa1Tool() {
       terms.map(({ value }) => value)
     );
   } catch (issue) {
-    if (issue?.code !== "lowerAboveUpper" && issue?.code !== "notNumber")
-      throw issue;
+    if (issue?.name !== "CalcInputError") throw issue;
     curveError = describeCalcError(issue, i18n);
   }
 
@@ -221,11 +229,11 @@ export default function Equa1Tool() {
           }}
         />
       </span>
-      <button onClick={handle} className="button4-6">
+      <button onClick={handle} className="button4-6" disabled={loading}>
         {i18n.translate("solve")}
       </button>
       <PrecisionBadge kind=".64" note="precisionEqua1" />
-      <Status error={error || curveError} />
+      <Status loading={loading} error={error || curveError} onCancel={cancel} />
       <PolynomialGraph curve={curve} root={root} />
     </div>
   );

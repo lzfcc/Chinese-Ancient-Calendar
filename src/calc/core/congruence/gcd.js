@@ -58,11 +58,13 @@ export const FracLcm1 = (Input) => {
   );
   const whole = lcm.floor();
   const rest = lcm.sub(whole);
-  const lcmFracPrint =
-    "lcm(" +
-    InputPrint +
-    ") = " +
-    whole.toFraction() +
-    (rest.equals(0) ? "" : " + " + rest.toFraction().replace("/", " / "));
+  const restText = rest.toFraction().replace("/", " / ");
+  // 真分數不寫「0 + 」
+  const valueText = rest.equals(0)
+    ? whole.toFraction()
+    : whole.equals(0)
+      ? restText
+      : `${whole.toFraction()} + ${restText}`;
+  const lcmFracPrint = "lcm(" + InputPrint + ") = " + valueText;
   return { lcmFracPrint, lcmResult: lcm.toFraction() };
 };

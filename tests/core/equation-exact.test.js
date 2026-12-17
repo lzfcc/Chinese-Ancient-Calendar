@@ -331,6 +331,28 @@ describe("方程區間求根", () => {
     );
   });
 
+  it("找出不能用有限小數表示的最左重根", () => {
+    expect(HighEqua1InRange("0", "1", ["9", "-6", "1"])).toBe(
+      "0.333333333333333"
+    );
+    expect(HighEqua1InRange("0", "3", ["9", "-24", "13", "-2"])).toBe(
+      "0.333333333333333"
+    );
+  });
+
+  it("很小但爲正的極小值不是重根", () => {
+    expect(() => HighEqua1InRange("-1", "1", ["1", "0", "1e-39"])).toThrow(
+      expect.objectContaining({ code: "noRootInRange" })
+    );
+  });
+
+  it("繪圖求值與區間求根都接受數字前後的空白", () => {
+    expect(EvaluatePolynomial(" 2 ", [" 1 ", "\t-1 "])).toBe("1");
+    expect(HighEqua1InRange(" 0 ", " 2 ", [" 1 ", " -1 "])).toBe(
+      "1.000000000000000"
+    );
+  });
+
   it("以霍納法計算指定位置的多項式值", () => {
     expect(EvaluatePolynomial("2", ["1", "0", "-2"])).toBe("2");
   });

@@ -488,6 +488,20 @@ test("可批量貼上係數，錯誤資料不覆蓋公式", async () => {
   await expect(equa.locator(".ans")).toHaveText("2.000000000000000");
 });
 
+test("係數首尾留白時仍可畫出曲線並求得重根", async () => {
+  const equa = tool(panel, "解", 2);
+  await equa.getByRole("combobox", { name: "最高次方" }).selectOption("2");
+  await equa.getByLabel("x² 的係數").fill(" 9 ");
+  await equa.getByLabel("x 的係數", { exact: true }).fill(" -6 ");
+  await equa.getByLabel("常數項").fill(" 1 ");
+  await equa.getByLabel("區間上限").fill(" 1 ");
+  await expect(
+    equa.getByRole("img", { name: "多項式曲線，含零線與區間端點" })
+  ).toBeVisible();
+  await compute(panel, "解", 2);
+  await expect(equa.locator(".ans")).toHaveText("0.333333333333333");
+});
+
 test("切换到英文后标题、标签与按钮改为英文", async ({ page }) => {
   await page
     .getByRole("group", { name: "Language / 語言" })

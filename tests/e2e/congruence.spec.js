@@ -119,6 +119,17 @@ test.describe("各工具计算示例", () => {
     ).toBeDisabled();
   });
 
+  test("孫子新增方程組後聚焦新行，刪除後聚焦相鄰行", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await sunzi.getByRole("button", { name: "新增同餘式" }).click();
+    const thirdRemainder = sunzi.getByLabel("第 3 組餘數");
+    await expect(thirdRemainder).toBeFocused();
+
+    await sunzi.getByRole("button", { name: "移除第 3 組" }).click();
+    await expect(sunzi.getByLabel("第 2 組餘數")).toBeFocused();
+  });
+
   test("孫子計算接受負餘數並指出非正元數", async () => {
     const sunzi = tool("sunzi");
     await keepSunziRows(2);
@@ -342,6 +353,12 @@ test.describe("各工具计算示例", () => {
     await fractions.getByLabel("第 1 組分母").fill("4");
     await compute("fracLcm");
     await expect(answer("fracLcm")).toContainText("lcm(3/4) = 3 / 4");
+  });
+
+  test("新增分數行後聚焦新行", async () => {
+    const fractions = tool("fracLcm");
+    await fractions.getByRole("button", { name: "新增分數" }).click();
+    await expect(fractions.getByLabel("第 6 組分子")).toBeFocused();
   });
 
   test("分數逐組編輯，批量匯入保留精度且不套用不完整資料", async () => {

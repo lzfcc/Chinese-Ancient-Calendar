@@ -150,6 +150,8 @@ help:
     - Choose the highest power, then enter the coefficients in the equation. Enter 0 for missing terms. Use “Paste coefficients” if you already have a list.
     - Enter the lower and upper endpoints; either may be positive or negative. The lower bound must not exceed the upper bound. If they are equal, only that point is checked.
 
+    High-degree equations may take longer to solve; you can cancel while the calculation is running.
+
     The result is shown to 15 decimal places. If the interval contains no real root, the tool reports that none was found. Roots outside the interval are not listed. An endpoint root is included.
 
     Example: the default equation −2x³ + 3x + 1 = 0 on [0, 2] gives 1.366025403784439 (i.e. (1 + √3)/2); on [-0.5, 0] it gives -0.366025403784439; on [0, 1] no root is found because the function has the same sign at both endpoints.

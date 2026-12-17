@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { bindMoonLonLat } from "calc/engine/astronomy.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
@@ -7,7 +7,8 @@ import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
 import { ToolHeading } from "../ui/Help";
-import MoonCelestialGlobe from "./MoonCelestialGlobe";
+
+const MoonCelestialGlobe = lazy(() => import("./MoonCelestialGlobe.jsx"));
 
 export default function MoonLonLat() {
   const i18n = useI18n();
@@ -64,7 +65,9 @@ export default function MoonLonLat() {
       <Status error={error} />
       {output ? (
         <div className="ans table2 right">
-          <MoonCelestialGlobe rows={output} />
+          <Suspense fallback={<p role="status">{i18n.translate("loading")}</p>}>
+            <MoonCelestialGlobe rows={output} />
+          </Suspense>
           <ResultTable
             headers={[
               "",

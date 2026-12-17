@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
 import { Sunzi, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
@@ -26,8 +26,17 @@ export default function SunziTool() {
   const tool = useTool();
   const [rows, setRows] = useState(DEFAULT_ROWS);
   const nextRowId = useRef(DEFAULT_ROWS.length);
+  const rowElements = useRef(new Map());
+  const pendingFocusId = useRef(null);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchInput, setBatchInput] = useState("");
+
+  useLayoutEffect(() => {
+    const id = pendingFocusId.current;
+    if (id === null) return;
+    rowElements.current.get(id)?.querySelector("input")?.focus();
+    pendingFocusId.current = null;
+  }, [rows]);
 
   const handle = () =>
     tool.run(() => {
@@ -55,16 +64,18 @@ export default function SunziTool() {
     );
 
   const addRow = () => {
-    setRows((current) => [
-      ...current,
-      { id: nextRowId.current++, remainder: "", modulus: "" }
-    ]);
+    if (rows.length >= MAX_LIST_ITEMS) return;
+    const id = nextRowId.current++;
+    pendingFocusId.current = id;
+    setRows((current) => [...current, { id, remainder: "", modulus: "" }]);
   };
 
-  const removeRow = (id) =>
-    setRows((current) =>
-      current.length > 1 ? current.filter((row) => row.id !== id) : current
-    );
+  const removeRow = (id) => {
+    const index = rows.findIndex((row) => row.id === id);
+    if (rows.length <= 1 || index < 0) return;
+    pendingFocusId.current = (rows[index + 1] ?? rows[index - 1]).id;
+    setRows((current) => current.filter((row) => row.id !== id));
+  };
 
   const importBatch = () =>
     tool.run(() => {
@@ -196,7 +207,14 @@ export default function SunziTool() {
       <ToolHeading title={i18n.translate("sunziTitle")} help="sunzi" />
       <div className="sunzi-equations">
         {rows.map((row, index) => (
-          <div className="year-select" key={row.id}>
+          <div
+            className="year-select"
+            key={row.id}
+            ref={(element) => {
+              if (element) rowElements.current.set(row.id, element);
+              else rowElements.current.delete(row.id);
+            }}
+          >
             <span>x ≡ </span>
             <Field
               aria-label={i18n.translate("sunziRemainder", {

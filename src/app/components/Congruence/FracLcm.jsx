@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import PrecisionBadge from "app/components/PrecisionBadge";
 import { FracLcm1, MAX_LIST_ITEMS } from "calc/engine/congruence.js";
 import { Field } from "../ui/Field";
@@ -25,9 +25,19 @@ export default function FracLcm() {
   const [rows, setRows] = useState(DEFAULT_ROWS);
   const nextRowId = useRef(DEFAULT_ROWS.length);
   const list = useRef(null);
+  const rowElements = useRef(new Map());
+  const pendingFocusId = useRef(null);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchInput, setBatchInput] = useState("");
   const batchId = useId();
+
+  useLayoutEffect(() => {
+    const id = pendingFocusId.current;
+    if (id === null) return;
+    rowElements.current.get(id)?.querySelector("input")?.focus();
+    pendingFocusId.current = null;
+  }, [rows]);
+
   const numeratorLabel = (index) =>
     i18n.translate("fracNumerator", { row: index + 1 });
   const denominatorLabel = (index) =>
@@ -47,7 +57,7 @@ export default function FracLcm() {
         checkDenominator(d);
         return [n, d];
       });
-      return FracLcm1(input).lcmFracPrint.replace(" = 0 + ", " = ");
+      return FracLcm1(input).lcmFracPrint;
     });
 
   const updateRow = (id, field, value) =>
@@ -56,10 +66,10 @@ export default function FracLcm() {
     );
 
   const addRow = () => {
-    const row = { id: nextRowId.current++, numerator: "", denominator: "" };
-    setRows((current) =>
-      current.length < MAX_LIST_ITEMS ? [...current, row] : current
-    );
+    if (rows.length >= MAX_LIST_ITEMS) return;
+    const id = nextRowId.current++;
+    pendingFocusId.current = id;
+    setRows((current) => [...current, { id, numerator: "", denominator: "" }]);
   };
 
   const importBatch = () =>
@@ -111,7 +121,14 @@ export default function FracLcm() {
       <ToolHeading title={i18n.translate("fracLcmTitle")} help="fracLcm" />
       <div className="fraction-list year-select" ref={list}>
         {rows.map(({ id, numerator, denominator }, index) => (
-          <div className="fraction-row" key={id}>
+          <div
+            className="fraction-row"
+            key={id}
+            ref={(element) => {
+              if (element) rowElements.current.set(id, element);
+              else rowElements.current.delete(id);
+            }}
+          >
             <div className="fraction-fields">
               <Field
                 aria-label={numeratorLabel(index)}

@@ -149,6 +149,8 @@ export const groups = {
     ),
     call("ExhauDenom", 0.5305949, 0.53059491, 10),
     call("ExhauOrigin", 2427762, 3746, 7060, 49.248, 49.252, 24.291, 24.299),
+    // 結果小於 1：不寫「0 + 」
+    call("FracLcm1", ["1", "2", "1", "4"]),
     call("FracLcm1", [
       "13",
       "145",
@@ -180,6 +182,7 @@ export const groups = {
     call("HighEqua1InRange", "1", "2", ["1", "0", "-2"]),
     call("HighEqua1InRange", "-2", "2", ["1", "3", "0", "-2"]),
     call("HighEqua1InRange", "0", "2", ["1", "-2", "1"]),
+    call("HighEqua1InRange", "0", "1", ["9", "-6", "1"]),
     call("EvaluatePolynomial", "2", ["1", "0", "-2"]),
     // 根恰在估根處：曾得到另一個根（suspected-bugs #33）
     call("HighEqua1", -1, [-2, 0, 3, 1]),
