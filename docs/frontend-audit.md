@@ -1,6 +1,6 @@
 # 前端审查（2026-12-09）
 
-范围：`src/Frontend` 全部页面、`App.jsx`、`index.html`。方法：首页（朔閏表）用 Edge 无头浏览器逐场景实测；其余页面按 tab 分组做代码审查（对照 `src/engine` 中的函数签名）。
+范围：`src/app/components` 全部页面、`App.jsx`、`index.html`。方法：首页（朔閏表）用 Edge 无头浏览器逐场景实测；其余页面按 tab 分组做代码审查（对照 `src/calc/engine` 中的函数签名）。
 
 - 严重度：**高** = 结果错误、空白或崩溃；**中** = 无反馈或令人困惑；**低** = 体验细节。
 - 标 ✅ 的已在浏览器中复现或已核对源码。
@@ -133,7 +133,7 @@
 
 ### 作者的意图
 
-`src/index.css` 的三套字体栈都把韩国版思源/Noto CJK（`Noto Serif CJK KR`、`Source Han Serif K`、`Noto Sans CJK Kr`）排在中文版前面，可见作者想要韩国字形的汉字。思源/Noto CJK 是"泛中日韩"字体，同一个字内置多套字形，由 `lang` 决定用哪一套，所以作者把整页声明成韩语。
+`src/app/styles/index.css` 的三套字体栈都把韩国版思源/Noto CJK（`Noto Serif CJK KR`、`Source Han Serif K`、`Noto Sans CJK Kr`）排在中文版前面，可见作者想要韩国字形的汉字。思源/Noto CJK 是"泛中日韩"字体，同一个字内置多套字形，由 `lang` 决定用哪一套，所以作者把整页声明成韩语。
 
 ### 实测（2026-12-09，Edge，本机未安装思源/Noto CJK，与多数 Windows 用户相同）
 
@@ -160,7 +160,7 @@
 
 1. **语义与字形分开**（推荐，改动最小）：
    - `<html lang="zh-Hant">`，消除上面三项副作用；
-   - 在 `src/index.css` 的 `:root` 中加 `font-language-override: "KOR";`，让已安装的泛 CJK 字体（思源/Noto CJK）继续使用韩国字形。
+   - 在 `src/app/styles/index.css` 的 `:root` 中加 `font-language-override: "KOR";`，让已安装的泛 CJK 字体（思源/Noto CJK）继续使用韩国字形。
    - 对未安装这些字体的用户，后备字体从 Malgun Gothic 变为微軟正黑體（繁体中文字体，罕用字覆盖更好）。
    - **待验证**：本机没有思源/Noto CJK，无法实测 `font-language-override` 在这些字体上的效果，需在作者的电脑上确认字形与现状一致。
 2. **在 1 的基础上自带字体**（效果最确定，成本较高）：

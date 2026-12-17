@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertLatex } from "../../src/Frontend/utils/index.js";
+import { convertLatex } from "../../src/app/components/utils/index.js";
 
 describe("convertLatex", () => {
   it("does not mutate its input, so re-rendering yields the same formula", () => {

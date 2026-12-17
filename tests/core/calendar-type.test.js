@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import Para from "../../src/Cal/parameter/calendars.mjs";
-import { CalendarType } from "../../src/core/calendar-type.js";
+import { CalendarType } from "../../src/calc/core/calendar-type.js";
 
 describe("CalendarType", () => {
   it("覆蓋 calendars.mjs 中出現的每一個 Type，且數值不重複", () => {

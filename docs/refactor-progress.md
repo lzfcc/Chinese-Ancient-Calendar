@@ -5,30 +5,30 @@
 
 ## 当前状态
 
-| 阶段                    | 状态                   | 备注                                  |
-| ----------------------- | ---------------------- | ------------------------------------- |
-| 0 基线与卫生            | 完成                   | 见下方"阶段 0 清单"                   |
-| 1 金标准快照测试        | 完成                   | 见下方"阶段 1 记录"                   |
-| 2 引擎门面与差分测试    | 完成                   | 见下方"阶段 2 记录"                   |
-| 3 逐模块迁移 `src/core` | 未开始                 |                                       |
-| 4 大数据表外置          | 未开始                 |                                       |
-| 5 Worker 与主线程减负   | 完成                   | 见下方"阶段 5a 记录""阶段 5b–5d 记录" |
-| 6 UI 重构               | 完成                   | 见下方"阶段 6 记录"                   |
-| 7 CI 与 Netlify         | 完成（待首次推送验证） | 见下方"阶段 7 记录"                   |
-| 8 文档                  | 未开始                 | `AGENTS.md` 已有最小入口              |
+| 阶段                         | 状态                   | 备注                                                                                  |
+| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| 0 基线与卫生                 | 完成                   | 见下方"阶段 0 清单"                                                                   |
+| 1 金标准快照测试             | 完成                   | 见下方"阶段 1 记录"                                                                   |
+| 2 引擎门面与差分测试         | 完成                   | 见下方"阶段 2 记录"                                                                   |
+| 3 逐模块迁移 `src/calc/core` | 进行中                 | 目录分层、切换与差分设施、`time`、`equation`、`congruence` 已完成，见下方"阶段 3"各节 |
+| 4 大数据表外置               | 未开始                 |                                                                                       |
+| 5 Worker 与主线程减负        | 完成                   | 见下方"阶段 5a 记录""阶段 5b–5d 记录"                                                 |
+| 6 UI 重构                    | 完成                   | 见下方"阶段 6 记录"                                                                   |
+| 7 CI 与 Netlify              | 完成（待首次推送验证） | 见下方"阶段 7 记录"                                                                   |
+| 8 文档                       | 未开始                 | `AGENTS.md` 已有最小入口                                                              |
 
 **下一步**：
 
 1. 作者在网页上填写 `docs/author-review.md` 的 R33–R38（工具说明核对）；用 `npm run review:summary` 汇总后按结论修改。R39–R52 已处理，见下方「作者审阅 R39–R50 的处理」。
 2. 阶段 4：大数据表外置、按需加载（打开同餘、天文等 tab 时主线程约 1.3 s 的模块加载主要来自这些表）。数据表的生成方法已写入 `docs/third-party-sources.md` 第三节，DE 表用 DE440 还是 DE441、求根方法仍待作者确认。
-3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：先做切换与差分设施，与作者约定同步方式，以 `time` 试点。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
+3. 阶段 3：逐模块把 `src/Cal` 迁到 `src/calc/core`（金标准测试保证输出不变），按 `docs/cal-refactor-guide.md` 的顺序与规则进行。开工前的准备与起步模块见 `docs/refactor-plan.md` 阶段 3「开工前准备」：目录分层、切换与差分设施已完成，`time` 已迁移（逐位相同）。`time`、`equation` 已完成迁移与修正，`congruence` 已迁移并修正（全部精确运算、输入上限），这一批已提交 PR #18（`cal-migration` → `kujihhoe`，2026-12-16）。下一步按顺序迁 `hexagram`、`modern`、`guqin`。前置的原地整理已完成第 1、4、5 步与第 3 步的一部分（见下方「`src/Cal` 审查与原地整理」）。
 4. 阶段 8：开发指南（面向人与 Agent）。
-5. R17（精度修正，需分批改计算并附前后对比）。
+5. R17（精度修正，需分批改计算并附前后对比）。第 2 项 fraction.js 升级 v5 已完成（2026-12-15）。
 6. CSS 整理：按 `docs/refactor-plan.md` 阶段 6 的「6++ CSS 整理」依次做 A（纯清理）、B（经作者确认的缺陷）、C（可选）。
 7. `docs/suspected-bugs.md` 第 50–56 条：工程问题，但修复要先定交互（如高纬度极昼时显示什么）。第 48、49 条已按 R44 处理。
 8. `src/Cal` 代码规范（用户 2026-12-13 要求后续改，可与阶段 3 迁移合并做）：
    - **字符串字面量比较改为枚举或数据**：`luck.mjs` 等文件中大量用字符串判断（如曆名 `Name === "Dayan"` 409 处、琴律记号 `Type[i] === "zh"`、天体 `Planet === "Moon"`）。曆名可改用具名常量或参数表字段（见 `docs/cal-refactor-guide.md` 第六节第 2 条）；固定的记号集合定义为常量对象。
-   - **magic number 具名化**：见 `docs/cal-refactor-guide.md` 第三节第 5 条与第四节第 6 步。历法参数挪进 `calendars.mjs`，单位换算与天文常数放进 `src/core/constants.js`；同一个数在不同处含义可能不同，须逐处判断，不能全局替换。
+   - **magic number 具名化**：见 `docs/cal-refactor-guide.md` 第三节第 5 条与第四节第 6 步。历法参数挪进 `calendars.mjs`，单位换算与天文常数放进 `src/calc/core/constants.js`；同一个数在不同处含义可能不同，须逐处判断，不能全局替换。
    - 第六节「非程序员写法清单」中 `luck.mjs` 以外的 A–G 类（`guqin.mjs` 弦法的手工展开循环最集中）。
 
 疑似问题统一记录在 `docs/suspected-bugs.md`。
@@ -37,51 +37,55 @@
 
 ## 已确定的决策
 
-| 日期       | 决策                                                                                                                                                                                                                | 理由                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------- |
-| 2026-12-08 | 基线为 `origin/kujihhoe`，在 `refactor` 分支上工作；`main`（2021 快照）弃用                                                                                                                                         | `kujihhoe` 领先 `main` 563 个提交，是线上实际代码                      |
-| 2026-12-08 | 绞杀者模式：`src/Cal` 只读，新实现写在 `src/core`，通过 `src/engine` 切换                                                                                                                                           | 作者仍在持续修改 `src/Cal`，原地重构会不断冲突                         |
-| 2026-12-08 | 逻辑不变以金标准快照 + 差分测试保证，新旧输出逐位一致                                                                                                                                                               | 浮点运算顺序敏感，只有测试能裁判                                       |
-| 2026-12-08 | 不用 TypeScript；`src/core` 公共接口用 JSDoc + checkJs                                                                                                                                                              | 作者非专业开发者，TS 过重；但需要基本类型约束                          |
-| 2026-12-08 | UI 后置：先只改 import 走门面，class→hooks 另立阶段                                                                                                                                                                 | 降低风险，核心先有测试保护                                             |
-| 2026-12-08 | 保留 Netlify，新增 GitHub Actions CI                                                                                                                                                                                | 现有托管可用，只缺自动检查                                             |
-| 2026-12-08 | 疑似 bug 记入 `docs/suspected-bugs.md`；工程类可直接修，领域类须人工核对                                                                                                                                            | 维持输出不变，但不放过问题                                             |
-| 2026-12-08 | lockfile 保持淘宝源 `registry.npmmirror.com`                                                                                                                                                                        | 作者在大陆网络环境，访问 npm 官方源不畅                                |
-| 2026-12-08 | commit 钩子：husky + lint-staged（prettier + eslint --fix），暂只覆盖新代码目录                                                                                                                                     | 避免对旧文件整文件重排版、与上游冲突                                   |
-| 2026-12-08 | Worker：先做 tab 懒加载，再用通用 worker 迁移重计算（> 50 ms）                                                                                                                                                      | 见下方"实测数据"                                                       |
-| 2026-12-08 | `package.json` 设 `"type": "module"`，新代码一律 `.js`/`.jsx`；`src/Cal` 旧文件不改名                                                                                                                               | `.mjs` 源于 `src/Cal` 早期作为独立 Node 包运行；改名旧文件会与上游冲突 |
-| 2026-12-08 | 引擎门面按领域拆分（`engine/calendar.js` 等 8 个），界面按领域引入；`engine/index.js` 仅供测试                                                                                                                      | 单一汇总入口会把无关模块拖进同一个包，妨碍按 tab 拆包                  |
-| 2026-12-08 | 门面保留旧函数名，不改成 `calcNewm` 等新名                                                                                                                                                                          | 改名只增加改动面，且与"不改领域命名"一致                               |
-| 2026-12-08 | 界面用 `engine/params.js` 取参数与名称表，`engine/calendar.js` 仅供 worker                                                                                                                                          | 避免 worker 输出层进入首屏包（见阶段 5a 记录）                         |
-| 2026-12-09 | 先做阶段 6（前端），`src/Cal` 迁移（阶段 3）延后                                                                                                                                                                    | 用户可直接感受到改善，风险低于迁移计算代码                             |
-| 2026-12-09 | 前端按"先热修、再重构"推进：小提交修最严重的问题，之后做共用组件并逐个 tab 改为函数组件                                                                                                                             | 尽快见效，同时避免逐个打补丁                                           |
-| 2026-12-09 | 加入 Playwright 端到端测试（本地与 CI 都用 Edge），先对现状建基线                                                                                                                                                   | 界面重构没有金标准快照可依赖                                           |
-| 2026-12-09 | Google Analytics（已停用的 UA 编号）保持不动，仅登记为待办                                                                                                                                                          | 统计与隐私声明属于站点主人的决定                                       |
-| 2026-12-09 | `index.html` 暂保留 `lang="ko-KR"`（替代方案见 `frontend-audit.md` 附录，交作者决定，R18）；`.Deci64` 字体拼写错误不修（R22）                                                                                       | 二者都影响字形外观，属作者的审美决定                                   |
-| 2026-12-11 | 按作者回复（R19）删除已失效的 Google Analytics，隐私声明改为「不使用流量统计」                                                                                                                                      | 作者决定                                                               |
-| 2026-12-11 | 按作者回复（R18 方案 1）改为 `lang="zh-Hant"`，`:root` 加 `font-language-override: "KOR"`；R22 修正 `.Deci64` 字体拼写                                                                                              | 作者决定；方案 1 的字形需作者在装有思源字体的电脑上确认                |
-| 2026-12-11 | MathJax 升级到 3.2.2，只在第一次显示连分数公式时载入（R21）                                                                                                                                                         | 作者决定；其他页面不再请求 MathJax                                     |
-| 2026-12-09 | 作者审阅用仓库内文件 `docs/author-review.md`（作者在 GitHub 网页上编辑提交），`npm run review:summary` 汇总                                                                                                         | 作者非开发者，只需打勾与回复；用户选择此方式而非 Issue                 |
-| 2026-12-09 | 明确的编程错误直接修（含让结果变正确的计算修复，更新快照并说明）；涉及历法判断的一律交作者                                                                                                                          | 用户授权；作者不写代码，只逐条回复                                     |
-| 2026-12-09 | 工具说明用标题后「?」按钮点击展开（不用悬浮提示），内容须有代码或文献依据                                                                                                                                           | 手机不能悬停；说明含公式与例子；避免臆写史料                           |
-| 2026-12-09 | 一个 tab 一个命名空间，命名空间来自 context：tab 入口 `<TabText namespace="…">` 声明一次，组件 `const i18n = useI18n(); i18n.translate("键")`，说明 `help="键名"`；取代先前「`i18n.translate(命名空间, 键)`」的决定 | 每次调用写命名空间对小项目太重；不用单字母 `t` 之类像压缩后的写法      |
-| 2026-12-09 | 文字与说明统一为 YAML：每个命名空间、每种语言一个 `src/locales/<语言>/<命名空间>.yaml`（`text`、`help` 两段），删除全部 `messages.js`；先后试过 JSON + Markdown，后者写错标题会静默错乱、需排除在 Prettier 之外     | 一种格式、一个加载器；长说明用 `                                       | ` 块自然书写，可写注释；写错多半直接解析失败；Prettier 可格式化 |
-| 2026-12-08 | 新旧切换（registry、`VITE_ENGINE`）、差分测试、JSDoc 类型推迟到阶段 3 第一个模块迁移时加入                                                                                                                          | 目前没有任何 core 实现，提前写只会是无人使用的代码                     |
+| 日期       | 决策                                                                                                                                                                                                                | 理由                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 2026-12-08 | 基线为 `origin/kujihhoe`，在 `refactor` 分支上工作；`main`（2021 快照）弃用                                                                                                                                         | `kujihhoe` 领先 `main` 563 个提交，是线上实际代码                                 |
+| 2026-12-08 | 绞杀者模式：`src/Cal` 只读，新实现写在 `src/calc/core`，通过 `src/calc/engine` 切换                                                                                                                                 | 作者仍在持续修改 `src/Cal`，原地重构会不断冲突                                    |
+| 2026-12-08 | 逻辑不变以金标准快照 + 差分测试保证，新旧输出逐位一致                                                                                                                                                               | 浮点运算顺序敏感，只有测试能裁判                                                  |
+| 2026-12-08 | 不用 TypeScript；`src/calc/core` 公共接口用 JSDoc + checkJs                                                                                                                                                         | 作者非专业开发者，TS 过重；但需要基本类型约束                                     |
+| 2026-12-08 | UI 后置：先只改 import 走门面，class→hooks 另立阶段                                                                                                                                                                 | 降低风险，核心先有测试保护                                                        |
+| 2026-12-08 | 保留 Netlify，新增 GitHub Actions CI                                                                                                                                                                                | 现有托管可用，只缺自动检查                                                        |
+| 2026-12-08 | 疑似 bug 记入 `docs/suspected-bugs.md`；工程类可直接修，领域类须人工核对                                                                                                                                            | 维持输出不变，但不放过问题                                                        |
+| 2026-12-08 | lockfile 保持淘宝源 `registry.npmmirror.com`                                                                                                                                                                        | 作者在大陆网络环境，访问 npm 官方源不畅                                           |
+| 2026-12-08 | commit 钩子：husky + lint-staged（prettier + eslint --fix），暂只覆盖新代码目录                                                                                                                                     | 避免对旧文件整文件重排版、与上游冲突                                              |
+| 2026-12-08 | Worker：先做 tab 懒加载，再用通用 worker 迁移重计算（> 50 ms）                                                                                                                                                      | 见下方"实测数据"                                                                  |
+| 2026-12-08 | `package.json` 设 `"type": "module"`，新代码一律 `.js`/`.jsx`；`src/Cal` 旧文件不改名                                                                                                                               | `.mjs` 源于 `src/Cal` 早期作为独立 Node 包运行；改名旧文件会与上游冲突            |
+| 2026-12-08 | 引擎门面按领域拆分（`engine/calendar.js` 等 8 个），界面按领域引入；`engine/index.js` 仅供测试                                                                                                                      | 单一汇总入口会把无关模块拖进同一个包，妨碍按 tab 拆包                             |
+| 2026-12-08 | 门面保留旧函数名，不改成 `calcNewm` 等新名                                                                                                                                                                          | 改名只增加改动面，且与"不改领域命名"一致                                          |
+| 2026-12-08 | 界面用 `engine/params.js` 取参数与名称表，`engine/calendar.js` 仅供 worker                                                                                                                                          | 避免 worker 输出层进入首屏包（见阶段 5a 记录）                                    |
+| 2026-12-09 | 先做阶段 6（前端），`src/Cal` 迁移（阶段 3）延后                                                                                                                                                                    | 用户可直接感受到改善，风险低于迁移计算代码                                        |
+| 2026-12-09 | 前端按"先热修、再重构"推进：小提交修最严重的问题，之后做共用组件并逐个 tab 改为函数组件                                                                                                                             | 尽快见效，同时避免逐个打补丁                                                      |
+| 2026-12-09 | 加入 Playwright 端到端测试（本地与 CI 都用 Edge），先对现状建基线                                                                                                                                                   | 界面重构没有金标准快照可依赖                                                      |
+| 2026-12-09 | Google Analytics（已停用的 UA 编号）保持不动，仅登记为待办                                                                                                                                                          | 统计与隐私声明属于站点主人的决定                                                  |
+| 2026-12-09 | `index.html` 暂保留 `lang="ko-KR"`（替代方案见 `frontend-audit.md` 附录，交作者决定，R18）；`.Deci64` 字体拼写错误不修（R22）                                                                                       | 二者都影响字形外观，属作者的审美决定                                              |
+| 2026-12-11 | 按作者回复（R19）删除已失效的 Google Analytics，隐私声明改为「不使用流量统计」                                                                                                                                      | 作者决定                                                                          |
+| 2026-12-11 | 按作者回复（R18 方案 1）改为 `lang="zh-Hant"`，`:root` 加 `font-language-override: "KOR"`；R22 修正 `.Deci64` 字体拼写                                                                                              | 作者决定；方案 1 的字形需作者在装有思源字体的电脑上确认                           |
+| 2026-12-11 | MathJax 升级到 3.2.2，只在第一次显示连分数公式时载入（R21）                                                                                                                                                         | 作者决定；其他页面不再请求 MathJax                                                |
+| 2026-12-09 | 作者审阅用仓库内文件 `docs/author-review.md`（作者在 GitHub 网页上编辑提交），`npm run review:summary` 汇总                                                                                                         | 作者非开发者，只需打勾与回复；用户选择此方式而非 Issue                            |
+| 2026-12-09 | 明确的编程错误直接修（含让结果变正确的计算修复，更新快照并说明）；涉及历法判断的一律交作者                                                                                                                          | 用户授权；作者不写代码，只逐条回复                                                |
+| 2026-12-09 | 工具说明用标题后「?」按钮点击展开（不用悬浮提示），内容须有代码或文献依据                                                                                                                                           | 手机不能悬停；说明含公式与例子；避免臆写史料                                      |
+| 2026-12-09 | 一个 tab 一个命名空间，命名空间来自 context：tab 入口 `<TabText namespace="…">` 声明一次，组件 `const i18n = useI18n(); i18n.translate("键")`，说明 `help="键名"`；取代先前「`i18n.translate(命名空间, 键)`」的决定 | 每次调用写命名空间对小项目太重；不用单字母 `t` 之类像压缩后的写法                 |
+| 2026-12-09 | 文字与说明统一为 YAML：每个命名空间、每种语言一个 `src/app/locales/<语言>/<命名空间>.yaml`（`text`、`help` 两段），删除全部 `messages.js`；先后试过 JSON + Markdown，后者写错标题会静默错乱、需排除在 Prettier 之外 | 一种格式、一个加载器；长说明用 `                                                  | ` 块自然书写，可写注释；写错多半直接解析失败；Prettier 可格式化 |
+| 2026-12-08 | 新旧切换（registry、`VITE_ENGINE`）、差分测试、JSDoc 类型推迟到阶段 3 第一个模块迁移时加入                                                                                                                          | 目前没有任何 core 实现，提前写只会是无人使用的代码                                |
+| 2026-12-15 | 每个模块分两步提交：先迁移（与旧实现逐位相同，差分测试证明），紧接着另开提交修正（校验、精度、已知问题），结果只在预期处变化并更新快照                                                                              | 结构变化与结果变化分开，才能各自验证；修正在迁移后立刻做，上下文最清楚            |
+| 2026-12-15 | 输入校验两层都做：`src/calc` 的公开函数校验输入并抛出带错误码的错误；界面提前校验并显示翻译好的提示，把 calc 的错误码映射为提示文字                                                                                 | calc 还被 worker、测试与其他计算模块调用，不能假设调用方已校验                    |
+| 2026-12-16 | 数值只用三种写法：精确用 fraction.js（含整数），近似（无理运算）用 decimal.js，现代天文用 number；计算代码不直接写 BigInt（只在 `shared/fraction.js` 内部）                                                         | 减少作者需要理解的数字系统；fraction.js 本身基于 BigInt，整数用它同样精确         |
+| 2026-12-15 | 精度：古曆推步与时刻换算改用精确运算（整数、BigInt 或分数），去掉 `+1e-10` 一类的补丁；现代天文（VSOP、ELP、DE）保留双精度                                                                                          | 古曆本是日法下的整数与分数运算；现代天文的来源数据本身是浮点，换 Decimal 只会变慢 |
 
 ## 阶段 0 清单
 
 - [x] 从 `origin/kujihhoe` 建 `refactor` 分支（上游跟踪 `origin/kujihhoe`，便于合入作者提交）
 - [x] 安装依赖、`vite build` 成功（16 s）
 - [x] 计划与进度文档入库（`docs/`），`AGENTS.md` 最小入口
-- [x] `package.json`：移除误加的 `node`、`npm` 依赖；移除未使用的 `@testing-library/jest-dom` 与 `src/Frontend/setupTests.js`；
+- [x] `package.json`：移除误加的 `node`、`npm` 依赖；移除未使用的 `@testing-library/jest-dom` 与 `src/app/components/setupTests.js`；
       移除 ESLint 9 下不再使用的 `eslint-plugin-import`、`eslint-plugin-jsx-a11y`、`eslint-plugin-prettier`、`prettier-eslint`
 - [x] vitest 3：`npm test`（单次运行）、`npm run test:watch`、`npm run test:coverage`；配置在 `vite.config.js` 的 `test` 段
 - [x] `tests/smoke.test.js`：验证旧核心的确定性（重复/穿插调用结果一致），是阶段 1 快照测试的前提
 - [x] `engines.node >= 22.22.1`（lint-staged 17 的要求）；`.nvmrc` = 24（LTS）
 - [x] `.gitignore`：删除 `package-lock.json` 一行（该文件实际已被跟踪）
 - [x] ESLint 9 flat config：
-  - `eslint.config.js`：新代码（`src/core`、`src/engine`、`tests`、`scripts`、根目录配置文件），`@eslint/js` recommended + react + react-hooks + `eslint-config-prettier`；`npm run lint`，失败即阻断
-  - `eslint.legacy.config.js`：旧代码（`src/Cal`、`src/Frontend`、`src/workers`），仅 recommended（bug 类）规则，忽略数据表与草稿文件；`npm run lint:legacy`，只报告
+  - `eslint.config.js`：新代码（`src/calc/core`、`src/calc/engine`、`tests`、`scripts`、根目录配置文件），`@eslint/js` recommended + react + react-hooks + `eslint-config-prettier`；`npm run lint`，失败即阻断
+  - `eslint.legacy.config.js`：旧代码（`src/Cal`、`src/app/components`、`src/app/worker`），仅 recommended（bug 类）规则，忽略数据表与草稿文件；`npm run lint:legacy`，只报告
   - 风格完全交给 Prettier（沿用原 `.prettierrc`）；删除 `.eslintrc.json`
 - [x] husky 9 + lint-staged 17：`.husky/pre-commit` 对暂存的新代码文件执行 `eslint --cache --fix` 与 `prettier --write`，
       md/json 只跑 prettier。已验证：格式问题自动修正；`no-undef` 等错误阻止提交
@@ -102,7 +106,7 @@
 | `tests/golden/<group>.test.js`        | 每组一个文件，vitest 并行运行                                                           |
 | `tests/golden/__fixtures__/*.json.gz` | 快照，共 3.2 MB；gzip 输出确定，内容不变时重新生成不会产生 diff                         |
 | `scripts/golden-update.js`            | `npm run golden:update [-- 组名 …]`                                                     |
-| `src/engine/legacy.js`                | 界面与 worker 用到的全部旧实现入口（阶段 2 门面的 legacy 一侧，快照通过它调用）         |
+| `src/calc/engine/legacy.js`           | 界面与 worker 用到的全部旧实现入口（阶段 2 门面的 legacy 一侧，快照通过它调用）         |
 
 覆盖（647 个用例，约 12 s）：
 
@@ -122,18 +126,18 @@
 
 ## 阶段 2 记录（2026-12-08）
 
-- `src/engine/`：`calendar`、`modern`、`astronomy`、`congruence`、`equation`、`time`、`hexagram`、`guqin` 8 个领域门面，目前全部直接转发旧实现；`index.js` 汇总供测试。
+- `src/calc/engine/`：`calendar`、`modern`、`astronomy`、`congruence`、`equation`、`time`、`hexagram`、`guqin` 8 个领域门面，目前全部直接转发旧实现；`index.js` 汇总供测试。
 - 76 个界面组件与 2 个 worker 入口改为从 `engine/<领域>.js` 引入（脚本机械改写，只动 import 行）。worker 入口用相对路径 `../engine/…`，因为 Vite 5 打包 worker 时不应用主配置的插件（路径别名无效）。
-- 未改动：`src/workers/main.mjs`（它本身是旧实现的输出层）、`src/workers/print.mjs`（本地打印脚本）、3 个已下线的死代码组件。
+- 未改动：`src/calc/format/main.mjs`（它本身是旧实现的输出层）、`src/calc/format/print.mjs`（本地打印脚本）、3 个已下线的死代码组件。
 - 金标准测试改为经由 `engine/index.js` 调用。
 - `tests/architecture.test.js`：界面与 worker 入口不得直接引用 `src/Cal` 或 `workers/main.mjs`（已验证违规时会失败）。
-- `"type": "module"`：`src/documents/build-markdown.js` 改为 `import` 写法（生成的 HTML 字节一致）；ESLint 配置与 `scripts/` 改为 `.js`。
+- `"type": "module"`：`src/docs/build-markdown.js` 改为 `import` 写法（生成的 HTML 字节一致）；ESLint 配置与 `scripts/` 改为 `.js`。
 - 验证：金标准 647 例全部通过；两个 worker 包的内容哈希与改动前相同（逐字节一致）；主包 2748.95 KB（改动前 2749.00 KB）。
 
 ## 阶段 5a 记录（2026-12-08）
 
-- `src/Frontend/App.jsx`：朔閏表（首屏）静态引入；其余 7 个 tab 用 `React.lazy` 在首次点开时下载并挂载，挂载后保持（原有"切换 tab 不丢数据"的行为不变），加载中显示"載入中……"。
-- 新增 `src/engine/params.js`（参数与名称表），`engine/calendar.js` 只保留 worker 输出层。
+- `src/app/components/App.jsx`：朔閏表（首屏）静态引入；其余 7 个 tab 用 `React.lazy` 在首次点开时下载并挂载，挂载后保持（原有"切换 tab 不丢数据"的行为不变），加载中显示"載入中……"。
+- 新增 `src/calc/engine/params.js`（参数与名称表），`engine/calendar.js` 只保留 worker 输出层。
   原因：界面只需要名称表，但 `calendar.js` 同时转发 `workers/main.mjs`，会把整个输出层（含 mathjs 等）拖进首屏包；拆分前入口 804 KB，拆分后 156 KB。
 - 结果：
 
@@ -181,7 +185,7 @@
 
 先实测再决定迁移范围：对全部金标准用例计时（Node 26），超过 50 ms 的只有穷举日法 1.7 s、窮舉演紀 2.2 s（原在主线程同步运行，页面冻结）和已在 worker 中的朔閏表、曆書、現代曆表输出（0.3–2.2 s）；其余约 70 个函数都在 25 ms 以内，保持同步（经 worker 反而多出序列化开销）。
 
-- **5b 统一协议**：`src/workers/compute.js`（消息 `{id, fn: "领域.函数名", args}` → `{id, ok, result | error}`，白名单 = `src/engine/<领域>.js` 的导出函数，领域模块按需 `import()`）、`compute.worker.js`（入口）、`client.js`（`createComputeClient`：按 id 对应请求、首次调用才建 worker、`cancel` 终止并重建、worker 崩溃时所有调用结束）。前端 hook：`useCompute`（替代原 `useWorker`）、`useComputeTool`（先同步校验，再 `await call(…)`）。原 `worker_ancient.mjs`、`worker_modern.mjs` 删除。
+- **5b 统一协议**：`src/app/worker/compute.js`（消息 `{id, fn: "领域.函数名", args}` → `{id, ok, result | error}`，白名单 = `src/calc/engine/<领域>.js` 的导出函数，领域模块按需 `import()`）、`compute.worker.js`（入口）、`client.js`（`createComputeClient`：按 id 对应请求、首次调用才建 worker、`cancel` 终止并重建、worker 崩溃时所有调用结束）。前端 hook：`useCompute`（替代原 `useWorker`）、`useComputeTool`（先同步校验，再 `await call(…)`）。原 `worker_ancient.mjs`、`worker_modern.mjs` 删除。
 - **5c 迁移**：穷举日法、窮舉演紀、窮舉參數改在 worker 中运行；朔閏表、曆書、現代曆表改用统一协议（`.md` 导出的 Blob 改在主线程生成）。
 - **5d 取消**：所有 worker 工具在"計算中"旁有"取消"，取消即终止 worker，loading 必定结束。
 - 构建：worker 改为 ES 模块格式（领域模块可拆分、按需加载），并给 worker 构建配上路径别名插件（`src/Cal` 内部用 `Cal/…` 别名）。現代曆表的 worker 代码从 6.7 MB 单文件变为按领域拆分，只在用到时下载。
@@ -233,7 +237,7 @@
 
 ### 共用组件、语言切换与朔閏表样板（2026-12-09）
 
-- `src/Frontend/ui/`：`Field`/`Checkbox`、`Status`、`useWorker`（一次只跑一个请求；取消即终止并重建 worker；worker 回传 `{error}` 时抛出）、`useTool`、`validate.js`、`i18n.jsx`（繁/EN 切换，存 `localStorage`，切到英文时 `html lang="en"`，切回恢复 `ko-KR`）。
+- `src/app/components/ui/`：`Field`/`Checkbox`、`Status`、`useWorker`（一次只跑一个请求；取消即终止并重建 worker；worker 回传 `{error}` 时抛出）、`useTool`、`validate.js`、`i18n.jsx`（繁/EN 切换，存 `localStorage`，切到英文时 `html lang="en"`，切回恢复 `ko-KR`）。
 - `App.jsx` 改为函数组件：tab 栏补 `role="tab"`、方向键/Home/End 切换；右上角语言切换。
 - `Newm.jsx` 按新规范重写，作为其余 tab 的样板；表格嵌套改为合法的 `<tbody>` 结构。与改写前构建逐像素对比：两张结果表完全相同，表单区仅按钮过渡动画有 ≤1 的色差。
 - Playwright 入库：`tests/e2e/`（朔閏表 9 个流程 + 全部 tab 冒烟 + 键盘切换），CI 在构建后运行，失败时上传 trace。
@@ -244,7 +248,7 @@
 用户决定：样式（颜色、字体、图片）保持作者原样，只调整排版与信息架构。
 
 - 首页只留：标题 → 工具 → 简短简介（`Intro.jsx`，随语言切换）→ 评论区 → 页脚。原首页约 3800 行长文（简介、网站推荐、殘曆復原、Todo、Known Issues、各模块说明与可靠性验证）整体搬到 `docs.html`（只有中文），加目录与锚点；内容逐行未改，只去掉了写死的版本号。首页 HTML 从约 127 KB 降到 3 KB。
-- 版本号改在页脚显示，构建时取自 `package.json`。页脚与统计代码放在 `src/partials/`，两个页面共用（`vite.config.js` 中的 `htmlPartials` 插件）。
+- 版本号改在页脚显示，构建时取自 `package.json`。页脚与统计代码放在 `src/app/partials/`，两个页面共用（`vite.config.js` 中的 `htmlPartials` 插件）。
 - 语言切换移到页面右上角（不再与功能 tab 混在一起）。
 
 ### 其余 tab 改写与全站双语（2026-12-09）
@@ -270,8 +274,8 @@
 ### 共用校验与表格、自定义标签、样式拆分（2026-12-09，阶段 6 收尾）
 
 - 并行改写时各 tab 各写了一套校验与结果表格（`Time/shared.jsx`、`Equation/inputs.js`、`Astronomy/common.jsx`、`Congruence/shared.js`、`Guqin/common.jsx` 的一部分），统一为 `ui/checks.js`（`useChecks`：required、number、integer、positive、digits、chosen、list 等，调用方传已翻译的字段名）与 `ui/tables.jsx`（`ResultTable`、`GridTable`，渲染的 HTML 与原来逐字节相同）。各 tab 的列表分隔符写法不同，为保证计算输入不变，在 `ui/validate.js` 中分别命名保留，没有合并。
-- 作者自定义的 HTML 标签 `<bc>`、`<n>`、`<v>` 在 React 组件中改为 `<span className=…>`，样式追加到 `src/styles/components.css`；控制台不再有 React 未知标签警告。`docs.html` 仍用原标签，原样式未动。
-- `src/index.css` 按模块拆为 `src/styles/*.css`，按原顺序引入，构建出的 CSS 与拆分前逐字节相同。
+- 作者自定义的 HTML 标签 `<bc>`、`<n>`、`<v>` 在 React 组件中改为 `<span className=…>`，样式追加到 `src/app/styles/components.css`；控制台不再有 React 未知标签警告。`docs.html` 仍用原标签，原样式未动。
+- `src/app/styles/index.css` 按模块拆为 `src/app/styles/*.css`，按原顺序引入，构建出的 CSS 与拆分前逐字节相同。
 - 改动前后在两种语言下对 70 个工具分别用默认、空、非法输入比对：结果文字与 HTML 全部相同；错误提示统一了措辞（如英文 "X is required."），属有意变更。
 - 改写中新发现的问题已加入 `docs/author-review.md`（R23–R31）；两个明确的编程错误已修复（`suspected-bugs` #21 `MeasureSols` 二分方向、#22 负儒略日星期）。
 - 验证：严格 lint 0 错误；单元测试 738、e2e 75 全部通过。
@@ -282,8 +286,8 @@
 - 说明由 5 个子 Agent 按 tab 并行撰写，朔閏表、曆書、現代曆表与隙積術样板由协调者撰写。公式取自计算代码，例子实际运行引擎验证，出处只写查得到的。
 - **说明尚未经人工核对。**每条的依据（计算代码、沿用本仓库原有文字、外部来源及其支持的陈述、由代码推导的陈述、例子、存疑）逐条记在 `docs/help-sources.md`，供开发者与作者勾选核对；作者自己的代码与文档也可能有误，存疑处如实记录。
 - 撰写中发现的代码疑点记入 `docs/suspected-bugs.md` 第 27–38 条（未修改代码），需作者判断的内容记入 `docs/author-review.md` R33–R38。
-- 取文字改为按 tab 的 context（见"已确定的决策"）：tab 入口 `<TabText namespace="…">`，组件 `useI18n()` 与 `i18n.translate("键")`，说明 `help="键名"`。全部 `messages.js` 改为 `src/locales/<语言>/<命名空间>.yaml`（`text` 为界面文字，`help` 为说明，原文件中的注释写回 YAML），构建时由 `vite.config.js` 的 `yamlModules` 转成 JS（新增开发依赖 `yaml`，lockfile 保持淘宝源）；迁移时逐键比对，150 项（20 份文字、130 条说明）与原文逐字一致。注意：首尾的全角空格、不换行空格用于排版，Prettier 会删掉未加引号的行尾空白，故这类值一律用双引号与 `\u3000` 等转义写出，测试会检查。各 tab 的文字随 tab 懒加载（`TabText` 加载期间由外层 Suspense 显示「載入中」）。
-- i18n 测试直接读取 `src/locales`：两种语言的文件、键、说明小节一一对应，占位符一致，用到的键与说明都存在，无用不到的键，tab 的键不与 `common` 重名，`TabText` 的命名空间与目录一致。
+- 取文字改为按 tab 的 context（见"已确定的决策"）：tab 入口 `<TabText namespace="…">`，组件 `useI18n()` 与 `i18n.translate("键")`，说明 `help="键名"`。全部 `messages.js` 改为 `src/app/locales/<语言>/<命名空间>.yaml`（`text` 为界面文字，`help` 为说明，原文件中的注释写回 YAML），构建时由 `vite.config.js` 的 `yamlModules` 转成 JS（新增开发依赖 `yaml`，lockfile 保持淘宝源）；迁移时逐键比对，150 项（20 份文字、130 条说明）与原文逐字一致。注意：首尾的全角空格、不换行空格用于排版，Prettier 会删掉未加引号的行尾空白，故这类值一律用双引号与 `\u3000` 等转义写出，测试会检查。各 tab 的文字随 tab 懒加载（`TabText` 加载期间由外层 Suspense 显示「載入中」）。
+- i18n 测试直接读取 `src/app/locales`：两种语言的文件、键、说明小节一一对应，占位符一致，用到的键与说明都存在，无用不到的键，tab 的键不与 `common` 重名，`TabText` 的命名空间与目录一致。
 - 测试：`tests/frontend/help.test.js`（工具标题都带说明、说明文字格式）、`tests/e2e/help.spec.js`（每个 tab 的说明逐个展开收起、键盘操作、切换语言）。
 
 ### 阶段 6 之后的遗留项
@@ -395,6 +399,136 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - **新问题**：R51（大衍月纬少象上爻的末率）、R52（Type 8 的进朔线），作者已在 `ea0a2e1` 回复并于 2026-12-15 处理：R51 上爻按「上爻無末率」求末率，R52 符天、至道甲乙、乾興、景祐太乙不进朔（详见 `docs/suspected-bugs.md`）；`term1_de44_list.mjs` 开头 5 年数据错放（#63，界面碰不到）。
 - **不改**：R47（许可）、R48（未调用函数）维持现状；R49 第 4、5、7、11 条。
 - **验证**：849 项单元／金标准测试、83 项 Edge 端到端测试、lint、构建与包体积检查通过。金标准变化逐组按字段核对（如朔閏表 206 个用例的变化只出现在宿度、交食、定閏餘与欽天、劉孝孫两曆），均可归到上述各条。
+
+## 阶段 3：目录分层（2026-12-15）
+
+按 `docs/refactor-plan.md` 阶段 3「开工前准备」第 6 条，在迁移第一个模块之前把 `src/` 分为计算层与界面层，只移动文件、改路径，不改任何计算：
+
+| 原位置                                      | 新位置                                         |
+| ------------------------------------------- | ---------------------------------------------- |
+| `src/core`、`src/engine`                    | `src/calc/core`、`src/calc/engine`             |
+| `src/workers/main.mjs`、`print.mjs`         | `src/calc/format/`                             |
+| `src/workers/client.js`、`compute*.js`      | `src/app/worker/`                              |
+| `src/Frontend`                              | `src/app/components`                           |
+| `src/locales`、`src/styles`、`src/partials` | `src/app/` 下同名目录                          |
+| `src/index.jsx`、`src/index.css`            | `src/app/main.jsx`、`src/app/styles/index.css` |
+| `src/documents`、`src/docs.js`              | `src/docs/`、`src/docs/main.js`                |
+
+- 用一次性脚本完成：`git mv` 后，每个 import 按旧位置解析出目标、再按新位置重算相对路径（别名 `Frontend/…`、`engine/…` 改为 `app/components/…`、`calc/engine/…`）；配置、测试与文档中的 `src/…` 路径文字同步替换。
+- `src/Cal` 只改了 15 行：14 个文件第 1 行的 `../../core/calendar-type.js` 改为 `../../calc/core/calendar-type.js`，以及 `acrv.mjs` 一处注释中的文档路径。作者合并时这几行若冲突，取新路径即可。
+- `src/calc/format` 仍是旧代码：不纳入 `npm run lint`，归 `npm run lint:legacy`。
+- `tests/architecture.test.js` 按新分层重写：`src/app` 只能引入 `src/calc/engine`，不得引入 `src/Cal` 与 `calc` 下其他目录；`src/calc` 与 `src/Cal` 不得引入 `src/app`、`src/docs`、React，也不得用 `document`、`window` 等 DOM 对象。已用临时违规文件确认两条规则都能报错。
+- 验证：lint 通过；850 项单元／金标准测试、83 项 Edge 端到端测试通过；`bundle-report` 输出与移动前逐字相同（含文件名哈希）。
+
+## 阶段 3：切换与差分设施、`time` 迁移（2026-12-15）
+
+按 `docs/refactor-plan.md` 阶段 3「开工前准备」第 1 条与起步模块。本步只做「逐位相同」的迁移；修正另行提交。
+
+- **开关**：`src/calc/engine/registry.js` 按迁移单元（`time.jd`、`time.era`、`time.clock`）记录用新实现还是旧实现。门面逐个函数选择（`export const f = CORE[单元] ? core.f : legacy.f`），`vite.config.js` 把 `VITE_ENGINE` 定义为常量 `__ENGINE__`，`VITE_ENGINE=legacy` 时全部退回旧实现。已验证正式构建只含选中的一边。`tests/registry.test.js` 检查门面的接线。
+- **差分测试**（`tests/diff/`）：`diffTest(函数名, 旧, 新, 参数生成器)` 先跑金标准中该函数的全部用例，再用 fast-check 随机生成 2000 组输入（`DIFF_RUNS` 可加大，`DIFF_SEED` 可重现），结果经金标准的无损编码逐位比较，抛错时比较错误名与信息。`arbitraries.js` 专门生成分段边界附近的值（边界本身、前后 1–3 个最小浮点间隔、加减 k·10⁻ᵉ、边界的十进制近似），纯随机的浮点数几乎碰不到边界。
+- **检验测试本身**：故意改动新实现中的边界运算（如 `1e-9` 改 `1e-10`、`100 + 1e-12` 改成先乘后加），确认差分测试能报错。最初的生成器漏掉 3 处，加入边界生成器后，真正改变结果的变异都能抓到；剩下的是等价变异（如 `(x + 0.125) * 4` 与 `x * 4 + 0.5`）或输入为十进制字符串时不可达的差别。
+- **`time` 新实现**（`src/calc/core/time/`）：`hms.js`（现代时分秒，儒略日换算不再连带载入曆法参数表）、`jd2date.js`、`era.js`、`clock.js`（辰刻）、`night-clock.js`（夜籌）、`stage.js`（分段）。改动：if-else 查表链改为表或公式；四处相同的「找所在段」循环合并为 `slotOf()`（逐段比较，边界判断与原代码相同）；`% 60.1` 改为 `cycle()`；常数具名并注明单位与出处；公开函数补 JSDoc。依赖的旧模块（参数表、常量表、`big`、`deci`）照规则直接引入 `src/Cal`。均时差 `eotPrint` 依赖现代天文模块，仍用旧实现。
+- **验证**：金标准、差分测试（每函数 30 万次随机输入）全部相同；另做一次穷举（未入库）：1–5 位的全部辰刻输入、1–4 位夜籌输入 × 5 种日出 × 3 种昏明、-3000 至 3000 年每日的 `date2Jd`、-200 万至 400 万的全部整数与半整数儒略日、-10000 至 10000 年的歲次，共 1440 万组，新旧完全相同。867 项单元／金标准／差分测试、83 项端到端测试、lint、类型检查、构建与包体积检查通过。
+- **差分测试找到的两个陷阱**：
+  - `cycle()` 在 ±Infinity 时，V8 优化后的代码把其中的 NaN 当作 0，返回 1（未优化时为 NaN；只在 vitest 中运行上万次后出现，纯 Node 中未能复现）。旧写法 `Math.round(x % 60.1)` 碰巧不受影响。新实现对非有限值直接返回 NaN。教训：整数化写法遇到 NaN 时结果可能取决于 JIT，非有限值要显式处理。
+  - 常数具名时把 `+ 1525` 写成 `+ 1524 + 1`：对超过 2^53 的儒略日多一次舍入，结果不同。加法须保持原来的次数与顺序。
+- **类型检查**：`npm run typecheck`（`tsconfig.check.json`，只报告写了 `// @ts-check` 的文件；`tests/architecture.test.js` 要求 `src/calc/core` 的每个文件都写）。CI 中暂不阻断。
+- **新依赖**：`fast-check`（差分测试的随机输入）、`typescript`（只用于类型检查），按「环境备忘」的流程安装，lockfile 仍为淘宝源。
+- **迁移中发现的疑点**：`docs/suspected-bugs.md` 第 66–68 条（辰刻乘数 `100 + 1e-12`、`deci()` 对科学记数法出错、辰刻 ⇒ 约餘接受开头的空格）。
+
+## 阶段 3：`time` 修正一——输入校验（2026-12-15）
+
+按「两层都校验」的决定（见「已确定的决策」）：
+
+- **计算层**：`src/calc/core/shared/errors.js` 定义 `CalcInputError`（`RangeError` 的子类，带 `code`、`params`）与全部错误码 `CALC_ERRORS`（中文说明），以及 `toFiniteNumber`、`toInteger`、`checkRange`、`toFractionDigits` 等入口转换函数。`time` 的公开函数全部在入口校验：数字与整数格式、范围（经度 ±180°、分钟 0–59、年份 ±1000 万等）、该月是否有这一日（1582 年及以前按儒略曆）、干支是否存在、昏明与日出能否构成夜晚、辰刻格式（修复 #68）。
+- **worker**：错误回复带 `code`、`params`，调用端还原为同名错误（`tests/workers/compute.test.js` 锁定）。
+- **界面**：`src/app/components/ui/calcErrors.js` 把错误码映射为 `common.yaml` 中的文字（`calc…` 键），`useTool`、`useCompute` 显示翻译好的提示；其他错误仍显示为「計算出錯：…」。辰刻、夜籌两个工具去掉了把计算错误包装成 `InputError` 的代码，辰刻输入先去掉首尾空白。`tests/frontend/calc-errors.test.js` 检查每个错误码都有两种语言的文字、占位符一致。
+- **差分测试**：新实现以 `CalcInputError` 拒绝的输入视为超出定义域，不与旧实现比较；随机输入中至少一成须通过校验（防止校验过严或生成器失效，`date2Jd` 因此补了以合法日期为主的生成器）。
+- **结果变化**：合法输入零变化（金标准原有用例不变，差分测试逐位相同）；不合法输入由「算出无意义结果或通用错误」改为带错误码的错误，新增 9 个金标准用例锁定。`VITE_ENGINE=legacy` 时这 9 个用例会失败（旧实现无此校验），属预期。
+- 验证：926 项单元／金标准／差分测试、83 项端到端测试、lint、类型检查、构建与包体积检查通过。
+
+## fraction.js 升级到 v5（2026-12-15）
+
+用户要求分数运算全仓只用一个库（不另写分数类）。fraction.js 4.3.7 ⇒ 5.3.4（内部为 BigInt，不再溢出；R17 第 2 项），`src/Cal` 代码无需改动。金标准 926 项中只有 `Regression` 默认输入一例变化（溢出的错误分数 ⇒ 精确值，已用 Python `fractions` 独立核对），新增 R17 例子为锁定用例；astronomy 中两条精度说明去掉「超过 2⁵³ 溢出」的提示。详见 `docs/suspected-bugs.md` 同日记录（#14 已修复、#15 部分修复）。
+
+## 阶段 3：`time` 修正二——精确运算（2026-12-15）
+
+- 辰刻（`clock.js`）、夜籌（`night-clock.js`）、分段（`stage.js`）、时分秒（`hms.js`）改用 fraction.js 精确分数：小数点后的数字、十进制输入直接化为分数，分段边界上的值落在后一段，删去全部浮点补偿偏移。`src/calc/core/shared/fraction.js` 只补 fraction.js 没有或语义不同的几个小函数（十进制含科学记数法的解析、浮点数的精确值、取小数部分、四舍五入的 `toFixed`），不另写分数类（用户要求全仓只用一个分数库；起初写过一个 BigInt 分数类，已删除，改为先把 fraction.js 升级到 v5）。
+- 新实现不再导出 `AutoClock`、`clockQingB`：目前没有 core 代码调用；`newmoon`、`ephemeris` 迁移时再决定浮点输入如何处理。
+- **结果变化**：见 `docs/suspected-bugs.md` 同日记录。各辰刻制度在 1–5 位输入上零变化；「現代」一行与夜籌的变化经程序逐条核对，全部是精确值或恰在分界上。
+- **测试**：这几个函数不再与旧实现做逐位差分，改由 `tests/core/time-exact.test.js` 检查——1–4 位全部辰刻输入除「現代」外与旧实现相同、「現代」等于独立计算的精确值；夜籌与旧实现不同之处必须恰在分界上；分段在三位小数以内与旧实现相同；以及边界例子。`jd2Date` 等其余函数仍做逐位差分。
+- 验证：944 项单元／金标准／差分测试、83 项端到端测试、lint、类型检查、构建与包体积检查通过。
+
+## 阶段 3：`equation` 迁移（2026-12-15，逐位相同）
+
+- 迁移单元：`equation.series`（`Sn1`、`Sn3`、`Sn4`）、`equation.interpolate`（`Interpolate1/2/3`、`MeasureSols`）、`equation.root`（`HighEqua1`）。新实现在 `src/calc/core/equation/`：`series.js`、`interpolate.js`、`root.js`。
+- `Interpolate1/2/3` 只迁高精度版本（界面与金标准都只用它）；门面保留原签名，最后一个参数新实现忽略。旧代码中的浮点版本仍供 `src/Cal` 的天文模块使用。
+- 未迁：`SqrtA`、`SqrtC`（作者注明不重要，界面未用）；`geometry.mjs`（會圓術、弧矢割圓，依赖天文模块的坐标换算，与 `astronomy` 一起迁）。
+- 与用户确认数值库的分工（写入 `docs/cal-refactor-guide.md` 第三节第 13 条）：有理数用 fraction.js，开方、对数、三角、迭代求根等无理运算用 decimal.js（不能删除，没有替代品），整数用 number 或 BigInt。垛积、招差现用 decimal.js 做本应精确的加减乘除，修正步骤中改为 fraction.js。
+- **差分测试卡死**：随机输入里 `MeasureSols` 的日数为 Infinity 时，新旧实现都陷入死循环（suspected-bugs #69）。测试是同步代码，vitest 的超时打断不了，表现为测试一直不结束。排查方法：用子进程逐个运行输入并先打印输入，超时后最后一行就是卡死的输入。修正前生成器不产生非有限值。
+- 变异检查：改变 `Sn1` 的 Decimal 运算顺序能被测出；`Interpolate2` 的输出先转为双精度，第 64 位的舍入差别不可见，同类改动对外等价。
+- 验证：955 项测试（`equation` 差分测试默认 5 秒）、`VITE_ENGINE=legacy` 下的接线与金标准、lint、类型检查通过。
+
+## 阶段 3：`equation` 修正一——输入校验、迭代上限、类型一致（2026-12-15）
+
+- 公开函数入口校验：数为有限值、次数与项数为范围内的整数、列表至少一项、内插点的 x 不重复、`MeasureSols` 恰为六个数且首末日数不同（相差不超过 1e-20 视为相同）。新错误码 `notList`、`tooFewItems`、`tooManyItems`、`duplicatePoint`、`measureSolsInput`、`sameEndDays`、`noRootInRange`（高次方程估根区间内无根，原为普通 `Error`），界面文案两种语言。共用的 `checkNumberList` 在 `src/calc/core/shared/errors.js`。校验只检查、不替换参数：原字符串照旧交给 Decimal。
+- 修复 #69：日数为 ±Infinity 时死循环、首末日数相同时抛 TypeError。二分、三分循环另设迭代上限，超过抛英文的程序错误（用户要求内部错误用英文）。
+- 去掉全部 `/** @type {any} */`：Decimal 累加器、区间端点从一开始就是 Decimal，类型检查才有意义（`src/app/worker/client.js` 的 `Promise<any>` 改为 `Promise<unknown>`）。
+- `Sn3` 拆出不校验的 `triangularSum` 供 `Interpolate1` 内部用 Decimal 调用。
+- **结果变化**：合法输入零变化（金标准原有用例不变，差分测试每函数 1 万次逐位相同）。不合法输入改为带错误码的错误，新增 2 个金标准锁定用例；日数为无穷大的情形只放在单元测试里（`VITE_ENGINE=legacy` 时旧实现会死循环）。另两处边界：首末日数相差不足 1e-20 时由 TypeError 改为 `sameEndDays`；估根为超过双精度位数的长小数且区间内无根时，旧实现会误给出估根本身，现按无根报错。
+- 工具说明（高次方程）中的提示文字同步更新。
+
+## 阶段 3：`equation` 修正二——垛积、招差改为精确分数（2026-12-16）
+
+- `Sn1`、`Sn3`、`Interpolate1/2/3`、`MeasureSols` 改用 fraction.js，`Sn4` 用 BigInt；`HighEqua1` 暂仍用 decimal.js。
+- 显示（用户决定）：结果最多 20 位小数，写不尽或超出的四舍五入并标「≈」（`src/calc/core/shared/fraction.js` 的 `decimalText`、`relation`、`valueText`）。去掉了「精确值转回浮点数再显示」的逻辑。十进制输入下垛积公式中的 ÷6 总能约尽，结果总是有限小数，「≈」只在超过 20 位时出现。
+- `MeasureSols` 不再用三分法逼近：三点二次内插的极值点用顶点公式精确求出（对称三点得 18.5，旧为 18.5 附近的近似值；三点共线等退化情形取端点，与旧实现一致）。中间一日与首末相同时报 `duplicatePoint`。
+- 界面：`Interpolate1/2/3`、`MeasureSols` 直接传输入的原文字（原先先转成浮点数）；精度标记由「.64」改为「n/d」，说明与示例同步更新（两种语言）。
+- **结果变化**：金标准 19 例中 8 例变化，全部为显示位数与「≈」（数值与 Python `fractions` 独立计算一致）；整数输入的垛积与旧实现相同。验证改由 `tests/core/equation-exact.test.js`：与逐项暴力求和相同、内插式通过已知各点、由差分表推出的数相同、`MeasureSols` 与旧实现相差小于 1e-9。
+- 验证：988 项测试、equation 端到端、lint、类型检查、构建通过。
+
+## 阶段 3：`congruence` 迁移（2026-12-17，除连分数外逐位相同）
+
+- 迁移单元（`src/calc/engine/registry.js`）：`congruence.gcd`（`GcdLcmGroup`、`FracLcm1`）、`congruence.qiuyi`（`CongruenceModulo`）、`congruence.contfrac`（`ContinuedFrac`、`ContinuedFrac1`）、`congruence.tiaorifa`（`DecomposePrimeFactor`）、`congruence.indeterm`（`IndetermEqua`、`IndetermEqua1`、`Sunzi`）、`congruence.origin`（`ZhangModulo`、`OriginModulo`、`OriginModulo2`）、`congruence.exhaustion`（`ExhauDenom`、`ExhauOrigin`、`ExhauConst`）。新实现在 `src/calc/core/congruence/`，按算法分文件：`gcd.js`、`qiuyi.js`、`continued-fraction.js`、`tiaorifa.js`、`indeterminate.js`、`sunzi.js`、`zhang.js`、`origin.js`、`exhaustion.js`。
+- 整理：参数不再重新赋值（`xRaw` → 局部常量）；`Number(x)` 代替依赖数组强转的写法；`Sunzi` 的辅助函数不再原地修改传入的数组；`DecomposePrimeFactor` 中恒真的 `gcd !== 1` 去掉。均不改变结果（差分测试）。
+- **`ContinuedFrac1` 按用户要求直接改写**（不拘泥原来的浮点分数实现）：改用 fraction.js 精确计算，修复 #70（位数多时出错、负数 -3.25 得 [-3,4]、行间多余逗号）。各项改为整数字符串（大数不失真，界面的公式只做字符串拼接）。由 `tests/core/congruence-exact.test.js` 检查：各项还原后精确等于输入、最后一个渐进分数就是输入、非负短小数时各项与旧实现相同。工具说明删去「超过约 16 位仅供参考」，补充负数的例子（两种语言）。
+- **差分测试发现 #71**：迁移 `OriginModulo` 时顺手把 `NumerSub`（Decimal）转成数字，结果与旧实现不同（开禧 7848180 对 7672680）。原因是旧代码 `LunarNumer + FirstConst` 实为字符串拼接；新结果恰是原注释所记的值。本步照旧保留拼接（注释标明），留待修正步骤。
+- 差分测试 `tests/diff/congruence.test.js`：旧实现在大数时长时间循环（#72），随机输入限制在小范围；`OriginModulo`、`OriginModulo2` 与三个暴力搜索只比较金标准与少数固定样例（暴力搜索每次试数万到一亿个值）。默认约 20 秒，主要花在 `ExhauDenom`、`ExhauOrigin`。
+- **结果变化**：金标准只有 `ContinuedFrac1` 一例变化（各项由数字改为字符串，漸進分數去掉逗号；29 项与旧实现相同）。`VITE_ENGINE=legacy` 时此例失败，属预期。
+- 验证：1012 项测试、congruence 端到端 19 项、lint、类型检查、构建通过。
+
+## 阶段 3：`congruence` 修正——全部改为精确运算、输入上限（2026-12-16）
+
+- 用户要求不拘泥原代码、大胆改成正确的。同余模块全部改用 fraction.js：新增 `src/calc/core/shared/number-theory.js`（`toRational`、`toBigInteger`、`extendedGcd`、`modInverse`、`solveLinearCongruence`、`combineCongruences`），`shared/fraction.js` 补 `isInteger`、`denominator`、`digitCount`（只有它接触 BigInt）。
+- 各函数：gcd/lcm 与分数 lcm 用有理数的定义；大衍求一即模逆元（乘率在 1 至定母之间）；两种连分数共用一个精确展开；不定方程直接由同余式求解（原逐一列举，系数为 0 时内存耗尽）；孙子定理用一般的同余式合并，模数可重复，定母化法改为反复至两两互质（并核对定母之积等于衍母）；调日法三法精确，累彊弱法改为直到恰等于朔余/日法；章蔀纪元取歲实、朔策的有理数最小公倍数；两种演纪上元直接解同余式组，求最小解（修复 #71，无整数解时报错而不给小数年）；暴力搜索换成整数单位，`ExhauOrigin` 一亿次由约 2 秒降到约 0.4 秒，`ExhauDenom` 由 1.7 秒降到 30 毫秒以内。
+- **输入上限**（用户要求前后端都拦住）：每个输入数至多 40 位，列表至多 50 项（或 50 对），累彊弱法至多 10000 步，上元积年最多列 1000 个。计算层抛 `CalcInputError`，界面 `check.withinDigits`、`check.list({ max, maxDigits })` 用门面导出的 `MAX_DIGITS`、`MAX_LIST_ITEMS`。新错误码 15 个（两种语言）。规则写入 `docs/cal-refactor-guide.md` 第三节 12、13。
+- **精度标记**：同余 tab 原有 6 个「.64」（其中孙子、章法的说明自称经浮点数），全部改为「n/d」，说明统一为 `precisionExact`；原来没有标记的 9 个工具也加上（上元积年另有说明：歲实小数先四舍五入为斗分）。
+- **结果变化**（金标准 18 例中 8 例，逐条核对）：连分数各项改为字符串；调日法比值显示 20 位并标「≈」、累彊弱法多列第一步 35/66；秦调日法不再列出彊数为负的「朔餘B」；不定方程的 x、y 改为一组解（原为列举的数组）；开禧上元 7672680 → 7848180；孙子定理无解改为错误码；章法等改为字符串（数值不变）。其余显示文字不变。新发现的边界错误记为 #73。
+- 测试：逐位差分测试 `tests/diff/congruence.test.js` 删除，改为 `tests/core/congruence-exact.test.js`（结果满足方程、最小、旧实现正确的范围内与旧实现相同；变异检查能测出）与 `tests/core/congruence-validation.test.js`（35 个错误码用例）。e2e：开禧上元、错误文字更新；取消按钮的测试因计算不足一秒改由其他 tab 覆盖；新增位数过多的界面拦截。
+- 验证：1065 项测试、congruence 端到端 20 项、lint、类型检查、构建通过。
+
+## 各模块精度标记与输入上限的扫描（2026-12-16）
+
+- 用户要求不只同余模块，其他模块也扫一遍。由子代理逐个工具核对：精度标记是否与实际运算相符、哪些输入会让循环、数组、字符串或大数无限增长。结论与处理：
+  - **十进制解析不限指数**（#74，最严重）：`0e999999999` 等会让垛积、招差、晷长、日内分段、夜籌卡住主线程约 18 秒。在 `shared/fraction.js` 统一按位数拒绝（`MAX_DIGITS` 移到这里），界面 `ui/checks.js` 的数字校验默认同一上限（`src/calc/engine/limits.js` 导出），同余组件里逐个加的位数检查随之删去。
+  - 招差一 n > 2^53 时失真（#75），改为分数；招差、高次方程的界面列表加上与计算层相同的项数上限（`MAX_ITEMS`、`MAX_COEFFICIENTS` 由门面导出），招差三的点也查位数与个数。
+  - 朔閏表保存文件不限范围（#76），限 20000 单位。
+  - 标记：辰刻、夜籌、日内分段、辰刻转约余与垛积四（`Sn4`）全程精确，补上 n/d；中庸律去掉不实的 n/d（#77）；京房六十律界面限 30 位（Decimal 64 位内不舍入）。回归的分数路径经浮点（#77）属旧代码，待迁移 astronomy 时修。
+  - 天文、现代、历表各工具多为浮点闭式计算或已有年数范围，无失控风险，标记无误。
+- 验证：1070 项测试，congruence、equation、time、guqin、newm 端到端 58 项，lint、类型检查、构建通过。
+
+## GPT 复核意见的处理（2026-12-16）
+
+- 复核意见暂存于 `docs/gpt-review.tmp.md`（处理后可删）。逐条处理，记为 suspected-bugs #78–#81：
+  - 文案加载失败后一直「載入中」（#78）：保留失败状态，重新渲染时抛出原错误。
+  - 朔閏表份数（#79）：新增 `src/calc/format/newm-list.mjs` 逐年精确计数，界面（经 `engine/params.js`）与 worker 入口（`engine/calendar.js` 抛 `tooManyTables`）用同一计数与上限；下载改用新函数 `outputFileText`，各份之间不再多出逗号。
+  - 计算边界（#80）：窮舉上元完整取模、招差三按精确值判重并移入 worker、日内分段大数、孙子定理写不尽时给分数、科学记数法位数、位数口径（数字不计开头的 0 至多 40 位、小数至多 40 位，文案与指南同步）、辰刻等字段按数字串长度计位数。
+  - worker 并发发送失败只撤销该请求（#81）；朔閏表、曆書、现代曆表校验失败时清空旧结果。
+  - 招差一、二的算式（用户决定）：各项都写得尽时用「=」，否则整行只用一个「≈」，不在各项前分别标（如 `f (1.12345678) ≈ 289943 + 21144.47014016116234568122 ≈ 311087.47014016116234568122`）；返回的 `delta` 仍为不带符号的值。
+  - `number-theory.js` 不再转导出 `MAX_DIGITS`，测试直接从 `fraction.js` 取。
+- 金标准变化：`Interpolate2` 示例的 `yPrint`（上述写法）；新增 `outputFileText` 用例。其余不变。
+- 验证：1086 项测试、端到端 89 项、lint、构建通过。
+- 二次复核（同日）：窮舉上元的安全整数检查补上朔策（#80）；legacy 下招差三不判重、朔閏表入口不校验年份两项属极端情况，记为 #82，暂不修（后者随 `newmoon` 迁移处理）。PR #18 到此为止，不再扩大。
 
 ## 发现的问题
 

@@ -6,10 +6,10 @@ const eslint = new ESLint();
 
 describe("lint 范围", () => {
   it.each([
-    "src/workers/client.js",
-    "src/workers/compute.js",
-    "src/workers/compute.worker.js",
-    "src/Frontend/ui/hooks.js"
+    "src/app/worker/client.js",
+    "src/app/worker/compute.js",
+    "src/app/worker/compute.worker.js",
+    "src/app/components/ui/hooks.js"
   ])("%s 按新规则检查", async (file) => {
     expect(await eslint.isPathIgnored(file)).toBe(false);
     const [result] = await eslint.lintText("undeclaredName;\n", {
@@ -18,7 +18,7 @@ describe("lint 范围", () => {
     expect(result.messages.map((m) => m.ruleId)).toContain("no-undef");
   });
 
-  it.each(["src/workers/main.mjs", "src/Cal/time/jd2date.mjs"])(
+  it.each(["src/calc/format/main.mjs", "src/Cal/time/jd2date.mjs"])(
     "%s 仍按旧代码处理，不被新规则检查",
     async (file) => {
       expect(await eslint.isPathIgnored(file)).toBe(true);

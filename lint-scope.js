@@ -2,23 +2,23 @@
 
 // 已按新规范改写的旧目录文件（前端与 worker）。逐个 tab 改写完成后加入此清单；未列入的前端文件仍按旧代码处理（eslint.legacy.config.js）。
 export const MODERNIZED = [
-  "src/Frontend/ui/**",
-  "src/Frontend/App.jsx",
-  "src/Frontend/Newm.jsx",
-  "src/Frontend/Intro.jsx",
-  "src/Frontend/Ephemeris.jsx",
-  "src/Frontend/Modern/**",
-  "src/Frontend/Time/**",
-  "src/Frontend/Guqin/**",
-  "src/Frontend/Congruence/**",
-  "src/Frontend/Equation/**",
-  "src/Frontend/Astronomy/**",
-  "src/Frontend/TabErrorBoundary.jsx",
-  "src/Frontend/PrecisionBadge.jsx",
-  "src/Frontend/Mathjax.jsx",
-  "src/locales/**",
-  "src/workers/compute.js",
-  "src/workers/compute.worker.js",
-  "src/workers/client.js"
+  "src/app/components/ui/**",
+  "src/app/components/App.jsx",
+  "src/app/components/Newm.jsx",
+  "src/app/components/Intro.jsx",
+  "src/app/components/Ephemeris.jsx",
+  "src/app/components/Modern/**",
+  "src/app/components/Time/**",
+  "src/app/components/Guqin/**",
+  "src/app/components/Congruence/**",
+  "src/app/components/Equation/**",
+  "src/app/components/Astronomy/**",
+  "src/app/components/TabErrorBoundary.jsx",
+  "src/app/components/PrecisionBadge.jsx",
+  "src/app/components/Mathjax.jsx",
+  "src/app/locales/**",
+  "src/app/worker/compute.js",
+  "src/app/worker/compute.worker.js",
+  "src/app/worker/client.js"
 ];
 

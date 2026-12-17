@@ -1,4 +1,4 @@
-import { CalendarType } from "../../core/calendar-type.js";
+import { CalendarType } from "../../calc/core/calendar-type.js";
 import { Hushigeyuan, RoundL2H } from "../equation/geometry.mjs";
 import { Interpolate1 } from "../equation/sn.mjs";
 import { AutoMoonAvgV, nodeQuar } from "../parameter/auto_consts.mjs";

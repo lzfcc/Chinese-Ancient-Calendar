@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CalendarType } from "../src/core/calendar-type.js";
+import { CalendarType } from "../src/calc/core/calendar-type.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const calDir = join(root, "src/Cal");
@@ -51,7 +51,7 @@ for (const file of walk(calDir)) {
   if (!/import \{ CalendarType \} from /.test(output)) {
     const target = relative(
       dirname(file),
-      join(root, "src/core/calendar-type.js")
+      join(root, "src/calc/core/calendar-type.js")
     )
       .split("\\")
       .join("/");

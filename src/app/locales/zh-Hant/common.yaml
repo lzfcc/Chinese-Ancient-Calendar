@@ -1,0 +1,87 @@
+# 全站共用的界面文字。各 tab 自己的文字在同目錄的 <命名空間>.yaml 中。
+
+text:
+  siteTitle: 曆藏
+  coverTitle: 曆藏
+  siteSubtitle: 中國古曆編製器
+  computing: 計算中……
+  cancel: 取消
+  calcError: 計算出錯：{message}
+  # 計算層的輸入錯誤（錯誤碼見 ui/calcErrors.js）
+  calcNotNumber: 「{value}」不是數字。
+  calcNotInteger: 「{value}」不是整數。
+  calcOutOfRange: 「{value}」超出範圍 {min} 至 {max}。
+  calcNegative: 「{value}」不能爲負數。
+  calcNotDigits: 「{value}」應爲小數點後的數字。
+  calcClockFormat: 請按如下格式輸入：「子正初刻」「辰初」「未初四刻」「巳時」「申時八刻」。
+  calcNotNight: 請輸入夜中時刻。
+  calcNoNight: 日出與昏明刻數不合，夜長須大於十刻、小於一日。
+  calcUnknownSexagenary: 「{value}」不是干支。
+  calcNoSuchDate: "{year} 年 {month} 月沒有 {day} 日。"
+  calcNotList: 應爲數字列表。
+  calcTooFewItems: 至少需要 {min} 個數。
+  calcTooManyItems: 最多 {max} 個數。
+  calcDuplicatePoint: x = {value} 重複。
+  calcMeasureSolsInput: 請輸入 d1, l1, d2, l2, d3, l3 六個數。
+  calcSameEndDays: 首末兩次測影的日數不能相同。
+  calcNoRootInRange: 0 與估根之間沒有根，可能估根錯誤。
+  calcTooManyDigits: 「{value}」位數太多：數字（不計開頭的 0）與小數都不能超過 {max} 位。
+  calcNotPositive: 「{value}」應爲正數。
+  calcZeroDenominator: 分母不能爲 0。
+  calcAllZero: 不能全爲 0。
+  calcZeroCoefficient: 係數不能爲 0。
+  calcNotCoprime: "{a} 與 {b} 不互質。"
+  calcNoSolution: 不滿足有解的條件，無解。
+  calcOddItemCount: 數的個數應爲偶數（兩兩成對）。
+  calcMixedFraction: 「{value}」應寫成「干支序數+小餘/分母」，如 12+7540/16900。
+  calcDenominatorMismatch: 「{value}」換算成 1/{denom} 日不是整數，分母應與日法相合。
+  calcTooManySteps: 步數超過 {max}，請縮小輸入。
+  calcTooManyTables: 曆表超過 {max} 份，請縮小範圍。
+  calcEndChoices: 日法末位請選 1、10、100 或 1000。
+  calcLowerAboveUpper: 下限 {lower} 大於上限 {upper}。
+  calcAboveBigRatio: 朔餘/日法大於彊率，無法求解。
+  calcBelowSmallRatio: 朔餘/日法小於弱率，無法求解。
+  required: 請輸入{field}。
+  mustBeNumber: "{field}須爲數字。"
+  mustBeInteger: "{field}須爲整數。"
+  outOfRange: "{field}須在 {min} 至 {max} 之間。"
+  tooLarge: "{field}不能大於 {max}。"
+  tooManyDigits: "{field}位數太多，最多 {max} 位。"
+  mustBePositive: "{field}須爲正數。"
+  mustBePositiveOrFraction: "{field}須爲正數（整數、小數或分數）。"
+  mustBeNonNegative: "{field}不能爲負數。"
+  mustBeNonNegativeInteger: "{field}須爲非負整數。"
+  mustBePositiveInteger: "{field}須爲正整數。"
+  digitsOnly: "{field}只填小數點後的數字，如 0.25 填 25。"
+  listRequired: 請輸入{field}。
+  emptyItem: "{field}中有空項，請檢查分隔符。"
+  itemNotNumber: "{field}中的每一項都須爲數字。"
+  itemNotInteger: "{field}中的每一項都須爲整數。"
+  tooFewItems: "{field}至少要有 {count} 個數。"
+  tooManyListItems: "{field}最多 {count} 個數。"
+  chooseCalendar: 請選擇曆法。
+  calendarYearMin: "{calendar}只能算 {year} 年以後。"
+  loadFailed: 此頁面載入失敗，可能是網絡問題或網站剛剛更新。
+  reload: 重新載入
+  loading: 載入中……
+  tabs: 功能
+  tabNewm: 朔閏表
+  tabNewmFull: 朔閏表
+  tabEphemeris: 曆書
+  tabEphemerisFull: 曆書
+  tabModern: 現代曆表
+  tabModernFull: 現代曆表
+  tabAstronomy: 天文
+  tabAstronomyFull: 天文
+  tabCongruence: 同餘
+  tabCongruenceFull: 同餘
+  tabEquation: 招差
+  tabEquationFull: 招差
+  tabTime: 時間
+  tabTimeFull: 時間
+  tabGuqin: 琴律
+  tabGuqinFull: 琴律
+  badgeDecimal: 計算中使用 Decimal.js 高精度運算
+  badgeFraction: 計算中使用 fraction.js 分數運算
+  helpFor: "{title}說明"
+  helpGeneric: 說明

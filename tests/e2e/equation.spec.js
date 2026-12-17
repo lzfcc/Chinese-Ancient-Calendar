@@ -35,18 +35,18 @@ test("各工具用默认或示例输入算出已知结果", async ({ problems })
   );
   await expect(
     (await compute(panel, "朱世傑", 0)).locator(".ans")
-  ).toContainText("f (2.12345678) = 311087.47014016117");
+  ).toContainText("f (2.12345678) ≈ 311087.47014016116234568122");
   await expect(
     (await compute(panel, "朱世傑", 1)).locator(".ans")
   ).toContainText(
-    "f (1.12345678) = 289943 + 21144.470140161164 = 311087.47014016117"
+    "f (1.12345678) ≈ 289943 + 21144.47014016116234568122 ≈ 311087.47014016116234568122"
   );
   await expect(
     (await compute(panel, "Lagrange")).locator(".ans")
-  ).toContainText("f (11.36116) = 330.88825834476");
+  ).toContainText("f (11.36116) ≈ 330.8882583447642922287");
   await expect(
     (await compute(panel, "不是線性插值")).locator(".ans")
-  ).toHaveText("f (18.337642585551333) = 7.9658416636678435");
+  ).toHaveText("f (≈ 18.33764258555133079848) ≈ 7.96584166366784356328");
   await expect((await compute(panel, "解", 2)).locator(".ans")).toHaveText(
     "1.366025403784439"
   );
@@ -103,7 +103,7 @@ test("非法输入就地提示，旧结果清除", async ({ problems }) => {
   const lagrange = tool(panel, "Lagrange");
   await lagrange.getByLabel("數列").fill("1,2;1,3");
   await compute(panel, "Lagrange");
-  await expect(lagrange.getByRole("alert")).toHaveText("各點的 x 不能相同。");
+  await expect(lagrange.getByRole("alert")).toHaveText("x = 1 重複。");
   await lagrange.getByLabel("數列").fill("1,;2,3");
   await compute(panel, "Lagrange");
   await expect(lagrange.getByRole("alert")).toHaveText(
@@ -167,4 +167,17 @@ test("切换到英文后标题、标签与按钮改为英文", async ({ page }) 
   );
   await page.getByRole("button", { name: "中", exact: true }).click();
   await expect(panel.getByRole("heading", { name: "垛積" })).toBeVisible();
+});
+
+test("指數極大的寫法就地拒絕，頁面不卡", async ({ problems }) => {
+  const sn1 = tool(panel, "沈括");
+  // 值爲 0，但建出精確分數要上億位；原來頁面卡住約 18 秒
+  await sn1.getByLabel("頂層寬").fill("1e-300000000");
+  const started = Date.now();
+  await compute(panel, "沈括");
+  await expect(sn1.getByRole("alert")).toHaveText(
+    "頂層寬位數太多，最多 40 位。"
+  );
+  expect(Date.now() - started).toBeLessThan(3000);
+  expect(problems.dialogs).toEqual([]);
 });

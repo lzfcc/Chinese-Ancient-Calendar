@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
-import { HelpText } from "../../src/Frontend/ui/Help.jsx";
+import { HelpText } from "../../src/app/components/ui/Help.jsx";
 
-const sources = import.meta.glob("../../src/Frontend/**/*.jsx", {
+const sources = import.meta.glob("../../src/app/components/**/*.jsx", {
   eager: true,
   query: "?raw",
   import: "default"

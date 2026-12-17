@@ -1,8 +1,0 @@
-/* 全站样式入口。各部分按原 index.css 的顺序引入，顺序即层叠顺序，不要调换。 */
-@import "./styles/base.css";
-@import "./styles/layout.css";
-@import "./styles/results.css";
-@import "./styles/forms.css";
-@import "./styles/site.css";
-@import "./styles/almanac.css";
-@import "./styles/components.css";

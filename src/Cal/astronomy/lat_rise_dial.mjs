@@ -1,4 +1,4 @@
-import { CalendarType } from "../../core/calendar-type.js";
+import { CalendarType } from "../../calc/core/calendar-type.js";
 import Para from "../parameter/calendars.mjs";
 import { AutoSolar, AutoSidereal } from "../parameter/auto_consts.mjs";
 import { Interpolate1, Interpolate2, Interpolate3 } from "../equation/sn.mjs";

@@ -1,4 +1,4 @@
-// 新代码（src/core、src/engine、tests、scripts，以及已改写的前端文件）的完整规则；失败会阻断 CI（提交钩子不做检查）。
+// 新代码（src/calc/core、src/calc/engine、tests、scripts，以及已改写的前端文件）的完整规则；失败会阻断 CI（提交钩子不做检查）。
 // 旧代码见 eslint.legacy.config.js。风格问题交给 Prettier，这里只关心代码问题。
 import js from "@eslint/js";
 import globals from "globals";
@@ -18,9 +18,10 @@ export default [
       "public/**",
       "src/Cal/**",
       // 只忽略文件、不忽略目录，下面的 "!" 才能把已改写的文件重新纳入（须放在所有忽略规则之后）
-      "src/Frontend/**/*.{js,jsx}",
-      "src/workers/**/*.{js,mjs}",
-      "src/documents/**",
+      "src/app/components/**/*.{js,jsx}",
+      "src/app/worker/**/*.{js,mjs}",
+      "src/calc/format/**",
+      "src/docs/**",
       ...MODERNIZED.map((pattern) => `!${pattern}`)
     ]
   },

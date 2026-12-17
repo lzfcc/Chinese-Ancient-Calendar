@@ -1,4 +1,4 @@
-// 旧代码（src/Cal、src/Frontend、src/workers）只查可能的 bug，不查风格。
+// 旧代码（src/Cal、src/calc/format、src/app/components）只查可能的 bug，不查风格。
 // 只出报告、不阻断；结果用作疑似 bug 线索，记入 docs/suspected-bugs.md。
 import js from "@eslint/js";
 import globals from "globals";

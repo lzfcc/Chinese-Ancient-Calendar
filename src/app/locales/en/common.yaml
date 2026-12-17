@@ -1,0 +1,91 @@
+# 全站共用的界面文字。各 tab 自己的文字在同目錄的 <命名空間>.yaml 中。
+
+text:
+  siteTitle: Licang
+  coverTitle: Licang 曆藏
+  siteSubtitle: Chinese Ancient Calendar Generator
+  computing: Computing…
+  cancel: Cancel
+  calcError: "Calculation error: {message}"
+  # Input errors reported by the calculation code (codes in ui/calcErrors.js)
+  calcNotNumber: "“{value}” is not a number."
+  calcNotInteger: "“{value}” is not an integer."
+  calcOutOfRange: "“{value}” is out of range ({min} to {max})."
+  calcNegative: "“{value}” must not be negative."
+  calcNotDigits: "“{value}” should be the digits after the decimal point."
+  calcClockFormat: "Enter a time such as 子正初刻, 辰初, 未初四刻, 巳時 or 申時八刻."
+  calcNotNight: Enter a time during the night.
+  calcNoNight: "Sunrise and twilight do not fit: the night must be longer than 10 ke and shorter than a day."
+  calcUnknownSexagenary: "“{value}” is not a sexagenary (ganzhi) name."
+  calcNoSuchDate: "Month {month} of year {year} has no day {day}."
+  calcNotList: Expected a list of numbers.
+  calcTooFewItems: "At least {min} numbers are needed."
+  calcTooManyItems: "At most {max} numbers are allowed."
+  calcDuplicatePoint: "x = {value} appears twice."
+  calcMeasureSolsInput: "Enter six numbers: d1, l1, d2, l2, d3, l3."
+  calcSameEndDays: The first and last measurement days must differ.
+  calcNoRootInRange: No root between 0 and the estimate; the estimate may be wrong.
+  calcTooManyDigits: "“{value}” has too many digits: both the digits (not counting leading zeros) and the decimal places are limited to {max}."
+  calcNotPositive: "“{value}” must be positive."
+  calcZeroDenominator: The denominator must not be 0.
+  calcAllZero: The numbers must not all be 0.
+  calcZeroCoefficient: The coefficients must not be 0.
+  calcNotCoprime: "{a} and {b} are not coprime."
+  calcNoSolution: The condition for a solution is not met; there is no solution.
+  calcOddItemCount: The number of values must be even (in pairs).
+  calcMixedFraction: "“{value}” should be written as sexagenary number + remainder/denominator, e.g. 12+7540/16900."
+  calcDenominatorMismatch: "“{value}” is not a whole number of 1/{denom} days; its denominator must fit the day divisor."
+  calcTooManySteps: "More than {max} steps; use smaller inputs."
+  calcTooManyTables: "More than {max} tables; use a smaller range."
+  calcEndChoices: "Choose 1, 10, 100 or 1000 for the last digits of the day divisor."
+  calcLowerAboveUpper: "The lower bound {lower} is greater than the upper bound {upper}."
+  calcAboveBigRatio: The remainder / day divisor is greater than the strong ratio; no solution.
+  calcBelowSmallRatio: The remainder / day divisor is less than the weak ratio; no solution.
+  required: "{field} is required."
+  mustBeNumber: "{field} must be a number."
+  mustBeInteger: "{field} must be an integer."
+  tooLarge: "{field} must not be greater than {max}."
+  tooManyDigits: "{field} has too many digits (at most {max})."
+  outOfRange: "{field} must be between {min} and {max}."
+  mustBePositive: "{field} must be a positive number."
+  mustBePositiveOrFraction: "{field} must be a positive number (integer, decimal or fraction)."
+  mustBeNonNegative: "{field} must not be negative."
+  mustBeNonNegativeInteger: "{field} must be a non-negative integer."
+  mustBePositiveInteger: "{field} must be a positive integer."
+  digitsOnly: "{field}: enter only the digits after the decimal point, e.g. 25 for 0.25."
+  listRequired: Enter at least one number in {field}.
+  emptyItem: There is an empty item in {field}; check the separators.
+  itemNotNumber: Every item in {field} must be a number.
+  itemNotInteger: Every item in {field} must be an integer.
+  tooFewItems:
+    one: "{field} needs at least {count} number."
+    other: "{field} needs at least {count} numbers."
+  tooManyListItems:
+    one: "{field} allows at most {count} number."
+    other: "{field} allows at most {count} numbers."
+  chooseCalendar: Please choose a calendar.
+  calendarYearMin: "{calendar} can only be computed from year {year} onwards."
+  loadFailed: This page failed to load. Check your connection, or the site may have just been updated.
+  reload: Reload
+  loading: Loading…
+  tabs: Sections
+  tabNewm: New Moons
+  tabNewmFull: New Moons & Leap Months
+  tabEphemeris: Almanac
+  tabEphemerisFull: Almanac
+  tabModern: Modern
+  tabModernFull: Modern Ephemeris
+  tabAstronomy: Astronomy
+  tabAstronomyFull: Astronomy
+  tabCongruence: Congruences
+  tabCongruenceFull: Congruences
+  tabEquation: Interpolation
+  tabEquationFull: Interpolation
+  tabTime: Time
+  tabTimeFull: Time
+  tabGuqin: Qin
+  tabGuqinFull: Qin Tuning
+  badgeDecimal: Uses Decimal.js high-precision arithmetic
+  badgeFraction: Uses fraction.js fraction arithmetic
+  helpFor: About {title}
+  helpGeneric: About this tool

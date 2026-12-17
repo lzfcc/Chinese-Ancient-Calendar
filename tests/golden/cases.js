@@ -68,7 +68,9 @@ export const groups = {
     // 定朔改正恰爲 0 時定朔干支曾留空（suspected-bugs #41）
     call("outputNewmWeb", 242, 242, false, ["Jingchu"]),
     call("outputFile", 1, 1281, 1282, false, ["Shoushi", "Dayan"]),
-    call("outputFile", 1, -104, -104, true, [])
+    call("outputFile", 1, -104, -104, true, []),
+    // 保存的 .md 全文（二维数组直接转成字符串会在各份之间多出逗号）
+    call("outputFileText", 1, 1281, 1282, false, ["Shoushi", "Dayan"])
   ],
 
   eph: [
@@ -117,6 +119,8 @@ export const groups = {
     call("bindSunEclipse", 14, 5, 3, 200, 5),
     call("bindMoonLonLat", 4, 4, 54, 2),
     call("Node2Cycle", 212222176, 5305958132),
+    // fraction.js v5 不再溢出（R17、suspected-bugs #14）；v4 得 4 355948153316459/380702493841255
+    call("Node2Cycle", "1234567/9876543", "7654321/8765431"),
     call("Regression", "1875.2125/7290", "1547.0880/7290", "3868/7290"),
     call("RoundH2LCPrint", 10),
     call("RoundL2HPrint", 68.500769),
@@ -190,6 +194,18 @@ export const groups = {
     call("MeasureSols", [8, 8, 15, 9, 22, 7]),
     // 中間晷長最短：求最小值（夏至）（author-review R23）
     call("MeasureSols", [-1, 5, 2, 1, 4, 2]),
+    // 2026-12-15 equation 修正：首末日數相同（曾拋 TypeError，suspected-bugs #69）。
+    // 日數爲無窮大的情形不放在這裏：VITE_ENGINE=legacy 時舊實現會死循環，見 tests/core/equation-validation.test.js
+    call("MeasureSols", [5, 7.9, 10, 8, 5, 7.95]),
+    call(
+      "Interpolate3",
+      2,
+      [
+        [1, 2],
+        [1, 3]
+      ],
+      true
+    ),
     call(
       "Interpolate1",
       2.12345678,
@@ -246,7 +262,23 @@ export const groups = {
     call("BindNightClock", 14, 25, 2.5),
     call("YearScConvert", "辛丑"),
     call("EraConvert", 1281),
-    call("EraConvert", -104)
+    call("EraConvert", -104),
+    // 2026-12-15 time 修正：不合法的輸入拋 CalcInputError（帶錯誤碼），不再算出無意義的結果
+    call("Clock2Deci", " 初"), // suspected-bugs #68
+    call("date2Jd", "2000", "1", "1", "0", "60", "0", "0"),
+    call("date2Jd", "2001", "2", "29", "", "", "", ""),
+    call("Jd2DatePrint", 2451545, 200),
+    call("BindNightClock", "8", "2", 30),
+    call("BindClock1", "12a"),
+    call("Deci2Stage", "abc"),
+    call("EraConvert", 1.5),
+    call("YearScConvert", "甲丑"),
+    // 2026-12-15 time 改用精確分數運算：分段邊界上的值落在後一段
+    call("BindClock1", "3"), // 現代 07:12:00.00（舊實現 07:11:59.99）
+    call("BindNightClock", "18", "2", 2), // 恰在「明」（R49-8）
+    call("BindNightClock", "82", "2", 2), // 恰在「昏」，屬夜中
+    call("Deci2Stage", 0.08333333333333333), // 略小於 1/12，屬第 0 段
+    call("Deci2Stage", -1)
   ],
 
   hexagram: [

@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import {
   CancelledError,
   createComputeClient
-} from "../../src/workers/client.js";
+} from "../../src/app/worker/client.js";
 import {
   DOMAINS,
   handleRequest,
   resolveFunction
-} from "../../src/workers/compute.js";
-import * as engine from "../../src/engine/index.js";
+} from "../../src/app/worker/compute.js";
+import * as engine from "../../src/calc/engine/index.js";
 import { groups } from "../golden/cases.js";
 import { encode } from "../golden/serialize.js";
 
@@ -42,6 +42,34 @@ describe("handleRequest", () => {
       id: 2,
       ok: false,
       error: "boom"
+    });
+  });
+
+  it("计算层的输入错误回传错误码与插值，调用端还原后界面可翻译", async () => {
+    const reply = await handleRequest(
+      { id: 4, fn: "time.EraConvert", args: [1.5] },
+      DOMAINS
+    );
+    expect(reply).toMatchObject({
+      id: 4,
+      ok: false,
+      code: "notInteger",
+      params: { value: "1.5" }
+    });
+
+    const worker = {
+      postMessage(request) {
+        handleRequest(request, DOMAINS).then((data) =>
+          this.onmessage({ data })
+        );
+      },
+      terminate() {}
+    };
+    const client = createComputeClient(() => worker);
+    await expect(client.call("time.EraConvert", 1.5)).rejects.toMatchObject({
+      name: "CalcInputError",
+      code: "notInteger",
+      params: { value: "1.5" }
     });
   });
 
@@ -133,7 +161,7 @@ describe("createComputeClient", () => {
     await expect(client.call("math.add", 1, 2)).resolves.toBe(3);
   });
 
-  it("发送消息同步失败时调用结束，busy 归零，并丢弃该 worker（suspected-bugs #23）", async () => {
+  it("发送消息同步失败时只结束这个调用，busy 归零，worker 照常可用（suspected-bugs #23）", async () => {
     const { create, created } = fakeWorkerFactory();
     const client = createComputeClient(create);
     await expect(client.call("math.add", 1, 1)).resolves.toBe(2);
@@ -145,15 +173,32 @@ describe("createComputeClient", () => {
       "DataCloneError"
     );
     expect(client.busy).toBe(false);
-    expect(created[0].terminated).toBe(true);
+    expect(created[0].terminated).toBe(false);
     created[0].postMessage = original;
     await expect(client.call("math.add", 2, 2)).resolves.toBe(4);
-    expect(created).toHaveLength(2);
+    expect(created).toHaveLength(1);
+  });
+
+  it("并发时第二条发送失败，不影响第一条的回复，之后可再调用", async () => {
+    const { create, created } = fakeWorkerFactory();
+    const client = createComputeClient(create);
+    const first = client.call("math.add", 1, 2);
+    const original = created[0].postMessage;
+    created[0].postMessage = () => {
+      throw new Error("DataCloneError");
+    };
+    await expect(client.call("math.add", 3, 4)).rejects.toThrow(
+      "DataCloneError"
+    );
+    created[0].postMessage = original;
+    await expect(first).resolves.toBe(3);
+    expect(client.busy).toBe(false);
+    await expect(client.call("math.add", 5, 6)).resolves.toBe(11);
   });
 });
 
 // 前端源码中 call("领域.函数名", …) 的所有调用
-const sources = import.meta.glob("../../src/Frontend/**/*.jsx", {
+const sources = import.meta.glob("../../src/app/components/**/*.jsx", {
   eager: true,
   query: "?raw",
   import: "default"
