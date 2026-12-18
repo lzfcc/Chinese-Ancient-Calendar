@@ -1,5 +1,5 @@
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PlanetList } from "../../src/Cal/parameter/constants.mjs";
 import { mansModernList as legacyMans } from "../../src/Cal/modern/mans.mjs";
 import { mansModernList } from "../../src/calc/core/modern/mans.js";
@@ -15,7 +15,28 @@ import { elp2000 as legacyMoon } from "../../src/Cal/modern/elp2000.mjs";
 import { elp2000 } from "../../src/calc/core/modern/elp2000.js";
 import { nutation } from "../../src/calc/core/modern/nutation.js";
 import { precessionMx } from "../../src/calc/core/modern/precession.js";
+import { vsop87XV } from "../../src/calc/core/modern/vsop.js";
+import { AU } from "../../src/Cal/parameter/functions.mjs";
+
 const legacy = { ...legacyPrint, bindPos_vsop_Print };
+
+// 見 core-velocity.js：差分時給舊版同一速度，速度本身用下方外部檢驗表驗證。
+vi.mock("../../src/Cal/modern/vsop.mjs", async (importOriginal) =>
+  (await import("./core-velocity.js")).withCoreVelocity(await importOriginal())
+);
+
+// VSOP87A 原版檢驗表（AU/日，保留十位小數）：
+// https://github.com/ctdk/vsop87/blob/faa1189/vsop87.chk
+it.each([
+  ["Earth", 2451545, [-0.017207624, -0.0031587881, 0.0000001069]],
+  ["Mercury", 2415020, [0.0043015312, -0.025016237, -0.0024362082]],
+  ["Saturn", 2232395, [0.0052042624, 0.0006915354, -0.0002162713]]
+])("VSOP87A %s JD%s 速度與檢驗表一致", (planet, jd, expected) => {
+  const { V } = vsop87XV(planet, jd);
+  expected.forEach((value, axis) => {
+    expect(Math.abs(V[axis] / AU - value)).toBeLessThanOrEqual(5e-11);
+  });
+});
 
 it("ELP 黃道直角座標在站心改正前逐位相同", () => {
   for (const jd of [
@@ -73,7 +94,6 @@ const examples = {
     [-2499, -2499, 0]
   ],
   outputEphModernWeb: [
-    ["invalid", 0, 0, 0],
     [2000, "abc", 0, 0, "Shi"],
     ["1900", "-73.9857", "40.7484", "0.381", "Xinfa"],
     [2000, 0, -45, 0, "Lingtai"],
@@ -107,6 +127,12 @@ it("outputEphModernWeb：使用相同行星速度時輸出逐位相同", () => {
   ]) {
     assertSame(legacy.outputEphModernWeb, core.outputEphModernWeb, args);
   }
+});
+
+it("outputEphModernWeb：年份不是數字時回報 notNumber", () => {
+  expect(() => core.outputEphModernWeb("invalid", 0, 0, 0)).toThrow(
+    expect.objectContaining({ code: "notNumber" })
+  );
 });
 
 /** 界面輸入框可能給出的各種值 */

@@ -1,6 +1,6 @@
 // time 领域：src/Cal/time 与 src/calc/core/time 的差分测试。
 import fc from "fast-check";
-import { describe } from "vitest";
+import { describe, vi } from "vitest";
 import * as legacyClock from "../../src/Cal/time/decimal2clock.mjs";
 import * as legacyJd from "../../src/Cal/time/jd2date.mjs";
 import * as legacyEra from "../../src/Cal/time/era.mjs";
@@ -16,6 +16,11 @@ import {
   ScList
 } from "../../src/Cal/parameter/constants.mjs";
 import { diffTest } from "./run.js";
+
+// 时差经 VSOP87A 求太阳位置，见 core-velocity.js。
+vi.mock("../../src/Cal/modern/vsop.mjs", async (importOriginal) =>
+  (await import("./core-velocity.js")).withCoreVelocity(await importOriginal())
+);
 
 const chars = (text) => [...new Set(text)];
 /** 任意浮点数（含 NaN、±Infinity、-0、极大极小值） */

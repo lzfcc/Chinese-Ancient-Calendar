@@ -129,6 +129,13 @@ describe("engine registry", () => {
     }
   });
 
+  it("R56：现代宿积度门面按引擎使用对应的行星速度", () => {
+    const result = astronomy.bindMansAccumModernList("Shi", 2451627);
+    expect(result.SolsCwhPrint).toBe(
+      forcedLegacy ? "尾14.313640" : "尾14.313639"
+    );
+  });
+
   it("每个迁移单元都有接线检查", () => {
     expect(Object.keys(WIRING).sort()).toEqual(Object.keys(CORE).sort());
   });

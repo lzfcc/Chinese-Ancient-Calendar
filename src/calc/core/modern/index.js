@@ -1,5 +1,6 @@
 // @ts-check
 // 本倉庫 src/calc/format/modern.mjs 的等值移植（MPL-2.0，見 LICENSE）。
+import { CalcInputError } from "../shared/errors.js";
 import { calendarYears, formatMoonYear } from "./calendar-de.js";
 import { ephemeris } from "./ephemeris.js";
 
@@ -38,10 +39,8 @@ export const outputEphModernWeb = (
     system: MansSystem
   };
   const [calendar] = calendarYears(+year, +year, site.longitude);
-  if (!calendar) {
-    throw new TypeError(
-      "Cannot destructure property 'Era' of 'result' as it is undefined."
-    );
-  }
+  // 年份不是數字時沒有曆年可算。舊版在格式化時對 undefined 解構而拋 TypeError，
+  // 錯誤文字因 JS 引擎而異；這裏改拋帶錯誤碼的輸入錯誤，界面可翻譯。
+  if (!calendar) throw new CalcInputError("notNumber", { value: String(year) });
   return ephemeris(calendar, site);
 };
