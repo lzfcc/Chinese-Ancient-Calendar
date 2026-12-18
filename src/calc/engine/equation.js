@@ -7,6 +7,7 @@ import * as legacyHigh from "../../Cal/equation/high.mjs";
 import * as coreSeries from "../core/equation/series.js";
 import * as coreInterpolate from "../core/equation/interpolate.js";
 import * as coreRoot from "../core/equation/root.js";
+import * as legacyAdapters from "./legacy-adapters.js";
 
 /** 列表项数上限，界面校验用同样的值（位数上限见 limits.js） */
 export { MAX_ITEMS } from "../core/equation/interpolate.js";
@@ -30,14 +31,7 @@ export const Interpolate3 = interpolate
   : legacySn.Interpolate3;
 export const MeasureSols = interpolate
   ? coreInterpolate.MeasureSols
-  : (List) => {
-      const plotInput = [...List];
-      const result = legacySn.MeasureSols(List);
-      return {
-        ...result,
-        plot: coreInterpolate.MeasureSols(plotInput).plot
-      };
-    };
+  : legacyAdapters.MeasureSols;
 
 export const HighEqua1 = CORE["equation.root"]
   ? coreRoot.HighEqua1

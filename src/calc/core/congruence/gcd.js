@@ -3,7 +3,7 @@
 // 以 fraction.js 精確計算，不限位數（每個輸入數至多 MAX_DIGITS 位）。分數的 gcd、lcm 按有理數的定義：
 // lcm 是各數整數倍中最小的正數，gcd 是能整除各數（商爲整數）的最大正數。
 import { CalcInputError } from "../shared/errors.js";
-import { checkNumberList } from "../shared/input.js";
+import { checkNumberList, checkPairList } from "../shared/input.js";
 /** @typedef {import("fraction.js").default} Fraction */
 import { toBigInteger, toRational } from "../shared/number-theory.js";
 
@@ -35,27 +35,21 @@ export const GcdLcmGroup = (Input) => {
 
 /**
  * 分數的最小公倍數：各分數整數倍中最小的正數，等於各分子（約分後）的最小公倍數 ÷ 各分母的最大公因數。
- * @param {(number | string)[]} Input 分子、分母交替排列：[n₁, d₁, n₂, d₂, …]，皆爲整數
+ * @param {(number | string)[][]} Input 每組爲「分子、分母」，皆爲整數，如 [["7", "2"], ["21", "4"]]
  * @returns {{ lcmFracPrint: string, lcmResult: string }} lcmResult 爲最簡分數（如 "798" 或 "7/2"）
  */
 export const FracLcm1 = (Input) => {
-  checkNumberList(Input, 2, 2 * MAX_LIST_ITEMS);
-  if (Input.length % 2 !== 0) throw new CalcInputError("oddItemCount");
-  const numbers = Input.map(toBigInteger);
-  /** @type {Fraction[]} */
-  const fractions = [];
-  for (let j = 0; j < numbers.length; j += 2) {
-    if (numbers[j + 1].equals(0)) throw new CalcInputError("zeroDenominator");
-    fractions.push(numbers[j].div(numbers[j + 1]));
-  }
+  const pairs = checkPairList(Input, 1, MAX_LIST_ITEMS);
+  const fractions = pairs.map(([n, d]) => {
+    const numerator = toBigInteger(n);
+    const denominator = toBigInteger(d);
+    if (denominator.equals(0)) throw new CalcInputError("zeroDenominator");
+    return numerator.div(denominator);
+  });
   if (fractions.every((x) => x.equals(0))) throw new CalcInputError("allZero");
   let lcm = fractions[0].abs();
   for (const x of fractions.slice(1)) lcm = lcm.lcm(x);
-  const InputPrint = Input.reduce(
-    (/** @type {string[]} */ list, n, j) =>
-      j % 2 === 0 ? [...list, n + "/" + Input[j + 1]] : list,
-    []
-  );
+  const InputPrint = pairs.map(([n, d]) => n + "/" + d);
   const whole = lcm.floor();
   const rest = lcm.sub(whole);
   const restText = rest.toFraction().replace("/", " / ");

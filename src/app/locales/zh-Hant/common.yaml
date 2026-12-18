@@ -21,8 +21,10 @@ text:
   calcNotList: 應爲數字列表。
   calcTooFewItems: 至少需要 {min} 個數。
   calcTooManyItems: 最多 {max} 個數。
+  calcNotPairList: 應爲成對的數，每組兩箇。
+  calcTooFewPairs: 至少需要 {min} 組。
+  calcTooManyPairs: 最多 {max} 組。
   calcDuplicatePoint: x = {value} 重複。
-  calcMeasureSolsInput: 請輸入 d1, l1, d2, l2, d3, l3 六個數。
   calcSameEndDays: 首末兩次測影的日數不能相同。
   calcNoRootInRange: 指定區間內找不到根。
   calcTooManyDigits: 「{value}」位數太多：數字（不計開頭的 0）與小數都不能超過 {max} 位。
@@ -32,7 +34,6 @@ text:
   calcZeroCoefficient: 係數不能爲 0。
   calcNotCoprime: "{a} 與 {b} 不互質。"
   calcNoSolution: 不滿足有解的條件，無解。
-  calcOddItemCount: 數的個數應爲偶數（兩兩成對）。
   calcMixedFraction: 「{value}」應寫成「干支序數+小餘/分母」，如 12+7540/16900。
   calcDenominatorMismatch: 「{value}」換算成 1/{denom} 日不是整數，分母應與日法相合。
   calcTooManySteps: 步數超過 {max}，請縮小輸入。

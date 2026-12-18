@@ -21,6 +21,13 @@ const codeOf = (fn) => {
 };
 
 describe("equation 输入校验", () => {
+  it("测晷输入缺少影长时拒绝稀疏数组", () => {
+    const first = [1];
+    first.length = 2;
+    const observations = [first, [2, 4], [3, 5]];
+    expect(codeOf(() => MeasureSols(observations))).toBe("notNumber");
+  });
+
   it.each([
     [() => Sn1("a", 2, 3), "notNumber"],
     [() => Sn1("1e-300000000", 2, 3), "tooManyDigits"],
@@ -40,12 +47,36 @@ describe("equation 输入校验", () => {
         ]),
       "duplicatePoint"
     ],
-    [() => Interpolate3(2, [[1, 2, 3]]), "notList"],
-    [() => MeasureSols([1, 2, 3]), "measureSolsInput"],
+    [() => Interpolate3(2, [[1, 2, 3]]), "notPairList"],
+    [
+      () =>
+        MeasureSols([
+          [1, 2],
+          [3, 4]
+        ]),
+      "tooFewPairs"
+    ],
+    [() => MeasureSols([1, 2, 3]), "notPairList"],
     // 日数为无穷大：旧实现死循环（suspected-bugs #69）
-    [() => MeasureSols([-7.94, 0, 23, 1, Infinity, -30]), "notNumber"],
+    [
+      () =>
+        MeasureSols([
+          [-7.94, 0],
+          [23, 1],
+          [Infinity, -30]
+        ]),
+      "notNumber"
+    ],
     // 首末日数相同：旧实现抛 TypeError（suspected-bugs #69）
-    [() => MeasureSols([5, 7.9, 10, 8, 5, 7.95]), "sameEndDays"],
+    [
+      () =>
+        MeasureSols([
+          [5, 7.9],
+          [10, 8],
+          [5, 7.95]
+        ]),
+      "sameEndDays"
+    ],
     [() => HighEqua1(Infinity, [1, -2]), "notNumber"],
     [() => HighEqua1(2, []), "tooFewItems"]
   ])("%#: 拒绝并给出错误码 %s", (fn, code) => {
@@ -58,7 +89,12 @@ describe("equation 输入校验", () => {
     () => Sn4("40", 1),
     () => Interpolate1(2.5, [1]),
     () => Interpolate3(2, [[1, 2]]),
-    () => MeasureSols(["14.5", "7.94855", 21.5, 7.9541, 22.5, 7.9455]),
+    () =>
+      MeasureSols([
+        ["14.5", "7.94855"],
+        [21.5, 7.9541],
+        [22.5, 7.9455]
+      ]),
     () => HighEqua1("2", ["-2", 0, 3, 1])
   ])("%#: 合法输入照常计算", (fn) => {
     expect(codeOf(fn)).toBe(null);

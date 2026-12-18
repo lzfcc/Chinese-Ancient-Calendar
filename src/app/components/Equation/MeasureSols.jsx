@@ -283,12 +283,14 @@ export default function MeasureSolsTool() {
   const handle = () =>
     run(() => {
       const fieldLabels = labels.flat();
-      const list = values.map((value, index) => {
+      const texts = values.map((value, index) => {
         const text = value.trim();
         check.number(text, fieldLabels[index]);
         return text;
       });
-      const result = MeasureSols(list);
+      // 三次測影，每組「日數、影長」
+      const observations = [0, 2, 4].map((i) => [texts[i], texts[i + 1]]);
+      const result = MeasureSols(observations);
       setPlot(result.plot);
       return result.Print;
     });
