@@ -4,9 +4,11 @@ import { describe } from "vitest";
 import * as legacyClock from "../../src/Cal/time/decimal2clock.mjs";
 import * as legacyJd from "../../src/Cal/time/jd2date.mjs";
 import * as legacyEra from "../../src/Cal/time/era.mjs";
+import * as legacyEot from "../../src/Cal/time/sidereal_time.mjs";
 import * as coreClock from "../../src/calc/core/time/clock.js";
 import * as coreJd from "../../src/calc/core/time/jd2date.js";
 import * as coreEra from "../../src/calc/core/time/era.js";
+import * as coreEot from "../../src/calc/core/time/eot.js";
 import {
   BranchList,
   HalfList,
@@ -151,5 +153,26 @@ describe("time.era", () => {
     legacyEra.YearScConvert,
     coreEra.YearScConvert,
     fc.tuple(fc.oneof(fc.constantFrom(...ScList), fc.string({ maxLength: 3 })))
+  );
+});
+
+describe("time.eot", () => {
+  diffTest(
+    "eotPrint",
+    legacyEot.eotPrint,
+    coreEot.eotPrint,
+    fc.tuple(
+      fc.oneof(jd, fc.double({ min: 0, max: 4e6, noNaN: true }), loose),
+      fc.oneof(fc.double({ min: -180, max: 180, noNaN: true }), loose)
+    ),
+    {
+      numRuns: 300,
+      examples: [
+        [2451545, undefined],
+        [2451545, "abc"],
+        ["2451545.25", "-0"],
+        [NaN, 0]
+      ]
+    }
   );
 });

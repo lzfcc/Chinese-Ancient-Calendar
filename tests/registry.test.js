@@ -34,6 +34,18 @@ import * as coreSunzi from "../src/calc/core/congruence/sunzi.js";
 import * as coreZhang from "../src/calc/core/congruence/zhang.js";
 import * as coreOrigin from "../src/calc/core/congruence/origin.js";
 import * as coreExhau from "../src/calc/core/congruence/exhaustion.js";
+import * as hexagram from "../src/calc/engine/hexagram.js";
+import * as legacyHexagram from "../src/Cal/hexagram/print.mjs";
+import * as coreHexagram from "../src/calc/core/hexagram/print.js";
+import * as modern from "../src/calc/engine/modern.js";
+import * as legacyModern from "../src/calc/format/modern.mjs";
+import * as legacyPositions from "../src/Cal/modern/vsop_elp_bind.mjs";
+import * as coreModern from "../src/calc/core/modern/index.js";
+import * as astronomy from "../src/calc/engine/astronomy.js";
+import * as legacyBind from "../src/Cal/astronomy/bind.mjs";
+import * as coreMansModern from "../src/calc/core/astronomy/mans-modern.js";
+import * as legacySidereal from "../src/Cal/time/sidereal_time.mjs";
+import * as coreEot from "../src/calc/core/time/eot.js";
 
 // 单元 ⇒ [门面, 函数名, 新实现模块, 旧实现模块]
 const WIRING = {
@@ -92,12 +104,31 @@ const WIRING = {
   ],
   "congruence.exhaustion": ["ExhauDenom", "ExhauOrigin", "ExhauConst"].map(
     (name) => [congruence, name, coreExhau, legacyExhau]
-  )
+  ),
+  hexagram: ["HexoQinghuaPrint", "HexoZhuxiPrint", "HexoZhuxiBPrint"].map(
+    (name) => [hexagram, name, coreHexagram, legacyHexagram]
+  ),
+  modern: [
+    [modern, "outputNewmWeb_DE", coreModern, legacyModern],
+    [modern, "outputEphModernWeb", coreModern, legacyModern],
+    [modern, "bindPos_vsop_Print", coreModern, legacyPositions]
+  ],
+  "astronomy.mansModern": [
+    [astronomy, "bindMansAccumModernList", coreMansModern, legacyBind]
+  ],
+  "time.eot": [[time, "eotPrint", coreEot, legacySidereal]]
 };
 
 const forcedLegacy = process.env.VITE_ENGINE === "legacy";
 
 describe("engine registry", () => {
+  // 接线检查只保证门面与开关一致；这里另外保证迁移完成的单元默认启用新实现。
+  it("所有迁移单元默认使用新实现，可强制回退", () => {
+    for (const [unit, enabled] of Object.entries(CORE)) {
+      expect(enabled, unit).toBe(!forcedLegacy);
+    }
+  });
+
   it("每个迁移单元都有接线检查", () => {
     expect(Object.keys(WIRING).sort()).toEqual(Object.keys(CORE).sort());
   });

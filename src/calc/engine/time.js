@@ -4,11 +4,13 @@ import { CORE } from "./registry.js";
 import * as legacyClock from "../../Cal/time/decimal2clock.mjs";
 import * as legacyJd from "../../Cal/time/jd2date.mjs";
 import * as legacyEra from "../../Cal/time/era.mjs";
+import * as legacyEot from "../../Cal/time/sidereal_time.mjs";
 import * as coreClock from "../core/time/clock.js";
 import * as coreNight from "../core/time/night-clock.js";
 import * as coreStage from "../core/time/stage.js";
 import * as coreJd from "../core/time/jd2date.js";
 import * as coreEra from "../core/time/era.js";
+import * as coreEot from "../core/time/eot.js";
 
 const clock = CORE["time.clock"];
 export const Clock2Deci = clock ? coreClock.Clock2Deci : legacyClock.Clock2Deci;
@@ -30,5 +32,6 @@ export const YearScConvert = era
   : legacyEra.YearScConvert;
 export const EraConvert = era ? coreEra.EraConvert : legacyEra.EraConvert;
 
-// 均时差依赖现代天文模块，尚未迁移
-export { eotPrint } from "../../Cal/time/sidereal_time.mjs";
+export const eotPrint = CORE["time.eot"]
+  ? coreEot.eotPrint
+  : legacyEot.eotPrint;
