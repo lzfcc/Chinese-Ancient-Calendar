@@ -35,17 +35,30 @@ const violations = (files, isBad) =>
       .map((target) => `${posix(relative(".", file))} → ${target}`)
   );
 
+const dependencies = (entry) => {
+  const files = new Set([entry]);
+  for (const file of files) {
+    for (const target of imports(file)) {
+      if (target.startsWith("src/")) files.add(target);
+    }
+  }
+  return [...files];
+};
+
 describe("architecture", () => {
   it("朔閏表和曆書不加载现代历表的大型数据表", () => {
-    const files = new Set(["src/calc/engine/calendar.js"]);
-    for (const file of files) {
-      for (const target of imports(file)) {
-        if (target.startsWith("src/")) files.add(target);
-      }
-    }
     expect(
-      [...files].filter((file) =>
+      dependencies("src/calc/engine/calendar.js").filter((file) =>
         /(?:de44|vsop87a|elp2000-82b)_list\.mjs$/.test(file)
+      )
+    ).toEqual([]);
+  });
+
+  it("现代历表新核心只从旧 modern 目录读取数据表", () => {
+    expect(
+      dependencies("src/calc/core/modern/index.js").filter(
+        (file) =>
+          file.startsWith("src/Cal/modern/") && !/_list1?\.mjs$/.test(file)
       )
     ).toEqual([]);
   });

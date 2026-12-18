@@ -1,12 +1,14 @@
 // time 领域：src/Cal/time 与 src/calc/core/time 的差分测试。
 import fc from "fast-check";
-import { describe } from "vitest";
+import { describe, vi } from "vitest";
 import * as legacyClock from "../../src/Cal/time/decimal2clock.mjs";
 import * as legacyJd from "../../src/Cal/time/jd2date.mjs";
 import * as legacyEra from "../../src/Cal/time/era.mjs";
+import * as legacyEot from "../../src/Cal/time/sidereal_time.mjs";
 import * as coreClock from "../../src/calc/core/time/clock.js";
 import * as coreJd from "../../src/calc/core/time/jd2date.js";
 import * as coreEra from "../../src/calc/core/time/era.js";
+import * as coreEot from "../../src/calc/core/time/eot.js";
 import {
   BranchList,
   HalfList,
@@ -14,6 +16,11 @@ import {
   ScList
 } from "../../src/Cal/parameter/constants.mjs";
 import { diffTest } from "./run.js";
+
+// 时差经 VSOP87A 求太阳位置，见 core-velocity.js。
+vi.mock("../../src/Cal/modern/vsop.mjs", async (importOriginal) =>
+  (await import("./core-velocity.js")).withCoreVelocity(await importOriginal())
+);
 
 const chars = (text) => [...new Set(text)];
 /** 任意浮点数（含 NaN、±Infinity、-0、极大极小值） */
@@ -151,5 +158,26 @@ describe("time.era", () => {
     legacyEra.YearScConvert,
     coreEra.YearScConvert,
     fc.tuple(fc.oneof(fc.constantFrom(...ScList), fc.string({ maxLength: 3 })))
+  );
+});
+
+describe("time.eot", () => {
+  diffTest(
+    "eotPrint",
+    legacyEot.eotPrint,
+    coreEot.eotPrint,
+    fc.tuple(
+      fc.oneof(jd, fc.double({ min: 0, max: 4e6, noNaN: true }), loose),
+      fc.oneof(fc.double({ min: -180, max: 180, noNaN: true }), loose)
+    ),
+    {
+      numRuns: 300,
+      examples: [
+        [2451545, undefined],
+        [2451545, "abc"],
+        ["2451545.25", "-0"],
+        [NaN, 0]
+      ]
+    }
   );
 });
