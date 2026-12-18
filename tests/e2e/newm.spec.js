@@ -38,6 +38,38 @@ test("单年计算输出一张曆表", async ({ page }) => {
   );
 });
 
+test("滚到长表末尾后切换 tab，从新内容开头阅读并保留原结果", async ({
+  page
+}) => {
+  await chooseCalendar(page, "授時");
+  await startYear(page).fill("1281");
+  await endYear(page).fill("1285");
+  await computeButton(page).click();
+  const tables = panel(page).locator(".single-cal");
+  await expect(tables).toHaveCount(5);
+  const scrollToLastYear = async () => {
+    await tables
+      .last()
+      .evaluate((el) =>
+        el.scrollIntoView({ block: "end", behavior: "instant" })
+      );
+    await expect(startYear(page)).not.toBeInViewport();
+  };
+
+  await scrollToLastYear();
+  const next = page.getByRole("tab", { name: "曆書" });
+  await next.click();
+  const year = page.locator("#panel-ephemeris").getByLabel("年份");
+  await expect(year).toBeInViewport();
+  await next.press("ArrowLeft");
+  await expect(startYear(page)).toBeInViewport();
+  await expect(tables).toHaveCount(5);
+
+  await scrollToLastYear();
+  await page.keyboard.press("ArrowRight");
+  await expect(year).toBeInViewport();
+});
+
 test("只填起始年时按单年计算", async ({ page }) => {
   await chooseCalendar(page, "重修大明");
   await startYear(page).fill("8");

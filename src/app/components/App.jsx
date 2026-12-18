@@ -60,6 +60,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState(0);
   // 访问过的 tab 保持挂载，切换 tab 不丢失已填写的内容与结果
   const [visitedTabs, setVisitedTabs] = useState([0]);
+  const appRef = useRef(null);
   const tabRefs = useRef([]);
 
   // 封面标题与网页标题在 index.html 中（React 之外），随语言切换同步更新
@@ -74,6 +75,11 @@ export default function App() {
   }, [i18n]);
 
   const select = (index, focus = false) => {
+    // 标签栏吸顶后，用未吸顶的容器定位，避免新内容被标签栏遮住。
+    const app = appRef.current;
+    if (index !== activeTab && app && app.getBoundingClientRect().top < 0) {
+      app.scrollIntoView({ block: "start", behavior: "instant" });
+    }
     setActiveTab(index);
     setVisitedTabs((visited) =>
       visited.includes(index) ? visited : [...visited, index]
@@ -100,7 +106,7 @@ export default function App() {
   };
 
   return (
-    <div className="App">
+    <div className="App" ref={appRef}>
       <span className="section-select-container">
         <span role="tablist" aria-label={i18n.translate("tabs")}>
           {TABS.map(({ id, titleKey, fullKey }, index) => (
