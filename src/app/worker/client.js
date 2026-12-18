@@ -28,6 +28,7 @@ export function createComputeClient(createWorker = createDefaultWorker) {
   let worker = null;
   let nextId = 1;
   const pending = new Map();
+  const warmed = new Set();
 
   const rejectAll = (error) => {
     for (const { reject } of pending.values()) reject(error);
@@ -37,6 +38,7 @@ export function createComputeClient(createWorker = createDefaultWorker) {
   const stop = () => {
     worker?.terminate();
     worker = null;
+    warmed.clear();
   };
 
   const ensureWorker = () => {
@@ -45,6 +47,7 @@ export function createComputeClient(createWorker = createDefaultWorker) {
     worker.onmessage = ({ data }) => {
       // 预取失败：这个 worker 记住了失败的模块，没有进行中的计算时丢弃，下次调用重建
       if (data.warmFailed) {
+        warmed.delete(data.warmFailed);
         if (!pending.size) stop();
         return;
       }
@@ -84,8 +87,10 @@ export function createComputeClient(createWorker = createDefaultWorker) {
      * @param {string} domain
      */
     warm(domain) {
+      if (warmed.has(domain)) return;
       try {
         ensureWorker().postMessage({ warm: domain });
+        warmed.add(domain);
       } catch {
         // 预取只是优化：创建 worker 失败时，真正调用时会再报错
       }

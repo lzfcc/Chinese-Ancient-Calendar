@@ -280,11 +280,18 @@ describe("预取（warm）", () => {
     };
     const client = createComputeClient(createWorker);
     client.warm("math");
-    expect(created[0].messages).toEqual([{ warm: "math" }]);
+    client.warm("math");
+    client.warm("calendar");
+    expect(created[0].messages).toEqual([
+      { warm: "math" },
+      { warm: "calendar" }
+    ]);
     expect(client.busy).toBe(false);
 
-    created[0].onmessage({ data: { warmFailed: true } });
+    created[0].onmessage({ data: { warmFailed: "math" } });
     expect(created[0].terminated).toBe(true);
+    client.warm("math");
+    expect(created[1].messages).toEqual([{ warm: "math" }]);
     expect(await client.call("math.add", 1, 2)).toBe(3);
     expect(created).toHaveLength(2);
   });

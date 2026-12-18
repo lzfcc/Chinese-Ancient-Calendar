@@ -51,7 +51,6 @@ export function useTool() {
 export function useCompute() {
   const i18n = useI18n();
   const clientRef = useRef(null);
-  const warmedRef = useRef(false);
   const [loading, setLoading] = useState(false);
 
   const client = () => (clientRef.current ??= createComputeClient());
@@ -79,8 +78,7 @@ export function useCompute() {
   );
 
   const warm = useCallback((domain) => {
-    if (warmedRef.current || navigator.connection?.saveData) return;
-    warmedRef.current = true;
+    if (navigator.connection?.saveData) return;
     client().warm(domain);
   }, []);
 

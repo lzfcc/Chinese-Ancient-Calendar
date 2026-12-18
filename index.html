@@ -54,8 +54,10 @@
           }, { rootMargin: '200px 0px' });
           hyvorObserver.observe(document.getElementById('hyvor-talk-view'));
         };
-        if (document.readyState === 'complete') watchHyvorTalk();
-        else window.addEventListener('load', watchHyvorTalk);
+        document.addEventListener('intro-ready', function () {
+          if (document.readyState === 'complete') watchHyvorTalk();
+          else window.addEventListener('load', watchHyvorTalk, { once: true });
+        }, { once: true });
       </script>
     </div>
   </section>

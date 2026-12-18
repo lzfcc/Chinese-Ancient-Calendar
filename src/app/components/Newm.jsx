@@ -193,8 +193,7 @@ function NewmTool() {
   const i18n = useI18n();
   const helpToggle = useHelp("newm", i18n.translate("tabNewm"));
   const worker = useCompute();
-  // 用户开始填写（聚焦或点按表单中任一控件）时，先把古曆计算代码载入 worker，
-  // 填写的几秒内下载完，第一次点「計算」不必再等；不用朔閏表的访客不会多下载
+  // 选择曆法或填写年份时预取，查看帮助不触发下载。
   const prefetch = () => worker.warm("calendar");
   const [calendars, setCalendars] = useState([]);
   const [yearStart, setYearStart] = useState("");
@@ -292,9 +291,9 @@ function NewmTool() {
 
   return (
     <>
-      <div className="one-row" onFocus={prefetch} onPointerDown={prefetch}>
+      <div className="one-row">
         <div>
-          <span>
+          <span onFocus={prefetch} onPointerDown={prefetch}>
             <MultiSelectMenu
               Calendars={NameList}
               placeholder={i18n.translate("calendarPlaceholder")}
@@ -304,6 +303,7 @@ function NewmTool() {
           <Checkbox
             label={i18n.translate("autoCalendar")}
             name="isAuto"
+            onFocus={prefetch}
             checked={isAuto}
             onChange={(e) => setIsAuto(e.target.checked)}
           />
@@ -317,7 +317,7 @@ function NewmTool() {
           </span>
         </div>
         <div>
-          <span className="year-select">
+          <span className="year-select" onFocus={prefetch}>
             <Field
               aria-label={i18n.translate("startYear")}
               value={yearStart}

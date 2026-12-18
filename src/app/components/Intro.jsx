@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { TabText, useI18n } from "./ui/i18n";
 
 const SINOCAL = "https://sinocal.sinica.edu.tw/";
@@ -6,6 +6,10 @@ const REPOSITORY = "https://github.com/lzfcc/Chinese-Ancient-Calendar";
 
 function IntroText() {
   const i18n = useI18n();
+  // 简介是评论区之前的最后一段内容。等它挂载后再测距离，避免把加载占位当成首屏。
+  useEffect(() => {
+    document.dispatchEvent(new Event("intro-ready"));
+  }, []);
   return (
     <section className="home-intro">
       <h2>{i18n.translate("title")}</h2>

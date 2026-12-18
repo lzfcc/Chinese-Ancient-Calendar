@@ -76,6 +76,11 @@ const mathjaxFiles = () => ({
   },
   // 构建：复制到 dist/vendor/mathjax/<版本>/，保持原目录结构（MathJax 按脚本所在目录找字体与扩展）
   generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: `${MATHJAX_BASE.slice(1)}LICENSE`,
+      source: fs.readFileSync(resolve(MATHJAX_DIR, "../LICENSE"))
+    });
     for (const relative of MATHJAX_FILES.flatMap(listFiles)) {
       this.emitFile({
         type: "asset",
