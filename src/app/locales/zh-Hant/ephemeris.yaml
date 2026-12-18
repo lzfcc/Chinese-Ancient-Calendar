@@ -5,6 +5,8 @@ text:
   year: 年份
   yearUnit: 年
   compute: 㤂〻如勑令
+  viewAlmanac: 查看{calendar} {year} 年曆書
+  noAlmanacData: 此次計算未返回曆書資料。
   yearRequired: 請輸入年份。
   yearMustBeInteger: 年份須爲整數，公元前用負數表示（0 爲公元前 1 年）。
   yearRange: 年份範圍爲 -3807 至 9999。

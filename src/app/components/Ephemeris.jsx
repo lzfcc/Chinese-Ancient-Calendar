@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { NameDayList, Para } from "calc/engine/params.js";
 import SingleSelectMenu from "./SingleSelectMenu";
 import { TabText, useI18n } from "./ui/i18n";
@@ -184,7 +184,7 @@ function MonthTable({ month, info, sideRows }) {
   );
 }
 
-function DayTableList({ data, calendar }) {
+function DayTableList({ data, calendar, titleRef }) {
   const {
     MonName,
     MonInfo,
@@ -197,7 +197,6 @@ function DayTableList({ data, calendar }) {
     YearColor
   } = data;
   const list = DayData.slice(1);
-  if (!list.length) return null;
 
   // 侧栏按结果所属的曆法画，计算后改选其他曆法不影响已显示的数据
   const { Type } = Para[calendar];
@@ -211,7 +210,7 @@ function DayTableList({ data, calendar }) {
   return (
     <section className="day-render">
       <div className="daytitle-wrap">
-        <h2>
+        <h2 ref={titleRef} tabIndex={-1}>
           <span className="daytitle-1">{Era}</span>
           <br />
           {Title}
@@ -251,6 +250,7 @@ function EphemerisTool() {
   const [year, setYear] = useState("");
   const [output, setOutput] = useState(null);
   const [error, setError] = useState("");
+  const titleRef = useRef(null);
 
   // 校验不合法时清掉上一次的结果，以免误把旧表当作这次输入的结果
   const fail = (message) => {
@@ -279,7 +279,9 @@ function EphemerisTool() {
         YearStart,
         calendar
       );
-      setOutput({ data, calendar });
+      if (!data?.DayData?.slice(1).some((month) => month?.length))
+        return fail(i18n.translate("noAlmanacData"));
+      setOutput({ data, calendar, year: YearStart });
     } catch (err) {
       setOutput(null);
       setError(worker.describeError(err));
@@ -314,6 +316,23 @@ function EphemerisTool() {
           error={error}
           onCancel={worker.cancel}
         />
+        {output && !worker.loading && (
+          <p className="form-status" aria-live="polite">
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                titleRef.current.focus({ preventScroll: true });
+                titleRef.current.scrollIntoView({ block: "center" });
+              }}
+            >
+              {i18n.translate("viewAlmanac", {
+                calendar: NameDayList[output.calendar],
+                year: output.year
+              })}
+            </button>
+          </p>
+        )}
       </div>
       {helpToggle.panel}
       <article>
@@ -326,7 +345,11 @@ function EphemerisTool() {
         </ul>
       </article>
       {output ? (
-        <DayTableList data={output.data} calendar={output.calendar} />
+        <DayTableList
+          data={output.data}
+          calendar={output.calendar}
+          titleRef={titleRef}
+        />
       ) : null}
     </>
   );

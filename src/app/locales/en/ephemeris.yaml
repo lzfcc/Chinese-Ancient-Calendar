@@ -5,6 +5,8 @@ text:
   year: Year
   yearUnit: ""
   compute: Compute
+  viewAlmanac: "View the {calendar} almanac for year {year}"
+  noAlmanacData: No almanac data was returned.
   yearRequired: Please enter a year.
   yearMustBeInteger: The year must be an integer. Use negative numbers for BCE (0 = 1 BCE).
   yearRange: The year must be between -3807 and 9999.

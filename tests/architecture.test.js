@@ -16,7 +16,11 @@ const SPECIFIER = /(?:\bfrom|\bimport\s*\(|^\s*import)\s*["']([^"']+)["']/gm;
 
 /** 文件中的 import 目标：相对路径与 src 下的别名（jsconfig 的 baseUrl）解析为仓库内路径，包名原样返回 */
 const imports = (file) =>
-  [...readFileSync(file, "utf8").matchAll(SPECIFIER)].map(([, spec]) => {
+  [
+    ...readFileSync(file, "utf8")
+      .replace(/^\s*\/\/.*$/gm, "")
+      .matchAll(SPECIFIER)
+  ].map(([, spec]) => {
     if (spec.startsWith("."))
       return posix(normalize(join(dirname(file), spec)));
     const alias = join("src", spec);
@@ -32,6 +36,20 @@ const violations = (files, isBad) =>
   );
 
 describe("architecture", () => {
+  it("朔閏表和曆書不加载现代历表的大型数据表", () => {
+    const files = new Set(["src/calc/engine/calendar.js"]);
+    for (const file of files) {
+      for (const target of imports(file)) {
+        if (target.startsWith("src/")) files.add(target);
+      }
+    }
+    expect(
+      [...files].filter((file) =>
+        /(?:de44|vsop87a|elp2000-82b)_list\.mjs$/.test(file)
+      )
+    ).toEqual([]);
+  });
+
   it("src/app reaches the calculation code only through src/calc/engine", () => {
     const bad = (target) =>
       target.startsWith("src/Cal/") ||

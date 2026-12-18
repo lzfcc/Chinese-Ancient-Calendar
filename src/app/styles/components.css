@@ -1116,3 +1116,14 @@ button.remove-row-button:disabled {
   font-size: 0.9em;
   font-variant-numeric: tabular-nums;
 }
+
+.day-render {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+.day-table table,
+.day-table td {
+  overflow: visible;
+}
