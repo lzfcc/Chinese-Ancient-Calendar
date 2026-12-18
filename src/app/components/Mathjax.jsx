@@ -1,9 +1,10 @@
-// 公式排版。MathJax 只在第一次显示公式时从 CDN 载入（author-review R21），不再在每个页面全局载入。
+// 公式排版。MathJax 只在第一次显示公式时载入（author-review R21），不再在每个页面全局载入。
+// 由本站提供（构建时从 node_modules/mathjax 复制，见 vite.config.js 的 mathjaxFiles），不走 jsDelivr。
 // 载入失败时保留原始 LaTeX 文字。
+/* global __MATHJAX_URL__ */
 import { memo, useEffect, useRef } from "react";
 
-const MATHJAX_URL =
-  "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js";
+const MATHJAX_URL = __MATHJAX_URL__;
 
 let loading = null;
 const loadMathJax = () => {

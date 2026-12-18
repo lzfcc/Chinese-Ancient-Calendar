@@ -50,3 +50,20 @@ export async function handleRequest({ id, fn, args = [] }, domains = DOMAINS) {
     return reply;
   }
 }
+
+/**
+ * 预先加载某个领域的引擎模块（空闲时调用，第一次计算就不必再等下载）。
+ * 未知领域忽略。返回是否加载成功：浏览器会记住加载失败的模块，同一 worker 中再次 import 仍失败，
+ * 所以失败时由调用端丢弃这个 worker（见 client.js）。
+ * @param {string} domain 如 "calendar"
+ * @param {Record<string, () => Promise<object>>} [domains]
+ */
+export async function warmDomain(domain, domains = DOMAINS) {
+  if (!Object.hasOwn(domains, domain)) return true;
+  try {
+    await domains[domain]();
+    return true;
+  } catch {
+    return false;
+  }
+}

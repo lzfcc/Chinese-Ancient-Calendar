@@ -45,10 +45,13 @@ export function useTool() {
  * 每个组件一个 worker，首次计算时创建。同一时间只处理一个请求：新请求会先取消尚未返回的旧请求。
  * cancel() 立即终止 worker，loading 结束；取消不算错误（describeError 返回空串）。
  * 用法：const data = await compute.call("congruence.ExhauDenom", ...args)
+ * warm(领域)：用户开始填写表单时调用，预先在这个 worker 中加载该领域的计算代码（如 "calendar"），
+ * 首次计算不必再等下载，慢网时尤其明显。只做一次；浏览器开了省流量模式（Save-Data）时跳过。
  */
 export function useCompute() {
   const i18n = useI18n();
   const clientRef = useRef(null);
+  const warmedRef = useRef(false);
   const [loading, setLoading] = useState(false);
 
   const client = () => (clientRef.current ??= createComputeClient());
@@ -75,7 +78,13 @@ export function useCompute() {
     [i18n]
   );
 
-  return { call, cancel, loading, describeError };
+  const warm = useCallback((domain) => {
+    if (warmedRef.current || navigator.connection?.saveData) return;
+    warmedRef.current = true;
+    client().warm(domain);
+  }, []);
+
+  return { call, cancel, loading, describeError, warm };
 }
 
 /**

@@ -1,6 +1,6 @@
 // 计算 worker 的调用端：client.call("congruence.ExhauDenom", ...args) 返回 Promise。
 // 每个 client 管理一个 worker，首次调用时才创建。cancel() 终止 worker 并让所有未完成的调用以 CancelledError 结束，
-// 下次调用时再重建 worker。
+// 下次调用时再重建 worker。warm() 可在空闲时预先加载某个领域的代码。
 
 export class CancelledError extends Error {
   constructor() {
@@ -43,6 +43,11 @@ export function createComputeClient(createWorker = createDefaultWorker) {
     if (worker) return worker;
     worker = createWorker();
     worker.onmessage = ({ data }) => {
+      // 预取失败：这个 worker 记住了失败的模块，没有进行中的计算时丢弃，下次调用重建
+      if (data.warmFailed) {
+        if (!pending.size) stop();
+        return;
+      }
       const request = pending.get(data.id);
       if (!request) return;
       pending.delete(data.id);
@@ -73,6 +78,17 @@ export function createComputeClient(createWorker = createDefaultWorker) {
           reject(error);
         }
       });
+    },
+    /**
+     * 空闲时预先加载某个领域的计算代码（如 "calendar"），不影响 busy。失败时静默，下次调用照常进行。
+     * @param {string} domain
+     */
+    warm(domain) {
+      try {
+        ensureWorker().postMessage({ warm: domain });
+      } catch {
+        // 预取只是优化：创建 worker 失败时，真正调用时会再报错
+      }
     },
     get busy() {
       return pending.size > 0;
