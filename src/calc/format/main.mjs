@@ -1,7 +1,6 @@
 import CalNewm from "../../Cal/newmoon/index.mjs";
-import CalNewm_DE from "../../Cal/newmoon/index_de.mjs";
 import CalEph from "../../Cal/ephemeris/index.mjs";
-import CalEph_Modern from "../../Cal/ephemeris/eph_modern.mjs";
+import { formatEphemeris } from "./ephemeris.mjs";
 import { yearCalendars } from "./newm-list.mjs";
 
 const PrintNewm = (result) => {
@@ -183,132 +182,7 @@ export const outputNewmWeb = (start, end, isAuto, listRaw) => {
 };
 // console.log(outputNewmWeb(982, 984, true, []))
 
-export const outputNewmWeb_DE = (start, end, Longitude) => {
-  const data = [];
-  start = Math.trunc(start);
-  end = Math.trunc(end);
-  let k = 0;
-  for (let Year = start; Year <= end; Year++) {
-    const result = CalNewm_DE(Year, Year, Longitude)[0];
-    result.id = Year; // 给每个item一个唯一id在前端正确缓存高度
-    result.Count = 1;
-    data[k] = data[k] || [];
-    data[k].push(result);
-    k++;
-  }
-  return data;
-};
-
-/**
- * 将 CalEph 输出转换成以月日维度的输出。lzfcc 2021清明節寫了整整一個下午
- * CalEph：{
-        Equa: [Array(31), Array(30),...] (length = 13)
-        Duskstar: [Array(31), Array(30),...] (length = 13)
-    }
-    =>
-    Day: [
-        [
-            { Equa: ..., Duskstar: ..., ... }, (1 月 1 日)
-            { Equa: ..., Duskstar: ..., ... }, (1 月 2 日)
-            ...
-        ],
-        [
-            { Equa: ..., Duskstar: ..., ... }, (2 月 1 日)
-            { Equa: ..., Duskstar: ..., ... }, (2 月 2 日)
-            ...
-        ],
-        ...,
-        [...]
-    ]
- * @param {*} CalInfo 
- * @returns 
- */
-const ephView = (CalInfo) => {
-  const Day = [];
-  Object.entries(CalInfo).forEach(([key, monthValue]) => {
-    for (let i = 1; i < CalInfo.Sc.length; i++) {
-      Day[i] = Day[i] || [];
-      if (
-        Array.isArray(monthValue) &&
-        Array.isArray(monthValue[i]) &&
-        monthValue[i].length
-      ) {
-        const MonthList = monthValue[i];
-        MonthList.forEach((dayValue, j) => {
-          if (!dayValue) return;
-          Day[i][j] = Day[i][j] || {};
-          Day[i][j][key] = dayValue;
-        });
-      }
-    }
-  });
-  return Day;
-};
 export const outputEphWeb = (year, Name) => {
   const [result] = CalEph(Name, year);
-  const {
-    Era,
-    Title,
-    YearColor,
-    DayAccum,
-    YearGod,
-    MonName,
-    MonInfo,
-    MonColor,
-    ...OtherResult
-  } = result;
-  return {
-    Era,
-    Title,
-    YearColor,
-    DayAccum,
-    YearGod,
-    MonName,
-    MonInfo,
-    MonColor,
-    DayData: ephView(OtherResult)
-  };
-};
-
-export const outputEphModernWeb = (
-  year,
-  Longitude,
-  Latitude,
-  h,
-  MansSystem
-) => {
-  year = +year;
-  Longitude = +Longitude;
-  Latitude = +Latitude;
-  h = +h;
-  const [result] = CalEph_Modern(
-    year,
-    undefined,
-    Longitude,
-    Latitude,
-    h,
-    MansSystem
-  );
-  const {
-    Era,
-    Title,
-    YearColor,
-    DayAccum,
-    YearGod,
-    MonName,
-    MonInfo,
-    MonColor,
-    ...OtherResult
-  } = result;
-  return {
-    Era,
-    Title,
-    YearColor,
-    DayAccum,
-    YearGod,
-    MonName,
-    MonInfo,
-    MonColor,
-    DayData: ephView(OtherResult)
-  };
+  return formatEphemeris(result);
 };

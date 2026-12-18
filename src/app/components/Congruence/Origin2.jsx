@@ -81,7 +81,7 @@ export default function Origin2() {
       <button onClick={handle} className="button4-5">
         {i18n.translate("origin2Button")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExact" />
+      <PrecisionBadge kind="integer" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans">

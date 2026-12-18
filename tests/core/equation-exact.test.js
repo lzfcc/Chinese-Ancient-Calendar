@@ -12,6 +12,10 @@ import {
   MeasureSols
 } from "../../src/calc/core/equation/interpolate.js";
 import {
+  EvaluatePolynomial,
+  HighEqua1InRange
+} from "../../src/calc/core/equation/root.js";
+import {
   Fraction,
   decimalText,
   fromDecimal
@@ -69,18 +73,38 @@ describe("垛积", () => {
   });
 
   it("四角垛：精确求和；结果小于 2^53 时与旧实现相同", () => {
-    expect(Sn4(1000, 5)).toBe("1 + 32 + 243+...+ n^5 = 167167083333250000");
+    expect(Sn4(1000, 5)).toBe(
+      "1^5 + 2^5 + 3^5 + ... + 1000^5 = 167167083333250000"
+    );
     for (let n = 1; n <= 60; n++) {
-      for (let p = 0; p <= 5; p++) expect(Sn4(n, p)).toBe(legacy.Sn4(n, p));
+      for (let p = 0; p <= 5; p++) {
+        expect(Sn4(n, p).split(" = ").at(-1)).toBe(
+          legacy.Sn4(n, p).split(" = ").at(-1)
+        );
+      }
     }
   });
 
   it("整数输入时与旧实现相同", () => {
     for (let n = 1; n <= 40; n++) {
       expect(Sn1(3, 5, n)).toBe(legacy.Sn1(3, 5, n));
-      for (let p = 0; p <= 5; p++)
-        expect(Sn3(n, p).Print).toBe(legacy.Sn3(n, p).Print);
+      for (let p = 0; p <= 5; p++) expect(Sn3(n, p).S).toBe(legacy.Sn3(n, p).S);
     }
+  });
+
+  it("三角垛整数输入显示实际项，小数输入保留广义公式", () => {
+    expect(Sn3(4, 2).Print).toBe("1 + 3 + 6 + 10 = 20");
+    expect(Sn3(8, 2).Print).toBe("1 + 3 + 6 + ... + 36 = 120");
+    expect(Sn3(3.5, 2).Print).toBe(
+      "S(n, p) = n(n+1)⋯(n+p)/(p+1)!; S(3.5, 2) = 14.4375"
+    );
+  });
+
+  it("四角垛列出实际幂次与末项", () => {
+    expect(Sn4(1, 3)).toBe("1^3 = 1");
+    expect(Sn4(2, 3)).toBe("1^3 + 2^3 = 9");
+    expect(Sn4(3, 3)).toBe("1^3 + 2^3 + 3^3 = 36");
+    expect(Sn4(8, 3)).toBe("1^3 + 2^3 + 3^3 + ... + 8^3 = 1296");
   });
 
   it("超过 20 位小数的结果四舍五入并标「≈」（十进制输入下 ÷6 总能约尽，结果总是有限小数）", () => {
@@ -186,6 +210,26 @@ describe("招差与内插", () => {
     // 三点共线：取晷长较长的一端（旧实现得 1.0000000000000009）
     expect(MeasureSols([1, 2, 2, 2, 3, 2]).Print).toBe("f (1) = 2");
   });
+
+  it("MeasureSols：曲线点覆盖观测区间，极值数据与结果一致", () => {
+    const result = MeasureSols([
+      "14.5",
+      "7.94855",
+      "21.5",
+      "7.9541",
+      "22.5",
+      "7.9455"
+    ]);
+    expect(result.plot.observations).toEqual([
+      ["14.5", "7.94855"],
+      ["21.5", "7.9541"],
+      ["22.5", "7.9455"]
+    ]);
+    expect(result.plot.curve).toHaveLength(41);
+    expect(result.plot.curve[0]).toEqual(["14.5", "7.94855"]);
+    expect(result.plot.curve[40][0]).toBe("22.5");
+    expect(result.plot.extremum).toEqual(["18.33764258555133079848", result.f]);
+  });
 });
 
 describe("大數不經浮點數", () => {
@@ -235,5 +279,81 @@ describe("複核意見的回歸（2026-12-16）", () => {
         fromDecimal("123456789012345678900000000000")
       )
     ).toBe(true);
+  });
+});
+
+describe("方程區間求根", () => {
+  it("二次方程在指定區間找到根", () => {
+    expect(HighEqua1InRange("1", "2", ["1", "0", "-2"])).toBe(
+      "1.414213562373095"
+    );
+  });
+
+  it("拒絕反向區間，即使兩端只在雙精度以外不同", () => {
+    for (const [lower, upper] of [
+      ["2", "1"],
+      ["1.000000000000000001", "1"]
+    ]) {
+      expect(() => HighEqua1InRange(lower, upper, ["1", "-1"])).toThrow(
+        expect.objectContaining({
+          code: "lowerAboveUpper",
+          params: { lower, upper }
+        })
+      );
+    }
+  });
+
+  it("端點根及零寬度區間根直接返回", () => {
+    const coefficients = ["1", "-3", "2"];
+    expect(HighEqua1InRange("1", "3", coefficients)).toBe("1.000000000000000");
+    expect(HighEqua1InRange("0", "1", coefficients)).toBe("1.000000000000000");
+    expect(HighEqua1InRange("2", "2", coefficients)).toBe("2.000000000000000");
+  });
+
+  it("零寬度非根及端點同號區間明確報無根", () => {
+    expect(() => HighEqua1InRange("1", "1", ["1", "0", "-2"])).toThrowError(
+      "[高次方程] 無解，可能估根錯誤"
+    );
+    expect(() => HighEqua1InRange("1", "2", ["1", "0", "1"])).toThrowError(
+      "[高次方程] 無解，可能估根錯誤"
+    );
+  });
+
+  it("多根區間返回最左根", () => {
+    expect(HighEqua1InRange("-2", "2", ["1", "3", "0", "-2"])).toBe(
+      "-1.000000000000000"
+    );
+  });
+
+  it("同號端點之間的重根仍可找到", () => {
+    expect(HighEqua1InRange("0", "2", ["1", "-2", "1"])).toBe(
+      "1.000000000000000"
+    );
+  });
+
+  it("找出不能用有限小數表示的最左重根", () => {
+    expect(HighEqua1InRange("0", "1", ["9", "-6", "1"])).toBe(
+      "0.333333333333333"
+    );
+    expect(HighEqua1InRange("0", "3", ["9", "-24", "13", "-2"])).toBe(
+      "0.333333333333333"
+    );
+  });
+
+  it("很小但爲正的極小值不是重根", () => {
+    expect(() => HighEqua1InRange("-1", "1", ["1", "0", "1e-39"])).toThrow(
+      expect.objectContaining({ code: "noRootInRange" })
+    );
+  });
+
+  it("繪圖求值與區間求根都接受數字前後的空白", () => {
+    expect(EvaluatePolynomial(" 2 ", [" 1 ", "\t-1 "])).toBe("1");
+    expect(HighEqua1InRange(" 0 ", " 2 ", [" 1 ", " -1 "])).toBe(
+      "1.000000000000000"
+    );
+  });
+
+  it("以霍納法計算指定位置的多項式值", () => {
+    expect(EvaluatePolynomial("2", ["1", "0", "-2"])).toBe("2");
   });
 });

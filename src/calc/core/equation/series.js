@@ -5,6 +5,7 @@ import { toFiniteNumber, toInteger } from "../shared/input.js";
 import {
   Fraction,
   decimalText,
+  isInteger,
   relation,
   toFraction
 } from "../shared/fraction.js";
@@ -43,8 +44,25 @@ export const Sn4 = (nRaw, pRaw) => {
   const power = (/** @type {number} */ i) => new Fraction(i).pow(p);
   let S = new Fraction(0);
   for (let i = 1; i <= n; i++) S = S.add(power(i));
-  const [t1, t2, t3] = [1, 2, 3].map((i) => decimalText(power(i)));
-  return `${t1} + ${t2} + ${t3}+...+ n^${p} = ${decimalText(S)}`;
+  const terms =
+    n <= 4
+      ? Array.from({ length: n }, (_, index) => `${index + 1}^${p}`)
+      : [`1^${p}`, `2^${p}`, `3^${p}`, "...", `${n}^${p}`];
+  return `${terms.join(" + ")} = ${decimalText(S)}`;
+};
+
+/**
+ * @param {number | Fraction} n
+ * @param {number} p
+ * @returns {Fraction}
+ */
+const triangularTermAt = (n, p) => {
+  let term = new Fraction(1);
+  for (let i = 0; i < p; i++) {
+    const factor = n instanceof Fraction ? n.add(i) : n + i;
+    term = term.mul(factor).div(i + 1);
+  }
+  return term;
 };
 
 /**
@@ -52,11 +70,7 @@ export const Sn4 = (nRaw, pRaw) => {
  * @param {number} n
  * @param {number} p
  */
-export const triangularTerm = (n, p) => {
-  let term = new Fraction(1);
-  for (let i = 0; i < p; i++) term = term.mul(n + i).div(i + 1);
-  return term;
-};
+export const triangularTerm = (n, p) => triangularTermAt(n, p);
 
 /**
  * 三角垛前 n 項之和：n(n+1)…(n+p) / (p+1)!（n 可爲分數；不校驗，供內部調用）。
@@ -81,10 +95,23 @@ export const triangularSum = (n, p) => {
 export const Sn3 = (n, p) => {
   toFiniteNumber(n);
   const order = toInteger(p, 0, MAX_ORDER);
-  const sum = triangularSum(toFraction(n), order);
-  const [t1, t2, t3, t4] = [1, 2, 3, 4].map((i) =>
-    decimalText(triangularTerm(i, order))
-  );
-  const Print = `${t1} + ${t2} + ${t3} +${t4} + ... n(n+1)...(n+p-1)/p! ${relation(sum)}`;
+  const exactN = toFraction(n);
+  const sum = triangularSum(exactN, order);
+  let Print = `S(n, p) = n(n+1)⋯(n+p)/(p+1)!; S(${n}, ${order}) ${relation(sum)}`;
+  if (isInteger(exactN) && exactN.gte(1)) {
+    if (exactN.lte(4)) {
+      const count = Number(exactN.valueOf());
+      const terms = Array.from({ length: count }, (_, index) =>
+        decimalText(triangularTerm(index + 1, order))
+      );
+      Print = `${terms.join(" + ")} ${relation(sum)}`;
+    } else {
+      const firstTerms = [1, 2, 3].map((i) =>
+        decimalText(triangularTerm(i, order))
+      );
+      const lastTerm = decimalText(triangularTermAt(exactN, order));
+      Print = `${firstTerms.join(" + ")} + ... + ${lastTerm} ${relation(sum)}`;
+    }
+  }
   return { Print, S: decimalText(sum) };
 };

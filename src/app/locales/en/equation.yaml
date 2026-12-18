@@ -6,12 +6,19 @@ text:
   interpolationHeading: Interpolation
   equationHeading: Equations
   sn1Title: "Gap-volume method (xijishu): truncated rectangular pyramid pile (chutong duo)"
-  topWidth: Top layer width
-  topLength: Top layer length
-  layers: Number of layers
+  topWidth: Top layer width (a)
+  topLength: Top layer length (b)
+  layers: Number of layers (n)
   sn1Button: Compute
+  pileDiagram: Rectangular pile diagram
+  pileDimensions: "Top layer: {width} × {length}. Total layers: {layers}. Each layer below adds one to both dimensions."
   sn3Title: "Triangular pile (sanjiao duo): luoyi pile"
   sn4Title: "Square pyramidal pile (sijiao duo): square pile (fang duo)"
+  triangularPileDiagram: Layered triangular pile diagram
+  squarePileDiagram: Layered square pile diagram
+  pilePreviewLayers: "Arranged in {layers} layers"
+  pilePreviewLayerCounts: "{layers} layers, bottom to top: {counts}"
+  pile3dUnavailable: This browser cannot display a rotatable 3D pile diagram.
   solve: Solve
   interpolate1Title: Zhaocha (finite-difference) interpolation
   interpolate1Subtitle: Higher-order interpolation at equal intervals
@@ -28,22 +35,43 @@ text:
   tooFewPoints: Enter at least two points.
   measureSolsTitle: Gnomon shadow length ⇒ time of the solstices
   measureSolsSubtitle: Finding the extremum by quadratic interpolation at unequal intervals
-  daysAndShadows: Days, shadow lengths
+  shadowObservations: Three shadow measurements
+  observationDay: "Day {row}"
+  observationShadow: "Shadow length {row}"
   measureSolsButton: Compute
-  sixNumbers: "“Days, shadow lengths” must be exactly 6 numbers: d1,l1,d2,l2,d3,l3."
+  measureSolsGraph: "Three shadow observations and fitted curve (day on x-axis, shadow length on y-axis)"
+  measureSolsDayAxis: Day
+  measureSolsShadowAxis: Shadow length
+  plotObservation: "Observation {row}: day {day}, shadow length {shadow}"
+  plotExtremum: "Extremum: day {day}, shadow length {shadow}"
   equa1Title: Bisection method
-  equa1Note: Enter the coefficients from the highest to the lowest degree, separated by commas; e.g. -2,0,3,1 means -2x^3 + 3x + 1 = 0. The search runs only between 0 and the root estimate, where the function must change sign; for a negative root enter a negative estimate
-  coefficients: Coefficients
-  rootEstimate: Root estimate
+  polynomialEquation: Equation to solve
+  polynomialDegree: Highest power
+  coefficientOf: "Coefficient of {term}"
+  constantTerm: Constant term
+  searchInterval: Search interval
+  lowerEndpoint: Lower endpoint
+  upperEndpoint: Upper endpoint
+  polynomialGraph: Polynomial curve with zero line and interval endpoints
+  copyRoot: Copy root value
+  copyExtremum: Copy the extreme value
+  copyDay: Copy the day
+  copyShadow: Copy the shadow length
+  rootCopied: Copied
+  copyRootFailed: Could not copy. Select the value and copy it manually.
+  pasteCoefficients: Paste coefficients
+  coefficientList: Coefficient list
+  coefficientListHint: List coefficients from the highest power to the constant term, separated by commas or spaces. Enter 0 for missing terms. Applying replaces the coefficients in the equation.
+  applyCoefficients: Apply coefficients
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionEqua1: "The coefficients are converted to floating point, then bisection runs in Decimal to 10⁻⁶²; the result shows 15 decimal places."
+  precisionEqua1: "The root is shown as an approximation to 15 decimal places."
   precisionInterpolate1: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
   precisionInterpolate2: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
   precisionInterpolate3: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
   precisionMeasureSols: "Exact fraction arithmetic; the extremum comes from the vertex formula. Results show at most 20 decimal places, longer ones rounded and marked “≈”."
-  precisionSn1: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
-  precisionSn3: "Exact fraction arithmetic; results show at most 20 decimal places, longer ones rounded and marked “≈”."
-  precisionSn4: Computed exactly with integers.
+  precisionSn1: "Decimal inputs use the formula without a pile diagram. Results show at most 20 decimal places; longer ones are rounded and marked “≈”."
+  precisionSn3: "Decimal inputs use the formula without a pile diagram. Results show at most 20 decimal places; longer ones are rounded and marked “≈”."
+  precisionSn4: The result is an exact integer.
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -65,7 +93,7 @@ help:
     - p: order, an integer from 0 to 5. p = 0: every term is 1; p = 1: 1 + 2 + 3 + … (jiaocao pile); p = 2: 1 + 3 + 6 + 10 + … (triangular pile, also called luoyi pile); p = 3: 1 + 4 + 10 + 20 + … (saxing pile).
 
     Formula: S = n(n+1)(n+2)…(n+p) / (p+1)!
-    The result lists the first four terms, then the sum.
+    For a positive integer number of terms, the result shows the sum term by term. For a non-integer, it shows the formula's value without a pile diagram.
 
     Example: n = 4, p = 2 gives 1 + 3 + 6 + 10 = 20; n = 4, p = 3 gives 1 + 4 + 10 + 20 = 35.
 
@@ -112,7 +140,7 @@ help:
   measureSols: |-
     From gnomon shadow lengths on three days around a solstice, find the moment of the longest shadow (winter solstice) or the shortest (summer solstice).
 
-    - Days, shadow lengths: six numbers d1,l1,d2,l2,d3,l3, where d is the day (from any common starting point) and l is that day’s shadow length. Separators as above.
+    - Enter one day and its shadow length per row. Count all three days from the same starting point.
 
     Method: fit a quadratic curve through the three points (Lagrange interpolation at unequal intervals), then compute its highest or lowest point between d1 and d3 exactly from the vertex formula. The result gives the day and shadow length of that point as f(day) = shadow length. This is not the linear method of intersecting two straight lines.
 
@@ -120,12 +148,13 @@ help:
 
     Example: the default 14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455 gives f(≈ 18.33764258555133079848) ≈ 7.96584166366784356328, i.e. the winter solstice falls on day 18.3376… with a shadow of about 7.96584. The points -1, 5, 2, 1, 4, 2 (shortest in the middle) give f(≈ 2.31818181818181818182) ≈ 0.96287878787878787879.
   equa1: |-
-    Find one real root of a polynomial equation by bisection.
+    Find the leftmost real root of a polynomial in the closed interval. If there are multiple roots, the leftmost is returned; repeated roots are included.
 
-    - Coefficients: from the highest degree down to the constant term, at least two; enter 0 for missing terms. For example -2,0,3,1 means −2x³ + 3x + 1 = 0. Separators as above.
-    - Root estimate: the search runs only between 0 and the estimate (which may be negative).
+    - Choose the highest power, then enter the coefficients in the equation. Enter 0 for missing terms. Use “Paste coefficients” if you already have a list.
+    - Enter the lower and upper endpoints; either may be positive or negative. The lower bound must not exceed the upper bound. If they are equal, only that point is checked.
 
-    Method: start with 0 as the left end and the estimate as the right end, and take the midpoint; if the function values at the midpoint and the left end have opposite signs, move the right end to the midpoint, otherwise move the left end there; repeat until the interval is shorter than 10^−62. The result has 15 decimal places.
-    So the function values at 0 and at the estimate must have opposite signs; if the interval holds several roots, only one is found, and roots outside it cannot be found. If none is found, the tool reports that there is no root between 0 and the estimate. If the constant term is 0, x = 0 is a root and 0 is returned directly.
+    High-degree equations may take longer to solve; you can cancel while the calculation is running.
 
-    Example: the default -2,0,3,1 with estimate 2 gives 1.366025403784439 (i.e. (1 + √3)/2); with estimate -0.5 it gives -0.366025403784439; with estimate 1 it reports that there is no root, because the function has the same sign at x = 0 and x = 1.
+    The result is shown to 15 decimal places. If the interval contains no real root, the tool reports that none was found. Roots outside the interval are not listed. An endpoint root is included.
+
+    Example: the default equation −2x³ + 3x + 1 = 0 on [0, 2] gives 1.366025403784439 (i.e. (1 + √3)/2); on [-0.5, 0] it gives -0.366025403784439; on [0, 1] no root is found because the function has the same sign at both endpoints.

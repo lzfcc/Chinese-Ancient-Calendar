@@ -7,6 +7,7 @@ import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
 import { ToolHeading } from "../ui/Help";
+import EllipseComparison from "./EllipseComparison";
 
 export default function Ellipse() {
   const i18n = useI18n();
@@ -19,7 +20,11 @@ export default function Ellipse() {
     run(() => {
       check.number(orb, i18n.translate("ellipseOrb"));
       check.number(cRaw, i18n.translate("ellipseEcc"));
-      return bindCorrEllipse(orb, cRaw);
+      return {
+        rows: bindCorrEllipse(orb, cRaw),
+        angle: Number(orb),
+        eccentricity: Number(cRaw)
+      };
     });
 
   return (
@@ -53,10 +58,17 @@ export default function Ellipse() {
               i18n.translate("ellipseNewton"),
               i18n.translate("deltaPerMyriad")
             ]}
-            rows={output}
+            rows={output.rows}
           />
         </div>
       ) : null}
+      {output && (
+        <EllipseComparison
+          key={`${output.angle}:${output.eccentricity}`}
+          initialAngle={output.angle}
+          eccentricity={output.eccentricity}
+        />
+      )}
     </div>
   );
 }

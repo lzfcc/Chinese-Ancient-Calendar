@@ -27,6 +27,37 @@ test("授時曆 1281 年算出全年曆書", async ({ page, problems }) => {
   expect(problems.dialogs).toEqual([]);
 });
 
+test("正光 33 年算完可從輸入區直接查看圖例下方的曆書", async ({ page }) => {
+  await chooseCalendar(page, panel, "正光");
+  await yearInput(panel).fill("33");
+  await computeButton(panel).click();
+  const view = panel.locator(".one-row").getByRole("button", {
+    name: "查看正光 33 年曆書"
+  });
+  await expect(view).toBeVisible({ timeout: 15000 });
+  await view.click();
+  const title = panel.locator(".day-render h2");
+  await expect(title).toBeInViewport();
+  await expect(title).toContainText("正光萬年天文具注曆日");
+  await expect(panel.locator(".day-render .single-cal")).toHaveCount(12);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const book = panel.locator(".day-render");
+  const forcedBars = await book.locator(".day-table td").evaluateAll(
+    (cells) =>
+      cells.filter((cell) => {
+        const { overflowX, overflowY } = getComputedStyle(cell);
+        return overflowX === "scroll" || overflowY === "scroll";
+      }).length
+  );
+  expect(forcedBars).toBe(0);
+  const scroll = await book.evaluate((element) => {
+    element.scrollTo(100, 200);
+    return [element.scrollLeft, element.scrollTop];
+  });
+  expect(scroll).toEqual([100, 200]);
+});
+
 test("未选曆法时就地提示，不弹窗", async ({ problems }) => {
   await yearInput(panel).fill("1281");
   await computeButton(panel).click();

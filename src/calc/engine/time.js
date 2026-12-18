@@ -21,6 +21,8 @@ export const BindNightClock = clock
 const jd = CORE["time.jd"];
 export const date2Jd = jd ? coreJd.date2Jd : legacyJd.date2Jd;
 export const Jd2DatePrint = jd ? coreJd.Jd2DatePrint : legacyJd.Jd2DatePrint;
+/** 某月的日數（1582 年及以前按儒略曆），界面的日下拉選項用 */
+export { daysInMonth } from "../core/time/jd2date.js";
 
 const era = CORE["time.era"];
 export const YearScConvert = era

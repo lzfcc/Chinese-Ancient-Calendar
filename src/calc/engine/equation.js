@@ -10,7 +10,8 @@ import * as coreRoot from "../core/equation/root.js";
 
 /** 列表项数上限，界面校验用同样的值（位数上限见 limits.js） */
 export { MAX_ITEMS } from "../core/equation/interpolate.js";
-export { MAX_COEFFICIENTS } from "../core/equation/root.js";
+export { checkRootInterval, MAX_COEFFICIENTS } from "../core/equation/root.js";
+export { isPositiveDecimalInteger } from "../core/shared/fraction.js";
 
 const series = CORE["equation.series"];
 export const Sn1 = series ? coreSeries.Sn1 : legacySn.Sn1;
@@ -29,11 +30,20 @@ export const Interpolate3 = interpolate
   : legacySn.Interpolate3;
 export const MeasureSols = interpolate
   ? coreInterpolate.MeasureSols
-  : legacySn.MeasureSols;
+  : (List) => {
+      const plotInput = [...List];
+      const result = legacySn.MeasureSols(List);
+      return {
+        ...result,
+        plot: coreInterpolate.MeasureSols(plotInput).plot
+      };
+    };
 
 export const HighEqua1 = CORE["equation.root"]
   ? coreRoot.HighEqua1
   : legacyHigh.HighEqua1;
+export const HighEqua1InRange = coreRoot.HighEqua1InRange;
+export const EvaluatePolynomial = coreRoot.EvaluatePolynomial;
 
 // 尚未迁移：開方（作者注明不重要，界面未用）；會圓術、弧矢割圓依赖天文模块，与 astronomy 一起迁
 export { SqrtA, SqrtC } from "../../Cal/equation/sqrt.mjs";

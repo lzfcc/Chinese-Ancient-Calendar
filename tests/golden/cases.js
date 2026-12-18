@@ -149,6 +149,8 @@ export const groups = {
     ),
     call("ExhauDenom", 0.5305949, 0.53059491, 10),
     call("ExhauOrigin", 2427762, 3746, 7060, 49.248, 49.252, 24.291, 24.299),
+    // 結果小於 1：不寫「0 + 」
+    call("FracLcm1", ["1", "2", "1", "4"]),
     call("FracLcm1", [
       "13",
       "145",
@@ -177,6 +179,11 @@ export const groups = {
 
   equation: [
     call("HighEqua1", 2, [-2, 0, 3, 1]),
+    call("HighEqua1InRange", "1", "2", ["1", "0", "-2"]),
+    call("HighEqua1InRange", "-2", "2", ["1", "3", "0", "-2"]),
+    call("HighEqua1InRange", "0", "2", ["1", "-2", "1"]),
+    call("HighEqua1InRange", "0", "1", ["9", "-6", "1"]),
+    call("EvaluatePolynomial", "2", ["1", "0", "-2"]),
     // 根恰在估根處：曾得到另一個根（suspected-bugs #33）
     call("HighEqua1", -1, [-2, 0, 3, 1]),
     // 常數項爲 0：曾報「無解」，作者定爲直接給出 0（author-review R49-16）
@@ -185,10 +192,14 @@ export const groups = {
     call("SqrtC", 2.357947691, 9),
     call("Sn1", 1, 2, 10),
     call("Sn3", 4, 2),
+    call("Sn3", 8, 2),
+    call("Sn3", "3.5", 2),
     call("Sn3", "3", "2"), // 曾输出 9.999…（suspected-bugs #13）
     call("Interpolate2", "2.3", 289943, [18588, 4458, 2840, 1160, 180], true), // 曾出现浮点误差
     call("Sn4", 4, 2),
+    ...[1, 2, 3, 8].map((n) => call("Sn4", n, 3)),
     call("MeasureSols", [14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455]),
+    call("MeasureSols", [0, 1, 1, 0, 2, 1]),
     // 两端晷长相等、日数与晷长数值相同：曾因按数值查位置而报错或取错区间
     call("MeasureSols", [14.5, 7.95, 21.5, 7.96, 22.5, 7.95]),
     call("MeasureSols", [8, 8, 15, 9, 22, 7]),

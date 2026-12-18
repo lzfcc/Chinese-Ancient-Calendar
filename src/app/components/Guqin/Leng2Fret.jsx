@@ -1,5 +1,4 @@
 import { useState } from "react";
-import PrecisionBadge from "app/components/PrecisionBadge";
 import { Leng2Fret as leng2Fret } from "calc/engine/guqin.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
@@ -36,7 +35,6 @@ export default function Leng2Fret() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnLeng2Fret")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionLeng2Fret" />
       <Status error={tool.error} />
       {tool.output !== null ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

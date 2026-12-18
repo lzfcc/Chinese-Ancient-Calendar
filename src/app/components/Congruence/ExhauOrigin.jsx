@@ -98,7 +98,7 @@ export default function ExhaustOrigin() {
       <button onClick={handle} className="button4-7" disabled={tool.loading}>
         {i18n.translate("exhauButton")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExhauOrigin" />
+      <PrecisionBadge kind="integer" note="precisionExhauOrigin" />
       <Status
         loading={tool.loading}
         error={tool.error}

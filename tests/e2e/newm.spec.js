@@ -39,11 +39,14 @@ test("单年计算输出一张曆表", async ({ page }) => {
 });
 
 test("只填起始年时按单年计算", async ({ page }) => {
-  await chooseCalendar(page, "授時");
-  await startYear(page).fill("1281");
+  await chooseCalendar(page, "重修大明");
+  await startYear(page).fill("8");
   await computeButton(page).click();
-  await expect(panel(page).locator(".single-cal")).toHaveCount(1);
-  await expect(endYear(page)).toHaveValue("1281");
+  const table = panel(page).locator(".single-cal");
+  await expect(table).toHaveCount(1);
+  await expect(table).toContainText("重修大明");
+  await expect(table.locator("h3")).toContainText("公元 8 年");
+  await expect(endYear(page)).toHaveValue("8");
 });
 
 test("起止年颠倒时自动交换", async ({ page }) => {

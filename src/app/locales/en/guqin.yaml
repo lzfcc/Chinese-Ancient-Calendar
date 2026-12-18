@@ -117,14 +117,10 @@ text:
   helpUnderlineMeaning: ": one or two syntonic commas lower. Syntonic comma = major whole tone − minor whole tone = 81/80 = 21.5 cents."
   # 精度標記的說明（PrecisionBadge 的 note）
   precisionExactFraction: "Computed exactly as fractions throughout."
-  precisionLeng2Fret: "Computed exactly as fractions; the result is rounded to three decimal places."
-  precisionBetweenFret: "String lengths are exact fractions; hui positions are rounded to three decimal places."
   precisionRatioCent: "Frequency ratios and string lengths are exact fractions; cents are floating point (about 15 significant digits)."
-  precisionEqual: "Frequencies are computed with Decimal and shown to 24 decimal places; cents are floating point."
-  precisionMeantone: "After the root is taken the values are floating point (about 15 significant digits); the fractions shown are approximations recovered from them, not exact values."
-  precisionPythagorean60: "Frequencies and string lengths are exact, computed as large integers with Decimal; cents are floating point."
+  precisionEqual: "Frequencies are shown to 24 decimal places; cents are approximate."
+  precisionPythagorean60: "Frequencies and string lengths are exact; cents are approximate."
   precisionTuning: "Frequency ratios for the Zhun and Hui methods are exact fractions; frequencies keep 4 decimal places; the 12-TET column and cents are floating point."
-  precisionPosition2Pitch: "Each note is converted to floating-point cents and snapped, within a tolerance, to an exact fraction in the note table; in strict mode an unmatched note's fraction is recovered from the floating-point value."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -145,6 +141,8 @@ help:
     - String length ⇒ hui position: enter a decimal or fraction greater than 0 and less than 1; the same interpolation is inverted and the result is rounded to three decimals.
 
     Example: hui 9.5 ⇒ 17/24; hui 13.5 ⇒ 15/16; hui 13.111 and hui 13 1/9 ⇒ 8/9. String length 11/20 ⇒ hui 7.5; string length 8/9 ⇒ hui 13.111.
+
+    Precision: string length ⇒ hui results are rounded to three decimal places.
   pythagorean: |-
     Pythagorean tuning (sanfen sunyi, “adding or subtracting one third”): the twelve pitches generated from Huangzhong by successive fifths.
 
@@ -195,6 +193,8 @@ help:
 
     Example: starting pitch 1; the 4th upward step is 5/4 (386.31 cents), the 8th 25/16, the 12th 125/64 (1158.94 cents, 41.06 cents short of an octave).
 
+    Precision: after the root is taken the values are floating point (about 15 significant digits); the fractions shown are approximations recovered from them, not exact values.
+
     Source: a tuning in common use in Renaissance Europe; Pietro Aron’s treatise of 1523 already gives an approximate description.
   meantone3: |-
     Third-comma meantone: each fifth is a third of a syntonic comma narrower than pure, so that three fourths stack to a just minor third 6/5 (plus one octave).
@@ -204,6 +204,8 @@ help:
     - Results that are simple fractions are shown as fractions, others as decimals.
 
     Example: starting pitch 1; the 3rd step is 6/5 (315.64 cents), the 6th 36/25; the 19th is 1199.06 cents, only 0.94 cents short of an octave, so these 19 notes are very close to 19-tone equal temperament.
+
+    Precision: after the root is taken the values are floating point (about 15 significant digits); the fractions shown are approximations recovered from them, not exact values.
 
     Source: the Spanish theorist Francisco de Salinas discussed third-comma meantone in 1577 and proposed dividing the octave into 19 notes.
   equal12: |-
@@ -263,6 +265,8 @@ help:
     - The first row gives the hui positions (three decimals). The seven rows below give the solfège and pitch name on each string at that position; a blank means the string does not sound a note of this temperament there.
 
     Example: standard tuning, Zhun method, gong string empty, Compact not ticked. The positions run 13.594, 13.492, 13.111, 12.25, 11.027, 10.802, 10, 9.543, 9.428, 9 …; on string 3, hui 13.492 is ♯1 (♯F), hui 13.111 is 2 (G), hui 10 is 4 (♭B) and hui 9 is 5 (C).
+
+    Precision: hui positions are rounded to three decimal places.
   position2Pitch: |-
     Transcription, step one (dapu): turns jianzi notation, written in a short code, into pitch names, solfège names or frequency ratios.
 
@@ -279,3 +283,5 @@ help:
     Method: frequency ratio = frequency ratio of the string ÷ string length at the hui (for harmonics the hui is mirrored about hui 7); this is converted to cents, folded into one octave and matched to the nearest note in the table, with dots “·” marking the octave.
 
     Example: the opening of the default piece, “9.46,3;9,4;s,2”, in standard tuning with the Zhun method gives the solfège names “♭5·”, “6·”, “6··” (♭5 with an overline, i.e. a syntonic comma higher), or the frequency ratios “64/45”, “27/16”, “27/32”.
+
+    Precision: each note is converted to floating-point cents and snapped, within a tolerance, to an exact fraction in the note table; in strict mode an unmatched note's fraction is recovered from the floating-point value.

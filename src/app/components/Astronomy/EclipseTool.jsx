@@ -6,6 +6,7 @@ import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ResultTable } from "../ui/tables";
 import { ToolHeading } from "../ui/Help";
+import EclipseTimeline from "./EclipseTimeline";
 
 /** 日食、月食两个工具共用的表单与结果表 */
 export default function EclipseTool({
@@ -21,10 +22,10 @@ export default function EclipseTool({
   const check = useChecks();
   const { output, error, run } = useTool();
   const [nodeAccum, setNodeAccum] = useState(defaultNode);
-  const [anoAccum, setAnoAccum] = useState("");
-  const [deci, setDeci] = useState("");
-  const [sd, setSd] = useState("");
-  const [solsDeci, setSolsDeci] = useState(5);
+  const [anoAccum, setAnoAccum] = useState("10");
+  const [deci, setDeci] = useState("5");
+  const [sd, setSd] = useState("100");
+  const [solsDeci, setSolsDeci] = useState("5");
 
   const compute = () =>
     run(() => {
@@ -75,6 +76,7 @@ export default function EclipseTool({
       <Status error={error} />
       {output?.Print1 ? (
         <div className="ans table2 right">
+          <EclipseTimeline output={output} />
           {/* 两张表的标题是否恰当待作者确认，见 docs/frontend-audit.md S5 */}
           <h3>{i18n.translate("perigee")}</h3>
           <ResultTable headers={["", ...headers]} rows={output.Print1} />

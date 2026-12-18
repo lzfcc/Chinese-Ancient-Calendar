@@ -7,6 +7,7 @@ import { Field } from "../ui/Field";
 import { Status } from "../ui/Status";
 import { useChecks } from "../ui/checks";
 import { ToolHeading } from "../ui/Help";
+import { PilePreview } from "./PilePreview";
 
 export default function Sn4Tool() {
   const i18n = useI18n();
@@ -27,30 +28,35 @@ export default function Sn4Tool() {
   return (
     <div>
       <ToolHeading title={i18n.translate("sn4Title")} help="sn4" />
-      <span className="year-select">
-        <Field
-          label="n"
-          className="width3"
-          value={n}
-          onChange={(e) => setN(e.currentTarget.value)}
-        />{" "}
-        <Field
-          label="p"
-          className="width3"
-          value={p}
-          onChange={(e) => setP(e.currentTarget.value)}
-        />
-      </span>
-      <button onClick={handle} className="button4-3">
-        {i18n.translate("solve")}
-      </button>
-      <PrecisionBadge kind="n/d" note="precisionSn4" />
-      <Status error={error} />
-      {output ? (
-        <div className="ans">
-          <p>{output}</p>
+      <div className="pile-series-layout">
+        <div className="pile-series-controls">
+          <span className="year-select">
+            <Field
+              label="n"
+              className="width3"
+              value={n}
+              onChange={(e) => setN(e.currentTarget.value)}
+            />{" "}
+            <Field
+              label="p"
+              className="width3"
+              value={p}
+              onChange={(e) => setP(e.currentTarget.value)}
+            />
+          </span>
+          <button onClick={handle} className="button4-3">
+            {i18n.translate("solve")}
+          </button>
+          <PrecisionBadge kind="integer" note="precisionSn4" />
+          <Status error={error} />
+          {output ? (
+            <div className="ans">
+              <p>{output}</p>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        <PilePreview n={n} order={p} kind="square" />
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PrecisionBadge from "app/components/PrecisionBadge";
 import { EraConvert } from "calc/engine/time.js";
 import { useI18n } from "../ui/i18n";
 import { useTool } from "../ui/hooks";
@@ -33,6 +34,7 @@ export default function Year() {
       <button onClick={handle} className="button4-6">
         {i18n.translate("year2ScButton")}
       </button>
+      <PrecisionBadge kind="integer" />
       <Status error={error} />
       {output ? (
         <div className="ans" style={{ whiteSpace: "pre-wrap" }}>

@@ -24,8 +24,26 @@ const tool = (name) =>
   panel.locator("section.modulo > div").nth(TOOL_INDEX[name]);
 // 跳过标题后的说明按钮
 const compute = (name) =>
-  tool(name).locator("button:not(.help-toggle)").first().click();
+  name === "sunzi" || name === "fracLcm"
+    ? tool(name)
+        .getByRole("button", {
+          name: name === "sunzi" ? "孫子" : "try",
+          exact: true
+        })
+        .click()
+    : tool(name).locator("button:not(.help-toggle)").first().click();
 const answer = (name) => tool(name).locator(".ans");
+const keepSunziRows = async (count) => {
+  const sunzi = tool("sunzi");
+  for (let row = 8; row > count; row--) {
+    await sunzi.getByRole("button", { name: `移除第 ${row} 組` }).click();
+  }
+};
+const openSunziBatch = async () => {
+  const sunzi = tool("sunzi");
+  await sunzi.getByRole("button", { name: "批量貼上" }).click();
+  return sunzi;
+};
 
 test.beforeEach(async ({ page }) => {
   await openApp(page);
@@ -43,18 +61,209 @@ test.describe("各工具计算示例", () => {
   });
 
   test("一次同餘式", async () => {
+    const formula = tool("indeterm1").getByRole("group", {
+      name: "a · x + b · y = c"
+    });
+    await expect(formula).toHaveText("· x+· y=");
+    for (const [label, value] of [
+      ["係數 a", "3"],
+      ["係數 b", "4"],
+      ["常數 c", "5"]
+    ]) {
+      await expect(formula.getByLabel(label)).toHaveValue(value);
+    }
     await tool("indeterm1").getByLabel("係數 a").fill("7");
     await tool("indeterm1").getByLabel("係數 b").fill("11");
     await tool("indeterm1").getByLabel("常數 c").fill("100");
     await compute("indeterm1");
     await expect(answer("indeterm1")).toContainText("x = 8 + 11n");
     await expect(answer("indeterm1")).toContainText("y = 4 - 7n");
+    await expect(answer("indeterm1")).toContainText(
+      "如 n = 0 時 x = 8，y = 4：7 × 8 + 11 × 4 = 100。"
+    );
   });
 
-  test("大衍總數術（含全角分隔符）", async () => {
-    await tool("sunzi").getByLabel("各組餘數、元數").fill("2,3；3,5；2,7");
+  test("大衍總數術（結構化同餘式）", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(3);
+    await sunzi.getByLabel("第 1 組餘數").fill("2");
+    await sunzi.getByLabel("第 1 組元數").fill("3");
+    await sunzi.getByLabel("第 2 組餘數").fill("3");
+    await sunzi.getByLabel("第 2 組元數").fill("5");
+    await sunzi.getByLabel("第 3 組餘數").fill("2");
+    await sunzi.getByLabel("第 3 組元數").fill("7");
     await compute("sunzi");
     await expect(answer("sunzi")).toContainText("x = 23 + 105n");
+  });
+
+  test("孫子工具按同餘式顯示並保留預設八組", async () => {
+    const sunzi = tool("sunzi");
+    await expect(sunzi.getByLabel("第 1 組餘數")).toHaveValue("60");
+    await expect(sunzi.getByLabel("第 1 組元數")).toHaveValue("130");
+    await expect(sunzi.getByLabel("第 8 組餘數")).toHaveValue("10");
+    await expect(sunzi.getByLabel("第 8 組元數")).toHaveValue("20");
+  });
+
+  test("孫子方程組可增刪，且至少保留一組", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await expect(sunzi.getByLabel("第 1 組餘數")).toHaveValue("60");
+    await expect(sunzi.getByLabel("第 2 組元數")).toHaveValue("120");
+
+    await sunzi.getByRole("button", { name: "新增同餘式" }).click();
+    await expect(sunzi.getByLabel("第 3 組餘數")).toHaveValue("");
+    const remove = sunzi.getByRole("button", { name: "移除第 3 組" });
+    await expect(remove.locator("svg")).toBeVisible();
+    await expect(remove).not.toContainText("−");
+    await remove.click();
+    await sunzi.getByRole("button", { name: "移除第 2 組" }).click();
+    await expect(
+      sunzi.getByRole("button", { name: "移除第 1 組" })
+    ).toBeDisabled();
+  });
+
+  test("孫子新增方程組後聚焦新行，刪除後聚焦相鄰行", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await sunzi.getByRole("button", { name: "新增同餘式" }).click();
+    const thirdRemainder = sunzi.getByLabel("第 3 組餘數");
+    await expect(thirdRemainder).toBeFocused();
+
+    await sunzi.getByRole("button", { name: "移除第 3 組" }).click();
+    await expect(sunzi.getByLabel("第 2 組餘數")).toBeFocused();
+  });
+
+  test("孫子計算接受負餘數並指出非正元數", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await sunzi.getByLabel("第 1 組餘數").fill("-1");
+    await sunzi.getByLabel("第 1 組元數").fill("3");
+    await sunzi.getByLabel("第 2 組餘數").fill("3");
+    await sunzi.getByLabel("第 2 組元數").fill("5");
+    await compute("sunzi");
+    await expect(answer("sunzi")).toContainText("x = 8 + 15n");
+
+    await sunzi.getByLabel("第 1 組元數").fill("0");
+    await compute("sunzi");
+    await expect(sunzi.getByRole("alert")).toContainText("第 1 組元數");
+
+    await sunzi.getByLabel("第 1 組元數").fill("-3");
+    await compute("sunzi");
+    await expect(sunzi.getByRole("alert")).toContainText("第 1 組元數");
+  });
+
+  test("孫子定理接受有解的共因數元數", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await sunzi.getByLabel("第 1 組餘數").fill("2");
+    await sunzi.getByLabel("第 1 組元數").fill("6");
+    await sunzi.getByLabel("第 2 組餘數").fill("8");
+    await sunzi.getByLabel("第 2 組元數").fill("9");
+    await compute("sunzi");
+    await expect(answer("sunzi")).toContainText("x = 8 + 18n");
+  });
+
+  test("孫子定理指出無解的共因數元數", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await sunzi.getByLabel("第 1 組餘數").fill("1");
+    await sunzi.getByLabel("第 1 組元數").fill("6");
+    await sunzi.getByLabel("第 2 組餘數").fill("2");
+    await sunzi.getByLabel("第 2 組元數").fill("9");
+    await compute("sunzi");
+    await expect(sunzi.getByRole("alert")).toContainText("無解");
+  });
+
+  test("孫子方程組要求每組填寫餘數與元數", async () => {
+    const sunzi = tool("sunzi");
+    await keepSunziRows(2);
+    await sunzi.getByLabel("第 2 組餘數").fill("");
+    await compute("sunzi");
+    await expect(sunzi.getByRole("alert")).toHaveText("請輸入第 2 組餘數。");
+  });
+
+  test("孫子批量貼上可匯入舊格式同餘式", async () => {
+    const sunzi = tool("sunzi");
+    const batchButton = sunzi.getByRole("button", { name: "批量貼上" });
+    await expect(batchButton).toHaveAttribute("aria-expanded", "false");
+    await expect(sunzi.getByLabel("批量輸入同餘式")).toHaveCount(0);
+    await batchButton.click();
+    await sunzi.getByLabel("批量輸入同餘式").fill("2,3;3,5;2,7");
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await expect(sunzi.getByLabel("第 1 組餘數")).toHaveValue("2");
+    await expect(sunzi.getByLabel("第 3 組元數")).toHaveValue("7");
+    await expect(sunzi.getByLabel("第 4 組餘數")).toHaveCount(0);
+    await compute("sunzi");
+    await expect(answer("sunzi")).toContainText("x = 23 + 105n");
+  });
+
+  test("孫子批量貼上保留全形分隔符相容", async () => {
+    const sunzi = await openSunziBatch();
+    await sunzi.getByLabel("批量輸入同餘式").fill("2，3；3，5；2，7");
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await compute("sunzi");
+    await expect(answer("sunzi")).toContainText("x = 23 + 105n");
+  });
+
+  test("孫子批量貼上保留舊式空白分隔", async () => {
+    const sunzi = await openSunziBatch();
+    await sunzi.getByLabel("批量輸入同餘式").fill("2,3\t3,5");
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await compute("sunzi");
+    await expect(answer("sunzi")).toContainText("x = 8 + 15n");
+  });
+
+  test("孫子批量貼上可匯入試算表兩欄", async () => {
+    const sunzi = await openSunziBatch();
+    await sunzi.getByLabel("批量輸入同餘式").fill("2\t3\n3\t5");
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await expect(sunzi.getByLabel("第 1 組元數")).toHaveValue("3");
+    await expect(sunzi.getByLabel("第 2 組餘數")).toHaveValue("3");
+    await expect(sunzi.getByLabel("第 3 組餘數")).toHaveCount(0);
+    await compute("sunzi");
+    await expect(answer("sunzi")).toContainText("x = 8 + 15n");
+  });
+
+  test("孫子批量貼上遇到空白行時保留原方程組", async () => {
+    const sunzi = tool("sunzi");
+    await sunzi.getByLabel("第 1 組餘數").fill("17");
+    await openSunziBatch();
+    await sunzi.getByLabel("批量輸入同餘式").fill("2\t3\n\n3\t5");
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await expect(sunzi.getByRole("alert")).toContainText("第 2 行");
+    await expect(sunzi.getByLabel("第 1 組餘數")).toHaveValue("17");
+    await expect(sunzi.getByLabel("第 8 組餘數")).toHaveValue("10");
+
+    await sunzi.getByLabel("批量輸入同餘式").fill("2,3;4");
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await expect(sunzi.getByRole("alert")).toContainText("第 1 行");
+    await expect(sunzi.getByLabel("第 1 組餘數")).toHaveValue("17");
+    await expect(sunzi.getByLabel("第 8 組餘數")).toHaveValue("10");
+  });
+
+  test("孫子批量貼上超過上限時不截斷或替換", async () => {
+    const sunzi = tool("sunzi");
+    const input = Array.from(
+      { length: 51 },
+      (_, index) => `${index},${index + 1}`
+    ).join(";");
+    await openSunziBatch();
+    await sunzi.getByLabel("批量輸入同餘式").fill(input);
+    await sunzi.getByRole("button", { name: "匯入同餘式" }).click();
+    await expect(sunzi.getByRole("alert")).toContainText("50");
+    await expect(sunzi.getByLabel("第 1 組餘數")).toHaveValue("60");
+    await expect(sunzi.getByLabel("第 8 組餘數")).toHaveValue("10");
+  });
+
+  test("孫子方程組有 50 組上限", async () => {
+    const sunzi = tool("sunzi");
+    for (let row = 8; row < 50; row++) {
+      await sunzi.getByRole("button", { name: "新增同餘式" }).click();
+    }
+    await expect(sunzi.getByLabel("第 50 組餘數")).toBeVisible();
+    await expect(
+      sunzi.getByRole("button", { name: "新增同餘式" })
+    ).toBeDisabled();
   });
 
   test("擬秦九韶調日法", async () => {
@@ -106,10 +315,96 @@ test.describe("各工具计算示例", () => {
   });
 
   test("分數最小公倍數", async () => {
+    await expect(tool("fracLcm").locator(".fraction-bar")).toHaveCount(5);
     await compute("fracLcm");
     await expect(answer("fracLcm")).toContainText(
       "lcm(13/145,114/7,14/57,9/13,8/10) = 62244"
     );
+  });
+
+  test("右上角移除按鈕高亮對應分數，點擊只移除該組", async () => {
+    const fractions = tool("fracLcm");
+    const remove = fractions.getByRole("button", { name: "移除第 2 組分數" });
+    const row = fractions.locator(".fraction-row").nth(1);
+    const numerator = fractions.getByLabel("第 2 組分子");
+    const field = await numerator.boundingBox();
+    const button = await remove.boundingBox();
+    expect(button.x).toBeGreaterThanOrEqual(field.x + field.width);
+    expect(button.y).toBeLessThan(field.y + field.height / 2);
+    const background = () =>
+      row.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const idle = await background();
+    await remove.hover();
+    expect(await background()).not.toBe(idle);
+    await remove.click();
+    await expect(fractions.getByRole("textbox")).toHaveCount(8);
+    await expect(fractions.getByLabel("第 1 組分子")).toHaveValue("13");
+    await expect(numerator).toHaveValue("14");
+    await expect(numerator).toBeFocused();
+    await expect(fractions.getByLabel("第 2 組分母")).toHaveValue("57");
+  });
+
+  test("只剩一組分數時置中，不顯示移除按鈕或多餘的整數零", async () => {
+    const fractions = tool("fracLcm");
+    const remove = fractions.getByRole("button", { name: /移除第 .* 組分數/ });
+    for (let count = 5; count > 1; count--) await remove.last().click();
+    await expect(remove).toHaveCount(0);
+    const list = await fractions.locator(".fraction-list").boundingBox();
+    const row = await fractions.locator(".fraction-row").boundingBox();
+    expect(row.x + row.width / 2).toBeCloseTo(list.x + list.width / 2, 0);
+    await fractions.getByLabel("第 1 組分子").fill("3");
+    await fractions.getByLabel("第 1 組分母").fill("4");
+    await compute("fracLcm");
+    await expect(answer("fracLcm")).toContainText("lcm(3/4) = 3 / 4");
+  });
+
+  test("新增分數行後聚焦新行", async () => {
+    const fractions = tool("fracLcm");
+    await fractions.getByRole("button", { name: "新增分數" }).click();
+    await expect(fractions.getByLabel("第 6 組分子")).toBeFocused();
+  });
+
+  test("分數逐組編輯，批量匯入保留精度且不套用不完整資料", async () => {
+    const fractions = tool("fracLcm");
+    const first = fractions.getByLabel("第 1 組分子");
+    const paste = fractions.getByLabel("批量輸入分數");
+    const apply = fractions.getByRole("button", { name: "匯入分數" });
+    await fractions.getByRole("button", { name: "批量貼上" }).click();
+    for (const text of [
+      "1,2;3",
+      "1,,2",
+      "1\t2\t3\n4",
+      "1\t\t2",
+      "1\t2\n\n3\t4",
+      "7,0",
+      "1,2;\n".repeat(51)
+    ]) {
+      await paste.fill(text);
+      await apply.click();
+      await expect(fractions.getByRole("alert")).toBeVisible();
+      await expect(first).toHaveValue("13");
+      await expect(fractions.getByRole("textbox")).toHaveCount(11);
+    }
+    await paste.fill("1,2;".repeat(50));
+    await apply.click();
+    const add = fractions.getByRole("button", { name: "新增分數" });
+    await expect(add).toBeDisabled();
+    await expect(fractions.getByLabel("第 50 組分母")).toHaveValue("2");
+    await fractions.getByRole("button", { name: "批量貼上" }).click();
+    await paste.fill("9007199254740993\t-1\n3\t1");
+    await apply.click();
+    await expect(paste).toHaveCount(0);
+    await expect(first).toHaveValue("9007199254740993");
+    await expect(fractions.getByLabel("第 1 組分母")).toHaveValue("-1");
+    await compute("fracLcm");
+    await expect(answer("fracLcm")).toContainText(" = 9007199254740993");
+    await add.click();
+    await expect(fractions.getByLabel("第 3 組分子")).toHaveValue("");
+    await fractions.getByRole("button", { name: "移除第 3 組分數" }).click();
+    await fractions.getByLabel("第 1 組分母").fill("0");
+    await compute("fracLcm");
+    await expect(fractions.getByRole("alert")).toHaveText("分母不能爲 0。");
+    await expect(answer("fracLcm")).toHaveCount(0);
   });
 
   test("章蔀紀元法", async () => {
@@ -192,7 +487,13 @@ test.describe("输入校验就地提示，不弹窗", () => {
       "請輸入小數。"
     );
     for (const name of ["sunzi", "gcd", "fracLcm"]) {
-      await tool(name).getByRole("textbox").fill("");
+      const input =
+        name === "sunzi"
+          ? tool(name).getByLabel("第 1 組餘數")
+          : name === "fracLcm"
+            ? tool(name).getByLabel("第 1 組分子")
+            : tool(name).getByRole("textbox");
+      await input.fill("");
       await compute(name);
       await expect(tool(name).getByRole("alert")).toContainText("請輸入");
     }
@@ -200,12 +501,6 @@ test.describe("输入校验就地提示，不弹窗", () => {
   });
 
   test("非法输入与计算出错", async ({ problems }) => {
-    await tool("fracLcm").getByRole("textbox").fill("1,2;3");
-    await compute("fracLcm");
-    await expect(tool("fracLcm").getByRole("alert")).toHaveText(
-      "請成對輸入分子、分母"
-    );
-
     await tool("exhauConst").getByLabel("參照參數", { exact: true }).fill("27");
     await compute("exhauConst");
     await expect(tool("exhauConst").getByRole("alert")).toHaveText(
@@ -249,10 +544,10 @@ test.describe("输入校验就地提示，不弹窗", () => {
   });
 
   test("作者決定拒絕的輸入（author-review R04、R28）", async ({ problems }) => {
-    await tool("sunzi").getByLabel("各組餘數、元數").fill("1.07,3;2,5");
+    await tool("sunzi").getByLabel("第 1 組餘數").fill("1.07");
     await compute("sunzi");
     await expect(tool("sunzi").getByRole("alert")).toHaveText(
-      "各組餘數、元數中的每一項都須爲整數。"
+      "第 1 組餘數須爲整數。"
     );
 
     await tool("gcd").getByRole("textbox").fill("0,0");

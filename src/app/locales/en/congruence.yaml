@@ -20,6 +20,7 @@ text:
   # 一次同餘式
   indeterm1Title: Linear congruence / linear Diophantine equation in two unknowns
   indeterm1Note: ax + by = c is equivalent to ax ≡ c (mod b). It has a solution if and only if (a,b)|c, i.e. c is divisible by the greatest common divisor of a and b
+  indeterm1Check: "n is any integer; each n gives one solution. For n = 0, x = {x} and y = {y}: {a} × {px} + {b} × {py} = {c}."
   indeterm1Button: Solve
   fieldA: coefficient a
   fieldB: coefficient b
@@ -27,8 +28,17 @@ text:
   # 大衍總數術
   sunziTitle: Dayan zongshu (Chinese remainder theorem)
   sunziButton: Compute
-  fieldSunzi: remainder and modulus (yuanshu) pairs
-  pairsRequired: Enter remainders and moduli in pairs
+  sunziRemainder: "Remainder, row {row}"
+  sunziModulus: "Modulus, row {row}"
+  addSunziRow: Add congruence
+  removeSunziRow: "Remove row {row}"
+  pairsBatchToggle: Paste multiple
+  sunziBatchLabel: Paste congruences
+  sunziBatchHint: Paste remainder,modulus pairs separated by semicolons, or two spreadsheet columns.
+  sunziBatchApply: Import congruences
+  sunziBatchEmpty: Paste congruences to import.
+  sunziBatchInvalidRow: "Row {row} is incomplete. Provide one remainder and one modulus."
+  sunziBatchTooMany: "Import at most {max} congruences."
   mustNotBeZero: "{field} must not be 0."
   allZero: The numbers must not all be 0.
   # 擬秦九韶調日法
@@ -71,10 +81,19 @@ text:
   fieldGcd: integers or decimals
   # 分數最小公倍數
   fracLcmTitle: Least common multiple of fractions
-  fracLcmNote: Least common multiple (lcm) of several fractions. Enter the numerator and denominator of each fraction in turn (use 1 as the denominator of an integer)
+  fracLcmNote: Least common multiple (LCM)
   fracLcmButton: Compute
   fieldFracLcm: numerator and denominator pairs
   fracPairsRequired: Enter numerators and denominators in pairs
+  fracNumerator: "Fraction {row} numerator"
+  fracDenominator: "Fraction {row} denominator"
+  addFracRow: Add fraction
+  removeFracRow: "Remove fraction {row}"
+  fracBatchLabel: Paste fractions
+  fracBatchHint: Paste numerator,denominator pairs separated by semicolons, or two spreadsheet columns.
+  fracBatchApply: Import fractions
+  fracBatchInvalidRow: "Row {row} is incomplete. Provide a numerator and denominator."
+  fracBatchTooMany: "Import at most {max} fractions."
   # 章蔀紀元法
   zhangTitle: Zhang, bu, ji and yuan cycles
   zhangNote: Enter the year fraction (doufen), the year denominator, the synodic remainder (shuoyu) and the day divisor (rifa) in turn to compute the corresponding zhang, bu, ji and yuan cycles. This can be used to reconstruct the parameters of some lost calendars of the Wei, Jin and Northern and Southern dynasties
@@ -138,7 +157,7 @@ text:
   fieldAccumUpper: days into parameter cycle upper bound
   fieldStep: step
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionExact: "Computed exactly with fractions (fraction.js) throughout; integers, numerators and denominators have no size limit. Each input number may have at most 40 digits."
+  precisionExact: "Results are exact. Each input number may have at most 40 digits."
   precisionExhauOrigin: "The tropical-year decimal is first rounded to a whole number of parts of the day divisor; everything after that is exact integer arithmetic. At most 1000 matching years are listed."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
@@ -161,13 +180,13 @@ help:
     - Coefficient a, coefficient b, constant c: integers, entered in the three boxes of ax + by = c.
     - The equation has a solution if and only if the greatest common divisor (a,b) divides c; otherwise an error is shown.
 
-    Method: divide a, b and c by (a,b); use dayan qiuyi to find u with a × u ≡ 1 (mod b); x₀ = the remainder of u × c divided by b, y₀ = (c − a × x₀) ÷ b. The general solution is x = x₀ + bn, y = y₀ − an (n any integer). When b = 1 the program swaps a and b to solve, but still labels x and y correctly in the output.
+    Method: divide a, b and c by (a,b); use dayan qiuyi to find u with a × u ≡ 1 (mod b); x₀ = the remainder of u × c divided by b, y₀ = (c − a × x₀) ÷ b. The general solution is x = x₀ + bn, y = y₀ − an (n any integer).
 
     Example: the default 3x + 4y = 5 gives x = 3 + 4n, y = −1 − 3n. For n = 0, 3 × 3 + 4 × (−1) = 5.
   sunzi: |-
     Solves a system of linear congruences x ≡ r₁ (mod m₁), x ≡ r₂ (mod m₂), …, giving the smallest solution and the period. The moduli (yuanshu) need not be pairwise coprime.
 
-    - Input: remainder and modulus in pairs, one pair after another. For example, 2,3;3,5;2,7 means x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). Any character other than digits (comma, semicolon, space, etc.) works as a separator.
+    - Input: edit each congruence directly or choose “Paste multiple” to import. Arrange pairs as remainder,modulus;remainder,modulus, or paste two spreadsheet columns. For example, 2,3;3,5;2,7 means x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7).
     - Remainders and moduli must be integers; moduli must be positive and may repeat. The system must be solvable: the greatest common divisor of any two moduli divides the difference of their remainders.
 
     Method (dayan zongshu):
@@ -230,7 +249,8 @@ help:
   fracLcm: |-
     Least common multiple of several fractions: the smallest positive number that is an integer multiple of each fraction. For example, the common period of the year length, the synodic month (both in days) and the 60-day sexagenary cycle.
 
-    - Input: the numerator and denominator of each fraction in turn, in pairs; use 1 as the denominator of an integer; denominators cannot be 0. Separate with commas, semicolons, spaces, etc.
+    - Input: enter the numerator above the fraction bar and the denominator below. Use 1 as the denominator of an integer. Denominators cannot be 0.
+    - Paste multiple: paste alternating numerators and denominators, or two columns copied from a spreadsheet. The existing fractions are replaced only after a successful import.
 
     Method: bring to a common denominator S = the product of the denominators, turning each numerator into numerator × S ÷ denominator; find the least common multiple L of these numerators; L / S is reduced and shown as “integer + numerator / denominator”.
 

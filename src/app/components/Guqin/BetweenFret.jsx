@@ -1,5 +1,4 @@
 import { useState } from "react";
-import PrecisionBadge from "app/components/PrecisionBadge";
 import SingleSelectMenu from "../SingleSelectMenu";
 import {
   TuningOptions,
@@ -67,7 +66,6 @@ export default function BetweenFret() {
       <button onClick={handle} className="button4-1">
         {i18n.translate("btnBetweenFret")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionBetweenFret" />
       <Status error={tool.error} />
       {tool.output ? (
         <div className="ans table2" style={{ whiteSpace: "nowrap" }}>

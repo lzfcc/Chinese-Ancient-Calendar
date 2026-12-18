@@ -20,6 +20,7 @@ text:
   # 一次同餘式
   indeterm1Title: 一次同餘式　二元一次不定方程
   indeterm1Note: ax + by = c 等價於 ax ≡ c (mod b)，有解的充要條件：(a,b)|c，卽 c 能被 a、b 的最大公因數整除
+  indeterm1Check: "n 爲任意整數，每取一箇 n 得一組解。如 n = 0 時 x = {x}，y = {y}：{a} × {px} + {b} × {py} = {c}。"
   indeterm1Button: ●○●○
   fieldA: 係數 a
   fieldB: 係數 b
@@ -27,8 +28,17 @@ text:
   # 大衍總數術
   sunziTitle: 大衍總數術
   sunziButton: 孫子
-  fieldSunzi: 各組餘數、元數
-  pairsRequired: 請成對輸入餘數、元數
+  sunziRemainder: "第 {row} 組餘數"
+  sunziModulus: "第 {row} 組元數"
+  addSunziRow: 新增同餘式
+  removeSunziRow: "移除第 {row} 組"
+  pairsBatchToggle: 批量貼上
+  sunziBatchLabel: 批量輸入同餘式
+  sunziBatchHint: 可貼上「餘數,元數;餘數,元數」文字，或試算表中的兩欄內容。
+  sunziBatchApply: 匯入同餘式
+  sunziBatchEmpty: 請貼上同餘式。
+  sunziBatchInvalidRow: "第 {row} 行格式不完整，請填寫一組餘數和元數。"
+  sunziBatchTooMany: "最多可匯入 {max} 組同餘式。"
   mustNotBeZero: "{field}不能爲 0。"
   allZero: 輸入不能全爲 0。
   # 擬秦九韶調日法
@@ -71,10 +81,19 @@ text:
   fieldGcd: 整數或小數
   # 分數最小公倍數
   fracLcmTitle: 分數最小公倍數
-  fracLcmNote: 求多組分數的最小公倍數 lcm，依次輸入各組分子、分母（整數分母用 1 表示）
+  fracLcmNote: 最小公倍數（LCM）
   fracLcmButton: try
   fieldFracLcm: 各組分子、分母
   fracPairsRequired: 請成對輸入分子、分母
+  fracNumerator: 第 {row} 組分子
+  fracDenominator: 第 {row} 組分母
+  addFracRow: 新增分數
+  removeFracRow: 移除第 {row} 組分數
+  fracBatchLabel: 批量輸入分數
+  fracBatchHint: 可貼上「分子,分母;分子,分母」文字，或試算表中的兩欄內容。
+  fracBatchApply: 匯入分數
+  fracBatchInvalidRow: "第 {row} 行格式不完整，請填寫分子、分母。"
+  fracBatchTooMany: "最多可匯入 {max} 組分數。"
   # 章蔀紀元法
   zhangTitle: 章蔀紀元法
   zhangNote: 依次輸入斗分、歲實分母、朔餘、日法，計算相應的章法、蔀法、紀法、元法，可以用來復原一些失傳魏晉南北曆法的參數
@@ -138,7 +157,7 @@ text:
   fieldAccumUpper: 參數積日上限
   fieldStep: 步長
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionExact: "全程以分數精確計算（fraction.js），整數、分子、分母不限大小；每個輸入數最多 40 位。"
+  precisionExact: "結果爲精確値；每個輸入數最多 40 位。"
   precisionExhauOrigin: "歲實小數先按日法四捨五入爲斗分，其後全程以整數精確計算；符合的年份最多列出 1000 個。"
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
@@ -161,13 +180,13 @@ help:
     - 係數 a、係數 b、常數 c：均爲整數，依次填入 ax + by = c 的三箇空格。
     - 有解的充要條件：a、b 的最大公因數 (a,b) 能整除 c；否則提示「不滿足有解的充要條件」。
 
-    方法：先以 (a,b) 約去 a、b、c；用大衍求一術求 u，使 a × u ≡ 1 (mod b)；x₀ = u × c 除以 b 的餘數，y₀ = (c − a × x₀) ÷ b。通解爲 x = x₀ + bn，y = y₀ − an（n 爲任意整數）。b = 1 時程序先交換 a、b 求解，輸出仍標明 x、y。
+    方法：先以 (a,b) 約去 a、b、c；用大衍求一術求 u，使 a × u ≡ 1 (mod b)；x₀ = u × c 除以 b 的餘數，y₀ = (c − a × x₀) ÷ b。通解爲 x = x₀ + bn，y = y₀ − an（n 爲任意整數）。
 
     例：預設 3x + 4y = 5，得 x = 3 + 4n，y = −1 − 3n。n = 0 時 3 × 3 + 4 × (−1) = 5。
   sunzi: |-
     解一次同餘式組 x ≡ r₁ (mod m₁)，x ≡ r₂ (mod m₂)，……，求最小解與週期。元數（模數）不必兩兩互質。
 
-    - 輸入：按「餘數,元數」成對依次填寫。如 2,3;3,5;2,7 表示 x ≡ 2 (mod 3)、x ≡ 3 (mod 5)、x ≡ 2 (mod 7)。數字以外的字符（逗號、分號、空格等）都可作分隔符。
+    - 輸入：可直接編輯每條同餘式，也可按「批量貼上」匯入；批量內容按「餘數,元數;餘數,元數」排列，試算表可直接貼上兩欄。如 2,3;3,5;2,7 表示 x ≡ 2 (mod 3)、x ≡ 3 (mod 5)、x ≡ 2 (mod 7)。
     - 餘數、元數須爲整數，元數爲正數，可以重複。同餘式組須有解：任兩箇元數的最大公因數能整除相應兩餘數之差。
 
     方法（大衍總數術）：
@@ -230,7 +249,8 @@ help:
   fracLcm: |-
     求多箇分數的最小公倍數，卽同時是各分數整數倍的最小正數。如以日爲單位的歲實、朔策與 60 日干支週期的公共週期。
 
-    - 輸入：依次填各分數的分子、分母，成對輸入；整數的分母填 1；分母不能爲 0。分隔符可用逗號、分號、空格等。
+    - 輸入：在分數線上方填分子、下方填分母；整數的分母填 1；分母不能爲 0。
+    - 批量貼上：可貼上分子、分母交替排列的文字，或從試算表複製兩欄。匯入成功才會取代目前的分數。
 
     方法：通分，公分母 S = 各分母之積，各分子化爲 分子 × S ÷ 分母；求這些新分子的最小公倍數 L；L / S 約分後以「整數 + 分子 / 分母」顯示。
 

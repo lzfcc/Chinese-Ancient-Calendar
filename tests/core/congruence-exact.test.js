@@ -129,7 +129,7 @@ describe("最大公因數、最小公倍數", () => {
     );
   });
 
-  it("分數的最小公倍數是各分數的整數倍；小整數時與舊實現相同", () => {
+  it("分數的最小公倍數是各分數的整數倍；小整數時與舊實現相同（真分數不寫「0 + 」）", () => {
     const pairs = fc.array(fc.tuple(pos(300), pos(300)), {
       minLength: 1,
       maxLength: 5
@@ -143,7 +143,7 @@ describe("最大公因數、最小公倍數", () => {
           expect(k.equals(k.floor())).toBe(true);
         }
         expect(gcd.FracLcm1(input).lcmFracPrint).toBe(
-          legacyGcd.FracLcm1(input).lcmFracPrint
+          legacyGcd.FracLcm1(input).lcmFracPrint.replace(" = 0 + ", " = ")
         );
       }),
       { numRuns: RUNS }

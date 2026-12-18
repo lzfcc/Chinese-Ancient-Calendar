@@ -31,7 +31,7 @@ const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
  * @param {number} year 天文紀年
  * @param {number} month 1–12
  */
-const daysInMonth = (year, month) => {
+export const daysInMonth = (year, month) => {
   if (month !== 2) return MONTH_LENGTHS[month - 1];
   const leap =
     year <= 1582

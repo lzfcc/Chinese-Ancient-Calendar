@@ -24,7 +24,7 @@ text:
   calcDuplicatePoint: x = {value} 重複。
   calcMeasureSolsInput: 請輸入 d1, l1, d2, l2, d3, l3 六個數。
   calcSameEndDays: 首末兩次測影的日數不能相同。
-  calcNoRootInRange: 0 與估根之間沒有根，可能估根錯誤。
+  calcNoRootInRange: 指定區間內找不到根。
   calcTooManyDigits: 「{value}」位數太多：數字（不計開頭的 0）與小數都不能超過 {max} 位。
   calcNotPositive: 「{value}」應爲正數。
   calcZeroDenominator: 分母不能爲 0。
@@ -81,7 +81,11 @@ text:
   tabTimeFull: 時間
   tabGuqin: 琴律
   tabGuqinFull: 琴律
-  badgeDecimal: 計算中使用 Decimal.js 高精度運算
-  badgeFraction: 計算中使用 fraction.js 分數運算
+  badgeDecimal: 結果以小數顯示，可能經過四捨五入。
+  badgeFraction: 分數結果保留精確値。
+  badgeInteger: 結果爲精確整數。
+  fractionPrecisionHelp: 分數運算說明
+  integerPrecisionHelp: 精確整數說明
+  decimalPrecisionHelp: 高精度小數說明
   helpFor: "{title}說明"
   helpGeneric: 說明

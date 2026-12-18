@@ -64,10 +64,14 @@ test("儒略日 ⇒ 日期、恆星時、太陽時", async () => {
 
 test("日期 ⇒ 儒略日", async () => {
   const root = tool(panel, "date2JD");
+  await expect(root.getByLabel("月", { exact: true })).toHaveValue("1");
+  await expect(root.getByLabel("日", { exact: true })).toHaveValue("1");
+  await expect(root.getByLabel("時", { exact: true })).toHaveValue("0");
+  await expect(root.getByLabel("分", { exact: true })).toHaveValue("0");
+  await expect(root.getByLabel("秒", { exact: true })).toHaveValue("0");
+  await expect(root.getByLabel("毫秒", { exact: true })).toHaveValue("000");
   await root.getByLabel("年", { exact: true }).fill("2000");
-  await root.getByLabel("月", { exact: true }).fill("1");
-  await root.getByLabel("日", { exact: true }).fill("1");
-  await root.getByLabel("時", { exact: true }).fill("12");
+  await root.getByLabel("時", { exact: true }).selectOption("12");
   const ans = await compute(root, "date2JD");
   await expect(ans).toHaveText("儒略日 2451545");
 });
@@ -75,24 +79,29 @@ test("日期 ⇒ 儒略日", async () => {
 test("1582 年 10 月 5–14 日加 10 天", async () => {
   const root = tool(panel, "date2JD");
   await root.getByLabel("年", { exact: true }).fill("1582");
-  await root.getByLabel("月", { exact: true }).fill("10");
-  await root.getByLabel("日", { exact: true }).fill("5");
-  await root.getByLabel("時", { exact: true }).fill("12");
+  await root.getByLabel("月", { exact: true }).selectOption("10");
+  await root.getByLabel("日", { exact: true }).selectOption("5");
+  await root.getByLabel("時", { exact: true }).selectOption("12");
   const ans = await compute(root, "date2JD");
   await expect(ans).toContainText("儒略日 2299161");
   await expect(ans).toContainText("已加 10 天");
 });
 
-test("不存在的日期就地提示", async () => {
+test("日期选项按闰年更新，毫秒不能超过 999", async () => {
   const root = tool(panel, "date2JD");
+  const day = root.getByLabel("日", { exact: true });
   await root.getByLabel("年", { exact: true }).fill("1900");
-  await root.getByLabel("月", { exact: true }).fill("2");
-  await root.getByLabel("日", { exact: true }).fill("29");
+  await root.getByLabel("月", { exact: true }).selectOption("2");
+  await expect(day.locator('option[value="29"]')).toHaveCount(0);
+
+  await root.getByLabel("年", { exact: true }).fill("2000");
+  await expect(day.locator('option[value="29"]')).toHaveCount(1);
+  await day.selectOption("29");
   await compute(root, "date2JD");
-  await expect(root.getByRole("alert")).toHaveText("1900 年 2 月沒有 29 日。");
-  await root.getByLabel("分", { exact: true }).fill("60");
+
+  await root.getByLabel("毫秒", { exact: true }).fill("1000");
   await compute(root, "date2JD");
-  await expect(root.getByRole("alert")).toHaveText("分須在 0 至 59 之間。");
+  await expect(root.getByRole("alert")).toContainText("999");
 });
 
 test("公元年 ⇒ 年干支", async () => {

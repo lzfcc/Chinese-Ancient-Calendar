@@ -21,43 +21,68 @@ export default function IndetermEquation1() {
       check.integer(a, i18n.translate("fieldA"));
       check.integer(b, i18n.translate("fieldB"));
       check.integer(z, i18n.translate("fieldC"));
-      const { xPrint, yPrint } = IndetermEqua1(a, b, z);
-      return { xPrint, yPrint };
+      const { x, y, xPrint, yPrint } = IndetermEqua1(a, b, z);
+      return { x, y, xPrint, yPrint, a: a.trim(), b: b.trim(), z: z.trim() };
     });
+
+  const paren = (value) => (value.startsWith("-") ? `(${value})` : value);
 
   return (
     <div>
       <ToolHeading title={i18n.translate("indeterm1Title")} help="indeterm1" />
-      <span className="year-select width3">
-        <p className="note"></p>
-        <Field
-          aria-label={capitalize(i18n.translate("fieldA"))}
-          value={a}
-          onChange={(e) => setA(e.target.value)}
-        />
-        <span>x + </span>
-        <Field
-          aria-label={capitalize(i18n.translate("fieldB"))}
-          value={b}
-          onChange={(e) => setB(e.target.value)}
-        />
-        <span>y = </span>
+      <div
+        className="year-select linear-equation"
+        role="group"
+        aria-label="a · x + b · y = c"
+      >
+        <span className="linear-equation-term">
+          <Field
+            aria-label={capitalize(i18n.translate("fieldA"))}
+            className="width3"
+            value={a}
+            onChange={(e) => setA(e.target.value)}
+          />
+          <span>· x</span>
+        </span>
+        <span>+</span>
+        <span className="linear-equation-term">
+          <Field
+            aria-label={capitalize(i18n.translate("fieldB"))}
+            className="width3"
+            value={b}
+            onChange={(e) => setB(e.target.value)}
+          />
+          <span>· y</span>
+        </span>
+        <span>=</span>
         <Field
           aria-label={capitalize(i18n.translate("fieldC"))}
+          className="width3"
           value={z}
           onChange={(e) => setZ(e.target.value)}
         />
-      </span>
+      </div>
       <button onClick={handle} className="button4-8">
         {i18n.translate("indeterm1Button")}
       </button>
-      <PrecisionBadge kind="n/d" note="precisionExact" />
+      <PrecisionBadge kind="integer" note="precisionExact" />
       <Status error={tool.error} />
       {tool.output?.xPrint ? (
         <div className="ans">
           <p>{i18n.translate("indeterm1Note")}</p>
           <div>{tool.output.xPrint}</div>
           <div>{tool.output.yPrint}</div>
+          <p>
+            {i18n.translate("indeterm1Check", {
+              x: tool.output.x,
+              y: tool.output.y,
+              a: tool.output.a,
+              b: tool.output.b,
+              px: paren(tool.output.x),
+              py: paren(tool.output.y),
+              c: tool.output.z
+            })}
+          </p>
         </div>
       ) : null}
     </div>

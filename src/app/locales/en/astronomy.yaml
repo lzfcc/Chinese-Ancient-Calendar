@@ -58,6 +58,19 @@ text:
   ellipseButton: Compute
   ellipseEquation: Equation
   ellipseNewton: Newton iteration
+  ellipseCompareTitle: Geometric model comparison
+  ellipseCompareGraph: Absolute angular differences of the epicycle and ellipse methods from the Kepler solution
+  ellipseCompareShared: "All three curves use eccentricity e = {eccentricity}. The Kepler solution is the zero line."
+  ellipseCompareDefault: "The original table uses two built-in eccentricities; this chart uses e = {eccentricity} for all three curves. The Kepler solution is the zero line."
+  ellipseCompareRange: "The chart supports 0 < e ≤ {max}; enter 0 for the chart default. The original table is still available."
+  ellipseCompareUnavailable: The chart could not obtain finite values. The original table is still available.
+  ellipseCompareAngle: Anomaly cursor
+  ellipseCompareHint: Drag the cursor in the chart, click or tap to jump, or use the arrow keys to fine-tune.
+  ellipseCompareError: Absolute difference
+  ellipseComparePeak: Largest sampled difference
+  ellipseCompareKepler: Kepler solution
+  ellipseCompareEllipse: Ellipse (borrowing angles)
+  ellipseCompareEpicycle: Epicycle
   # 宿鈐
   mansButton: Compute
   mansModernButton: Compute
@@ -129,6 +142,28 @@ text:
   moonCecLat: Quasi-ecl. lat.
   moonNodeLon: Quasi-ecl. long. of ascending node
   moonWhiteEquaNode: RA of lunar path–equator node
+  moonGlobeTitle: Moon's three-coordinate celestial globe
+  moonGlobeMoon: Moon
+  moonGlobeCalendar: Calendar
+  moonGlobeCoordinateSystem: Coordinate system
+  moonGlobeEcliptic: Ecliptic
+  moonGlobeEquatorial: Equatorial
+  moonGlobeWhite: Lunar path
+  moonGlobeCoordinate: Long. {longitude}°, lat. {latitude}°
+  moonGlobeCaption: The Moon is positioned from the selected calendar's quasi-ecliptic longitude and latitude. The reference geometry uses a fixed 23.9° obliquity and 5.91363627° lunar-path inclination. Switching frames changes only the highlighted circle and readout, not the Moon marker. Drag the globe to rotate it.
+  moonGlobeCanvasLabel: Rotatable globe showing the ecliptic, equator, lunar path, and Moon; N and S mark the celestial poles
+  moonGlobeMoonLegend: "Silver-white Moon: position"
+  moonGlobePoleLegend: "N / S: north and south celestial poles"
+  moonGlobeViewMode: Viewpoint
+  moonGlobeOutside: Outside
+  moonGlobeInside: Inside
+  moonGlobeViewDirection: "View direction: long. {longitude}°, lat. {latitude}°"
+  moonGlobeInsideNote: This is a schematic view, not the actual sky from a specific place and time.
+  moonGlobeVernalPoint: Vernal equinox
+  moonGlobeAutumnalPoint: Autumnal equinox
+  moonGlobeAscendingNode: Ascending lunar node
+  moonGlobeDescendingNode: Descending lunar node
+  moonGlobeUnavailable: This browser cannot display the rotatable coordinate globe. The calendar results remain available in the table below.
   # 日食、月食
   sunEclipseTitle: Solar eclipse
   sunEclipseNode: "Mean new moon: draconic phase"
@@ -147,6 +182,12 @@ text:
   eclipseAcrSyzygy: True full moon
   eclipseMax: Maximum
   eclipseLast: Last contact
+  eclipseTimelineTitle: Eclipse timeline
+  eclipseTimelineHint: The axis shows 100 ke per day, starting at midnight. Drag the dashed line or click the axis to compare times. Blue bars run from first to last contact; red dots show maximum eclipse. Intervals crossing midnight are split at the two ends. Predictions with missing times or no eclipse appear only in the tables below.
+  eclipseTimelineCursor: Time cursor
+  eclipseTimelineTime: "{time} ke"
+  eclipseTimelineTrack: "{title}: first contact {first}, maximum {maximum}, last contact {last} (ke)"
+  eclipseTimelineEmpty: No eclipse intervals to plot.
   # 交點月、交食週期
   cycleTitle: Draconic month ⇌ eclipse cycle
   cycleCycle: Eclipse cycle 5.
@@ -173,8 +214,8 @@ text:
   constTitle: Modern astronomy
   constButton: Compute
   # 精度標記的說明（PrecisionBadge 的 note）
-  precisionCycle: "With decimal input the calculation uses Decimal throughout and shows 32 decimal places; with fractions it uses exact fraction.js arithmetic."
-  precisionRegression: "With fractions it uses exact fraction.js arithmetic, but numerators and denominators with a decimal point are first scaled to integers in floating point; with decimal input no high-precision arithmetic is used."
+  precisionCycle: "Decimal inputs give results to 32 decimal places; fraction inputs give exact results."
+  precisionRegression: "Fractions with integer numerators and denominators give exact results. Decimal inputs may introduce rounding errors."
 # 工具說明：標題後「?」展開。每項一段 | 文字塊：空行分段，「- 」開頭的行顯示爲列表。
 # 內容須有依據：公式來自計算代碼，史料出處須可查；每條的依據見 docs/help-sources.md。
 help:
@@ -202,6 +243,7 @@ help:
     - 對分圓, 本輪均輪: the solar models of the Chongzhen lishu family of calendars.
     - Newton iteration: solve E − e·sin E = M for the eccentric anomaly E, then tan v = √(1 − e²)·sin E ÷ (cos E − e) gives the true anomaly v; equation = v − M.
     - Δ‱ = (model − exact) ÷ exact × 10000.
+    - The chart samples every 1° and compares the borrowing-angle ellipse method, the epicycle model, and the Kepler solution at the same eccentricity. Absolute differences are in arcseconds (1° = 3600″) and remain defined when the reference equation is zero. The cursor gives the equation of center at each sample. The largest sampled difference is not an exact continuous maximum.
 
     Example: anomaly 30, eccentricity 0 — Cassini's method gives 0.986281°, Newton iteration 0.9862810°; 對分圓 gives 1.042900°, about 39‱ below the exact 1.0470248° for e = 0.0179208.
 
