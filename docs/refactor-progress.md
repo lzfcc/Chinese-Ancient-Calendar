@@ -515,7 +515,7 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 ## 界面与计算层的参数规范（2026-12-18）
 
 - 起因：孙子定理、分数最小公倍数、测晷三个工具的界面已改为逐组输入，传给计算时却又拼回旧格式（`"1,3;2,5"`、`[n₁, d₁, n₂, d₂]`、六个数平铺），计算层再拆开。按用户要求统一（规则见 `AGENTS.md`「前端约定」与 `docs/cal-refactor-guide.md` 第三节 12「参数格式」）。
-- 计算层：`Sunzi`、`FracLcm1`、`MeasureSols` 改为接收 `[[a, b], …]`；新增 `shared/input.js` 的 `checkPairList`，`Interpolate3` 的点列也改用它。错误码 `oddItemCount`、`measureSolsInput` 删去，新增 `notPairList`、`tooFewPairs`、`tooManyPairs`（两种语言）。
+- 计算层：`Sunzi`、`FracLcm1`、`MeasureSols` 改为接收 `[[a, b], …]`；新增 `shared/input.js` 的 `checkPairList`，`Interpolate3` 的点列也改用它。逐项校验每组的两个位置，稀疏数组中的空位按 `notNumber` 拒绝。错误码 `oddItemCount`、`measureSolsInput` 删去，新增 `notPairList`、`tooFewPairs`、`tooManyPairs`（两种语言）。
 - 旧引擎：`src/calc/engine/legacy-adapters.js` 把新格式转成旧函数的格式（`MeasureSols` 原在门面中的包装也移到这里），接线测试核对适配函数。原先门面中 `MeasureSols` 的包装不是旧模块中的同一函数，强制旧实现时 `equation.interpolate` 的接线测试失败，现在通过。
 - 界面：上述三个工具直接传逐组的原文字；DE 朔望、现代年历的年份与经度改传原文字（补全、排序后写回输入框的值），不再 `parseInt`、`parseFloat`。古曆朔閏表、曆書仍是旧实现，暂保留 `parseInt`。
 - 金标准：10 个用例改用新参数格式，用例 ID 随之改变；逐条核对输出与原快照完全相同，其余用例不变。

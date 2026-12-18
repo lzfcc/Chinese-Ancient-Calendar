@@ -113,7 +113,8 @@ export const checkPairList = (list, min = 1, max = Infinity) => {
     if (!Array.isArray(pair) || pair.length !== 2) {
       throw new CalcInputError("notPairList");
     }
-    pair.forEach(toFiniteNumber);
+    toFiniteNumber(pair[0]);
+    toFiniteNumber(pair[1]);
   }
   return /** @type {[T, T][]} */ (list);
 };

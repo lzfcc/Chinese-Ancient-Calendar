@@ -21,6 +21,13 @@ const codeOf = (fn) => {
 };
 
 describe("equation 输入校验", () => {
+  it("测晷输入缺少影长时拒绝稀疏数组", () => {
+    const first = [1];
+    first.length = 2;
+    const observations = [first, [2, 4], [3, 5]];
+    expect(codeOf(() => MeasureSols(observations))).toBe("notNumber");
+  });
+
   it.each([
     [() => Sn1("a", 2, 3), "notNumber"],
     [() => Sn1("1e-300000000", 2, 3), "tooManyDigits"],
