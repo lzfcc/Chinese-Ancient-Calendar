@@ -95,3 +95,25 @@ export const checkNumberList = (list, min = 1, max = Infinity) => {
   list.forEach(toFiniteNumber);
   return list;
 };
+
+/**
+ * 成对输入的列表 [[a, b], …]（如同余式的余数与模数、分子与分母、日数与影长）：
+ * 每组恰好两项，都是数或数字字符串；组数在 min 至 max 之间。合法时原样返回，否则抛 CalcInputError。
+ * @template T
+ * @param {T[][]} list
+ * @param {number} [min]
+ * @param {number} [max]
+ * @returns {[T, T][]}
+ */
+export const checkPairList = (list, min = 1, max = Infinity) => {
+  if (!Array.isArray(list)) throw new CalcInputError("notPairList");
+  if (list.length < min) throw new CalcInputError("tooFewPairs", { min });
+  if (list.length > max) throw new CalcInputError("tooManyPairs", { max });
+  for (const pair of list) {
+    if (!Array.isArray(pair) || pair.length !== 2) {
+      throw new CalcInputError("notPairList");
+    }
+    pair.forEach(toFiniteNumber);
+  }
+  return /** @type {[T, T][]} */ (list);
+};

@@ -4,7 +4,11 @@
 // 只有加減乘除，用 fraction.js 精確計算；結果最多顯示 20 位小數，寫不盡的四捨五入並標「≈」（shared/fraction.js）。
 import { triangularSum, triangularTerm } from "./series.js";
 import { CalcInputError } from "../shared/errors.js";
-import { checkNumberList, toFiniteNumber } from "../shared/input.js";
+import {
+  checkNumberList,
+  checkPairList,
+  toFiniteNumber
+} from "../shared/input.js";
 import {
   Fraction,
   decimalText,
@@ -122,23 +126,13 @@ export const Interpolate3 = (n, points) => {
 
 /**
  * 內插點：至少一點，每點兩個有限的數，x 互不相同（否則除以零）。
- * @param {unknown} points
+ * @param {(number | string)[][]} points
  */
 const checkPoints = (points) => {
-  if (!Array.isArray(points)) throw new CalcInputError("notList");
-  if (points.length < 1) throw new CalcInputError("tooFewItems", { min: 1 });
-  if (points.length > MAX_ITEMS) {
-    throw new CalcInputError("tooManyItems", { max: MAX_ITEMS });
-  }
   const seen = new Set();
-  for (const point of points) {
-    if (!Array.isArray(point) || point.length !== 2) {
-      throw new CalcInputError("notList");
-    }
-    toFiniteNumber(point[0]);
-    toFiniteNumber(point[1]);
+  for (const [px] of checkPairList(points, 1, MAX_ITEMS)) {
     // 按精確值判重：轉成 number 會把 2^53 與 2^53 + 1 當作同一點
-    const x = toFraction(point[0]).toFraction();
+    const x = toFraction(px).toFraction();
     if (seen.has(x)) throw new CalcInputError("duplicatePoint", { value: x });
     seen.add(x);
   }
@@ -172,14 +166,12 @@ const coordinateText = (x, y) => [decimalText(x), decimalText(y)];
  * 舊代碼用三分法逼近；二次式的極值點有公式，這裏直接精確求出。
  * 內插式寫成牛頓形式 f(x) = l₁ + c₁(x − d₁) + c₂(x − d₁)(x − d₂)，極值點 x* = (d₁ + d₂)/2 − c₁/(2c₂)。
  * 極值點不在首末兩日之間、或二次項爲 0（三點共線）時，取晷長較長（冬至）或較短（夏至）的一端，相等時取較早的一端。
- * @param {(number | string)[]} List [d₁, l₁, d₂, l₂, d₃, l₃]
+ * @param {(number | string)[][]} Observations 三次測影，每組爲「日數、影長」：[[d₁, l₁], [d₂, l₂], [d₃, l₃]]
  */
-export const MeasureSols = (List) => {
-  if (!Array.isArray(List) || List.length !== 6) {
-    throw new CalcInputError("measureSolsInput");
-  }
-  List.forEach(toFiniteNumber);
-  const [d1, l1, d2, l2, d3, l3] = List.map(toFraction);
+export const MeasureSols = (Observations) => {
+  const [[d1, l1], [d2, l2], [d3, l3]] = checkPairList(Observations, 3, 3).map(
+    (pair) => pair.map(toFraction)
+  );
   // 首末日數相同時區間退化（suspected-bugs #69）；中間一日與首末相同時無法內插
   if (d1.equals(d3)) throw new CalcInputError("sameEndDays");
   if (d2.equals(d1) || d2.equals(d3)) {

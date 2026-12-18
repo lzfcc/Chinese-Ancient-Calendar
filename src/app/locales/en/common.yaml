@@ -21,8 +21,10 @@ text:
   calcNotList: Expected a list of numbers.
   calcTooFewItems: "At least {min} numbers are needed."
   calcTooManyItems: "At most {max} numbers are allowed."
+  calcNotPairList: Expected pairs of numbers, two in each group.
+  calcTooFewPairs: "At least {min} groups are needed."
+  calcTooManyPairs: "At most {max} groups are allowed."
   calcDuplicatePoint: "x = {value} appears twice."
-  calcMeasureSolsInput: "Enter six numbers: d1, l1, d2, l2, d3, l3."
   calcSameEndDays: The first and last measurement days must differ.
   calcNoRootInRange: No root was found in the selected interval.
   calcTooManyDigits: "“{value}” has too many digits: both the digits (not counting leading zeros) and the decimal places are limited to {max}."
@@ -32,7 +34,6 @@ text:
   calcZeroCoefficient: The coefficients must not be 0.
   calcNotCoprime: "{a} and {b} are not coprime."
   calcNoSolution: The condition for a solution is not met; there is no solution.
-  calcOddItemCount: The number of values must be even (in pairs).
   calcMixedFraction: "“{value}” should be written as sexagenary number + remainder/denominator, e.g. 12+7540/16900."
   calcDenominatorMismatch: "“{value}” is not a whole number of 1/{denom} days; its denominator must fit the day divisor."
   calcTooManySteps: "More than {max} steps; use smaller inputs."

@@ -18,6 +18,11 @@ import {
 
 const call = (fn, ...args) => ({ fn, args });
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/** 依次兩兩成組：pairs(a, b, c, d) ⇒ [[a, b], [c, d]]（成對輸入的參數格式，見 AGENTS.md） */
+const pairs = (...values) =>
+  Array.from({ length: values.length / 2 }, (_, i) =>
+    values.slice(2 * i, 2 * i + 2)
+  );
 
 // 各曆适用年代的首、次、中、末年；无适用年代的取三个代表年份
 const sampleYears = (name) => {
@@ -150,28 +155,23 @@ export const groups = {
     call("ExhauDenom", 0.5305949, 0.53059491, 10),
     call("ExhauOrigin", 2427762, 3746, 7060, 49.248, 49.252, 24.291, 24.299),
     // 結果小於 1：不寫「0 + 」
-    call("FracLcm1", ["1", "2", "1", "4"]),
-    call("FracLcm1", [
-      "13",
-      "145",
-      "114",
-      "7",
-      "14",
-      "57",
-      "9",
-      "13",
-      "8",
-      "10"
-    ]),
+    call("FracLcm1", pairs("1", "2", "1", "4")),
+    call(
+      "FracLcm1",
+      pairs("13", "145", "114", "7", "14", "57", "9", "13", "8", "10")
+    ),
     call("GcdLcmGroup", ["4", "6", "8", "18"]),
     call("IndetermEqua", 49, 17, 752),
     call("IndetermEqua1", 3, 4, 5),
     call("OriginModulo", 16900, 4108, "12+7540/16900", "10+11671/16900"),
     call("OriginModulo2", 1, 4, 499, 940, "34+3/4", "11+410/940"),
     call("CongruenceModulo", 49, 26),
-    call("Sunzi", "60,130;30,120;20,110;30,100;30,60;30,50;5,25;10,20"),
+    call(
+      "Sunzi",
+      pairs(60, 130, 30, 120, 20, 110, 30, 100, 30, 60, 30, 50, 5, 25, 10, 20)
+    ),
     // 同餘式組無解：曾不報錯，仍給出解（suspected-bugs #28）
-    call("Sunzi", "1,2;0,4"),
+    call("Sunzi", pairs(1, 2, 0, 4)),
     call("ZhangModulo", 9589, 39491, 2090, 3939),
     // 四分曆：蔀 76、紀 1520、元 4560；曾把紀法稱爲元法（author-review R49-6）
     call("ZhangModulo", 1, 4, 499, 940)
@@ -198,16 +198,16 @@ export const groups = {
     call("Interpolate2", "2.3", 289943, [18588, 4458, 2840, 1160, 180], true), // 曾出现浮点误差
     call("Sn4", 4, 2),
     ...[1, 2, 3, 8].map((n) => call("Sn4", n, 3)),
-    call("MeasureSols", [14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455]),
-    call("MeasureSols", [0, 1, 1, 0, 2, 1]),
+    call("MeasureSols", pairs(14.5, 7.94855, 21.5, 7.9541, 22.5, 7.9455)),
+    call("MeasureSols", pairs(0, 1, 1, 0, 2, 1)),
     // 两端晷长相等、日数与晷长数值相同：曾因按数值查位置而报错或取错区间
-    call("MeasureSols", [14.5, 7.95, 21.5, 7.96, 22.5, 7.95]),
-    call("MeasureSols", [8, 8, 15, 9, 22, 7]),
+    call("MeasureSols", pairs(14.5, 7.95, 21.5, 7.96, 22.5, 7.95)),
+    call("MeasureSols", pairs(8, 8, 15, 9, 22, 7)),
     // 中間晷長最短：求最小值（夏至）（author-review R23）
-    call("MeasureSols", [-1, 5, 2, 1, 4, 2]),
+    call("MeasureSols", pairs(-1, 5, 2, 1, 4, 2)),
     // 2026-12-15 equation 修正：首末日數相同（曾拋 TypeError，suspected-bugs #69）。
     // 日數爲無窮大的情形不放在這裏：VITE_ENGINE=legacy 時舊實現會死循環，見 tests/core/equation-validation.test.js
-    call("MeasureSols", [5, 7.9, 10, 8, 5, 7.95]),
+    call("MeasureSols", pairs(5, 7.9, 10, 8, 5, 7.95)),
     call(
       "Interpolate3",
       2,

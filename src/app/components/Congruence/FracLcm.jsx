@@ -49,7 +49,7 @@ export default function FracLcm() {
 
   const handle = () =>
     tool.run(() => {
-      const input = rows.flatMap(({ numerator, denominator }, index) => {
+      const input = rows.map(({ numerator, denominator }, index) => {
         const n = numerator.trim();
         const d = denominator.trim();
         check.integer(n, numeratorLabel(index));

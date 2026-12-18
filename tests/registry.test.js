@@ -31,6 +31,8 @@ import * as coreContFrac from "../src/calc/core/congruence/continued-fraction.js
 import * as coreTiaorifa from "../src/calc/core/congruence/tiaorifa.js";
 import * as coreIndeterm from "../src/calc/core/congruence/indeterminate.js";
 import * as coreSunzi from "../src/calc/core/congruence/sunzi.js";
+// 参数格式不同的函数，旧引擎下门面导出的是这里的适配函数
+import * as legacyAdapters from "../src/calc/engine/legacy-adapters.js";
 import * as coreZhang from "../src/calc/core/congruence/zhang.js";
 import * as coreOrigin from "../src/calc/core/congruence/origin.js";
 import * as coreExhau from "../src/calc/core/congruence/exhaustion.js";
@@ -58,18 +60,19 @@ const WIRING = {
     legacySn
   ]),
   "equation.interpolate": [
-    "Interpolate1",
-    "Interpolate2",
-    "Interpolate3",
-    "MeasureSols"
-  ].map((name) => [equation, name, coreInterpolate, legacySn]),
+    ...["Interpolate1", "Interpolate2", "Interpolate3"].map((name) => [
+      equation,
+      name,
+      coreInterpolate,
+      legacySn
+    ]),
+    [equation, "MeasureSols", coreInterpolate, legacyAdapters]
+  ],
   "equation.root": [[equation, "HighEqua1", coreRoot, legacyHigh]],
-  "congruence.gcd": ["GcdLcmGroup", "FracLcm1"].map((name) => [
-    congruence,
-    name,
-    coreGcd,
-    legacyGcd
-  ]),
+  "congruence.gcd": [
+    [congruence, "GcdLcmGroup", coreGcd, legacyGcd],
+    [congruence, "FracLcm1", coreGcd, legacyAdapters]
+  ],
   "congruence.qiuyi": [
     [congruence, "CongruenceModulo", coreQiuyi, legacyQiuyi]
   ],
@@ -83,7 +86,7 @@ const WIRING = {
   "congruence.indeterm": [
     [congruence, "IndetermEqua", coreIndeterm, legacyOrigin],
     [congruence, "IndetermEqua1", coreIndeterm, legacyOrigin],
-    [congruence, "Sunzi", coreSunzi, legacyOrigin]
+    [congruence, "Sunzi", coreSunzi, legacyAdapters]
   ],
   "congruence.origin": [
     [congruence, "ZhangModulo", coreZhang, legacyOrigin],
