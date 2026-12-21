@@ -45,7 +45,7 @@ export function createComputeClient(createWorker = createDefaultWorker) {
     if (worker) return worker;
     worker = createWorker();
     worker.onmessage = ({ data }) => {
-      // 预取失败：这个 worker 记住了失败的模块，没有进行中的计算时丢弃，下次调用重建
+      // 预取失败：没有进行中的计算时丢弃，下次调用重建；计算进行中则不打断
       if (data.warmFailed) {
         warmed.delete(data.warmFailed);
         if (!pending.size) stop();

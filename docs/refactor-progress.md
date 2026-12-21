@@ -622,7 +622,7 @@ node scripts/lockfile-registry.js mirror $REG   # 还原；提交前必须执行
 - **缓存头**：线上 `/assets/*` 返回 `max-age=0, must-revalidate`，`netlify.toml` 中的长期缓存设置没有生效。改为 `public/_headers`（随构建进入 `dist`，部署方式不同也生效），`/assets/*` 与 `/vendor/*` 一年不可变缓存；`netlify.toml` 中删去重复的设置。
 - **MathJax 由本站提供**：原从 `cdn.jsdelivr.net` 载入（国内时好时坏）。新增依赖 `mathjax@3.2.2`（Apache-2.0，按「环境备忘」流程安装，lockfile 保持淘宝源）；`vite.config.js` 的 `mathjaxFiles` 构建时把组合包、CHTML 字体与 TeX 扩展复制到 `/vendor/mathjax/3.2.2/`（约 2 MB，只在第一次显示公式时下载组合包与字体），开发服务器直接从 `node_modules` 提供；地址经 `define` 的 `__MATHJAX_URL__` 传给 `Mathjax.jsx`。
 - **首屏与评论区**：朔閏表、简介的双语文案并入首屏，减少四次请求；其他 tab 文案仍按需加载。慢网下 `load` 可能早于 React 首屏渲染，评论锚点会短暂进入视口。等简介挂载且页面 `load` 后才观察锚点，在距视口 200 px 以内载入 Hyvor Talk。
-- **按意图预取**：选择曆法、聚焦自动选曆或年份输入框时调用 `warm("calendar")`，利用填写时间预载古曆计算代码。查看帮助不预取，省流量模式（Save-Data）下也跳过。每个 worker 按领域去重，销毁时清空；预取失败时移除该领域的标记，空闲时丢弃 worker，下次重建。
+- **按意图预取**：选择曆法、聚焦自动选曆或年份输入框时调用 `warm("calendar")`，利用填写时间预载古曆计算代码。查看帮助不预取，省流量模式（Save-Data）下也跳过。每个 worker 按领域去重，销毁时清空；预取失败时移除该领域的标记，空闲时丢弃 worker，下次重建。与进行中的计算重叠时不打断该计算。Edge 159 实测，动态 import 网络失败后同一 worker 仍会重新请求，不会因此卡死。
 - **慢网复测**：本地生产包，Edge CDP 下行 1.6 Mbps、延迟 300 ms、Brotli，屏蔽外部请求。1280×720 三次冷启动中位数与 `d9cff2c` 对比：起始年输入框可见约 1.72 → 1.23 秒；只打开帮助的额外请求 13 → 0；填写 3 秒后计算授時曆 1281 年，点击至结果约 0.10 秒。1280×400 未滚动时评论请求为 0，滚到附近后为 1。非线上实测。MathJax 版本目录随包附带原版 `LICENSE`。
 - 测试：`tests/workers/compute.test.js` 加预取的协议与失败重建；e2e 新增 `tests/e2e/loading.spec.js`（未滚动时不请求评论脚本、滚到附近才请求；打开页面时不请求古曆计算分块，聚焦朔閏表输入框后才请求、且不请求现代曆表分块；省流量模式下不请求），连分數测试在外部请求全被屏蔽时检查公式已排版（`mjx-container`）。
 - 未做（需另行讨论）：Service Worker 离线缓存；数据表瘦身（阶段 4，现代曆表分块传输仍 1.76 MB）；国内可达的托管（备案后用国内 CDN、香港节点或国内镜像，由作者决定）。均未在国内实测，效果需用国内测速工具确认。

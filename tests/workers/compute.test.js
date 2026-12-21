@@ -295,4 +295,39 @@ describe("预取（warm）", () => {
     expect(await client.call("math.add", 1, 2)).toBe(3);
     expect(created).toHaveLength(2);
   });
+
+  it("预取失败先于进行中的计算返回时，不打断该计算，之后仍可调用", async () => {
+    let hold = true;
+    const created = [];
+    const createWorker = () => {
+      const worker = {
+        terminated: false,
+        postMessage(message) {
+          if (!message.fn) return;
+          const send = () =>
+            handleRequest(message, fakeDomains).then((data) => {
+              if (!worker.terminated) worker.onmessage({ data });
+            });
+          if (hold) worker.release = send;
+          else send();
+        },
+        terminate() {
+          this.terminated = true;
+        }
+      };
+      created.push(worker);
+      return worker;
+    };
+    const client = createComputeClient(createWorker);
+    client.warm("calendar");
+    const pending = client.call("math.add", 1, 2);
+    created[0].onmessage({ data: { warmFailed: "calendar" } });
+    expect(created[0].terminated).toBe(false);
+    expect(client.busy).toBe(true);
+    hold = false;
+    created[0].release();
+    await expect(pending).resolves.toBe(3);
+    await expect(client.call("math.add", 4, 5)).resolves.toBe(9);
+    expect(client.busy).toBe(false);
+  });
 });
