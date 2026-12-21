@@ -1,0 +1,10 @@
+# Netlify 响应头（构建时由 public/ 复制到 dist/，无论从 git 构建还是手动上传 dist 都会生效）。
+# 原写在 netlify.toml 中，但线上 /assets/ 仍返回 max-age=0（2026-12-18 实测），那段配置没有生效（可能未被读取，如手动上传 dist 时）。
+
+# 构建产物文件名带内容哈希，内容变了文件名就变，可长期缓存
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 第三方库按版本号放在不同目录（如 /vendor/mathjax/3.2.2/），版本不变内容就不变
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

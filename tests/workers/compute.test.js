@@ -7,7 +7,8 @@ import {
 import {
   DOMAINS,
   handleRequest,
-  resolveFunction
+  resolveFunction,
+  warmDomain
 } from "../../src/app/worker/compute.js";
 import * as engine from "../../src/calc/engine/index.js";
 import { groups } from "../golden/cases.js";
@@ -235,5 +236,98 @@ describe("前端经 worker 调用的函数", () => {
       }
       expect(encode(structuredClone(result))).toEqual(encode(result));
     }
+  });
+});
+
+describe("预取（warm）", () => {
+  it("预先加载领域模块；未知领域忽略；加载失败时报告", async () => {
+    let loads = 0;
+    const domains = {
+      math: async () => {
+        loads++;
+        return {};
+      },
+      broken: async () => {
+        throw new Error("network");
+      }
+    };
+    expect(await warmDomain("math", domains)).toBe(true);
+    expect(loads).toBe(1);
+    expect(await warmDomain("other", domains)).toBe(true);
+    expect(await warmDomain("broken", domains)).toBe(false);
+  });
+
+  it("不算作进行中的计算；预取失败时丢弃 worker，下次调用重建", async () => {
+    const created = [];
+    const createWorker = () => {
+      const worker = {
+        messages: [],
+        terminated: false,
+        postMessage(message) {
+          this.messages.push(message);
+          if (message.fn) {
+            handleRequest(message, fakeDomains).then((data) =>
+              this.onmessage({ data })
+            );
+          }
+        },
+        terminate() {
+          this.terminated = true;
+        }
+      };
+      created.push(worker);
+      return worker;
+    };
+    const client = createComputeClient(createWorker);
+    client.warm("math");
+    client.warm("math");
+    client.warm("calendar");
+    expect(created[0].messages).toEqual([
+      { warm: "math" },
+      { warm: "calendar" }
+    ]);
+    expect(client.busy).toBe(false);
+
+    created[0].onmessage({ data: { warmFailed: "math" } });
+    expect(created[0].terminated).toBe(true);
+    client.warm("math");
+    expect(created[1].messages).toEqual([{ warm: "math" }]);
+    expect(await client.call("math.add", 1, 2)).toBe(3);
+    expect(created).toHaveLength(2);
+  });
+
+  it("预取失败先于进行中的计算返回时，不打断该计算，之后仍可调用", async () => {
+    let hold = true;
+    const created = [];
+    const createWorker = () => {
+      const worker = {
+        terminated: false,
+        postMessage(message) {
+          if (!message.fn) return;
+          const send = () =>
+            handleRequest(message, fakeDomains).then((data) => {
+              if (!worker.terminated) worker.onmessage({ data });
+            });
+          if (hold) worker.release = send;
+          else send();
+        },
+        terminate() {
+          this.terminated = true;
+        }
+      };
+      created.push(worker);
+      return worker;
+    };
+    const client = createComputeClient(createWorker);
+    client.warm("calendar");
+    const pending = client.call("math.add", 1, 2);
+    created[0].onmessage({ data: { warmFailed: "calendar" } });
+    expect(created[0].terminated).toBe(false);
+    expect(client.busy).toBe(true);
+    hold = false;
+    created[0].release();
+    await expect(pending).resolves.toBe(3);
+    await expect(client.call("math.add", 4, 5)).resolves.toBe(9);
+    expect(client.busy).toBe(false);
   });
 });

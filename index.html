@@ -34,8 +34,31 @@
           url: 'https://cal.kqh.me',
           id: 'cal-kqh-me'
         };
+        // 评论服务在境外，国内较慢：等页面自身的资源载完、评论区接近可见时才载入，不与本站脚本争带宽
+        var hyvorLoaded = false;
+        var loadHyvorTalk = function () {
+          if (hyvorLoaded) return;
+          hyvorLoaded = true;
+          var hyvorScript = document.createElement('script');
+          hyvorScript.async = true;
+          hyvorScript.src = '//talk.hyvor.com/web-api/embed.js';
+          document.body.appendChild(hyvorScript);
+        };
+        var watchHyvorTalk = function () {
+          if (!('IntersectionObserver' in window)) return loadHyvorTalk();
+          var hyvorObserver = new IntersectionObserver(function (entries) {
+            if (entries.some(function (entry) { return entry.isIntersecting; })) {
+              hyvorObserver.disconnect();
+              loadHyvorTalk();
+            }
+          }, { rootMargin: '200px 0px' });
+          hyvorObserver.observe(document.getElementById('hyvor-talk-view'));
+        };
+        document.addEventListener('intro-ready', function () {
+          if (document.readyState === 'complete') watchHyvorTalk();
+          else window.addEventListener('load', watchHyvorTalk, { once: true });
+        }, { once: true });
       </script>
-      <script async type="text/javascript" src="//talk.hyvor.com/web-api/embed.js"></script>
     </div>
   </section>
 
