@@ -9,8 +9,5 @@
   # 构建机上不需要安装 git 钩子
   HUSKY = "0"
 
-# 构建产物文件名带内容哈希，可长期缓存；index.html 保持 Netlify 默认（每次重新验证）
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+# 响应头（长期缓存等）写在 public/_headers：它随构建进入 dist，部署方式不同也都会生效。
+# index.html 保持 Netlify 默认（每次重新验证）。

@@ -294,6 +294,8 @@ test.describe("各工具计算示例", () => {
     await compute("contFrac");
     await expect(answer("contFrac")).toContainText("355/113 = [3,7,16]");
     await expect(answer("contFrac")).toContainText("(1) 22/7");
+    // MathJax 由本站提供：外部请求全被屏蔽（fixtures.js），公式仍能排版
+    await expect(tool("contFrac").locator("mjx-container")).toBeVisible();
   });
 
   test("小數化連分數", async () => {
