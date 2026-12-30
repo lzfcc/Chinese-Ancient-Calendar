@@ -29,9 +29,10 @@ describe("congruence 输入校验", () => {
     [() => gcd.GcdLcmGroup(["a", "2"]), "notNumber"],
     [() => gcd.GcdLcmGroup(["0", "0"]), "allZero"],
     [() => gcd.GcdLcmGroup([huge, "2"]), "tooManyDigits"],
-    [() => gcd.FracLcm1(["1", "2", "3"]), "oddItemCount"],
-    [() => gcd.FracLcm1(["1", "0"]), "zeroDenominator"],
-    [() => gcd.FracLcm1(["1.5", "2"]), "notInteger"],
+    [() => gcd.FracLcm1([["1", "2"], ["3"]]), "notPairList"],
+    [() => gcd.FracLcm1(["1", "2"]), "notPairList"],
+    [() => gcd.FracLcm1([["1", "0"]]), "zeroDenominator"],
+    [() => gcd.FracLcm1([["1.5", "2"]]), "notInteger"],
     [() => CongruenceModulo(4, 6), "notCoprime"],
     [() => CongruenceModulo(3, 1), "outOfRange"],
     [() => contFrac.ContinuedFrac(1, 0), "zeroDenominator"],
@@ -51,10 +52,18 @@ describe("congruence 输入校验", () => {
     [() => indeterm.IndetermEqua(49, 14, 752), "notCoprime"],
     [() => indeterm.IndetermEqua(49, 17, 10), "noSolution"],
     [() => indeterm.IndetermEqua(1, 17, 752), "outOfRange"],
-    [() => Sunzi("1,2;3"), "oddItemCount"],
-    [() => Sunzi("1,0"), "notPositive"],
-    [() => Sunzi("1,2;0,4"), "noSolution"],
-    [() => Sunzi(""), "tooFewItems"],
+    [() => Sunzi([["1", "2"], ["3"]]), "notPairList"],
+    [() => Sunzi("1,2;3,5"), "notPairList"],
+    [() => Sunzi([["1", "0"]]), "notPositive"],
+    [
+      () =>
+        Sunzi([
+          ["1", "2"],
+          ["0", "4"]
+        ]),
+      "noSolution"
+    ],
+    [() => Sunzi([]), "tooFewPairs"],
     [() => ZhangModulo(1, 0, 499, 940), "notPositive"],
     [
       () => origin.OriginModulo(16900, 4108, "12-7540/16900", "1"),

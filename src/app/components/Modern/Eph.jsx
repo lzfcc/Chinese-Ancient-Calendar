@@ -235,17 +235,18 @@ export default function Eph() {
     setError("");
     const message = validate();
     if (message) return fail(message);
-    // 未填年份：按今年计算
+    // 未填年份：按今年计算，并写回输入框；计算用的就是框中的文字
     const YearStart = isBlank(year)
       ? new Date().getFullYear()
       : parseInt(year, 10);
-    setYear(String(YearStart));
+    const yearText = String(YearStart);
+    setYear(yearText);
     if (YearStart < MIN_YEAR || YearStart > MAX_YEAR)
       return fail(i18n.translate("ephYearRange"));
     try {
       const data = await worker.call(
         "modern.outputEphModernWeb",
-        YearStart,
+        yearText,
         longitude,
         latitude,
         height,

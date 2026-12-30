@@ -136,14 +136,16 @@ describe("最大公因數、最小公倍數", () => {
     });
     fc.assert(
       fc.property(pairs, (list) => {
-        const input = list.flat().map(String);
+        const input = list.map(([n, d]) => [String(n), String(d)]);
         const lcm = new Fraction(gcd.FracLcm1(input).lcmResult);
         for (const [n, d] of list) {
           const k = lcm.div(new Fraction(n, d));
           expect(k.equals(k.floor())).toBe(true);
         }
         expect(gcd.FracLcm1(input).lcmFracPrint).toBe(
-          legacyGcd.FracLcm1(input).lcmFracPrint.replace(" = 0 + ", " = ")
+          legacyGcd
+            .FracLcm1(input.flat())
+            .lcmFracPrint.replace(" = 0 + ", " = ")
         );
       }),
       { numRuns: RUNS }
@@ -293,7 +295,7 @@ describe("大衍總數術", () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 10 ** 9 }), system, (x0, pairs) => {
         // 由一個已知的 x₀ 造出必定有解的同餘式組
-        const input = pairs.map(([, m]) => `${x0 % m},${m}`).join(";");
+        const input = pairs.map(([, m]) => [String(x0 % m), String(m)]);
         const { x, S } = Sunzi(input);
         const lcm = pairs
           .map(([, m]) => big(m))
@@ -302,7 +304,10 @@ describe("大衍總數術", () => {
         expect(big(x)).toBe(big(x0) % lcm);
         const moduli = pairs.map(([, m]) => m);
         if (new Set(moduli).size === moduli.length) {
-          expect(Sunzi(input).Print).toBe(legacyOrigin.Sunzi(input).Print);
+          const legacyInput = input.map((pair) => pair.join(",")).join(";");
+          expect(Sunzi(input).Print).toBe(
+            legacyOrigin.Sunzi(legacyInput).Print
+          );
         }
       }),
       { numRuns: RUNS }
@@ -462,7 +467,7 @@ describe("複核意見的回歸（2026-12-16）", () => {
     ).toEqual(years);
   }, 60000);
   it("孫子定理的解寫不盡 20 位小數時顯示精確分數", () => {
-    expect(Sunzi("0.000000000000000000001,3").Print).toBe(
+    expect(Sunzi([["0.000000000000000000001", "3"]]).Print).toBe(
       "x = 1/1000000000000000000000 + 3n (n = 0, 1, 2 ...)"
     );
   });
