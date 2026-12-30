@@ -5,9 +5,14 @@ import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { caseId, groups } from "./cases.js";
+import { seededRandom } from "./random.js";
 import { encode, firstDiff } from "./serialize.js";
 
 const UPDATE = process.env.GOLDEN_UPDATE === "1";
+// 见 scripts/golden-update.js：旧实现不得写入快照。
+if (UPDATE && process.env.VITE_ENGINE === "legacy") {
+  throw new Error("VITE_ENGINE=legacy 时不能重新生成金标准快照");
+}
 
 const fixtureUrl = (group) =>
   new URL(`./__fixtures__/${group}.json.gz`, import.meta.url);
@@ -17,14 +22,6 @@ const loadFixture = (group) => {
   return existsSync(url)
     ? JSON.parse(gunzipSync(readFileSync(url)).toString("utf8"))
     : {};
-};
-
-// 确定性伪随机数（mulberry32），仅供用例显式指定 seed 时替换 Math.random
-const seededRandom = (seed) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
 const evaluate = (api, c) => {
@@ -51,8 +48,9 @@ const preview = (value) => {
  * 为一个用例组生成 vitest 测试。
  * @param {string} group cases.js 中 groups 的键
  * @param {Record<string, unknown>} api 引擎导出的函数表
+ * @param {(expected: object, id: string) => void} [prepareExpected] 为旧引擎指定已知修正前的期望值
  */
-export function runGolden(group, api) {
+export function runGolden(group, api, prepareExpected) {
   const cases = [...new Map(groups[group].map((c) => [caseId(c), c])).values()];
   const expected = UPDATE ? {} : loadFixture(group);
   const recorded = {};
@@ -70,6 +68,7 @@ export function runGolden(group, api) {
           id in expected,
           `缺少快照，运行 npm run golden:update -- ${group}`
         ).toBe(true);
+        prepareExpected?.(expected[id], id);
         if (JSON.stringify(actual) !== JSON.stringify(expected[id])) {
           const d = firstDiff(expected[id], actual);
           expect.fail(

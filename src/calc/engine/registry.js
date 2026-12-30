@@ -33,5 +33,13 @@ export const CORE = {
   /** 章法與上元積年：ZhangModulo、OriginModulo、OriginModulo2 */
   "congruence.origin": !FORCE_LEGACY && true,
   /** 暴力搜索：ExhauDenom、ExhauOrigin、ExhauConst */
-  "congruence.exhaustion": !FORCE_LEGACY && true
+  "congruence.exhaustion": !FORCE_LEGACY && true,
+  /** 筮法：清華簡與朱子單卦、雙卦 */
+  hexagram: !FORCE_LEGACY && true,
+  /** 現代曆表：DE 朔望、七政位置及現代曆書 */
+  modern: !FORCE_LEGACY && true,
+  /** 現代宿積度表：bindMansAccumModernList */
+  "astronomy.mansModern": !FORCE_LEGACY && true,
+  /** 時差：eotPrint */
+  "time.eot": !FORCE_LEGACY && true
 };
