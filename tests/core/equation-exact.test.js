@@ -196,7 +196,7 @@ describe("招差与内插", () => {
             d1 + gap1 + gap2,
             (top - s * drop2) / 100
           ];
-          const now = MeasureSols(list);
+          const now = MeasureSols([0, 2, 4].map((i) => [list[i], list[i + 1]]));
           const old = legacy.MeasureSols([...list]);
           expect(Math.abs(Number(now.f) - old.f)).toBeLessThan(1e-9);
         }
@@ -204,21 +204,28 @@ describe("招差与内插", () => {
       { numRuns: RUNS }
     );
     // 对称的三点：极值恰在中点
-    expect(MeasureSols([14.5, 7.95, 21.5, 7.96, 22.5, 7.95]).Print).toMatch(
-      /^f \(18\.5\) /
-    );
+    expect(
+      MeasureSols([
+        [14.5, 7.95],
+        [21.5, 7.96],
+        [22.5, 7.95]
+      ]).Print
+    ).toMatch(/^f \(18\.5\) /);
     // 三点共线：取晷长较长的一端（旧实现得 1.0000000000000009）
-    expect(MeasureSols([1, 2, 2, 2, 3, 2]).Print).toBe("f (1) = 2");
+    expect(
+      MeasureSols([
+        [1, 2],
+        [2, 2],
+        [3, 2]
+      ]).Print
+    ).toBe("f (1) = 2");
   });
 
   it("MeasureSols：曲线点覆盖观测区间，极值数据与结果一致", () => {
     const result = MeasureSols([
-      "14.5",
-      "7.94855",
-      "21.5",
-      "7.9541",
-      "22.5",
-      "7.9455"
+      ["14.5", "7.94855"],
+      ["21.5", "7.9541"],
+      ["22.5", "7.9455"]
     ]);
     expect(result.plot.observations).toEqual([
       ["14.5", "7.94855"],

@@ -111,8 +111,11 @@ export default function Newm_DE() {
     const [YearStart, YearEnd] = years;
     if (YearStart < MIN_YEAR || YearEnd > MAX_YEAR)
       return setError(i18n.translate("newmYearRange"));
-    setYearStart(String(YearStart));
-    setYearEnd(String(YearEnd));
+    // 补全、排序后的年份写回输入框，计算用的就是框中的文字
+    const start = String(YearStart);
+    const end = String(YearEnd);
+    setYearStart(start);
+    setYearEnd(end);
     if (YearEnd - YearStart > MAX_YEARS)
       return setError(i18n.translate("newmTooMany"));
     if (!isNumber(longitude))
@@ -121,13 +124,12 @@ export default function Newm_DE() {
           field: i18n.translate("longitudeName")
         })
       );
-    const Longitude = parseFloat(longitude);
     try {
       const data = await worker.call(
         "modern.outputNewmWeb_DE",
-        YearStart,
-        YearEnd,
-        Longitude
+        start,
+        end,
+        longitude
       );
       setOutput(data);
     } catch (err) {

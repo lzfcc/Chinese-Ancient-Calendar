@@ -40,20 +40,19 @@ export default function SunziTool() {
 
   const handle = () =>
     tool.run(() => {
-      const input = rows
-        .map((row, index) => {
-          const rowNumber = index + 1;
-          const remainder = check.integer(
+      const input = rows.map((row, index) => {
+        const rowNumber = index + 1;
+        return [
+          check.integer(
             row.remainder,
             i18n.translate("sunziRemainder", { row: rowNumber })
-          );
-          const modulus = check.positiveInteger(
+          ),
+          check.positiveInteger(
             row.modulus,
             i18n.translate("sunziModulus", { row: rowNumber })
-          );
-          return `${remainder},${modulus}`;
-        })
-        .join(";");
+          )
+        ];
+      });
       const { Print, DingPrint } = Sunzi(input);
       return { Print, DingPrint };
     });

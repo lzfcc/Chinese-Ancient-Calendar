@@ -17,13 +17,14 @@ import * as coreSunzi from "../core/congruence/sunzi.js";
 import * as coreZhang from "../core/congruence/zhang.js";
 import * as coreOrigin from "../core/congruence/origin.js";
 import * as coreExhau from "../core/congruence/exhaustion.js";
+import * as legacyAdapters from "./legacy-adapters.js";
 
 /** 列表项数上限，界面校验用同样的值（位数上限见 limits.js） */
 export { MAX_LIST_ITEMS } from "../core/congruence/gcd.js";
 
 const gcd = CORE["congruence.gcd"];
 export const GcdLcmGroup = gcd ? coreGcd.GcdLcmGroup : legacyGcd.GcdLcmGroup;
-export const FracLcm1 = gcd ? coreGcd.FracLcm1 : legacyGcd.FracLcm1;
+export const FracLcm1 = gcd ? coreGcd.FracLcm1 : legacyAdapters.FracLcm1;
 
 export const CongruenceModulo = CORE["congruence.qiuyi"]
   ? coreQiuyi.CongruenceModulo
@@ -48,7 +49,7 @@ export const IndetermEqua = indeterm
 export const IndetermEqua1 = indeterm
   ? coreIndeterm.IndetermEqua1
   : legacyOrigin.IndetermEqua1;
-export const Sunzi = indeterm ? coreSunzi.Sunzi : legacyOrigin.Sunzi;
+export const Sunzi = indeterm ? coreSunzi.Sunzi : legacyAdapters.Sunzi;
 
 const origin = CORE["congruence.origin"];
 export const ZhangModulo = origin

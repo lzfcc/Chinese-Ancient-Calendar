@@ -5,6 +5,7 @@
 // 化定母仍用把「奇」當作第一個數的舊解釋；《秦九韶“历家虽用, 用而不知”解》有正確的解釋（作者原註）。
 // 以 fraction.js 精確計算；輸入可有小數（同乘一數化爲整數），模數不必兩兩互質。
 import { CalcInputError } from "../shared/errors.js";
+import { checkPairList } from "../shared/input.js";
 import {
   Fraction,
   decimalText,
@@ -44,32 +45,23 @@ const toDingmu = (Yuan) => {
 };
 
 /**
- * 大衍總數術。輸入「餘數,元數;餘數,元數;…」，可有小數。
- * @param {string} InputRaw
+ * 大衍總數術。每組爲「餘數、元數」，可有小數。
+ * @param {(number | string)[][]} Input 如 [["2", "3"], ["3", "5"], ["2", "7"]]
  * @returns {{ S: string, Print: string, DingPrint: string, x: string }} S 衍母（元數的最小公倍數），x 最小非負解
  */
-export const Sunzi = (InputRaw) => {
-  const items = String(InputRaw)
-    .split(/[^0-9.+-]/)
-    .filter(Boolean);
-  if (items.length === 0) throw new CalcInputError("tooFewItems", { min: 2 });
-  if (items.length % 2 === 1) throw new CalcInputError("oddItemCount");
-  if (items.length > 2 * MAX_LIST_ITEMS) {
-    throw new CalcInputError("tooManyItems", { max: 2 * MAX_LIST_ITEMS });
-  }
-  const values = items.map(toRational);
+export const Sunzi = (Input) => {
+  const pairs = checkPairList(Input, 1, MAX_LIST_ITEMS);
   /** @type {Fraction[]} */
-  const remainders = [];
+  const remainders = pairs.map(([r]) => toRational(r));
   /** @type {Fraction[]} */
-  const moduli = [];
-  values.forEach((v, j) => (j % 2 === 0 ? remainders : moduli).push(v));
+  const moduli = pairs.map(([, m]) => toRational(m));
   moduli.forEach((m, j) => {
     if (m.compare(0) <= 0) {
-      throw new CalcInputError("notPositive", { value: items[2 * j + 1] });
+      throw new CalcInputError("notPositive", { value: String(pairs[j][1]) });
     }
   });
   // 有小數時各數同乘 Portion（各分母的最小公倍數）化爲整數
-  const Portion = values.reduce(
+  const Portion = [...remainders, ...moduli].reduce(
     (p, v) => p.lcm(denominator(v)),
     new Fraction(1)
   );

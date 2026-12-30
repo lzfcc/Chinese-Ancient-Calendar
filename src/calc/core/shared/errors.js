@@ -18,8 +18,10 @@ export const CALC_ERRORS = Object.freeze({
   notList: "應爲數字列表",
   tooFewItems: "至少需要 {min} 個數",
   tooManyItems: "最多 {max} 個數",
+  notPairList: "應爲成對的數，每組兩箇",
+  tooFewPairs: "至少需要 {min} 組",
+  tooManyPairs: "最多 {max} 組",
   duplicatePoint: "x = {value} 重複",
-  measureSolsInput: "請輸入d1,l1,d2,l2,d3,l3",
   sameEndDays: "首末兩次測影的日數不能相同",
   noRootInRange: "[高次方程] 無解，可能估根錯誤",
   tooManyDigits:
@@ -30,7 +32,6 @@ export const CALC_ERRORS = Object.freeze({
   zeroCoefficient: "係數不能爲 0",
   notCoprime: "{a} 與 {b} 不互質",
   noSolution: "不滿足有解的條件，無解",
-  oddItemCount: "數的個數應爲偶數（兩兩成對）",
   mixedFraction: "「{value}」應寫成「干支序數+小餘/分母」，如 12+7540/16900",
   denominatorMismatch:
     "「{value}」換算成 1/{denom} 日不是整數，分母應與日法相合",
